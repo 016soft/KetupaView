@@ -116,6 +116,7 @@ add_library(ketupaview_ui
     src/image/image_loading_controller.cpp
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp
+    src/image/collection_position_store.cpp
     src/navigation/image_page_sequence_controller.cpp
     src/navigation/image_navigation_controller.cpp
     src/navigation/slideshow_controller.cpp

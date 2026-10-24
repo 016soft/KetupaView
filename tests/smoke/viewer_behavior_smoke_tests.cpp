@@ -519,6 +519,10 @@ bool MainWindow::viewerSmokeTest()
     const QAction *nextCollectionAction = findChild<QAction *>(QStringLiteral("nextCollectionAction"));
     const QAction *deleteCurrentFileAction =
         findChild<QAction *>(QStringLiteral("deleteCurrentFileAction"));
+    const QAction *openNewInstanceAction =
+        findChild<QAction *>(QStringLiteral("openNewInstanceAction"));
+    const QAction *closeCurrentSourceAction =
+        findChild<QAction *>(QStringLiteral("closeCurrentSourceAction"));
     if (fullscreenAction == nullptr ||
         fullscreenAction->shortcut() != QKeySequence(Qt::Key_F11) ||
         leaveFullscreenAction == nullptr ||
@@ -529,7 +533,9 @@ bool MainWindow::viewerSmokeTest()
         nextCollectionAction->shortcut() != QKeySequence(Qt::CTRL | Qt::Key_Right) ||
         deleteCurrentFileAction == nullptr ||
         deleteCurrentFileAction->shortcut() != QKeySequence(Qt::Key_Delete) ||
-        deleteCurrentFileAction->parent() != this) {
+        deleteCurrentFileAction->parent() != this || openNewInstanceAction == nullptr ||
+        !openNewInstanceAction->shortcut().isEmpty() || closeCurrentSourceAction == nullptr ||
+        !closeCurrentSourceAction->shortcut().isEmpty()) {
         return fail(36);
     }
     MainWindow shortcutWindow(nullptr, directory.filePath(QStringLiteral("shortcut-settings.ini")));
@@ -560,18 +566,44 @@ bool MainWindow::viewerSmokeTest()
                                           QStringLiteral("contextShowInFolderAction"));
         QAction *deleteCurrentFile = popup == nullptr
                                          ? nullptr
-                                         : popup->findChild<QAction *>(
-                                               QStringLiteral("contextDeleteCurrentFileAction"));
+                                          : popup->findChild<QAction *>(
+                                                QStringLiteral("contextDeleteCurrentFileAction"));
+        QAction *openNewInstance = popup == nullptr
+                                       ? nullptr
+                                       : popup->findChild<QAction *>(
+                                             QStringLiteral("contextOpenNewInstanceAction"));
+        QAction *closeCurrentSource = popup == nullptr
+                                          ? nullptr
+                                          : popup->findChild<QAction *>(
+                                                QStringLiteral("contextCloseCurrentSourceAction"));
         bool menuStructureValid = false;
         if (popup != nullptr &&
             popup->objectName() == QStringLiteral("ketupaviewContextMenu") &&
             showInFolder != nullptr && showInFolder->isEnabled() &&
             deleteCurrentFile != nullptr && deleteCurrentFile->isEnabled() &&
+            openNewInstance != nullptr && openNewInstance->isEnabled() &&
+            closeCurrentSource != nullptr && closeCurrentSource->isEnabled() &&
             popup->findChild<QAction *>(QStringLiteral("contextFirstImageAction")) != nullptr &&
             popup->findChild<QAction *>(QStringLiteral("contextNextCollectionAction")) != nullptr &&
             popup->findChild<QAction *>(QStringLiteral("contextCopyImageAction")) != nullptr &&
             popup->findChild<QAction *>(QStringLiteral("contextExitAction")) != nullptr &&
-            popup->findChild<QAction *>(QStringLiteral("contextResetZoomAction")) != nullptr) {
+             popup->findChild<QAction *>(QStringLiteral("contextResetZoomAction")) != nullptr) {
+            const QList<QAction *> contextActions = popup->actions();
+            const int openFolderIndex = contextActions.indexOf(
+                popup->findChild<QAction *>(QStringLiteral("contextOpenFolderAction")));
+            const int openNewIndex = contextActions.indexOf(openNewInstance);
+            const int closeIndex = contextActions.indexOf(closeCurrentSource);
+            const int deleteIndex = contextActions.indexOf(deleteCurrentFile);
+            const int showInFolderIndex = contextActions.indexOf(showInFolder);
+            const bool contextOrderValid =
+                openFolderIndex >= 0 && openNewIndex == openFolderIndex + 1 &&
+                closeIndex == openNewIndex + 1 && closeIndex + 1 < contextActions.size() &&
+                contextActions.at(closeIndex + 1)->isSeparator() && deleteIndex > 0 &&
+                deleteIndex + 1 < contextActions.size() &&
+                contextActions.at(deleteIndex - 1)->isSeparator() &&
+                contextActions.at(deleteIndex + 1)->isSeparator() &&
+                showInFolderIndex < deleteIndex;
+            menuStructureValid = contextOrderValid;
 #if defined(Q_OS_WIN)
             const bool darkMode = preferences_.appearanceMode == ketupaview::AppearanceMode::Dark;
             const auto menuHasExpectedShadowFlag = [darkMode](const QMenu *menu) {
@@ -589,7 +621,7 @@ bool MainWindow::viewerSmokeTest()
                 menuStructureValid = false;
             }
 #else
-            menuStructureValid = true;
+            menuStructureValid = contextOrderValid;
 #endif
         }
         auto *zoomMenu = popup == nullptr

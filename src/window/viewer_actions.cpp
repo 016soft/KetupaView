@@ -121,6 +121,8 @@ void ViewerActions::retranslate()
 
     setActionText("openImageAction", "&Open…");
     setActionText("openFolderAction", "Open folder…");
+    setActionText("openNewInstanceAction", "Open as new instance");
+    setActionText("closeCurrentSourceAction", "Close");
     setActionText("deleteCurrentFileAction", "Delete current file…");
     setActionText("preferencesAction", "Preferences…");
     setActionText("exitAction", "Exit");
@@ -248,6 +250,16 @@ void ViewerActions::createFileMenu(const ketupaview::ViewerPreferences &preferen
     openFolderAction->setObjectName(QStringLiteral("openFolderAction"));
     openFolderAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_O));
     bindCommand(openFolderAction, ketupaview::ViewerCommand::OpenFolder);
+
+    openNewInstanceAction_ = new QAction(
+        QCoreApplication::translate("MainWindow", "Open as new instance"), window_);
+    openNewInstanceAction_->setObjectName(QStringLiteral("openNewInstanceAction"));
+    bindCommand(openNewInstanceAction_, ketupaview::ViewerCommand::OpenAsNewInstance);
+    closeCurrentSourceAction_ = new QAction(
+        QCoreApplication::translate("MainWindow", "Close"), window_);
+    closeCurrentSourceAction_->setObjectName(QStringLiteral("closeCurrentSourceAction"));
+    bindCommand(closeCurrentSourceAction_, ketupaview::ViewerCommand::CloseCurrentSource);
+
     auto *deleteCurrentFileAction =
         new QAction(QCoreApplication::translate("MainWindow", "Delete current file…"), window_);
     deleteCurrentFileAction->setObjectName(QStringLiteral("deleteCurrentFileAction"));
@@ -439,6 +451,26 @@ void ViewerActions::showContextMenu(const QPoint &globalPosition,
         callbacks_.dispatchCommand(ketupaview::ViewerCommand::OpenFolder,
                                    QStringLiteral("context_menu"));
     });
+    auto *openNewInstance = menu.addAction(
+        QCoreApplication::translate("MainWindow", "Open as new instance"));
+    openNewInstance->setObjectName(QStringLiteral("contextOpenNewInstanceAction"));
+    openNewInstance->setEnabled(state.hasImage && !state.currentPath.isEmpty());
+    openNewInstance->setShortcut(openNewInstanceAction_->shortcut());
+    openNewInstance->setShortcutContext(Qt::WidgetShortcut);
+    connect(openNewInstance, &QAction::triggered, this, [this] {
+        callbacks_.dispatchCommand(ketupaview::ViewerCommand::OpenAsNewInstance,
+                                   QStringLiteral("context_menu"));
+    });
+    auto *closeCurrentSource =
+        menu.addAction(QCoreApplication::translate("MainWindow", "Close"));
+    closeCurrentSource->setObjectName(QStringLiteral("contextCloseCurrentSourceAction"));
+    closeCurrentSource->setEnabled(state.hasImage || state.hasCurrentImage);
+    closeCurrentSource->setShortcut(closeCurrentSourceAction_->shortcut());
+    closeCurrentSource->setShortcutContext(Qt::WidgetShortcut);
+    connect(closeCurrentSource, &QAction::triggered, this, [this] {
+        callbacks_.dispatchCommand(ketupaview::ViewerCommand::CloseCurrentSource,
+                                   QStringLiteral("context_menu"));
+    });
 
     menu.addSeparator();
     auto *firstImage = menu.addAction(QCoreApplication::translate("MainWindow", "First image"));
@@ -543,6 +575,7 @@ void ViewerActions::showContextMenu(const QPoint &globalPosition,
     connect(showInFolder, &QAction::triggered, this, [this, state] {
         ketupaview::platform::showInFolder(state.currentPath, this);
     });
+    menu.addSeparator();
     auto *deleteCurrentFile = menu.addAction(
         QCoreApplication::translate("MainWindow", "Delete current file…"));
     deleteCurrentFile->setObjectName(QStringLiteral("contextDeleteCurrentFileAction"));
@@ -551,6 +584,7 @@ void ViewerActions::showContextMenu(const QPoint &globalPosition,
         callbacks_.dispatchCommand(ketupaview::ViewerCommand::DeleteCurrentFile,
                                    QStringLiteral("context_menu"));
     });
+    menu.addSeparator();
     auto *copyImage = menu.addAction(
         QCoreApplication::translate("MainWindow", "Copy image to clipboard"));
     copyImage->setObjectName(QStringLiteral("contextCopyImageAction"));

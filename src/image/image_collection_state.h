@@ -1,6 +1,7 @@
 #pragma once
 
 #include "collection_listing_cache.h"
+#include "collection_position_store.h"
 
 #include <ketupaview/core/image_sequence.h>
 
@@ -31,12 +32,18 @@ public:
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;
     void rememberPage(const ImageReference &page, bool rememberCollectionPosition);
+    void setPositionStoreDirectory(QString directory);
+    [[nodiscard]] bool persistPagePosition(const ImageReference &page,
+                                          std::size_t lastPageIndex,
+                                          std::size_t totalPages,
+                                          bool rememberCollectionPosition) const;
     [[nodiscard]] qint64 listingCacheEstimatedBytes() const noexcept;
     [[nodiscard]] int listingCacheEntryCount() const noexcept;
 
 private:
     CollectionListingCache listingCache_;
     QHash<QString, QString> rememberedPages_;
+    CollectionPositionStore positionStore_;
 };
 
 } // namespace ketupaview::ui

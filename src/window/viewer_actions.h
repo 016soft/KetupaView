@@ -62,6 +62,8 @@ private:
     Callbacks callbacks_;
     QAction *alwaysShowMenuBarAction_ = nullptr;
     QAction *showExifInformationAction_ = nullptr;
+    QAction *openNewInstanceAction_ = nullptr;
+    QAction *closeCurrentSourceAction_ = nullptr;
     QAction *slideshowStopAction_ = nullptr;
     QAction *slideshowRepeatAction_ = nullptr;
     QAction *slideshowRandomAction_ = nullptr;

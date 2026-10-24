@@ -538,6 +538,8 @@ void PreferencesDialog::populateKeyboardTable()
 {
     const QStringList additionalIds{
         QStringLiteral("openImageAction"), QStringLiteral("openFolderAction"),
+        QStringLiteral("openNewInstanceAction"),
+        QStringLiteral("closeCurrentSourceAction"),
         QStringLiteral("deleteCurrentFileAction"),
         QStringLiteral("preferencesAction"), QStringLiteral("showExifInformationAction"),
         QStringLiteral("previousPageAction"), QStringLiteral("nextPageAction"),

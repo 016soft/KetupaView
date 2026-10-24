@@ -52,13 +52,23 @@ public:
     [[nodiscard]] qint64 listingCacheEstimatedBytes() const noexcept;
     [[nodiscard]] int listingCacheEntryCount() const noexcept;
     void openArchive(const QString &path, bool restoreRememberedPosition,
-                     NavigationOperationId operationId = 0);
+                     NavigationOperationId operationId = 0,
+                     std::optional<std::size_t> requestedIndex = std::nullopt,
+                     QString requestedEntryPath = {});
     void sourceSelectionStarted(NavigationOperationId operationId = 0);
     void sourceSelectionFailed();
     void clearCurrentSource();
     void setCurrentSource(const ImageReference &source, NavigationOperationId operationId = 0);
     void rememberCurrentPosition(const ImageReference &source,
                                  bool rememberCollectionPosition);
+    [[nodiscard]] ImageReference preferredPage(
+        const std::vector<ImageReference> &pages, const QString &collectionLocation,
+        bool rememberCollectionPosition) const;
+    void setPositionStoreDirectory(QString directory);
+    [[nodiscard]] bool persistCurrentPosition(const ImageReference &source,
+                                             std::size_t lastPageIndex,
+                                             std::size_t totalPages,
+                                             bool rememberCollectionPosition) const;
     void restoreCurrentSequence(const ImageReference &source);
     void setCollectionBoundary(NavigationBoundary boundary);
     void setRememberCollectionPosition(bool rememberCollectionPosition);

@@ -11,6 +11,7 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <algorithm>
 #include <utility>
 
 namespace ketupaview::ui {
@@ -163,7 +164,9 @@ int ImageNavigationController::listingCacheEntryCount() const noexcept
 }
 
 void ImageNavigationController::openArchive(const QString &path, bool restoreRememberedPosition,
-                                            NavigationOperationId operationId)
+                                            NavigationOperationId operationId,
+                                            std::optional<std::size_t> requestedIndex,
+                                            QString requestedEntryPath)
 {
     if (operationId == 0) {
         operationId = sourceSelectionOperationId_ != 0
@@ -179,7 +182,8 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
     QPointer<ImageNavigationController> guard(this);
     imageLoader_->requestArchiveListing(
         path, extensions,
-        [guard, path, restoreRememberedPosition, operationId, selectionGeneration](
+        [guard, path, restoreRememberedPosition, operationId, selectionGeneration,
+         requestedIndex, requestedEntryPath = std::move(requestedEntryPath)](
             ketupaview::archive::ListingResult listing) {
             if (!guard || selectionGeneration != guard->sourceSelectionGeneration_) {
                 return;
@@ -202,15 +206,52 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
             }
 
             std::vector<ImageReference> pages = referencesFromListing(path, listing);
-            const ImageReference preferred = guard->collectionState_.preferredPage(
-                pages, path, restoreRememberedPosition &&
-                                 guard->rememberCollectionPosition_);
-            (void)guard->collectionState_.storeArchivePages(
+            const auto cachedPages = guard->collectionState_.storeArchivePages(
                 path, {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
                        listing.archiveSizeBytes >= 0 && listing.archiveModifiedTimeMs >= 0},
                 std::move(pages));
-            if (!preferred.containerPath.empty()) {
-                guard->imageRequest_(preferred, true, operationId);
+            if (!cachedPages || cachedPages->empty()) {
+                guard->sourceSelectionFailed();
+                return;
+            }
+
+            ImageReference target;
+            if (!requestedEntryPath.isEmpty()) {
+                QString normalizedEntry = QDir::cleanPath(
+                    QDir::fromNativeSeparators(requestedEntryPath));
+                const auto found = std::find_if(
+                    cachedPages->cbegin(), cachedPages->cend(),
+                    [&normalizedEntry](const ImageReference &candidate) {
+                        return fromUtf8Path(candidate.entryPath) == normalizedEntry;
+                    });
+                if (found == cachedPages->cend()) {
+                    guard->statusMessage_(
+                        QCoreApplication::translate("MainWindow",
+                                                    "Could not find the requested image in archive: %1")
+                            .arg(requestedEntryPath),
+                        8000);
+                    guard->sourceSelectionFailed();
+                    return;
+                }
+                target = *found;
+            } else if (requestedIndex) {
+                if (*requestedIndex >= cachedPages->size()) {
+                    guard->statusMessage_(
+                        QCoreApplication::translate("MainWindow",
+                                                    "Archive image index is out of range: %1")
+                            .arg(static_cast<qulonglong>(*requestedIndex)),
+                        8000);
+                    guard->sourceSelectionFailed();
+                    return;
+                }
+                target = cachedPages->at(*requestedIndex);
+            } else {
+                target = guard->collectionState_.preferredPage(
+                    *cachedPages, path, restoreRememberedPosition &&
+                                           guard->rememberCollectionPosition_);
+            }
+            if (!target.containerPath.empty()) {
+                guard->imageRequest_(target, true, operationId);
             }
         }, operationId);
 }
@@ -356,6 +397,27 @@ void ImageNavigationController::rememberCurrentPosition(
     const ImageReference &source, bool rememberCollectionPosition)
 {
     pageSequenceController_->rememberCurrentPosition(source, rememberCollectionPosition);
+}
+
+ImageReference ImageNavigationController::preferredPage(
+    const std::vector<ImageReference> &pages, const QString &collectionLocation,
+    bool rememberCollectionPosition) const
+{
+    return collectionState_.preferredPage(pages, collectionLocation,
+                                          rememberCollectionPosition);
+}
+
+void ImageNavigationController::setPositionStoreDirectory(QString directory)
+{
+    collectionState_.setPositionStoreDirectory(std::move(directory));
+}
+
+bool ImageNavigationController::persistCurrentPosition(
+    const ImageReference &source, std::size_t lastPageIndex, std::size_t totalPages,
+    bool rememberCollectionPosition) const
+{
+    return collectionState_.persistPagePosition(source, lastPageIndex, totalPages,
+                                                rememberCollectionPosition);
 }
 
 void ImageNavigationController::restoreCurrentSequence(const ImageReference &source)

@@ -57,8 +57,12 @@ int main()
                          ketupaview::ImageInformationPosition::TopLeft &&
                      defaults.keyboardShortcuts.value(
                           QStringLiteral("showExifInformationAction")) == QStringLiteral("I") &&
-                      defaults.keyboardShortcuts.value(
-                          QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Delete") &&
+                       defaults.keyboardShortcuts.value(
+                           QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Delete") &&
+                       defaults.keyboardShortcuts.value(
+                           QStringLiteral("openNewInstanceAction")).isEmpty() &&
+                       defaults.keyboardShortcuts.value(
+                           QStringLiteral("closeCurrentSourceAction")).isEmpty() &&
                       defaults.keyboardShortcuts.value(QStringLiteral("nextCollectionAction")) ==
                           QStringLiteral("Ctrl+Right") &&
                       defaults.keyboardShortcuts.value(QStringLiteral("slideshowStopAction")) ==
@@ -203,6 +207,8 @@ int main()
             QStringLiteral("Alt+I");
         edited.keyboardShortcuts[QStringLiteral("deleteCurrentFileAction")] =
             QStringLiteral("Alt+Delete");
+        edited.keyboardShortcuts[QStringLiteral("openNewInstanceAction")] = QStringLiteral("Alt+M");
+        edited.keyboardShortcuts[QStringLiteral("closeCurrentSourceAction")] = QStringLiteral("Alt+W");
         edited.mouseActions[static_cast<int>(ketupaview::MouseInput::BackButton)] =
             ketupaview::MouseAction::NextPage;
         edited.mouseActions[static_cast<int>(ketupaview::MouseInput::WheelDown)] =
@@ -263,7 +269,11 @@ int main()
                      restored.keyboardShortcuts.value(
                          QStringLiteral("showExifInformationAction")) == QStringLiteral("Alt+I") &&
                      restored.keyboardShortcuts.value(
-                         QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Alt+Delete") &&
+                          QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Alt+Delete") &&
+                      restored.keyboardShortcuts.value(
+                          QStringLiteral("openNewInstanceAction")) == QStringLiteral("Alt+M") &&
+                      restored.keyboardShortcuts.value(
+                          QStringLiteral("closeCurrentSourceAction")) == QStringLiteral("Alt+W") &&
                     ketupaview::mouseAction(restored, ketupaview::MouseInput::BackButton) ==
                         ketupaview::MouseAction::NextPage &&
                     ketupaview::mouseAction(restored, ketupaview::MouseInput::WheelDown) ==

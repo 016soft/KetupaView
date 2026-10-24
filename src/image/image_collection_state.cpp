@@ -79,6 +79,10 @@ ImageReference ImageCollectionState::preferredPage(
                 return *page;
             }
         }
+        const auto savedIndex = positionStore_.read(collectionLocation, pages.size());
+        if (savedIndex) {
+            return pages[*savedIndex];
+        }
     }
     return pages.front();
 }
@@ -95,6 +99,26 @@ void ImageCollectionState::rememberPage(const ImageReference &page,
                                            : QFileInfo(containerPath).absolutePath();
     rememberedPages_.insert(normalizedCollectionKey(collectionLocation),
                             fromUtf8Path(page.cacheKey()));
+}
+
+void ImageCollectionState::setPositionStoreDirectory(QString directory)
+{
+    positionStore_.setDirectory(std::move(directory));
+}
+
+bool ImageCollectionState::persistPagePosition(const ImageReference &page,
+                                               std::size_t lastPageIndex,
+                                               std::size_t totalPages,
+                                               bool rememberCollectionPosition) const
+{
+    if (!rememberCollectionPosition || page.containerPath.empty()) {
+        return false;
+    }
+    const QString containerPath = fromUtf8Path(page.containerPath);
+    const QString collectionLocation = page.isArchiveEntry()
+                                           ? containerPath
+                                           : QFileInfo(containerPath).absolutePath();
+    return positionStore_.write(collectionLocation, lastPageIndex, totalPages);
 }
 
 qint64 ImageCollectionState::listingCacheEstimatedBytes() const noexcept

@@ -269,6 +269,12 @@
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
+    <message><source>Open a zero-based image index from the archive source.</source><translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation></message>
+    <message><source>Open this exact image member from the archive source.</source><translation>アーカイブ内の指定した画像ファイルを開きます。</translation></message>
+    <message><source>Use either --archive-index or --archive-entry, not both.</source><translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation></message>
+    <message><source>Archive image options require an archive source path.</source><translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation></message>
+    <message><source>--archive-index requires a non-negative integer.</source><translation>--archive-index には0以上の整数が必要です。</translation></message>
+    <message><source>--archive-entry requires a non-empty member path.</source><translation>--archive-entry には空でないメンバーのパスが必要です。</translation></message>
 </context>
 <context>
     <name>ImageCanvas</name>
@@ -900,6 +906,10 @@ Increase the archive image limit in Preferences to open it.</source>
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
+    <message><source>Open as new instance</source><translation>新しいインスタンスで開く</translation></message>
+    <message><source>Could not open a new KetupaView instance.</source><translation>新しい KetupaView インスタンスを開けませんでした。</translation></message>
+    <message><source>Could not find the requested image in archive: %1</source><translation>アーカイブ内に指定された画像が見つかりません: %1</translation></message>
+    <message><source>Archive image index is out of range: %1</source><translation>アーカイブ画像のインデックスが範囲外です: %1</translation></message>
 </context>
 <context>
     <name>MediaControlPanel</name>
@@ -2155,5 +2165,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <source>Escape / close action</source>
         <translation>Esc／閉じる操作</translation>
     </message>
+    <message><source>Open as new instance</source><translation>新しいインスタンスで開く</translation></message>
+    <message><source>Close</source><translation>閉じる</translation></message>
 </context>
 </TS>
