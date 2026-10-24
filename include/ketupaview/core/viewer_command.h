@@ -5,6 +5,8 @@ namespace ketupaview {
 enum class ViewerCommand {
     OpenImage,
     OpenFolder,
+    OpenAsNewInstance,
+    CloseCurrentSource,
     OpenPreferences,
     DeleteCurrentFile,
     PreviousPage,

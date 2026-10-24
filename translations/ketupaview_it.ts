@@ -269,6 +269,12 @@
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario richiede --perf-log.</translation>
     </message>
+    <message><source>Open a zero-based image index from the archive source.</source><translation>Apri un'immagine dell'archivio tramite indice a base zero.</translation></message>
+    <message><source>Open this exact image member from the archive source.</source><translation>Apri questa precisa immagine contenuta nell'archivio.</translation></message>
+    <message><source>Use either --archive-index or --archive-entry, not both.</source><translation>Usare --archive-index oppure --archive-entry, non entrambi.</translation></message>
+    <message><source>Archive image options require an archive source path.</source><translation>Le opzioni per le immagini archiviate richiedono il percorso di un archivio.</translation></message>
+    <message><source>--archive-index requires a non-negative integer.</source><translation>--archive-index richiede un numero intero non negativo.</translation></message>
+    <message><source>--archive-entry requires a non-empty member path.</source><translation>--archive-entry richiede un percorso del membro non vuoto.</translation></message>
 </context>
 <context>
     <name>ImageCanvas</name>
@@ -901,6 +907,10 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
+    <message><source>Open as new instance</source><translation>Apri in una nuova istanza</translation></message>
+    <message><source>Could not open a new KetupaView instance.</source><translation>Impossibile aprire una nuova istanza di KetupaView.</translation></message>
+    <message><source>Could not find the requested image in archive: %1</source><translation>Impossibile trovare l'immagine richiesta nell'archivio: %1</translation></message>
+    <message><source>Archive image index is out of range: %1</source><translation>L'indice dell'immagine è fuori dall'intervallo dell'archivio: %1</translation></message>
 </context>
 <context>
     <name>MediaControlPanel</name>
@@ -2157,5 +2167,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <source>Escape / close action</source>
         <translation>Azione Esc / chiusura</translation>
     </message>
+    <message><source>Open as new instance</source><translation>Apri in una nuova istanza</translation></message>
+    <message><source>Close</source><translation>Chiudi</translation></message>
 </context>
 </TS>

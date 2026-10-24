@@ -1,0 +1,151 @@
+#include "collection_position_store.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+
+#include <cmath>
+#include <utility>
+
+namespace ketupaview::ui {
+namespace {
+
+constexpr double MaximumExactJsonInteger = 9007199254740991.0;
+constexpr qint64 MaximumStateFileBytes = 4096;
+
+QString fullCollectionPath(const QString &path)
+{
+    return QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(path).absoluteFilePath()));
+}
+
+QString normalizedCollectionPath(const QString &path)
+{
+    QString normalized = fullCollectionPath(path);
+#if defined(Q_OS_WIN)
+    normalized = normalized.toCaseFolded();
+#endif
+    return normalized;
+}
+
+std::optional<QJsonObject> readStateObject(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > MaximumStateFileBytes) {
+        return std::nullopt;
+    }
+
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        return std::nullopt;
+    }
+    return document.object();
+}
+
+std::optional<qint64> jsonInteger(const QJsonValue &value)
+{
+    if (!value.isDouble()) {
+        return std::nullopt;
+    }
+    const double number = value.toDouble();
+    if (!std::isfinite(number) || number < 0.0 || number > MaximumExactJsonInteger ||
+        std::floor(number) != number) {
+        return std::nullopt;
+    }
+    return static_cast<qint64>(number);
+}
+
+} // namespace
+
+void CollectionPositionStore::setDirectory(QString directory)
+{
+    if (directory.isEmpty()) {
+        directory_.clear();
+        return;
+    }
+    directory_ = QDir::cleanPath(QDir::fromNativeSeparators(std::move(directory)));
+}
+
+QString CollectionPositionStore::stateFilePath(const QString &collectionPath) const
+{
+    if (directory_.isEmpty()) {
+        return {};
+    }
+    const QByteArray pathBytes = normalizedCollectionPath(collectionPath).toUtf8();
+    const QByteArray digest = QCryptographicHash::hash(pathBytes, QCryptographicHash::Sha256)
+                                  .toHex();
+    return QDir(directory_).filePath(QString::fromLatin1(digest) + QStringLiteral(".json"));
+}
+
+std::optional<std::size_t> CollectionPositionStore::read(
+    const QString &collectionPath, std::size_t totalPages) const
+{
+    if (totalPages == 0 || static_cast<double>(totalPages) > MaximumExactJsonInteger) {
+        return std::nullopt;
+    }
+    const QString statePath = stateFilePath(collectionPath);
+    if (statePath.isEmpty()) {
+        return std::nullopt;
+    }
+    const auto state = readStateObject(statePath);
+    if (!state || !state->value(QStringLiteral("collectionPath")).isString() ||
+        normalizedCollectionPath(state->value(QStringLiteral("collectionPath")).toString()) !=
+            normalizedCollectionPath(collectionPath)) {
+        return std::nullopt;
+    }
+
+    const auto savedTotalPages = jsonInteger(state->value(QStringLiteral("totalPages")));
+    const auto savedIndex = jsonInteger(state->value(QStringLiteral("lastPageIndex")));
+    if (!savedTotalPages || !savedIndex ||
+        *savedTotalPages != static_cast<qint64>(totalPages) ||
+        *savedIndex >= *savedTotalPages) {
+        return std::nullopt;
+    }
+    return static_cast<std::size_t>(*savedIndex);
+}
+
+bool CollectionPositionStore::write(const QString &collectionPath,
+                                    std::size_t lastPageIndex,
+                                    std::size_t totalPages) const
+{
+    if (totalPages == 0 || lastPageIndex >= totalPages ||
+        static_cast<double>(totalPages) > MaximumExactJsonInteger) {
+        return false;
+    }
+    const QString statePath = stateFilePath(collectionPath);
+    if (statePath.isEmpty()) {
+        return false;
+    }
+
+    const QString fullPath = fullCollectionPath(collectionPath);
+    if (QFileInfo::exists(statePath)) {
+        const auto previous = readStateObject(statePath);
+        if (previous && previous->value(QStringLiteral("collectionPath")).isString() &&
+            normalizedCollectionPath(previous->value(QStringLiteral("collectionPath")).toString()) !=
+                normalizedCollectionPath(fullPath)) {
+            // A digest collision must never replace another collection's state.
+            return false;
+        }
+    }
+
+    if (!QDir().mkpath(directory_)) {
+        return false;
+    }
+    QJsonObject state;
+    state.insert(QStringLiteral("collectionPath"), fullPath);
+    state.insert(QStringLiteral("lastPageIndex"), static_cast<double>(lastPageIndex));
+    state.insert(QStringLiteral("totalPages"), static_cast<double>(totalPages));
+
+    QSaveFile file(statePath);
+    if (!file.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    const QByteArray json = QJsonDocument(state).toJson(QJsonDocument::Compact);
+    return file.write(json) == json.size() && file.commit();
+}
+
+} // namespace ketupaview::ui

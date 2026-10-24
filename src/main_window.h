@@ -37,6 +37,7 @@ class QCloseEvent;
 class QLabel;
 class QResizeEvent;
 class QShowEvent;
+class QSettings;
 class QWidget;
 
 class MainWindow final : public QMainWindow {
@@ -47,14 +48,19 @@ public:
                         ketupaview::i18n::ApplicationLanguageManager *languageManager = nullptr);
 
     void openImage(const QString &path, quint64 operationId = 0,
-                   const QString &input = QStringLiteral("programmatic"));
+                   const QString &input = QStringLiteral("programmatic"),
+                   std::optional<std::size_t> archiveIndex = std::nullopt,
+                   const QString &archiveEntryPath = {});
     [[nodiscard]] bool smokeTest() const;
     [[nodiscard]] bool viewerSmokeTest();
     [[nodiscard]] bool animationPlaybackSmokeTest(const QString &imagePath,
                                                   const QString &archivePath,
                                                   const QString &archiveEntryPath);
     [[nodiscard]] bool preferencesSmokeTest();
-    [[nodiscard]] bool startupSmokeTest(const QString &path, bool expectEmpty);
+    [[nodiscard]] bool startupSmokeTest(
+        const QString &path, bool expectEmpty,
+        std::optional<std::size_t> archiveIndex = std::nullopt,
+        const QString &archiveEntryPath = {});
     [[nodiscard]] bool archiveSmokeTest(const QString &archivePath,
                                         const QString &emptyArchivePath,
                                         int *failureStep = nullptr);
@@ -76,6 +82,8 @@ private:
 
     void navigate(bool forward, quint64 operationId = 0);
     void deleteCurrentFile(quint64 operationId = 0);
+    void openAsNewInstance();
+    void closeCurrentSource();
     void clearCurrentImage();
     void navigateCollection(bool forward, quint64 operationId = 0,
                             const QString &input = QStringLiteral("unknown"));

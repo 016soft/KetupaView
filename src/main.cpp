@@ -15,7 +15,9 @@
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <algorithm>
+#include <limits>
 #include <memory>
+#include <optional>
 
 namespace {
 
@@ -62,6 +64,13 @@ QStringList stripPerfOptions(const QStringList &arguments, QString *logPath,
         }
     }
     return filtered;
+}
+
+bool isArchivePath(const QString &path)
+{
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    return suffix == QStringLiteral("zip") || suffix == QStringLiteral("cbz") ||
+           suffix == QStringLiteral("7z");
 }
 
 void printPerfHelp()
@@ -146,6 +155,8 @@ int main(int argc, char *argv[])
     QString perfLogPath;
     QString scenario;
     QString initialSource;
+    QString initialArchiveEntryPath;
+    std::optional<std::size_t> initialArchiveIndex;
     QString parseError;
     bool perfHelp = false;
     bool scenarioProvided = false;
@@ -178,6 +189,16 @@ int main(int argc, char *argv[])
                           QCoreApplication::translate(
                               "CommandLine",
                               "Show privacy and usage information for performance logging.")});
+        parser.addOption({QStringLiteral("archive-index"),
+                           QCoreApplication::translate(
+                               "CommandLine",
+                               "Open a zero-based image index from the archive source."),
+                           QStringLiteral("index")});
+        parser.addOption({QStringLiteral("archive-entry"),
+                           QCoreApplication::translate(
+                               "CommandLine",
+                               "Open this exact image member from the archive source."),
+                           QStringLiteral("member-path")});
         parser.addPositionalArgument(QStringLiteral("source"),
                                       QCoreApplication::translate(
                                           "CommandLine",
@@ -203,6 +224,38 @@ int main(int argc, char *argv[])
         const QStringList positional = parser.positionalArguments();
         if (!positional.isEmpty()) {
             initialSource = positional.front();
+        }
+        const bool hasArchiveIndex = parser.isSet(QStringLiteral("archive-index"));
+        const bool hasArchiveEntry = parser.isSet(QStringLiteral("archive-entry"));
+        if (hasArchiveIndex && hasArchiveEntry) {
+            reportCliError(QCoreApplication::translate(
+                "CommandLine", "Use either --archive-index or --archive-entry, not both."));
+            return 2;
+        }
+        if ((hasArchiveIndex || hasArchiveEntry) &&
+            (initialSource.isEmpty() || !isArchivePath(initialSource))) {
+            reportCliError(QCoreApplication::translate(
+                "CommandLine", "Archive image options require an archive source path."));
+            return 2;
+        }
+        if (hasArchiveIndex) {
+            bool validIndex = false;
+            const qulonglong parsedIndex =
+                parser.value(QStringLiteral("archive-index")).toULongLong(&validIndex, 10);
+            if (!validIndex || parsedIndex > std::numeric_limits<std::size_t>::max()) {
+                reportCliError(QCoreApplication::translate(
+                    "CommandLine", "--archive-index requires a non-negative integer."));
+                return 2;
+            }
+            initialArchiveIndex = static_cast<std::size_t>(parsedIndex);
+        }
+        if (hasArchiveEntry) {
+            initialArchiveEntryPath = parser.value(QStringLiteral("archive-entry"));
+            if (initialArchiveEntryPath.isEmpty()) {
+                reportCliError(QCoreApplication::translate(
+                    "CommandLine", "--archive-entry requires a non-empty member path."));
+                return 2;
+            }
         }
         smokeArguments = originalArguments;
     }
@@ -247,7 +300,10 @@ int main(int argc, char *argv[])
     if (!smokeMode && qEnvironmentVariableIsSet("KETUPAVIEW_TEST_CLI_PROBE")) {
         const bool expectEmpty = qEnvironmentVariable("KETUPAVIEW_TEST_CLI_EXPECT_EMPTY") ==
                                  QStringLiteral("1");
-        return window.startupSmokeTest(initialSource, expectEmpty) ? 0 : 1;
+        return window.startupSmokeTest(initialSource, expectEmpty,
+                                       initialArchiveIndex, initialArchiveEntryPath)
+                   ? 0
+                   : 1;
     }
     if (smokeMode) {
         if (smokeArguments.contains(QStringLiteral("--startup-smoke-test"))) {
@@ -290,7 +346,8 @@ int main(int argc, char *argv[])
     }
 
     if (!initialSource.isEmpty()) {
-        window.openImage(initialSource, 0, QStringLiteral("programmatic"));
+        window.openImage(initialSource, 0, QStringLiteral("programmatic"),
+                         initialArchiveIndex, initialArchiveEntryPath);
     }
     window.show();
     return app.exec();

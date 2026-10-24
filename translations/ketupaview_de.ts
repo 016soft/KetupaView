@@ -269,6 +269,12 @@
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario erfordert --perf-log.</translation>
     </message>
+    <message><source>Open a zero-based image index from the archive source.</source><translation>Ein Bild über seinen nullbasierten Index aus dem Archiv öffnen.</translation></message>
+    <message><source>Open this exact image member from the archive source.</source><translation>Dieses genaue Bild aus dem Archiv öffnen.</translation></message>
+    <message><source>Use either --archive-index or --archive-entry, not both.</source><translation>Verwenden Sie entweder --archive-index oder --archive-entry, nicht beide.</translation></message>
+    <message><source>Archive image options require an archive source path.</source><translation>Die Archivbildoptionen erfordern einen Archivpfad als Quelle.</translation></message>
+    <message><source>--archive-index requires a non-negative integer.</source><translation>--archive-index erfordert eine nichtnegative ganze Zahl.</translation></message>
+    <message><source>--archive-entry requires a non-empty member path.</source><translation>--archive-entry erfordert einen nichtleeren Pfad innerhalb des Archivs.</translation></message>
 </context>
 <context>
     <name>ImageCanvas</name>
@@ -901,6 +907,10 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
+    <message><source>Open as new instance</source><translation>In neuer Instanz öffnen</translation></message>
+    <message><source>Could not open a new KetupaView instance.</source><translation>Eine neue KetupaView-Instanz konnte nicht geöffnet werden.</translation></message>
+    <message><source>Could not find the requested image in archive: %1</source><translation>Das angeforderte Bild wurde im Archiv nicht gefunden: %1</translation></message>
+    <message><source>Archive image index is out of range: %1</source><translation>Der Bildindex liegt außerhalb des Archivbereichs: %1</translation></message>
 </context>
 <context>
     <name>MediaControlPanel</name>
@@ -2157,5 +2167,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <source>Escape / close action</source>
         <translation>Esc-/Schließen-Aktion</translation>
     </message>
+    <message><source>Open as new instance</source><translation>In neuer Instanz öffnen</translation></message>
+    <message><source>Close</source><translation>Schließen</translation></message>
 </context>
 </TS>

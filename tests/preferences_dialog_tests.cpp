@@ -79,6 +79,10 @@ int main(int argc, char **argv)
         QStringLiteral("showExifInformationActionShortcutEditor"));
     auto *deleteCurrentFileShortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("deleteCurrentFileActionShortcutEditor"));
+    auto *openNewInstanceShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("openNewInstanceActionShortcutEditor"));
+    auto *closeCurrentSourceShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("closeCurrentSourceActionShortcutEditor"));
     auto *slideshowStopShortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("slideshowStopActionShortcutEditor"));
     auto *slideshowInterval1Shortcut = dialog.findChild<QKeySequenceEdit *>(
@@ -169,6 +173,7 @@ int main(int argc, char **argv)
                     slideshowInterval9Shortcut && slideshowRepeat && slideshowRandom &&
                     slideshow10Seconds && slideshow15Seconds &&
                     zoomInShortcut && zoomOutShortcut && deleteCurrentFileShortcut &&
+                    openNewInstanceShortcut && closeCurrentSourceShortcut &&
                     folderBoundary && archiveBoundary &&
                     backButton && forwardButton && moveWindow && panAfterZoom && rememberPosition &&
                     showWindowBorder && showBorderUnfocused && blendBorderUnfocused &&
@@ -219,7 +224,9 @@ int main(int argc, char **argv)
                         QKeySequence(QStringLiteral("Ctrl+1")) &&
                     slideshowInterval9Shortcut->keySequence() ==
                         QKeySequence(QStringLiteral("Ctrl+9")) &&
-                    deleteCurrentFileShortcut->keySequence() == QKeySequence(Qt::Key_Delete) &&
+                     deleteCurrentFileShortcut->keySequence() == QKeySequence(Qt::Key_Delete) &&
+                     openNewInstanceShortcut->keySequence().isEmpty() &&
+                     closeCurrentSourceShortcut->keySequence().isEmpty() &&
                     !slideshowRepeat->isChecked() && !slideshowRandom->isChecked() &&
                     !slideshow10Seconds->isChecked() && !slideshow15Seconds->isChecked() &&
                     scalingMode->currentData().toInt() ==
@@ -294,6 +301,8 @@ int main(int argc, char **argv)
     nextCollection->setKeySequence(QKeySequence(QStringLiteral("Alt+Right")));
     showExifInformationShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+I")));
     deleteCurrentFileShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+Delete")));
+    openNewInstanceShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+M")));
+    closeCurrentSourceShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+W")));
     slideshowStopShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+0")));
     slideshowInterval1Shortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+1")));
     slideshowRepeat->setChecked(true);
@@ -377,6 +386,10 @@ int main(int argc, char **argv)
                         QStringLiteral("deleteCurrentFileAction")) ==
                         QKeySequence(QStringLiteral("Alt+Delete"))
                             .toString(QKeySequence::PortableText) &&
+                    edited.keyboardShortcuts.value(
+                        QStringLiteral("openNewInstanceAction")) == QStringLiteral("Alt+M") &&
+                    edited.keyboardShortcuts.value(
+                        QStringLiteral("closeCurrentSourceAction")) == QStringLiteral("Alt+W") &&
                     edited.keyboardShortcuts.value(QStringLiteral("slideshowStopAction")) ==
                         QStringLiteral("Alt+0") &&
                     edited.keyboardShortcuts.value(QStringLiteral("slideshowInterval1Action")) ==

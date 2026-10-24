@@ -29,6 +29,10 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         QStringLiteral("showExifInformationActionShortcutEditor"));
     const auto *deleteCurrentFileShortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("deleteCurrentFileActionShortcutEditor"));
+    const auto *openNewInstanceShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("openNewInstanceActionShortcutEditor"));
+    const auto *closeCurrentSourceShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("closeCurrentSourceActionShortcutEditor"));
     const auto *slideshowStopShortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("slideshowStopActionShortcutEditor"));
     const auto *slideshowRepeat =
@@ -72,10 +76,13 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         dialog.findChild<QSpinBox *>(QStringLiteral("notificationOpacityPercent"));
     return tabs != nullptr && tabs->count() == 8 && shortcut != nullptr &&
            showExifInformationShortcut != nullptr && deleteCurrentFileShortcut != nullptr &&
-           deleteCurrentFileShortcut->keySequence() ==
-               QKeySequence(preferences.keyboardShortcuts.value(
-                                QStringLiteral("deleteCurrentFileAction")),
-                            QKeySequence::PortableText) &&
+           openNewInstanceShortcut != nullptr && closeCurrentSourceShortcut != nullptr &&
+            deleteCurrentFileShortcut->keySequence() ==
+                QKeySequence(preferences.keyboardShortcuts.value(
+                                 QStringLiteral("deleteCurrentFileAction")),
+                             QKeySequence::PortableText) &&
+            openNewInstanceShortcut->keySequence().isEmpty() &&
+            closeCurrentSourceShortcut->keySequence().isEmpty() &&
            backAction != nullptr &&
            slideshowStopShortcut != nullptr && slideshowRepeat != nullptr &&
            slideshowRandom != nullptr && slideshow15Seconds != nullptr &&

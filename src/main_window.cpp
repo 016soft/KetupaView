@@ -39,6 +39,7 @@
 #include <QMouseEvent>
 #include <QMessageBox>
 #include <QPointer>
+#include <QProcess>
 #include <QResizeEvent>
 #include <QSettings>
 #include <QShowEvent>
@@ -184,6 +185,14 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     if (!geometry.isEmpty()) {
         restoreGeometry(geometry);
     }
+    navigationController_->setPositionStoreDirectory(
+        QDir(QFileInfo(settings->fileName()).absolutePath())
+            .filePath(QStringLiteral("collection-positions")));
+    const QString oldRememberedPagesKey = QStringLiteral("files/rememberedPages");
+    if (settings->contains(oldRememberedPagesKey)) {
+        settings->remove(oldRememberedPagesKey);
+        settings->sync();
+    }
     preferences_ = ketupaview::ViewerPreferences::load(*settings);
     lastDirectory_ = preferences_.rememberLastDirectory
                          ? settings->value(QStringLiteral("files/lastDirectory"), QDir::homePath())
@@ -292,7 +301,9 @@ void MainWindow::positionCompactImageCounter()
     statusDisplay_->positionCompactCounter(preferences_.compactCounterPosition);
 }
 
-void MainWindow::openImage(const QString &path, quint64 operationId, const QString &input)
+void MainWindow::openImage(const QString &path, quint64 operationId, const QString &input,
+                           std::optional<std::size_t> archiveIndex,
+                           const QString &archiveEntryPath)
 {
     collectionNavigationNotificationOperation_.reset();
     if (slideshowController_ != nullptr) {
@@ -342,7 +353,11 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
                 const auto pages = guard->navigationController_->cacheFolderListing(
                     absolutePath, listing.revision, std::move(listing.pages));
                 if (pages && !pages->empty()) {
-                    guard->requestImage(pages->front(), true, operationId);
+                    const ketupaview::ImageReference preferred =
+                        guard->navigationController_->preferredPage(
+                            *pages, absolutePath,
+                            guard->preferences_.rememberCollectionPosition);
+                    guard->requestImage(preferred, true, operationId);
                 } else {
                     guard->navigationController_->sourceSelectionFailed();
                 }
@@ -356,7 +371,9 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
         navigationController_->clearArchivePages(absolutePath);
         navigationController_->setRememberCollectionPosition(
             preferences_.rememberCollectionPosition);
-        navigationController_->openArchive(absolutePath, false, operationId);
+        navigationController_->openArchive(absolutePath,
+                                            preferences_.rememberCollectionPosition,
+                                            operationId, archiveIndex, archiveEntryPath);
         return;
     }
 
@@ -596,6 +613,40 @@ void MainWindow::clearCurrentImage()
     updateStatus();
 }
 
+void MainWindow::closeCurrentSource()
+{
+    if (slideshowController_ != nullptr) {
+        slideshowController_->stop();
+    }
+    canvas_->stopAnimation();
+    clearCurrentImage();
+    statusBar()->showMessage(tr("Open an image to begin"));
+}
+
+void MainWindow::openAsNewInstance()
+{
+    if (!canvas_->hasImage() || currentPath_.isEmpty()) {
+        return;
+    }
+
+    QStringList arguments;
+    if (!currentEntryPath_.isEmpty()) {
+        arguments << QStringLiteral("--archive-entry") << currentEntryPath_;
+    }
+    arguments << currentPath_;
+    QString executablePath = QCoreApplication::applicationFilePath();
+#if defined(Q_OS_LINUX)
+    // Relaunch the AppImage entry point rather than bypassing its AppRun setup.
+    const QString appImagePath = qEnvironmentVariable("APPIMAGE");
+    if (!appImagePath.isEmpty()) {
+        executablePath = QFileInfo(appImagePath).absoluteFilePath();
+    }
+#endif
+    if (!QProcess::startDetached(executablePath, arguments)) {
+        statusBar()->showMessage(tr("Could not open a new KetupaView instance."), 5000);
+    }
+}
+
 void MainWindow::navigateCollection(bool forward, quint64 operationId, const QString &input)
 {
     if (slideshowController_ != nullptr) {
@@ -633,6 +684,10 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         switch (command) {
         case ketupaview::ViewerCommand::OpenImage: return QStringLiteral("open_image");
         case ketupaview::ViewerCommand::OpenFolder: return QStringLiteral("open_folder");
+        case ketupaview::ViewerCommand::OpenAsNewInstance:
+            return QStringLiteral("open_as_new_instance");
+        case ketupaview::ViewerCommand::CloseCurrentSource:
+            return QStringLiteral("close_current_source");
         case ketupaview::ViewerCommand::DeleteCurrentFile:
             return QStringLiteral("delete_current_file");
         case ketupaview::ViewerCommand::PreviousPage: return QStringLiteral("previous_page");
@@ -691,6 +746,12 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         }
         break;
     }
+    case ketupaview::ViewerCommand::OpenAsNewInstance:
+        openAsNewInstance();
+        break;
+    case ketupaview::ViewerCommand::CloseCurrentSource:
+        closeCurrentSource();
+        break;
     case ketupaview::ViewerCommand::OpenPreferences: {
         ketupaview::ViewerPreferences acceptedPreferences;
         bool accepted = false;
@@ -995,6 +1056,12 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
     }
     navigationController_->rememberCurrentPosition(
         source, preferences_.rememberCollectionPosition);
+    if (!resetSequence) {
+        const ketupaview::ImageSequence &sequence = navigationController_->sequence();
+        (void)navigationController_->persistCurrentPosition(
+            source, sequence.currentIndex(), sequence.count(),
+            preferences_.rememberCollectionPosition);
+    }
     updateWindowTitle();
     updateStatus();
     prefetchNeighbors();

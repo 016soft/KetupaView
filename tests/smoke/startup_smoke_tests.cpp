@@ -80,13 +80,23 @@ bool MainWindow::smokeTest() const
             findChild<QAction *>(QStringLiteral("exitAction")) != nullptr;
 }
 
-bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty)
+bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
+                                  std::optional<std::size_t> archiveIndex,
+                                  const QString &archiveEntryPath)
 {
-    openImage(path);
+    openImage(path, 0, QStringLiteral("programmatic"), archiveIndex, archiveEntryPath);
     if (expectEmpty) {
         return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) &&
                imageLoadingController_->pendingLoadCount() == 0 && !canvas_->hasImage() &&
                statusBar()->currentMessage().contains(tr("No supported images in folder"));
+    }
+    if (archiveIndex || !archiveEntryPath.isEmpty()) {
+        return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
+               currentPath_ == QFileInfo(path).absoluteFilePath() &&
+               !currentEntryPath_.isEmpty() &&
+               (!archiveEntryPath.isEmpty()
+                    ? currentEntryPath_ == archiveEntryPath
+                    : navigationController_->sequence().currentIndex() == *archiveIndex);
     }
     if (QFileInfo(path).isFile()) {
         return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&

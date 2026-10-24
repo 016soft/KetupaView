@@ -9,9 +9,15 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QSettings>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -35,6 +41,7 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     if (failureStep != nullptr) {
         *failureStep = 0;
     }
+    preferences_.rememberCollectionPosition = false;
     auto *toastMessage = findChild<QLabel *>(QStringLiteral("toastNotificationMessage"));
     if (toastMessage == nullptr) {
         return fail(19);
@@ -55,6 +62,155 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     if (!canvas_->hasImage()) {
         return fail(15);
     }
+    openImage(archivePath, 0, QStringLiteral("smoke_test"), 1);
+    if (!waitForPendingLoads(5000) ||
+        currentEntryPath_ != QStringLiteral("nested/page10.png") ||
+        navigationController_->sequence().currentIndex() != 1) {
+        return fail(24);
+    }
+    openImage(archivePath, 0, QStringLiteral("smoke_test"), std::nullopt,
+              QStringLiteral("nested/page2.png"));
+    if (!waitForPendingLoads(5000) ||
+        currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+        navigationController_->sequence().currentIndex() != 0) {
+        return fail(25);
+    }
+
+    QString viewerExecutableName = QStringLiteral("ketupaview");
+#if defined(Q_OS_WIN)
+    viewerExecutableName += QStringLiteral(".exe");
+#endif
+    const QString viewerExecutable =
+        QDir(QCoreApplication::applicationDirPath()).filePath(viewerExecutableName);
+    const QString archiveTestExecutable =
+        QFileInfo(QCoreApplication::applicationFilePath()).canonicalFilePath();
+    if (!QFileInfo(viewerExecutable).isFile() ||
+        QFileInfo(viewerExecutable).canonicalFilePath() == archiveTestExecutable) {
+        return fail(32);
+    }
+    const auto runArchiveCliTarget = [viewerExecutable](const QStringList &arguments) {
+        QProcess process;
+        process.setProgram(viewerExecutable);
+        process.setArguments(arguments);
+        QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+        environment.insert(QStringLiteral("KETUPAVIEW_TEST_CLI_PROBE"), QStringLiteral("1"));
+        environment.insert(QStringLiteral("KETUPAVIEW_TEST_CLI_EXPECT_EMPTY"), QStringLiteral("0"));
+        process.setProcessEnvironment(environment);
+        process.start();
+        if (!process.waitForStarted(5000) || !process.waitForFinished(30000)) {
+            process.kill();
+            process.waitForFinished();
+            return false;
+        }
+        return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+    };
+    if (!runArchiveCliTarget({QStringLiteral("--archive-index"), QStringLiteral("1"),
+                              archivePath}) ||
+        !runArchiveCliTarget({QStringLiteral("--archive-entry"),
+                              QStringLiteral("nested/page10.png"), archivePath})) {
+        return fail(26);
+    }
+
+    QTemporaryDir rememberedSettingsDirectory;
+    if (!rememberedSettingsDirectory.isValid()) {
+        return fail(27);
+    }
+    const QString rememberedSettingsPath = rememberedSettingsDirectory.filePath(
+        QStringLiteral("ketupaview.ini"));
+    const QString positionDataDirectory = rememberedSettingsDirectory.filePath(
+        QStringLiteral("collection-positions"));
+    {
+        QSettings legacySettings(rememberedSettingsPath, QSettings::IniFormat);
+        legacySettings.setValue(QStringLiteral("files/rememberedPages"),
+                                QStringLiteral("legacy remembered-page map"));
+        legacySettings.sync();
+    }
+    {
+        MainWindow rememberingWindow(nullptr, rememberedSettingsPath);
+        rememberingWindow.preferences_.rememberCollectionPosition = true;
+        rememberingWindow.applyPreferences();
+        rememberingWindow.openImage(archivePath);
+        if (!rememberingWindow.waitForPendingLoads(5000) ||
+            rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+            QFileInfo::exists(positionDataDirectory)) {
+            return fail(28);
+        }
+        rememberingWindow.navigate(true);
+        if (!rememberingWindow.waitForPendingLoads(5000) ||
+            rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+            return fail(29);
+        }
+        const QStringList stateFiles = QDir(positionDataDirectory).entryList(
+            {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
+        if (stateFiles.size() != 1) {
+            return fail(33);
+        }
+        QFile stateFile(QDir(positionDataDirectory).filePath(stateFiles.front()));
+        if (!stateFile.open(QIODevice::ReadOnly)) {
+            return fail(34);
+        }
+        const QJsonObject position = QJsonDocument::fromJson(stateFile.readAll()).object();
+        if (position.value(QStringLiteral("collectionPath")).toString() !=
+                QFileInfo(archivePath).absoluteFilePath() ||
+            position.value(QStringLiteral("lastPageIndex")).toInt(-1) != 1 ||
+            position.value(QStringLiteral("totalPages")).toInt(-1) != 2) {
+            return fail(35);
+        }
+        rememberingWindow.savePreferences();
+    }
+    QSettings rememberedIni(rememberedSettingsPath, QSettings::IniFormat);
+    if (rememberedIni.contains(QStringLiteral("files/rememberedPages"))) {
+        return fail(36);
+    }
+    MainWindow restoredWindow(nullptr, rememberedSettingsPath);
+    restoredWindow.openImage(archivePath);
+    auto *closeCurrentSourceAction = restoredWindow.findChild<QAction *>(
+        QStringLiteral("closeCurrentSourceAction"));
+    if (closeCurrentSourceAction == nullptr ||
+        !restoredWindow.waitForPendingLoads(5000) ||
+        restoredWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        return fail(30);
+    }
+    closeCurrentSourceAction->trigger();
+    if (!restoredWindow.currentPath_.isEmpty() ||
+        !restoredWindow.currentEntryPath_.isEmpty() || restoredWindow.canvas_->hasImage() ||
+        restoredWindow.navigationController_->sequence().hasCurrent() ||
+        restoredWindow.windowTitle() != QStringLiteral("KetupaView") ||
+        restoredWindow.statusBar()->currentMessage() != tr("Open an image to begin")) {
+        return fail(31);
+    }
+
+    const QString rememberedFolderPath = rememberedSettingsDirectory.filePath(
+        QStringLiteral("remembered-folder"));
+    if (!QDir().mkpath(rememberedFolderPath) ||
+        !QImage(9, 6, QImage::Format_ARGB32).save(
+            QDir(rememberedFolderPath).filePath(QStringLiteral("page1.png"))) ||
+        !QImage(9, 6, QImage::Format_ARGB32).save(
+            QDir(rememberedFolderPath).filePath(QStringLiteral("page2.png")))) {
+        return fail(37);
+    }
+    restoredWindow.openImage(rememberedFolderPath);
+    if (!restoredWindow.waitForPendingLoads(5000) ||
+        QFileInfo(restoredWindow.currentPath_).fileName() != QStringLiteral("page1.png")) {
+        return fail(38);
+    }
+    restoredWindow.navigate(true);
+    if (!restoredWindow.waitForPendingLoads(5000) ||
+        QFileInfo(restoredWindow.currentPath_).fileName() != QStringLiteral("page2.png")) {
+        return fail(39);
+    }
+    const QStringList allPositionFiles = QDir(positionDataDirectory).entryList(
+        {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
+    if (allPositionFiles.size() != 2) {
+        return fail(40);
+    }
+    MainWindow restoredFolderWindow(nullptr, rememberedSettingsPath);
+    restoredFolderWindow.openImage(rememberedFolderPath);
+    if (!restoredFolderWindow.waitForPendingLoads(5000) ||
+        QFileInfo(restoredFolderWindow.currentPath_).fileName() != QStringLiteral("page2.png")) {
+        return fail(41);
+    }
+
     navigate(true);
     if (!waitForPendingLoads(5000) ||
         currentEntryPath_ != QStringLiteral("nested/page10.png")) {

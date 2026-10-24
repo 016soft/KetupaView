@@ -269,6 +269,12 @@
         <source>--perf-scenario requires --perf-log.</source>
         <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
     </message>
+    <message><source>Open a zero-based image index from the archive source.</source><translation>Nullától számozott képindex megnyitása az archívumforrásból.</translation></message>
+    <message><source>Open this exact image member from the archive source.</source><translation>A megadott pontos képtag megnyitása az archívumforrásból.</translation></message>
+    <message><source>Use either --archive-index or --archive-entry, not both.</source><translation>Vagy a --archive-index, vagy a --archive-entry kapcsolót használja, ne mindkettőt.</translation></message>
+    <message><source>Archive image options require an archive source path.</source><translation>Az archívumképre vonatkozó kapcsolókhoz archívumforrás-útvonal szükséges.</translation></message>
+    <message><source>--archive-index requires a non-negative integer.</source><translation>A --archive-index nemnegatív egész számot igényel.</translation></message>
+    <message><source>--archive-entry requires a non-empty member path.</source><translation>A --archive-entry nem üres tagútvonalat igényel.</translation></message>
 </context>
 <context>
     <name>ImageCanvas</name>
@@ -899,6 +905,22 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/window/window_status_display.cpp" line="223"/>
         <source>%1/%2</source>
         <translation>%1/%2</translation>
+    </message>
+    <message>
+        <source>Open as new instance</source>
+        <translation>Megnyitás új példányban</translation>
+    </message>
+    <message>
+        <source>Could not open a new KetupaView instance.</source>
+        <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
+    </message>
+    <message>
+        <source>Could not find the requested image in archive: %1</source>
+        <translation>A kért kép nem található az archívumban: %1</translation>
+    </message>
+    <message>
+        <source>Archive image index is out of range: %1</source>
+        <translation>Az archívum képtartományán kívüli index: %1</translation>
     </message>
 </context>
 <context>
@@ -2154,6 +2176,14 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/core/viewer_preferences.cpp" line="577"/>
         <source>Escape / close action</source>
         <translation>Escape / bezárás művelet</translation>
+    </message>
+    <message>
+        <source>Open as new instance</source>
+        <translation>Megnyitás új példányban</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Bezárás</translation>
     </message>
 </context>
 </TS>

@@ -56,6 +56,8 @@ ViewerPreferences ViewerPreferences::defaults()
     preferences.keyboardShortcuts = {
         {QStringLiteral("openImageAction"), QStringLiteral("Ctrl+O")},
         {QStringLiteral("openFolderAction"), QStringLiteral("Ctrl+Shift+O")},
+        {QStringLiteral("openNewInstanceAction"), QString()},
+        {QStringLiteral("closeCurrentSourceAction"), QString()},
         {QStringLiteral("preferencesAction"), QStringLiteral("Ctrl+Comma")},
         {QStringLiteral("deleteCurrentFileAction"), QStringLiteral("Delete")},
         {QStringLiteral("showExifInformationAction"), QStringLiteral("I")},
@@ -512,6 +514,12 @@ QString commandName(const QString &commandId)
     }
     if (commandId == QStringLiteral("openFolderAction")) {
         return QCoreApplication::translate("ViewerPreferences", "Open folder");
+    }
+    if (commandId == QStringLiteral("openNewInstanceAction")) {
+        return QCoreApplication::translate("ViewerPreferences", "Open as new instance");
+    }
+    if (commandId == QStringLiteral("closeCurrentSourceAction")) {
+        return QCoreApplication::translate("ViewerPreferences", "Close");
     }
     if (commandId == QStringLiteral("preferencesAction")) {
         return QCoreApplication::translate("ViewerPreferences", "Preferences");
