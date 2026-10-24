@@ -24,13 +24,22 @@ depends on the plugins and libraries included in the selected build.
 - WebP files and archive entries use the libwebp decoder. GIF, ANI, and animated
   WebP playback are supported.
 
+## Archive containers
+
+ZIP/CBZ listing and indexed reads use libzip, with the existing narrow
+libarchive compatibility fallback. 7z, RAR3/RAR5, and CBR use libarchive.
+CBR is a RAR-based container; no image codec is selected by the outer extension.
+The RAR/CBR compatibility notes document the tested packaged library versions
+and known solid/encryption/multipart limits.
+
 The application recognizes `.jpe` and `.jps` as JPEG aliases, `.pnm` as PPM,
 `.picon` as XPM, and `.dcs` through the RAW reader. JPS is displayed as a flat
 image, not stereoscopically. PICON aliasing does not imply support for every
 variant.
 
-HEIC/HEIF is disabled. KetupaView does not play video, and RAR/CBR image browsing
-is not supported.
+HEIC/HEIF is disabled. KetupaView does not play video. GIF and WebP decoding and
+animation use the existing decoder pipeline for archive members, including
+RAR/CBR; archive support does not add image codecs.
 
 ## Limits and verification
 

@@ -4,10 +4,11 @@ KetupaView x86_64 AppImage test build
 The GitHub Release workflow targets Ubuntu 24.04 x86_64 with GCC 13.3 and Qt
 6.12.0; the local packaging baseline has also been tested on WSL Ubuntu 24.04.
 The package uses KImageFormats 6.31.0, libarchive 3.7.2, and libzip 1.11.4. ZIP/CBZ
-listing and indexed member reads use statically linked libzip; 7z listing and
-reads use libarchive.
+listing and indexed member reads use statically linked libzip; 7z, RAR and CBR
+listing and reads use libarchive.
 ZIP methods unavailable in libzip use the validated libarchive compatibility
-fallback. RAR/CBR are not exposed; the checked RAR fixture contains no images.
+fallback. RAR3/RAR5 and CBR use the bundled libarchive runtime; see
+`docs/rar-cbr-support.md` for test coverage and compatibility limitations.
 The distribution baseline is Ubuntu 24.04 or newer; no compatibility claim is
 made for older distributions.
 KetupaView is an image viewer and does not play video files such as MKV (.mkv)
@@ -45,9 +46,9 @@ platform dialog (the Qt widget dialog on the generic XCB theme). An explicit
 QT_QPA_PLATFORMTHEME environment setting is respected. If a portal is present
 but broken, its backend may reject the request; test on the target desktop.
 
-The base desktop entry lists supported image MIME types and CBZ as an Open With
-candidate without changing the user's default; ZIP, 7z, and directories are not
-ordinary associations. Native Linux package rules install the generated desktop
+The base desktop entry lists supported image MIME types and CBZ/CBR as Open With
+candidates without changing the user's default; ZIP, 7z, RAR, and directories
+are not ordinary associations. Native Linux package rules install the generated desktop
 entry and hicolor icons under the package prefix. The user-level optional
 Dolphin/Nautilus actions are available in Preferences for unconfined native and
 AppImage builds; they live under XDG_DATA_HOME, with Nautilus using its Scripts
@@ -59,7 +60,8 @@ Test checklist
 1. Launch the AppImage.
 2. Open JPEG aliases, PNM, PICON, TGA, TIFF, JP2, ANI, and WebP files.
 3. Open representative KImageFormats files (RAW, PSD, XCF, KRA/ORA, HDR, PFM, IFF, and TIM).
-4. Open ZIP, CBZ, and 7z archives, including ZIP entries with Japanese/Unicode names.
+4. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; verify the bundled RAR5 solid
+   fixture and GIF/WebP behavior. See the compatibility notes in the docs.
 5. Use Left/Right to navigate archive pages in each format.
 6. Drag an image, folder, and archive onto both the window and image area.
 7. Use Mouse Back/Forward (or Ctrl+Left/Ctrl+Right) to change folder/archive.

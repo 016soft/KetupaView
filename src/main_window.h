@@ -64,6 +64,11 @@ public:
     [[nodiscard]] bool archiveSmokeTest(const QString &archivePath,
                                         const QString &emptyArchivePath,
                                         int *failureStep = nullptr);
+    [[nodiscard]] bool rarArchiveSmokeTest(const QString &rar3Path,
+                                           const QString &rar5Path,
+                                           const QString &solidRar5Path,
+                                           const QString &cbrPath,
+                                           int *failureStep = nullptr);
     [[nodiscard]] bool archiveSizeLimitSmokeTest(const QString &archivePath,
                                                  int *failureStep = nullptr);
     [[nodiscard]] bool dragDropSmokeTest(const QString &path,

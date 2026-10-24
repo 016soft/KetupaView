@@ -40,7 +40,8 @@ bool MainWindow::animationPlaybackSmokeTest(const QString &imagePath,
         return false;
     }
 
-    openImage(archivePath);
+    openImage(archivePath, 0, QStringLiteral("smoke_test"), std::nullopt,
+              archiveEntryPath);
     return waitForPendingLoads(5000) &&
            currentPath_ == QFileInfo(archivePath).absoluteFilePath() &&
            currentEntryPath_ == archiveEntryPath &&

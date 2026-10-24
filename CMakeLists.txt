@@ -90,6 +90,8 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     message(STATUS "KetupaView archive backend: libarchive ${LibArchive_VERSION} and libzip ${libzip_VERSION}")
     set(KETUPAVIEW_ARCHIVE_BACKEND
         src/archive/libarchive_backend.cpp
+        src/archive/libarchive_file_reader.cpp
+        src/archive/rar5_metadata_scanner.cpp
         src/archive/zip_archive_utils.cpp
         src/archive/zip_listing_backend.cpp
         src/archive/zip_member_reader.cpp)
@@ -128,6 +130,7 @@ add_library(ketupaview_ui
     src/main_window.cpp
     tests/smoke/animation_playback_smoke_tests.cpp
     tests/smoke/archive_navigation_smoke_tests.cpp
+    tests/smoke/rar_archive_smoke_tests.cpp
     tests/smoke/preferences_smoke_tests.cpp
     tests/smoke/preferences_dialog_smoke_support.cpp
     tests/smoke/startup_smoke_tests.cpp
@@ -388,11 +391,24 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     target_compile_definitions(ketupaview_archive_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
     configure_file(tests/fixtures/test_read_format_rar.rar
         ${CMAKE_CURRENT_BINARY_DIR}/test_read_format_rar.rar COPYONLY)
+    foreach(_rar_fixture rar3_images.rar rar5_images.rar rar5_solid_images.rar
+                         cbr_navigation.cbr rar5_encrypted.rar rar5_media.cbr
+                         rar5_many_headers.rar)
+        configure_file(tests/fixtures/${_rar_fixture}
+            ${CMAKE_CURRENT_BINARY_DIR}/${_rar_fixture} COPYONLY)
+    endforeach()
     configure_file(tests/fixtures/animated.webp
         ${CMAKE_CURRENT_BINARY_DIR}/animated.webp COPYONLY)
     configure_file(tests/fixtures/still.webp
         ${CMAKE_CURRENT_BINARY_DIR}/still.webp COPYONLY)
+    configure_file(tests/fixtures/animated.gif
+        ${CMAKE_CURRENT_BINARY_DIR}/animated.gif COPYONLY)
     add_test(NAME ketupaview_archive_tests COMMAND ketupaview_archive_tests)
+    add_executable(ketupaview_rar_archive_tests tests/rar_archive_tests.cpp)
+    target_include_directories(ketupaview_rar_archive_tests PRIVATE src)
+    target_link_libraries(ketupaview_rar_archive_tests PRIVATE
+        Qt6::Widgets ketupaview_ui LibArchive::LibArchive libzip::zip)
+    add_test(NAME ketupaview_rar_archive_tests COMMAND ketupaview_rar_archive_tests)
     add_executable(ketupaview_navigation_performance_benchmark
         tests/navigation_performance_benchmark.cpp)
     target_include_directories(ketupaview_navigation_performance_benchmark PRIVATE src)
@@ -428,6 +444,42 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
                 "$<TARGET_FILE_DIR:ketupaview_archive_tests>/animated.webp"
             VERBATIM
         )
+        add_custom_command(TARGET ketupaview_rar_archive_tests POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar3_images.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar3_images.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_images.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_images.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_solid_images.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_solid_images.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/cbr_navigation.cbr"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/cbr_navigation.cbr"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_encrypted.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_encrypted.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_many_headers.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_many_headers.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_media.cbr"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_media.cbr"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_many_headers.rar"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_many_headers.rar"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/animated.gif"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/animated.gif"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/animated.webp"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/animated.webp"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/still.webp"
+                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/still.webp"
+            VERBATIM
+        )
     endif()
 endif()
 
@@ -438,7 +490,7 @@ if(UNIX AND NOT APPLE)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
     if(KETUPAVIEW_ARCHIVES_FOUND)
-        set_tests_properties(ketupaview_archive_tests PROPERTIES
+        set_tests_properties(ketupaview_archive_tests ketupaview_rar_archive_tests PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         )
     endif()
@@ -462,6 +514,6 @@ set_tests_properties(
     PROPERTIES ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}"
 )
 if(KETUPAVIEW_ARCHIVES_FOUND)
-    set_tests_properties(ketupaview_archive_tests PROPERTIES
+    set_tests_properties(ketupaview_archive_tests ketupaview_rar_archive_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 endif()

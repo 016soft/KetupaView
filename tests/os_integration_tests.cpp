@@ -1,6 +1,7 @@
 #include "platform/os_integration/integration_manager.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -140,8 +141,10 @@ int main(int argc, char **argv)
     }
     ok &= check(!imageMenuContents.isEmpty() &&
                 imageMenuContents.contains("application/vnd.comicbook+zip") &&
+                imageMenuContents.contains("application/vnd.comicbook-rar") &&
+                !imageMenuContents.contains("application/vnd.rar") &&
                 !imageMenuContents.contains("application/zip"),
-                "image service menu contains CBZ but no general ZIP association");
+                "image service menu includes CBZ/CBR without general archive MIME types");
     ok &= check(imageMenuContents.contains("Type=Service") &&
                 imageMenuContents.contains("X-KDE-ServiceTypes=KonqPopupMenu/Plugin") &&
                 imageMenuContents.contains("[Desktop Action ViewWithKetupaView]") &&
@@ -176,16 +179,65 @@ int main(int argc, char **argv)
         script.close();
         ok &= check(body.contains("exec '") && body.contains("'\\''") &&
                     body.contains("-- \"$selected\"") &&
-                    body.contains("archives) [ \"0\" = 1 ]"),
+                    body.contains("zip|7z|rar) group=archives") &&
+                    body.contains("cbr) group=images"),
                     "Nautilus script safely quotes paths and refuses disabled groups");
     } else {
         ok &= check(false, "Nautilus script was generated");
     }
     ok &= check(validateShellFile(nautilus), "generated Nautilus script passes the host shell syntax check");
 
+    QFile priorNautilus(nautilus);
+    bool priorScriptWritten = false;
+    if (priorNautilus.open(QIODevice::ReadOnly)) {
+        const QByteArray owned = priorNautilus.readAll();
+        priorNautilus.close();
+        const qsizetype newline = owned.indexOf('\n');
+        if (newline < 0) {
+            return 1;
+        }
+        const QByteArray oldOwner = owned.left(newline);
+        QByteArray oldBody = owned.mid(newline + 1);
+        oldBody.replace("zip|7z|rar", "zip|7z");
+        oldBody.replace("|cbr) group=images", ") group=images");
+        const qsizetype ownerStart = oldOwner.indexOf(" owner=");
+        if (ownerStart >= 0 && priorNautilus.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            const QByteArray owner = oldOwner.mid(ownerStart + 7);
+            const QByteArray versionOneMarker =
+                "# KetupaView-OS-Integration v1 sha256=" +
+                QCryptographicHash::hash(oldBody, QCryptographicHash::Sha256).toHex() +
+                " owner=" + owner + '\n';
+            priorScriptWritten = priorNautilus.write(versionOneMarker + oldBody) ==
+                                 versionOneMarker.size() + oldBody.size();
+            priorNautilus.close();
+        }
+    }
+    const bool repairedPriorScript = priorScriptWritten &&
+        allSucceeded(apply(manager, {{IntegrationFeature::ImageAndCbzContextMenu, true}}));
+    QFile upgradedNautilus(nautilus);
+    QByteArray upgradedScriptContents;
+    if (upgradedNautilus.open(QIODevice::ReadOnly)) {
+        upgradedScriptContents = upgradedNautilus.readAll();
+        upgradedNautilus.close();
+    }
+    const bool currentScriptHasNewTypes = upgradedScriptContents.contains("zip|7z|rar") &&
+                                           upgradedScriptContents.contains("cbr) group=images");
+    ok &= check(repairedPriorScript && currentScriptHasNewTypes,
+                "owned pre-RAR/CBR Nautilus script upgrades atomically when its group is re-enabled");
+
     ok &= check(allSucceeded(apply(manager, {
                     {IntegrationFeature::ZipAnd7zContextMenu, true}})),
-                "ZIP/7z can be enabled without changing image or folder settings");
+                "ZIP/7z/RAR can be enabled without changing image or folder settings");
+    QFile archiveMenu(dataHome + QStringLiteral(
+        "/kio/servicemenus/ketupaview-zip-7z.desktop"));
+    QByteArray archiveMenuContents;
+    if (archiveMenu.open(QIODevice::ReadOnly)) {
+        archiveMenuContents = archiveMenu.readAll();
+        archiveMenu.close();
+    }
+    ok &= check(archiveMenuContents.contains("application/vnd.rar") &&
+                    !archiveMenuContents.contains("application/vnd.comicbook-rar"),
+                "general archive service menu includes RAR and excludes CBR");
     ok &= check(allSucceeded(apply(manager, {
                     {IntegrationFeature::ImageAndCbzContextMenu, false}})),
                 "disabling one group leaves other groups enabled");
@@ -218,15 +270,17 @@ int main(int argc, char **argv)
         noArchiveAssociation = desktop.open(QIODevice::ReadOnly);
         if (noArchiveAssociation) {
             const QByteArray contents = desktop.readAll();
-            noArchiveAssociation = contents.contains("%F") &&
+                noArchiveAssociation = contents.contains("%F") &&
                 contents.contains("application/vnd.comicbook+zip") &&
+                contents.contains("application/vnd.comicbook-rar") &&
                 !contents.contains("application/zip") &&
                 !contents.contains("application/x-7z-compressed") &&
+                !contents.contains("application/vnd.rar") &&
                 !contents.contains("inode/directory");
         }
     }
     ok &= check(noArchiveAssociation,
-                "Open With registration advertises images and CBZ only and never changes defaults");
+                "Open With registration advertises images, CBZ and CBR only and never changes defaults");
     if (registered.size() == 1) {
         ok &= check(validateDesktopFile(applications + QLatin1Char('/') + registered.front()),
                     "generated Open With desktop entry validates when the validator is installed");
@@ -337,6 +391,8 @@ int main(int argc, char **argv)
                 "Windows Player verbs launch one process with the first selected path only");
     const bool noDefaults = !registry.contains(QStringLiteral("Software/Classes/.jpg/__default_value__")) &&
                             !registry.contains(QStringLiteral("Software/Classes/.zip/__default_value__")) &&
+                            !registry.contains(QStringLiteral("Software/Classes/.rar/__default_value__")) &&
+                            !registry.contains(QStringLiteral("Software/Classes/.cbr/__default_value__")) &&
                             std::none_of(allRegistryKeys.cbegin(), allRegistryKeys.cend(),
                                 [](const QString &key) { return key.contains(QStringLiteral("UserChoice")); });
     ok &= check(registeredApplications.size() == 1 && noDefaults,
@@ -345,6 +401,62 @@ int main(int argc, char **argv)
                     IntegrationStatus::Enabled &&
                 state(windowsManager, IntegrationFeature::FolderContextMenu).enabled,
                 "Windows registry inspection reads the current registered feature state");
+
+    const QString cbrOpenWithPrefix = QStringLiteral("Software/Classes/.cbr/OpenWithProgids/");
+    const bool registeredCbrOpenWith = std::any_of(
+        allRegistryKeys.cbegin(), allRegistryKeys.cend(), [&cbrOpenWithPrefix](const QString &key) {
+            return key.startsWith(cbrOpenWithPrefix);
+        });
+    const bool noRarOpenWith = std::none_of(
+        allRegistryKeys.cbegin(), allRegistryKeys.cend(), [](const QString &key) {
+            return key.startsWith(QStringLiteral("Software/Classes/.rar/OpenWithProgids/"));
+        });
+    const bool cbrContext = std::any_of(
+        allRegistryKeys.cbegin(), allRegistryKeys.cend(), [](const QString &key) {
+            return key.startsWith(QStringLiteral(
+                "Software/Classes/SystemFileAssociations/.cbr/shell/"));
+        });
+    const bool rarContext = std::any_of(
+        allRegistryKeys.cbegin(), allRegistryKeys.cend(), [](const QString &key) {
+            return key.startsWith(QStringLiteral(
+                "Software/Classes/SystemFileAssociations/.rar/shell/"));
+        });
+    ok &= check(registeredCbrOpenWith && noRarOpenWith && cbrContext && rarContext,
+                "Windows offers CBR Open With and keeps RAR context-menu-only");
+
+    // Model an older install that predates CBR/RAR, then verify re-enabling
+    // each owned group fills the newly added extension entries.
+    const QString registeredName = registeredApplications.value(0);
+    const QString registrationId = registeredName.mid(
+        QStringLiteral("KetupaView.Portable.").size());
+    const QString capabilitiesPath = QStringLiteral("Software/KetupaView/Capabilities/") +
+                                     registrationId;
+    registry.remove(capabilitiesPath + QStringLiteral("/FileAssociations/.cbr"));
+    registry.remove(QStringLiteral("Software/Classes/.cbr/OpenWithProgids"));
+    registry.remove(QStringLiteral("Software/Classes/SystemFileAssociations/.cbr/shell"));
+    registry.remove(QStringLiteral("Software/Classes/SystemFileAssociations/.rar/shell"));
+    registry.sync();
+    const bool upgradedOldRegistration = allSucceeded(apply(windowsManager, {
+                    {IntegrationFeature::ImageAndCbzAssociation, true},
+                    {IntegrationFeature::ImageAndCbzContextMenu, true},
+                    {IntegrationFeature::ZipAnd7zContextMenu, true}}));
+    const QStringList upgradedRegistryKeys = registry.allKeys();
+    ok &= check(upgradedOldRegistration &&
+                    std::any_of(upgradedRegistryKeys.cbegin(), upgradedRegistryKeys.cend(),
+                        [&cbrOpenWithPrefix](const QString &key) {
+                            return key.startsWith(cbrOpenWithPrefix);
+                        }) &&
+                    std::any_of(upgradedRegistryKeys.cbegin(), upgradedRegistryKeys.cend(),
+                        [](const QString &key) {
+                            return key.startsWith(QStringLiteral(
+                                "Software/Classes/SystemFileAssociations/.rar/shell/"));
+                        }) &&
+                    std::any_of(upgradedRegistryKeys.cbegin(), upgradedRegistryKeys.cend(),
+                        [](const QString &key) {
+                            return key.startsWith(QStringLiteral(
+                                "Software/Classes/SystemFileAssociations/.cbr/shell/"));
+                        }),
+                "re-enabling older Windows registrations upgrades CBR Open With and RAR/CBR verbs");
     QVector<IntegrationRequest> windowsDisable;
     for (IntegrationFeature feature : {IntegrationFeature::ImageAndCbzAssociation,
                                        IntegrationFeature::ImageAndCbzContextMenu,

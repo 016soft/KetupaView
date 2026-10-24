@@ -48,9 +48,9 @@ Official references:
 | KDE KArchive 6.31.0 and Extra CMake Modules 6.31.0 | [KArchive](https://invent.kde.org/frameworks/karchive) and [ECM](https://invent.kde.org/frameworks/extra-cmake-modules); KRA/ORA plugin support and build tooling | `KF6Archive.dll` or `libKF6Archive.so`; ECM is build-time only | KArchive is LGPL-2.0-or-later; ECM contains multiple BSD/CC0/MIT/GPL-licensed build modules. The package stages their upstream `LICENSES/` trees and ECM's `COPYING-CMAKE-SCRIPTS`; include the pinned source/build information. |
 | LibRaw 0.22.2 and OpenJPEG 2.5.4, vcpkg | [LibRaw](https://github.com/LibRaw/LibRaw) camera RAW reader and [OpenJPEG](https://github.com/uclouvain/openjpeg) JPEG 2000 codec | Windows `raw.dll`/`openjp2.dll`; Linux libraries linked into the KImageFormats plugins according to the selected triplet | Preserve complete vcpkg `share/libraw/copyright` and `share/openjpeg/copyright` records and all transitive notices. LibRaw offers LGPL-2.1-only or CDDL-1.0 plus BSD-3-Clause; OpenJPEG notices are BSD-family. Matching source/build records are required for redistribution. |
 | libwebp 1.6.0, vcpkg, Windows and Linux | [WebP](https://chromium.googlesource.com/webm/libwebp/); still/animated WebP decoding | Windows runtime DLL closure; Linux uses the vcpkg decoder linked into KetupaView | Preserve the full vcpkg `share/libwebp/copyright` notice and matching source/build information. |
-| libarchive 3.8.9, Windows x64 | [libarchive](https://github.com/libarchive/libarchive); 7z listing/reads, other supported archive reads, and the narrow ZIP compatibility fallback | `archive.dll` | BSD-style upstream license with file-specific exceptions/notices. vcpkg provides `share/libarchive/copyright`; retain its full text. The exact source archive/build configuration is required in the corresponding-source bundle for this linked runtime. |
+| libarchive 3.8.9, Windows x64 | [libarchive](https://github.com/libarchive/libarchive); 7z/RAR/CBR listing and reads, other supported archive reads, and the narrow ZIP compatibility fallback | `archive.dll` | BSD-style upstream license with file-specific exceptions/notices. vcpkg provides `share/libarchive/copyright`; retain its full text. The exact source archive/build configuration is required in the corresponding-source bundle for this linked runtime. |
 | libzip 1.11.4, Windows x64 and Linux x86_64 | [libzip](https://github.com/nih-at/libzip); ZIP/CBZ central-directory listing and indexed member extraction | `zip.dll` on Windows; static or shared library from the selected Linux triplet | BSD-3-Clause according to vcpkg's `share/libzip/copyright`; retain the complete notice and matching source/build configuration. ZIP entry reads use `ZIP_RDONLY`, stream through EOF for integrity checks, and do not modify or extract archive files. |
-| libarchive 3.7.2-2ubuntu0.9, Ubuntu 24.04 | [libarchive](https://github.com/libarchive/libarchive) | `usr/lib/libarchive.so.13` in the inspected AppDir | Debian copyright file is in the existing AppDir. Preserve file-level notices; bundle matching source and Ubuntu patches/build configuration in the corresponding-source distribution. |
+| libarchive 3.7.2-2ubuntu0.9, Ubuntu 24.04 | [libarchive](https://github.com/libarchive/libarchive); 7z/RAR/CBR listing and reads | `usr/lib/libarchive.so.13` in the inspected AppDir | Debian copyright file is in the existing AppDir. Preserve file-level notices; bundle matching source and Ubuntu patches/build configuration in the corresponding-source distribution. |
 | libwebp 1.6.0, Windows x64 | [WebP](https://chromium.googlesource.com/webm/libwebp/); still/animated WebP decoding | `libwebp.dll`, `libwebpdemux.dll`, `libsharpyuv.dll` | BSD-3-Clause and patent/copyright notices as stated by the installed vcpkg `share/libwebp/copyright`; include the complete notice. Source/build information must match the binary. |
 | libwebp 1.3.2-0.4build3, Ubuntu 24.04 | [WebP](https://chromium.googlesource.com/webm/libwebp/); Qt `qwebp` plugin | `libwebp.so.7`, `libwebpdemux.so.2`, `libwebpmux.so.3`, `libsharpyuv.so.0`, `usr/plugins/imageformats/libqwebp.so` | BSD-3-Clause notice in Ubuntu copyright files. Preserve notices and the exact source package. |
 | zlib 1.3.2 (Windows vcpkg); 1:1.3.dfsg-3.1ubuntu2.2 (Ubuntu) | [zlib](https://zlib.net/); compression dependency | Windows `z.dll`; Linux `libz.so.1` | Zlib license; preserve full upstream/Debian copyright text. Include source/build information for the linked copy. |
@@ -93,10 +93,14 @@ blocked until permission and licensing are resolved. No SPDX license is claimed
 for the artwork. No third-party fonts are intentionally bundled.
 
 `tests/fixtures/test_read_format_rar.rar` and its `.uu` source are documented in
-`tests/fixtures/README.md` as a libarchive test fixture retrieved from a NetBSD
-mirror. The fixture tests text listing/reading only and does not enable RAR/CBR
-viewer support. Its exact fixture-specific license should be confirmed against
-the source package before publishing it. `still.webp` and `animated.webp` are
-small fixtures generated with libwebp 1.6.0 as documented in that README.
+`tests/fixtures/README.md` as the legacy libarchive RAR text fixture retrieved
+from a NetBSD mirror; retain the attribution and verify that fixture's
+fixture-specific notice before redistribution. The image-bearing RAR3/RAR5/CBR
+fixtures are synthetic stored archives with original generated PNGs. The solid
+RAR5 sample derives from libarchive 3.8.9's BSD-licensed
+`test_read_format_rar5_solid.rar.uu` fixture and appends original generated PNGs;
+its notice is retained in the fixture documentation. `still.webp` and
+`animated.webp` are small fixtures generated with libwebp 1.6.0 as documented
+there. The animated GIF fixture is generated by the project's test helper.
 Generated ZIP/PNG test fixtures are produced by the project's Python standard-
 library script; they are not copied implementation code.

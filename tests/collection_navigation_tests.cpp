@@ -192,8 +192,8 @@ bool metadataOnlyDiscovery()
     bool ok = true;
     ok &= check(result.status == ketupaview::ui::CollectionDiscoveryResult::Status::Ready,
                 "metadata-only catalog reports successful parent enumeration");
-    ok &= check(result.candidates.size() == 102,
-                "catalog includes 100 archive names and two image-candidate folders");
+    ok &= check(result.candidates.size() == 103,
+                "catalog includes 101 archive names and two image-candidate folders");
     const auto activeAnchor = std::find_if(
         result.candidates.cbegin(), result.candidates.cend(), [&currentArchive](const auto &item) {
             return ketupaview::ui::fromUtf8Path(item.location) == currentArchive;
@@ -210,6 +210,13 @@ bool metadataOnlyDiscovery()
         });
     ok &= check(corruptCandidate != result.candidates.cend(),
                 "unselected malformed archive remains a metadata candidate");
+    const auto rarCandidate = std::find_if(
+        result.candidates.cbegin(), result.candidates.cend(), [](const auto &candidate) {
+            return candidate.displayName == "ignored.rar" &&
+                   candidate.kind == ketupaview::CollectionKind::Archive;
+        });
+    ok &= check(rarCandidate != result.candidates.cend(),
+                "RAR archives participate in metadata-only sibling discovery");
 
     ketupaview::ui::CollectionDiscoveryOperations denied;
     denied.enumerateDirectory = [](const QString &) {
@@ -364,6 +371,76 @@ bool queuedNavigationAndTraversal()
                 "a changed folder revision triggers one fresh page listing");
     ok &= check(log.discoveryEnumerations.load(std::memory_order_relaxed) == 1,
                 "archive refresh does not force a sibling-catalog rescan");
+    return ok;
+}
+
+bool rarAndCbrNeighborTraversal()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    const QString root = temporary.path();
+    const QString currentFolder = QDir(root).filePath(QStringLiteral("volume1"));
+    const QString currentImage = QDir(currentFolder).filePath(QStringLiteral("page.png"));
+    if (!QDir().mkpath(currentFolder) ||
+        !QImage(8, 6, QImage::Format_ARGB32).save(currentImage) ||
+        !writeFile(QDir(root).filePath(QStringLiteral("volume2.rar"))) ||
+        !writeFile(QDir(root).filePath(QStringLiteral("volume3.cbr")))) {
+        return false;
+    }
+
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.listFolder = ketupaview::ui::folderImages;
+    operations.listArchive = [](const QString &path, const QStringList &) {
+        ketupaview::archive::ListingResult listing;
+        listing.backendAvailable = true;
+        const QFileInfo info(path);
+        listing.archiveSizeBytes = info.size();
+        listing.archiveModifiedTimeMs = info.lastModified().toMSecsSinceEpoch();
+        listing.images.push_back({QStringLiteral("nested/page2.png"), 1, 1});
+        listing.images.push_back({QStringLiteral("nested/page10.png"), 1, 1});
+        return listing;
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    std::vector<ketupaview::ImageReference> requested;
+    ketupaview::ui::ImageNavigationController *navigationPointer = nullptr;
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader,
+        [&requested, &navigationPointer](const ketupaview::ImageReference &source, bool reset,
+                                         ketupaview::ui::NavigationOperationId) {
+            requested.push_back(source);
+            if (reset && navigationPointer != nullptr) {
+                navigationPointer->setCurrentSource(source);
+            }
+        },
+        [](const QString &, int) {});
+    navigationPointer = &navigation;
+    navigation.setCurrentSource({ketupaview::ui::toUtf8Path(currentImage), {}, 1, 1});
+
+    const auto finishNavigation = [&] {
+        return loader.waitForPendingLoads(5000) &&
+               waitUntil([&] {
+                   return !navigation.collectionDiscoveryLoading() &&
+                          !navigation.navigationBusy();
+               });
+    };
+    bool ok = true;
+    navigation.navigateCollection(true, false);
+    ok &= check(finishNavigation() && requested.size() == 1 &&
+                    QFileInfo(ketupaview::ui::fromUtf8Path(requested.back().containerPath))
+                            .fileName() == QStringLiteral("volume2.rar"),
+                "collection navigation opens a neighboring RAR archive");
+    navigation.navigateCollection(true, false);
+    ok &= check(finishNavigation() && requested.size() == 2 &&
+                    QFileInfo(ketupaview::ui::fromUtf8Path(requested.back().containerPath))
+                            .fileName() == QStringLiteral("volume3.cbr"),
+                "collection navigation continues from RAR to neighboring CBR");
+    navigation.navigateCollection(false, false);
+    ok &= check(finishNavigation() && requested.size() == 3 &&
+                    QFileInfo(ketupaview::ui::fromUtf8Path(requested.back().containerPath))
+                            .fileName() == QStringLiteral("volume2.rar"),
+                "reverse collection navigation returns from CBR to RAR");
     return ok;
 }
 
@@ -667,6 +744,7 @@ int main(int argc, char **argv)
     bool ok = true;
     ok &= metadataOnlyDiscovery();
     ok &= queuedNavigationAndTraversal();
+    ok &= rarAndCbrNeighborTraversal();
     ok &= stableFailureAndStaleTarget();
     ok &= staleCatalogAndDestruction();
     ok &= listingCacheBudgetAndDecodedIdentity();

@@ -17,6 +17,7 @@ conditions. None are CTest timing gates.
 | `ketupaview_archive_member_reuse_benchmark` + `run_archive_member_reuse_benchmarks.py` | Sequential reads of multiple members using libarchive, a fresh libzip handle per member, and a reused read-only libzip index. Reuse is a benchmark comparison mode, not the application's production handle policy. |
 | `ketupaview_navigation_trace_overhead_benchmark` | JSONL recording overhead with a fake decoder and callback workload. It does not measure native image rendering. |
 | KetupaView `--perf-log` + `summarize_navigation_trace.py` | User-command-to-image-set/first-Qt-paint timings and instrumented stages from interactive runs. Follow the linked runbook for the complete procedure. |
+| `ketupaview_rar_archive_tests` | Non-gating first/middle/last member-read p50 samples for stored RAR3/RAR5/CBR and a small solid-compressed RAR5 sample; also exercises the asynchronous viewer path. |
 
 The three `ketupaview_archive_*_benchmark` targets require
 `KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS=ON`, plus required libarchive and libzip.
@@ -221,6 +222,14 @@ cat "$member_results/summary.csv"
 
 The reuse benchmark can be run over the same selected archive. Use fresh results
 directories; both scripts validate member indexes and hashes.
+
+The RAR test prints local member-read samples directly to stdout. These are
+diagnostic samples, not a timing gate or a representative large-comic benchmark.
+The solid-RAR fixture contains a short upstream compressed solid stream before
+synthetic stored image members, so it exercises solid-stream scanning but does
+not establish performance for large solid image collections. Record the library
+version and storage medium with comparisons; the Windows agent run used local
+NTFS and did not include a network mount.
 
 ```powershell
 $reuseResults = Join-Path $build 'results/member-reuse-small'

@@ -70,6 +70,7 @@ Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"
 Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"; ValueType: string; ValueName: ".tif"; ValueData: "KetupaView.Image.tif"
 Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"; ValueType: string; ValueName: ".tiff"; ValueData: "KetupaView.Image.tiff"
 Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"; ValueType: string; ValueName: ".cbz"; ValueData: "KetupaView.Image.cbz"
+Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"; ValueType: string; ValueName: ".cbr"; ValueData: "KetupaView.Image.cbr"
 
 ; ProgIDs and OpenWithProgids are additive. No extension default value is set.
 ; Keep these explicit registry items in sync with the file-type catalog and
@@ -110,6 +111,10 @@ Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""
 Root: HKA; Subkey: "Software\Classes\.cbz\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.cbz"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""
+Root: HKA; Subkey: "Software\Classes\.cbr\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.cbr"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\ketupaview.exe"; Description: "{cm:LaunchKetupaView}"; Flags: postinstall nowait skipifsilent

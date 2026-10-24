@@ -3,10 +3,12 @@
 #include <QCoreApplication>
 
 #include <ketupaview/core/natural_order.h>
+#include <ketupaview/archive/archive_format.h>
+#include "libarchive_file_reader.h"
+#include "rar5_metadata_scanner.h"
 #include "zip_listing_backend.h"
 #include "../performance/navigation_performance.h"
 
-#include <QFile>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QSet>
@@ -15,13 +17,10 @@
 #include <archive_entry.h>
 
 #include <algorithm>
-#include <cerrno>
-#include <cstdio>
 #include <cstring>
-#include <limits>
 #include <memory>
+#include <optional>
 #include <cwchar>
-#include <string>
 
 namespace ketupaview::archive {
 namespace {
@@ -98,215 +97,10 @@ struct ArchivePerfOperation final {
     bool includeBytes = false;
 };
 
-struct QFileReaderState final {
-    explicit QFileReaderState(const QString &path)
-        : file(path)
-        , operationId(ketupaview::ui::NavigationPerformance::currentOperation())
-        , tracing(ketupaview::ui::NavigationPerformance::enabled())
-    {
-    }
-
-    ~QFileReaderState()
-    {
-#if defined(Q_OS_LINUX)
-        if (!tracing) {
-            return;
-        }
-        ketupaview::ui::NavigationPerformance::duration(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileRead,
-            readWaitNs, readCount, true);
-        ketupaview::ui::NavigationPerformance::instant(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileReadBytes,
-            readBytes, true);
-        ketupaview::ui::NavigationPerformance::duration(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileSeek,
-            seekWaitNs, seekCount, true);
-        ketupaview::ui::NavigationPerformance::instant(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileSkip,
-            skipCount, true);
-        ketupaview::ui::NavigationPerformance::instant(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileReadMaxWait,
-            maxReadWaitNs, true);
-        ketupaview::ui::NavigationPerformance::instant(
-            operationId, ketupaview::ui::NavigationPerfStage::LinuxQFileSeekMaxWait,
-            maxSeekWaitNs, true);
-#endif
-    }
-
-    QFile file;
-    QByteArray buffer;
-    ketupaview::ui::NavigationOperationId operationId = 0;
-    bool tracing = false;
-    qint64 readCount = 0;
-    qint64 readBytes = 0;
-    qint64 readWaitNs = 0;
-    qint64 maxReadWaitNs = 0;
-    qint64 seekCount = 0;
-    qint64 seekWaitNs = 0;
-    qint64 maxSeekWaitNs = 0;
-    qint64 skipCount = 0;
-};
-
-#if !defined(Q_OS_WIN)
-int openCallback(struct archive *reader, void *clientData)
-{
-    auto &state = *static_cast<QFileReaderState *>(clientData);
-    if (state.file.open(QIODevice::ReadOnly)) {
-        return ARCHIVE_OK;
-    }
-    const QByteArray error = state.file.errorString().toUtf8();
-    archive_set_error(reader, EIO, "%s", error.constData());
-    return ARCHIVE_FATAL;
-}
-
-la_ssize_t readCallback(struct archive *reader, void *clientData, const void **buffer)
-{
-    auto &state = *static_cast<QFileReaderState *>(clientData);
-    const qint64 started = state.tracing
-                               ? ketupaview::ui::NavigationPerformance::nowNs()
-                               : 0;
-    state.buffer = state.file.read(ReadBlockBytes);
-    if (state.tracing) {
-        const qint64 elapsed = std::max<qint64>(
-            0, ketupaview::ui::NavigationPerformance::nowNs() - started);
-        ++state.readCount;
-        state.readBytes += state.buffer.size();
-        state.readWaitNs += elapsed;
-        state.maxReadWaitNs = std::max(state.maxReadWaitNs, elapsed);
-    }
-    if (state.buffer.isEmpty() && state.file.error() != QFileDevice::NoError) {
-        const QByteArray error = state.file.errorString().toUtf8();
-        archive_set_error(reader, EIO, "%s", error.constData());
-        return -1;
-    }
-    *buffer = state.buffer.constData();
-    return static_cast<la_ssize_t>(state.buffer.size());
-}
-
-la_int64_t skipCallback(struct archive *, void *clientData, la_int64_t request)
-{
-    auto &state = *static_cast<QFileReaderState *>(clientData);
-    if (state.tracing) {
-        ++state.skipCount;
-    }
-    if (request <= 0) {
-        return 0;
-    }
-    const qint64 oldPosition = state.file.pos();
-    const qint64 available = std::max<qint64>(0, state.file.size() - oldPosition);
-    const qint64 amount = request > available ? available : static_cast<qint64>(request);
-    const qint64 newPosition = oldPosition + amount;
-    const qint64 started = state.tracing
-                               ? ketupaview::ui::NavigationPerformance::nowNs()
-                               : 0;
-    if (!state.file.seek(newPosition)) {
-        if (state.tracing) {
-            const qint64 elapsed = std::max<qint64>(
-                0, ketupaview::ui::NavigationPerformance::nowNs() - started);
-            ++state.seekCount;
-            state.seekWaitNs += elapsed;
-            state.maxSeekWaitNs = std::max(state.maxSeekWaitNs, elapsed);
-        }
-        return 0;
-    }
-    if (state.tracing) {
-        const qint64 elapsed = std::max<qint64>(
-            0, ketupaview::ui::NavigationPerformance::nowNs() - started);
-        ++state.seekCount;
-        state.seekWaitNs += elapsed;
-        state.maxSeekWaitNs = std::max(state.maxSeekWaitNs, elapsed);
-    }
-    return static_cast<la_int64_t>(newPosition - oldPosition);
-}
-
-la_int64_t seekCallback(struct archive *reader, void *clientData, la_int64_t offset, int whence)
-{
-    auto &state = *static_cast<QFileReaderState *>(clientData);
-    const qint64 started = state.tracing
-                               ? ketupaview::ui::NavigationPerformance::nowNs()
-                               : 0;
-    auto noteSeek = [&state, started] {
-        if (!state.tracing) {
-            return;
-        }
-        const qint64 elapsed = std::max<qint64>(
-            0, ketupaview::ui::NavigationPerformance::nowNs() - started);
-        ++state.seekCount;
-        state.seekWaitNs += elapsed;
-        state.maxSeekWaitNs = std::max(state.maxSeekWaitNs, elapsed);
-    };
-    qint64 base = 0;
-    switch (whence) {
-    case SEEK_SET: base = 0; break;
-    case SEEK_CUR: base = state.file.pos(); break;
-    case SEEK_END: base = state.file.size(); break;
-    default:
-        archive_set_error(reader, EINVAL, "%s", "Invalid archive seek origin");
-        noteSeek();
-        return ARCHIVE_FATAL;
-    }
-
-    if ((offset > 0 && base > (std::numeric_limits<qint64>::max)() - offset) ||
-        (offset < 0 && offset < -base)) {
-        archive_set_error(reader, EINVAL, "%s", "Archive seek is out of range");
-        noteSeek();
-        return ARCHIVE_FATAL;
-    }
-    noteSeek();
-    const qint64 target = base + offset;
-    if (target < 0 || target > state.file.size() || !state.file.seek(target)) {
-        archive_set_error(reader, EINVAL, "%s", "Archive seek is out of range");
-        return ARCHIVE_FATAL;
-    }
-    return static_cast<la_int64_t>(state.file.pos());
-}
-
-int closeCallback(struct archive *, void *clientData)
-{
-    auto &state = *static_cast<QFileReaderState *>(clientData);
-    state.file.close();
-    return ARCHIVE_OK;
-}
-#endif
-
 QString archiveError(struct archive *reader, const QString &fallback)
 {
     const char *error = archive_error_string(reader);
     return error == nullptr ? fallback : QString::fromUtf8(error);
-}
-
-bool openReader(struct archive *reader, const QString &archivePath, QFileReaderState &state,
-                QString *error)
-{
-    if (archive_read_support_filter_all(reader) < ARCHIVE_WARN ||
-        archive_read_support_format_all(reader) < ARCHIVE_WARN) {
-        *error = archiveError(reader, QCoreApplication::translate("ArchiveErrors", "Cannot initialize archive reader"));
-        return false;
-    }
-#if defined(Q_OS_WIN)
-    Q_UNUSED(state);
-    // Use libarchive's native wide-path opener on Windows. Besides preserving
-    // Unicode names, this lets libarchive open UNC paths (\\server\share\…)
-    // directly instead of routing network I/O through QFile callbacks.
-    const std::wstring widePath = archivePath.toStdWString();
-    if (archive_read_open_filename_w(reader, widePath.c_str(),
-                                     static_cast<std::size_t>(ReadBlockBytes)) != ARCHIVE_OK) {
-        *error = archiveError(reader, QCoreApplication::translate("ArchiveErrors", "Cannot open archive"));
-        return false;
-    }
-#else
-    state.file.setFileName(archivePath);
-    if (archive_read_set_seek_callback(reader, seekCallback) < ARCHIVE_WARN) {
-        *error = archiveError(reader, QCoreApplication::translate("ArchiveErrors", "Cannot initialize archive seek callback"));
-        return false;
-    }
-    if (archive_read_open2(reader, &state, openCallback, readCallback, skipCallback,
-                           closeCallback) != ARCHIVE_OK) {
-        *error = archiveError(reader, QCoreApplication::translate("ArchiveErrors", "Cannot open archive"));
-        return false;
-    }
-#endif
-    return true;
 }
 
 QString normalizedEntryPath(struct archive_entry *entry)
@@ -363,10 +157,49 @@ QString normalizedEntryPath(struct archive_entry *entry)
     return normalized;
 }
 
-bool isRegularUnencryptedFile(struct archive_entry *entry)
+bool isRegularUnencryptedFile(struct archive *reader, struct archive_entry *entry)
 {
-    return archive_entry_filetype(entry) == AE_IFREG && archive_entry_hardlink(entry) == nullptr &&
-           archive_entry_symlink(entry) == nullptr && archive_entry_is_encrypted(entry) == 0;
+    if (archive_entry_filetype(entry) != AE_IFREG || archive_entry_hardlink(entry) != nullptr ||
+        archive_entry_symlink(entry) != nullptr) {
+        return false;
+    }
+    const int encryptionState = archive_entry_is_encrypted(entry);
+    if (encryptionState == 0) {
+        return true;
+    }
+    // libarchive's RAR5 reader marks encrypted file headers explicitly but
+    // leaves ordinary RAR5 entries as "unknown" (-1). Other formats keep the
+    // conservative rule: only entries explicitly known to be unencrypted pass.
+    return encryptionState < 0 &&
+           (archive_format(reader) & ARCHIVE_FORMAT_BASE_MASK) == ARCHIVE_FORMAT_RAR_V5;
+}
+
+std::optional<QString> rar5MetadataError(const QString &archivePath)
+{
+    const ketupaview::archive::ArchiveFormat format =
+        ketupaview::archive::archiveFormatForPath(archivePath);
+    if (format != ketupaview::archive::ArchiveFormat::Rar &&
+        format != ketupaview::archive::ArchiveFormat::Cbr) {
+        return std::nullopt;
+    }
+    switch (detail::scanRar5Metadata(archivePath)) {
+    case detail::Rar5MetadataStatus::NotRar5:
+    case detail::Rar5MetadataStatus::Clear:
+        return std::nullopt;
+    case detail::Rar5MetadataStatus::Encrypted:
+        return QCoreApplication::translate(
+            "ArchiveErrors", "Encrypted RAR entries are not supported");
+    case detail::Rar5MetadataStatus::MultiVolume:
+        return QCoreApplication::translate(
+            "ArchiveErrors", "Multi-volume RAR archives are not supported");
+    case detail::Rar5MetadataStatus::Invalid:
+        return QCoreApplication::translate(
+            "ArchiveErrors", "Could not validate RAR5 archive metadata");
+    case detail::Rar5MetadataStatus::TooManyEntries:
+        return QCoreApplication::translate("ArchiveErrors", "Archive has too many entries");
+    }
+    return QCoreApplication::translate(
+        "ArchiveErrors", "Could not validate RAR5 archive metadata");
 }
 
 } // namespace
@@ -384,6 +217,10 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
     ArchivePerfOperation operation(ketupaview::ui::NavigationPerfStage::ArchiveList);
     ListingResult result;
     result.backendAvailable = true;
+    if (const auto error = rar5MetadataError(archivePath)) {
+        result.error = *error;
+        return result;
+    }
     const QFileInfo archiveInfo(archivePath);
     if (archiveInfo.exists() && archiveInfo.isFile()) {
         const QDateTime modified = archiveInfo.lastModified();
@@ -391,7 +228,7 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
         result.archiveModifiedTimeMs = modified.isValid() ? modified.toMSecsSinceEpoch() : -1;
         operation.archiveTotalBytes = result.archiveSizeBytes;
     }
-    QFileReaderState state(archivePath);
+    detail::LibarchiveFileReader fileReader(archivePath);
     std::unique_ptr<struct archive, decltype(&archive_read_free)> reader(archive_read_new(),
                                                                          archive_read_free);
     if (!reader) {
@@ -400,7 +237,7 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
     }
     const bool trace = ketupaview::ui::NavigationPerformance::enabled();
     const qint64 openStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
-    if (!openReader(reader.get(), archivePath, state, &result.error)) {
+    if (!fileReader.open(reader.get(), &result.error)) {
         if (trace) {
             ketupaview::ui::NavigationPerformance::record(
                 operation.operationId, ketupaview::ui::NavigationPerfStage::ArchiveReaderOpen,
@@ -430,7 +267,7 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
             result.images.clear();
             return result;
         }
-        if (isRegularUnencryptedFile(entry)) {
+        if (isRegularUnencryptedFile(reader.get(), entry)) {
             const QString path = normalizedEntryPath(entry);
             if (!path.isEmpty() && extensions.contains(QFileInfo(path).suffix().toLower()) &&
                 !seen.contains(path)) {
@@ -486,9 +323,13 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
         result.error = QCoreApplication::translate("ArchiveErrors", "Invalid archive entry size limit");
         return result;
     }
+    if (const auto error = rar5MetadataError(archivePath)) {
+        result.error = *error;
+        return result;
+    }
     QString wantedPath = entryPath;
     wantedPath.replace(QLatin1Char('\\'), QLatin1Char('/'));
-    QFileReaderState state(archivePath);
+    detail::LibarchiveFileReader fileReader(archivePath);
     std::unique_ptr<struct archive, decltype(&archive_read_free)> reader(archive_read_new(),
                                                                          archive_read_free);
     if (!reader) {
@@ -497,7 +338,7 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
     }
     const bool trace = ketupaview::ui::NavigationPerformance::enabled();
     const qint64 openStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
-    if (!openReader(reader.get(), archivePath, state, &result.error)) {
+    if (!fileReader.open(reader.get(), &result.error)) {
         if (trace) {
             ketupaview::ui::NavigationPerformance::record(
                 operation.operationId, ketupaview::ui::NavigationPerfStage::ArchiveReaderOpen,
@@ -513,9 +354,14 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
 
     struct archive_entry *entry = nullptr;
     int status = ARCHIVE_OK;
+    std::size_t totalEntries = 0;
     operation.headerScanStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
     while ((status = archive_read_next_header(reader.get(), &entry)) == ARCHIVE_OK) {
         ++operation.headersScanned;
+        if (++totalEntries > MaxArchiveEntries) {
+            result.error = QCoreApplication::translate("ArchiveErrors", "Archive has too many entries");
+            return result;
+        }
         if (normalizedEntryPath(entry) != wantedPath) {
             ++operation.dataSkipCalls;
             if (archive_read_data_skip(reader.get()) < ARCHIVE_WARN) {
@@ -524,7 +370,7 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
             }
             continue;
         }
-        if (!isRegularUnencryptedFile(entry)) {
+        if (!isRegularUnencryptedFile(reader.get(), entry)) {
             result.error = QCoreApplication::translate("ArchiveErrors", "Archive entry is encrypted or not a regular file");
             return result;
         }

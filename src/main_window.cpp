@@ -22,6 +22,7 @@
 #endif
 
 #include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/archive/archive_format.h>
 
 #include <QApplication>
 #include <QAbstractButton>
@@ -96,9 +97,10 @@ qint64 collectionFormatCode(const QString &path, bool directory)
         return 0;
     }
     const QString suffix = QFileInfo(path).suffix().toLower();
-    if (suffix == QStringLiteral("zip")) return 1;
-    if (suffix == QStringLiteral("cbz")) return 2;
-    if (suffix == QStringLiteral("7z")) return 3;
+    const auto archiveFormat = ketupaview::archive::archiveFormatForPath(path);
+    if (ketupaview::archive::isArchiveFormat(archiveFormat)) {
+        return ketupaview::archive::collectionFormatTraceCode(archiveFormat);
+    }
     if (supportedImageExtensions().contains(suffix)) return 4;
     return 5;
 }
@@ -365,9 +367,8 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
         return;
     }
 
-    const QString suffix = inputInfo.suffix().toLower();
-    if (suffix == QStringLiteral("zip") || suffix == QStringLiteral("cbz") ||
-        suffix == QStringLiteral("7z")) {
+    if (ketupaview::archive::isArchiveFormat(
+            ketupaview::archive::archiveFormatForPath(absolutePath))) {
         navigationController_->clearArchivePages(absolutePath);
         navigationController_->setRememberCollectionPosition(
             preferences_.rememberCollectionPosition);
@@ -1117,6 +1118,8 @@ QStringList MainWindow::supportedNameFilters() const
         allSupportedPatterns.append(QStringLiteral("*.zip"));
         allSupportedPatterns.append(QStringLiteral("*.cbz"));
         allSupportedPatterns.append(QStringLiteral("*.7z"));
+        allSupportedPatterns.append(QStringLiteral("*.rar"));
+        allSupportedPatterns.append(QStringLiteral("*.cbr"));
         allSupportedPatterns.sort(Qt::CaseInsensitive);
     }
     if (!allSupportedPatterns.isEmpty()) {
@@ -1127,7 +1130,7 @@ QStringList MainWindow::supportedNameFilters() const
         filters.append(tr("Supported images (%1)").arg(patterns.join(QLatin1Char(' '))));
     }
     if (ketupaview::archive::isAvailable()) {
-        filters.append(tr("ZIP / CBZ / 7z archives (*.zip *.cbz *.7z)"));
+        filters.append(tr("ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)"));
     }
     return filters;
 }

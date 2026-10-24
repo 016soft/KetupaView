@@ -3,7 +3,7 @@
 ## Architecture decision record
 
 - **Scope:** make KetupaView discoverable without changing defaults, then add
-  opt-in, removable file-manager actions for image/CBZ, ZIP/7z, and folders.
+  opt-in, removable file-manager actions for image/CBZ/CBR, ZIP/7z/RAR, and folders.
   Shell integration must not depend on `MainWindow` or decoder internals.
 - **Format source:** `packaging/integration/file-types.json` is the package-level
   catalog. It separates ordinary handler MIME types from context-only extension
@@ -18,6 +18,9 @@
   the Inno Setup installer. Both use only Open With records. They never write
   extension defaults or `UserChoice`. Per-user verbs use
   `SystemFileAssociations` for extensions and `Directory\shell` for folders.
+  CBR is an Open With handler; RAR remains context-menu-only. Existing feature
+  enum values, settings keys and catalog group keys `imagesAndCbz`/`zipAnd7z`
+  stay stable for upgrade compatibility.
 - **Linux integration paths:** package metadata is package-owned under
   `${CMAKE_INSTALL_DATADIR}`. Dolphin Service Menu files and the Nautilus script
   are generated atomically below the user's XDG data directory. Ownership
@@ -62,7 +65,8 @@ disposable Windows 10 and 11 hosts before claiming end-to-end behavior.
 ## Validation entry points
 
 - `packaging/integration/file-types.json` — package-level MIME and context
-  groups.
+  groups. It advertises CBR as an Open With candidate, CBR in the image/comic
+  context group, and RAR in the general archive context group.
 - `scripts/check-os-integration-metadata.py` — checks catalog constraints and
   the generated Linux desktop entry.
 - `ketupaview_startup_integration_tests` — checks CLI path selection and

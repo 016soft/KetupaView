@@ -8,9 +8,10 @@
     "image/webp",
     "image/bmp",
     "image/tiff",
-    "application/vnd.comicbook+zip"
+    "application/vnd.comicbook+zip",
+    "application/vnd.comicbook-rar"
   ],
-  "fileHandlerExtensions": ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "cbz"],
+  "fileHandlerExtensions": ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "cbz", "cbr"],
   "contextGroups": {
     "imagesAndCbz": {
       "extensions": [
@@ -20,19 +21,19 @@
         "arw", "cr2", "cr3", "dcs", "dng", "nef", "nrw", "orf", "pef", "raf",
         "raw", "rw2", "sr2", "srf", "srw", "ff", "xcf", "iff", "ilbm", "lbm",
         "kra", "ora", "pxr", "tim", "pfm", "phm", "psd", "psb", "pdd", "psdt",
-        "hdr", "sct", "im1", "im8", "im24", "im32", "ras", "sun", "cbz"
+        "hdr", "sct", "im1", "im8", "im24", "im32", "ras", "sun", "cbz", "cbr"
       ],
       "mimeTypes": [
         "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff",
         "image/x-portable-bitmap", "image/x-portable-graymap", "image/x-portable-pixmap",
         "image/x-xbitmap", "image/x-xpixmap", "image/x-tga", "image/jp2",
         "image/vnd.adobe.photoshop", "image/x-gimp-xcf", "application/vnd.oasis.opendocument.graphics",
-        "application/vnd.comicbook+zip"
+        "application/vnd.comicbook+zip", "application/vnd.comicbook-rar"
       ]
     },
     "zipAnd7z": {
-      "extensions": ["zip", "7z"],
-      "mimeTypes": ["application/zip", "application/x-7z-compressed"]
+      "extensions": ["zip", "7z", "rar"],
+      "mimeTypes": ["application/zip", "application/x-7z-compressed", "application/vnd.rar"]
     },
     "folders": {
       "extensions": [],

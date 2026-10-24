@@ -1,9 +1,10 @@
 # Operating-system integration
 
-KetupaView can be advertised as an **available** image/CBZ viewer without
+KetupaView can be advertised as an **available** image/CBZ/CBR viewer without
 becoming the default. Ordinary associations contain only the conservative MIME
 list in [`../packaging/integration/file-types.json`](../packaging/integration/file-types.json).
-ZIP, 7z, and folders are never general file-handler associations.
+CBR is an ordinary Open With candidate; ZIP, 7z, RAR and folders are never
+general file-handler associations.
 
 The command line accepts multiple positional paths but opens only the first.
 Linux launchers use `%F` to send selections to one process. Use `--` before a
@@ -12,15 +13,15 @@ KetupaView navigation behavior.
 
 ## Windows 10/11
 
-- **Installed build:** the Inno Setup script registers image and CBZ Open With
+- **Installed build:** the Inno Setup script registers image, CBZ and CBR Open With
   capabilities in the selected current-user or all-users installation scope.
   It adds `OpenWithProgids` records and owned ProgIDs, but never writes an
   extension's default value or protected `UserChoice` data.
 - **Portable build:** Preferences can add/remove the same Open With registration
   for the current user only. Moving the executable produces a distinct portable
   registration identity; stale records are not silently removed.
-- **Context menus:** Preferences expose separate **Images and CBZ**, **ZIP and
-  7z**, and **Folders** switches. They are off by default and write per-user
+- **Context menus:** Preferences expose separate **Images, CBZ and CBR**, **ZIP,
+  7z and RAR**, and **Folders** switches. They are off by default and write per-user
   legacy Explorer verbs. Windows 11 places these under **Show more options**.
   The verbs request Explorer's `Player` model and pass `%1`, so the app receives
   only the first selected path. Toggle an existing context group off and on after
@@ -33,7 +34,7 @@ not have Inno Setup, so the installer has not been compiled or installed here.
 ## Linux native packages and AppImage
 
 - The CMake Linux install rules install a generated `ketupaview.desktop` with
-  `%F`, conservative image/CBZ MIME types, and the hicolor icons. A native
+  `%F`, conservative image/CBZ/CBR MIME types, and the hicolor icons. A native
   package owns this entry; Preferences will not overwrite it or set the default
   application.
 - When launched as an AppImage, KetupaView can opt in to a distinct per-user
@@ -44,7 +45,9 @@ not have Inno Setup, so the installer has not been compiled or installed here.
 - The three independent context switches generate per-user Dolphin Service
   Menu files and a single Nautilus script. Dolphin actions use the supported
   MIME group; Nautilus actions appear under **Scripts → View with KetupaView**.
-  The script selects the first local path, classifies its type, and refuses
+  CBR follows the image/comic group while RAR follows the general archive group.
+  The script derives those extension sets from the shared catalog, selects the
+  first local path, classifies its type, and refuses
   disabled/unsupported groups. It does not require `nautilus-python`.
 - Dolphin actions install a per-user KetupaView icon into the XDG hicolor icon
   theme and reference it by an installation-specific icon name. The icon is

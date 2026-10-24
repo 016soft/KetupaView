@@ -4,6 +4,7 @@
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/archive/archive_format.h>
 #include <ketupaview/core/natural_order.h>
 
 #include <QDateTime>
@@ -248,9 +249,8 @@ CollectionDiscoveryResult collectionsForSource(const ImageReference &source,
         if (!entry.isFile() || !entry.isReadable()) {
             continue;
         }
-        const QString suffix = entry.suffix().toLower();
-        if (suffix != QStringLiteral("zip") && suffix != QStringLiteral("cbz") &&
-            suffix != QStringLiteral("7z")) {
+        if (!ketupaview::archive::isArchiveFormat(
+                ketupaview::archive::archiveFormatForPath(entry.fileName()))) {
             continue;
         }
         const QString location = QDir::cleanPath(entry.absoluteFilePath());
