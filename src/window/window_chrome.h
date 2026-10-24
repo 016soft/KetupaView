@@ -1,0 +1,91 @@
+#pragma once
+
+#include <ketupaview/core/viewer_preferences.h>
+
+#include <QObject>
+#include <QPoint>
+#include <QRect>
+
+#include <functional>
+
+class QMainWindow;
+class QMenuBar;
+class QStatusBar;
+class QToolButton;
+class QWidget;
+class QLabel;
+class QTimer;
+class QEvent;
+class FramelessWindowController;
+class QVBoxLayout;
+namespace ketupaview::ui {
+class TitleBarButton;
+}
+
+class WindowChrome final : public QObject {
+public:
+    WindowChrome(QMainWindow *window, QWidget *canvas, QStatusBar *statusBar,
+                 std::function<void()> compactCounterUpdater);
+
+    [[nodiscard]] QMenuBar *menuBar() const noexcept;
+    [[nodiscard]] QWidget *centralContainer() const noexcept;
+    [[nodiscard]] QWidget *chromePanel() const noexcept;
+    [[nodiscard]] QStatusBar *overlayStatusBar() const noexcept;
+    [[nodiscard]] int imageInformationTopInset() const noexcept;
+    [[nodiscard]] QWidget *titleBar() const noexcept;
+    [[nodiscard]] QToolButton *minimizeButton() const noexcept;
+    [[nodiscard]] QToolButton *maximizeButton() const noexcept;
+    [[nodiscard]] QToolButton *fullscreenButton() const noexcept;
+    [[nodiscard]] QToolButton *closeButton() const noexcept;
+
+    void setPreferences(const ketupaview::ViewerPreferences &preferences);
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences);
+    void connectMenuAutoHideSignals();
+    void updateWindowTitle(const QString &title);
+    void retranslate();
+    void handleShow();
+    void handleWindowStateChange();
+    void handlePaletteChange();
+    void handleActivationChange();
+    void handleWindowActivationEvent();
+    void updateWindowBorder();
+    void updateAutoHideChrome();
+    void updateMenuBarAutoHide(const QPoint &globalPosition);
+    void hideMenuBarIfPointerAway(const QPoint &globalPosition);
+
+private:
+    void createWidgets(QWidget *canvas);
+    void setChromeOverlayMode(bool enabled);
+    void updateOverlayGeometry();
+    void updateChromeBackgrounds();
+    void updateTitleBarButtons();
+    [[nodiscard]] bool isInMenuBarRevealZone(const QPoint &globalPosition) const;
+    [[nodiscard]] bool isOverTitleBar(const QPoint &globalPosition) const;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    QMainWindow *window_ = nullptr;
+    QStatusBar *statusBar_ = nullptr;
+    std::function<void()> compactCounterUpdater_;
+    FramelessWindowController *interactions_ = nullptr;
+    ketupaview::ViewerPreferences preferences_;
+    QWidget *centralContainer_ = nullptr;
+    QWidget *chromePanel_ = nullptr;
+    QWidget *titleBar_ = nullptr;
+    QLabel *titleIcon_ = nullptr;
+    QLabel *titleLabel_ = nullptr;
+    ketupaview::ui::TitleBarButton *minimizeButton_ = nullptr;
+    ketupaview::ui::TitleBarButton *maximizeButton_ = nullptr;
+    ketupaview::ui::TitleBarButton *fullscreenButton_ = nullptr;
+    ketupaview::ui::TitleBarButton *closeButton_ = nullptr;
+    QMenuBar *menuBar_ = nullptr;
+    QStatusBar *overlayStatusBar_ = nullptr;
+    QVBoxLayout *centralLayout_ = nullptr;
+    QTimer *menuBarAutoHideTimer_ = nullptr;
+    bool chromeOverlayMode_ = false;
+    bool titleBarWindowStateInitialized_ = false;
+    bool titleBarWasMaximized_ = false;
+    bool titleBarWasFullscreen_ = false;
+};

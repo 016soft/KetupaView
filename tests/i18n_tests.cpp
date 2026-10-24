@@ -1,0 +1,291 @@
+#include "i18n/application_language_manager.h"
+#include "main_window.h"
+#include "preferences/preferences_dialog.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QFile>
+#include <QMenu>
+#include <QMenuBar>
+#include <QKeySequence>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSettings>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTabWidget>
+#include <QTimer>
+#include <QToolButton>
+#include <QTranslator>
+
+#include <array>
+#include <iostream>
+
+namespace {
+
+bool check(bool condition, const char *description)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << description << '\n';
+        return false;
+    }
+    std::cout << "PASS: " << description << std::endl;
+    return true;
+}
+
+bool chooseLanguageAndPress(MainWindow &window, const QString &language,
+                            QDialogButtonBox::StandardButton button)
+{
+    QTimer::singleShot(0, [&window, language, button] {
+        auto *dialog = window.findChild<PreferencesDialog *>(
+            QStringLiteral("ketupaviewPreferencesDialog"));
+        if (dialog == nullptr) {
+            return;
+        }
+        auto *combo = dialog->findChild<QComboBox *>(QStringLiteral("languageCombo"));
+        auto *buttons = dialog->findChild<QDialogButtonBox *>();
+        if (combo == nullptr || buttons == nullptr) {
+            return;
+        }
+        const int index = combo->findData(language);
+        if (index < 0) {
+            return;
+        }
+        combo->setCurrentIndex(index);
+        if (QPushButton *buttonWidget = buttons->button(button)) {
+            buttonWidget->click();
+        }
+    });
+    QAction *preferences = window.findChild<QAction *>(QStringLiteral("preferencesAction"));
+    if (preferences == nullptr) {
+        return false;
+    }
+    preferences->trigger();
+    return true;
+}
+
+bool reopenPreferencesAndCancel(MainWindow &window, const QString &expectedTitle,
+                                const QString &expectedGeneralTab)
+{
+    bool localized = false;
+    QTimer::singleShot(0, [&window, &localized, expectedTitle, expectedGeneralTab] {
+        auto *dialog = window.findChild<PreferencesDialog *>(
+            QStringLiteral("ketupaviewPreferencesDialog"));
+        if (dialog == nullptr) {
+            return;
+        }
+        auto *tabs = dialog->findChild<QTabWidget *>(QStringLiteral("preferencesTabs"));
+        auto *buttons = dialog->findChild<QDialogButtonBox *>();
+        localized = tabs != nullptr && buttons != nullptr &&
+                    dialog->windowTitle() == expectedTitle &&
+                    tabs->tabText(0) == expectedGeneralTab;
+        if (buttons != nullptr) {
+            buttons->button(QDialogButtonBox::Cancel)->click();
+        }
+    });
+    QAction *preferences = window.findChild<QAction *>(QStringLiteral("preferencesAction"));
+    if (preferences == nullptr) {
+        return false;
+    }
+    preferences->trigger();
+    return localized;
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    QApplication application(argc, argv);
+    bool ok = true;
+    const std::array<QString, 4> languages{QStringLiteral("hu"), QStringLiteral("ja"),
+                                           QStringLiteral("de"), QStringLiteral("it")};
+    const std::array<QString, 4> fileMenuTexts{QStringLiteral("&Fájl"),
+                                               QStringLiteral("ファイル(&F)"),
+                                               QStringLiteral("&Datei"),
+                                               QStringLiteral("&File")};
+    const std::array<QString, 4> mouseInputTexts{QStringLiteral("Bal gomb"),
+                                                 QStringLiteral("左ボタン"),
+                                                 QStringLiteral("Linke Maustaste"),
+                                                 QStringLiteral("Pulsante sinistro")};
+    const std::array<QString, 4> pluralTexts{QStringLiteral("Diavetítés: 2 másodperc"),
+                                             QStringLiteral("スライドショー: 2 秒"),
+                                             QStringLiteral("Diashow: 2 Sekunden"),
+                                              QStringLiteral("Presentazione: 2 secondi")};
+    const std::array<QString, 4> integrationTabTexts{
+        QStringLiteral("Operációs rendszer integráció"), QStringLiteral("OS統合"),
+        QStringLiteral("Betriebssystemintegration"), QStringLiteral("Integrazione sistema operativo")};
+    const std::array<QString, 4> integrationGroupTexts{
+        QStringLiteral("Képek és CBZ"), QStringLiteral("画像とCBZ"),
+        QStringLiteral("Bilder und CBZ"), QStringLiteral("Immagini e CBZ")};
+
+    {
+        ketupaview::i18n::ApplicationLanguageManager manager(&application);
+        for (std::size_t index = 0; index < languages.size(); ++index) {
+            const QString language = languages[index];
+            ok &= check(manager.activate(language) == language,
+                        "each embedded language catalog loads");
+            ok &= check(QCoreApplication::translate("MainWindow", "&File") ==
+                            fileMenuTexts[index],
+                        "embedded menu translation is applied");
+            ok &= check(QCoreApplication::translate("ViewerPreferences", "Left button") ==
+                            mouseInputTexts[index],
+                        "preferences action and mouse-input strings are translated");
+            ok &= check(QCoreApplication::translate("PreferencesDialog", "OS Integration") ==
+                            integrationTabTexts[index] &&
+                        QCoreApplication::translate("OsIntegrationPage", "Images and CBZ") ==
+                            integrationGroupTexts[index] &&
+                        QCoreApplication::translate("OsIntegration", "Registration conflict") !=
+                            QStringLiteral("Registration conflict"),
+                        "OS integration Preferences and status strings use the selected catalog");
+            ok &= check(QCoreApplication::translate(
+                            "ArchiveErrors", "Archive has too many entries") !=
+                            QStringLiteral("Archive has too many entries"),
+                        "archive backend errors use the selected application language");
+            ok &= check(QCoreApplication::translate(
+                            "ViewerPreferences", "Slideshow: %n second(s)", nullptr, 2) ==
+                            pluralTexts[index],
+                        "each locale uses its compiled plural form");
+            QTranslator resourceCheck;
+            ok &= check(resourceCheck.load(
+                            ketupaview::i18n::ApplicationLanguageManager::catalogResourcePath(
+                                language)),
+                        "compiled catalog is present in the application resource");
+        }
+
+        ok &= check(ketupaview::i18n::ApplicationLanguageManager::systemLanguage(
+                        {QStringLiteral("fr-FR"), QStringLiteral("de-AT")}) ==
+                        QStringLiteral("de"),
+                    "system language matching accepts regional variants in preference order");
+        ok &= check(ketupaview::i18n::ApplicationLanguageManager::systemLanguage(
+                        {QStringLiteral("ja-JP")}) == QStringLiteral("ja"),
+                    "Japanese regional system language selects the Japanese catalog");
+        ok &= check(ketupaview::i18n::ApplicationLanguageManager::systemLanguage(
+                        {QStringLiteral("fr-FR"), QStringLiteral("zh-Hans")}) ==
+                        QStringLiteral("en"),
+                    "unsupported system languages fall back to English");
+        ok &= check(ketupaview::i18n::ApplicationLanguageManager::normalizedLanguage(
+                        QStringLiteral("not-a-language")) == QStringLiteral("system"),
+                    "unknown saved language codes normalize to system mode");
+
+        (void)manager.activate(QStringLiteral("en"));
+        const QString englishPlural = QCoreApplication::translate(
+            "ViewerPreferences", "Slideshow: %n second(s)", nullptr, 2);
+        ok &= check(englishPlural == QStringLiteral("Slideshow: 2 seconds"),
+                    "English catalog supplies the correct plural form");
+        ok &= check(QCoreApplication::translate("ViewerPreferences", "Left button") ==
+                        QStringLiteral("Left button"),
+                    "switching back to English removes the previous locale translator");
+        (void)manager.activate(QStringLiteral("ja"));
+        const QString japanesePlural = QCoreApplication::translate(
+            "ViewerPreferences", "Slideshow: %n second(s)", nullptr, 2);
+        ok &= check(!japanesePlural.contains(QStringLiteral("second")) &&
+                        japanesePlural.contains(QStringLiteral("2")),
+                    "Japanese catalog substitutes the plural count without English wording");
+    }
+
+    {
+        QTemporaryDir invalidCatalogs;
+        QFile corruptCatalog(invalidCatalogs.filePath(QStringLiteral("ketupaview_de.qm")));
+        ok &= check(corruptCatalog.open(QIODevice::WriteOnly),
+                    "temporary corrupt catalog fixture can be created");
+        corruptCatalog.write("not a Qt translation catalog");
+        corruptCatalog.close();
+        QFile englishResource(
+            ketupaview::i18n::ApplicationLanguageManager::catalogResourcePath(
+                QStringLiteral("en")));
+        QFile englishCopy(invalidCatalogs.filePath(QStringLiteral("ketupaview_en.qm")));
+        ok &= check(englishResource.open(QIODevice::ReadOnly) &&
+                        englishCopy.open(QIODevice::WriteOnly) &&
+                        englishCopy.write(englishResource.readAll()) > 0,
+                    "valid English plural catalog can be used as a fallback fixture");
+        englishCopy.close();
+        ketupaview::i18n::ApplicationLanguageManager missingManager(
+            &application, invalidCatalogs.path());
+        ok &= check(missingManager.activate(QStringLiteral("de")) == QStringLiteral("en"),
+                    "missing or corrupt catalogs fall back to the embedded English catalog");
+        ok &= check(QCoreApplication::translate("ViewerPreferences",
+                                                "Slideshow: %n second(s)", nullptr, 2) ==
+                        QStringLiteral("Slideshow: 2 seconds"),
+                    "English fallback translator supplies plural forms");
+    }
+
+    QTemporaryDir settingsDirectory;
+    if (!settingsDirectory.isValid()) {
+        return 1;
+    }
+    const QString settingsPath = settingsDirectory.filePath(QStringLiteral("ketupaview.ini"));
+    {
+        QSettings settings(settingsPath, QSettings::IniFormat);
+        settings.setValue(QStringLiteral("general/language"), QStringLiteral("en"));
+        settings.sync();
+    }
+
+    ketupaview::i18n::ApplicationLanguageManager manager(&application);
+    (void)manager.activate(QStringLiteral("en"));
+    MainWindow window(nullptr, settingsPath, &manager);
+    window.show();
+    application.processEvents();
+    QMenu *fileMenu = window.findChild<QMenu *>(QStringLiteral("fileMenu"));
+    QAction *openAction = window.findChild<QAction *>(QStringLiteral("openImageAction"));
+    QAction *preferencesAction = window.findChild<QAction *>(QStringLiteral("preferencesAction"));
+    QToolButton *mediaOpenImage =
+        window.findChild<QToolButton *>(QStringLiteral("mediaOpenImageButton"));
+    ok &= check(fileMenu != nullptr && openAction != nullptr && preferencesAction != nullptr &&
+                    mediaOpenImage != nullptr,
+                "main window exposes its existing menu actions and media controls");
+    if (fileMenu == nullptr || openAction == nullptr || preferencesAction == nullptr ||
+        mediaOpenImage == nullptr) {
+        return 1;
+    }
+    const QKeySequence originalShortcut = openAction->shortcut();
+    const QList<QAction *> originalActions = fileMenu->actions();
+    (void)manager.activate(QStringLiteral("de"));
+    application.processEvents();
+    ok &= check(fileMenu->title() == QStringLiteral("&Datei"),
+                "live language change retranslates the existing menu");
+    ok &= check(mediaOpenImage->accessibleName() == QStringLiteral("Bild öffnen"),
+                "live language change retranslates existing accessibility labels");
+    QMessageBox qtStandardDialog(QMessageBox::Question, QStringLiteral("Question"),
+                                 QStringLiteral("Continue?"),
+                                 QMessageBox::Yes | QMessageBox::No, &window);
+    QString yesText = qtStandardDialog.button(QMessageBox::Yes)->text();
+    QString noText = qtStandardDialog.button(QMessageBox::No)->text();
+    yesText.remove(QLatin1Char('&'));
+    noText.remove(QLatin1Char('&'));
+    ok &= check(QCoreApplication::translate("QPlatformTheme", "&Yes") == QStringLiteral("&Ja") &&
+                    yesText == QStringLiteral("Ja") && noText == QStringLiteral("Nein"),
+                "merged Qt standard-widget translations are available with embedded catalogs");
+    ok &= check(openAction->shortcut() == originalShortcut &&
+                    fileMenu->actions() == originalActions,
+                "language changes preserve action identity, order, and shortcuts");
+
+    ok &= check(chooseLanguageAndPress(window, QStringLiteral("hu"),
+                                        QDialogButtonBox::Ok),
+                "Preferences dialog accepts a selected language");
+    application.processEvents();
+    ok &= check(manager.effectiveLanguage() == QStringLiteral("hu") &&
+                    fileMenu->title() == QStringLiteral("&Fájl") &&
+                    window.statusBar()->currentMessage() ==
+                        QStringLiteral("A kezdéshez nyisson meg egy képet"),
+                "pressing OK applies the new UI language immediately");
+    QSettings savedSettings(settingsPath, QSettings::IniFormat);
+    ok &= check(savedSettings.value(QStringLiteral("general/language")).toString() ==
+                    QStringLiteral("hu"),
+                "language changes persist the stable language code");
+    ok &= check(reopenPreferencesAndCancel(window, QStringLiteral("Beállítások"),
+                                            QStringLiteral("Általános")),
+                "reopened Preferences uses the newly selected language");
+
+    ok &= check(chooseLanguageAndPress(window, QStringLiteral("ja"),
+                                        QDialogButtonBox::Cancel),
+                "Preferences dialog can be cancelled after editing language");
+    ok &= check(manager.effectiveLanguage() == QStringLiteral("hu") &&
+                    savedSettings.value(QStringLiteral("general/language")).toString() ==
+                        QStringLiteral("hu"),
+                "Cancel leaves the active and persisted languages unchanged");
+
+    window.close();
+    return ok ? 0 : 2;
+}

@@ -1,0 +1,280 @@
+#include "image/image_canvas.h"
+#include "performance/navigation_performance.h"
+
+#include <QApplication>
+#include <QCoreApplication>
+#include <QImage>
+#include <QMouseEvent>
+#include <QWidget>
+
+#include <iostream>
+#include <vector>
+
+namespace {
+
+bool check(bool condition, const char *description)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << description << '\n';
+        return false;
+    }
+    std::cout << "PASS: " << description << '\n';
+    return condition;
+}
+
+void drag(ImageCanvas &canvas, const QPointF &start, const QPointF &delta)
+{
+    const QPointF globalStart(canvas.mapToGlobal(start.toPoint()));
+    QMouseEvent press(QEvent::MouseButtonPress, start, globalStart, Qt::LeftButton,
+                      Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &press);
+
+    const QPointF end = start + delta;
+    const QPointF globalEnd = globalStart + delta;
+    QMouseEvent move(QEvent::MouseMove, end, globalEnd, Qt::NoButton, Qt::LeftButton,
+                     Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &move);
+    QMouseEvent release(QEvent::MouseButtonRelease, end, globalEnd, Qt::LeftButton,
+                        Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &release);
+    QCoreApplication::processEvents();
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    QApplication app(argc, argv);
+    bool ok = true;
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    canvas.setSystemMoveHandler([] { return false; });
+    QImage image(80, 60, QImage::Format_ARGB32);
+    image.fill(Qt::red);
+    window.move(100, 100);
+    window.show();
+    QCoreApplication::processEvents();
+
+    int nativeMoveRequests = 0;
+    canvas.setMoveWindowByDraggingImage(true);
+    canvas.setSystemMoveHandler([&nativeMoveRequests] {
+        ++nativeMoveRequests;
+        return true;
+    });
+    const QPoint windowStartBeforeNativeMove = window.pos();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    ok &= check(nativeMoveRequests == 1 && window.pos() == windowStartBeforeNativeMove,
+                "successful system move requests leave positioning to the window manager");
+    canvas.setSystemMoveHandler([] { return false; });
+
+    canvas.setMoveWindowByDraggingImage(true);
+    const QPoint windowStartWithoutImage = window.pos();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    ok &= check(!canvas.hasImage() &&
+                    window.pos() == windowStartWithoutImage + QPoint(32, 19),
+                "enabled left-drag moves the containing window when no image is open");
+
+    canvas.setImage(image);
+    canvas.showActualSize();
+
+    std::vector<ketupaview::ViewerCommand> mouseCommands;
+    canvas.setCommandDispatcher(
+        [&mouseCommands](ketupaview::ViewerCommand command, std::optional<QPointF>) {
+            mouseCommands.push_back(command);
+        });
+    const QPointF mousePosition(200, 150);
+    const QPointF globalMousePosition(canvas.mapToGlobal(mousePosition.toPoint()));
+    QMouseEvent backPress(QEvent::MouseButtonPress, mousePosition, globalMousePosition,
+                          Qt::BackButton, Qt::BackButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &backPress);
+    QMouseEvent backDoubleClick(QEvent::MouseButtonDblClick, mousePosition,
+                                globalMousePosition, Qt::BackButton, Qt::BackButton,
+                                Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &backDoubleClick);
+
+    QMouseEvent forwardPress(QEvent::MouseButtonPress, mousePosition,
+                             globalMousePosition, Qt::ForwardButton, Qt::ForwardButton,
+                             Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &forwardPress);
+    QMouseEvent forwardDoubleClick(QEvent::MouseButtonDblClick, mousePosition,
+                                   globalMousePosition, Qt::ForwardButton,
+                                   Qt::ForwardButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &forwardDoubleClick);
+    ok &= check(mouseCommands ==
+                    std::vector<ketupaview::ViewerCommand>{
+                        ketupaview::ViewerCommand::PreviousCollection,
+                        ketupaview::ViewerCommand::PreviousCollection,
+                        ketupaview::ViewerCommand::NextCollection,
+                        ketupaview::ViewerCommand::NextCollection},
+                "rapid back/forward presses each navigate without triggering the normal double-click action");
+
+    QMouseEvent leftDoubleClick(QEvent::MouseButtonDblClick, mousePosition,
+                                globalMousePosition, Qt::LeftButton, Qt::LeftButton,
+                                Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &leftDoubleClick);
+    ok &= check(mouseCommands ==
+                    std::vector<ketupaview::ViewerCommand>{
+                        ketupaview::ViewerCommand::PreviousCollection,
+                        ketupaview::ViewerCommand::PreviousCollection,
+                        ketupaview::ViewerCommand::NextCollection,
+                        ketupaview::ViewerCommand::NextCollection,
+                        ketupaview::ViewerCommand::ToggleFullscreen},
+                "ordinary left-button double-click action remains enabled");
+
+    const QPoint windowStart = window.pos();
+    const double zoomBeforeMove = canvas.zoomScale();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    ok &= check(window.pos() == windowStart + QPoint(32, 19),
+                "enabled left-drag moves the containing window");
+    ok &= check(canvas.zoomScale() == zoomBeforeMove,
+                "window dragging does not change the image zoom");
+
+    const auto checkPanningAfterZoom = [&canvas, &window, &image](const auto &zoom) {
+        canvas.setImage(image);
+        canvas.showActualSize();
+        zoom();
+        const QPoint windowBeforePan = window.pos();
+        const QImage imageBeforePan = canvas.grab().toImage();
+        drag(canvas, QPointF(200, 150), QPointF(32, 19));
+        return window.pos() == windowBeforePan && canvas.grab().toImage() != imageBeforePan;
+    };
+    ok &= check(checkPanningAfterZoom([&canvas] { canvas.zoomIn(); }),
+                "zoom-in switches left-drag from moving the window to panning the image");
+    ok &= check(checkPanningAfterZoom([&canvas] { canvas.zoomOut(); }),
+                "zoom-out switches left-drag from moving the window to panning the image");
+    ok &= check(checkPanningAfterZoom([&canvas] {
+                    canvas.zoomAt(QPointF(200, 150), 1.2);
+                }),
+                "pointer-based zoom switches left-drag to image panning");
+
+    canvas.setImage(image);
+    canvas.showActualSize();
+    canvas.setEnableImagePanningAfterZoom(false);
+    canvas.zoomIn();
+    const QPoint windowBeforeZoomedDrag = window.pos();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    ok &= check(window.pos() == windowBeforeZoomedDrag + QPoint(32, 19),
+                "disabling panning-after-zoom keeps left-drag moving the window");
+    canvas.setEnableImagePanningAfterZoom(true);
+
+    canvas.setImage(image);
+    canvas.showActualSize();
+    canvas.zoomIn();
+    canvas.fitToWindow();
+    const QPoint windowBeforeResetZoomDrag = window.pos();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    ok &= check(window.pos() == windowBeforeResetZoomDrag + QPoint(32, 19),
+                "fit-to-window clears the zoomed-image drag state");
+
+    QImage overlayFixture(400, 300, QImage::Format_ARGB32);
+    overlayFixture.fill(Qt::blue);
+    canvas.setImage(overlayFixture);
+    canvas.showActualSize();
+    const QImage withoutOverlay = canvas.grab().toImage();
+    const QString longFilename = QStringLiteral(
+        "AReallyLongFilenameThatShouldWrapAcrossMultipleLinesInsteadOfRunningOffTheWindow.png");
+    canvas.setImageInformationOverlay(
+        longFilename + QStringLiteral("\n25.8MB\n2024/01/02 03:04:05\n1920×1080 (PNG)"),
+        true, ketupaview::ImageInformationPosition::TopLeft, 70);
+    const QImage overlayAtLeft = canvas.grab().toImage();
+    const QPoint leftProbe(18, 18);
+    const QPoint rightProbe(canvas.width() - 18, 18);
+    ok &= check(overlayAtLeft.pixelColor(leftProbe) != withoutOverlay.pixelColor(leftProbe),
+                "image information overlay is painted at the top left");
+    canvas.setImageInformationOverlay(
+        longFilename + QStringLiteral("\n25.8MB\n2024/01/02 03:04:05\n1920×1080 (PNG)"),
+        true, ketupaview::ImageInformationPosition::TopLeft, 70, 56);
+    const QImage overlayBelowChrome = canvas.grab().toImage();
+    ok &= check(overlayBelowChrome.pixelColor(leftProbe) ==
+                    withoutOverlay.pixelColor(leftProbe) &&
+                    overlayBelowChrome.pixelColor(QPoint(24, 78)) !=
+                        withoutOverlay.pixelColor(QPoint(24, 78)),
+                "top-positioned image information clears the auto-hidden chrome area");
+    canvas.setImageInformationOverlay(
+        longFilename + QStringLiteral("\n25.8MB\n2024/01/02 03:04:05\n1920×1080 (PNG)"),
+        true, ketupaview::ImageInformationPosition::TopLeft, 100);
+    const QColor fullyOpaqueProbe = canvas.grab().toImage().pixelColor(leftProbe);
+    ok &= check(overlayAtLeft.pixelColor(leftProbe).blue() > fullyOpaqueProbe.blue(),
+                "image information background opacity follows its percentage setting");
+    canvas.setImageInformationOverlay(
+        longFilename + QStringLiteral("\n25.8MB\n2024/01/02 03:04:05\n1920×1080 (PNG)"),
+        true, ketupaview::ImageInformationPosition::TopRight, 70);
+    const QImage overlayAtRight = canvas.grab().toImage();
+    ok &= check(overlayAtRight.pixelColor(rightProbe) != withoutOverlay.pixelColor(rightProbe) &&
+                    overlayAtRight.pixelColor(leftProbe) == withoutOverlay.pixelColor(leftProbe),
+                "image information overlay moves to and aligns at the top right");
+    canvas.setAppearanceMode(ketupaview::AppearanceMode::Light);
+    const QImage lightModeOverlay = canvas.grab().toImage();
+    ok &= check(lightModeOverlay.pixelColor(rightProbe).red() >
+                    overlayAtRight.pixelColor(rightProbe).red(),
+                "image information overlay follows the selected light theme");
+    canvas.setAppearanceMode(ketupaview::AppearanceMode::Dark);
+    canvas.setImageInformationOverlay({}, false,
+                                      ketupaview::ImageInformationPosition::TopLeft, 70);
+    canvas.setWarningOverlayMessage(
+        QStringLiteral("Could not open image.\nArchive image exceeds the configured size limit."));
+    const QImage darkWarningOverlay = canvas.grab().toImage();
+    canvas.setAppearanceMode(ketupaview::AppearanceMode::Light);
+    const QImage lightWarningOverlay = canvas.grab().toImage();
+    ok &= check(canvas.warningOverlayMessage().contains(QStringLiteral("configured size limit")) &&
+                    darkWarningOverlay != withoutOverlay &&
+                    lightWarningOverlay != darkWarningOverlay,
+                "centered warning overlay renders and adapts to dark and light appearance");
+    canvas.setWarningOverlayMessage({});
+    canvas.setPlaceholderMessage(QStringLiteral("Loading…"));
+    canvas.setImage({});
+    ok &= check(canvas.grab().toImage() != darkWarningOverlay,
+                "empty canvas shows a loading placeholder instead of a stale image");
+    canvas.setPlaceholderMessage(QStringLiteral("Open an image to begin"));
+    canvas.setImage(overlayFixture);
+    canvas.setAppearanceMode(ketupaview::AppearanceMode::Dark);
+
+    window.move(170, 130);
+    canvas.setMoveWindowByDraggingImage(false);
+    canvas.setImage(image);
+    canvas.showActualSize();
+    QCoreApplication::processEvents();
+    const QPoint windowStartWithoutOption = window.pos();
+    const QImage beforePan = canvas.grab().toImage();
+    drag(canvas, QPointF(200, 150), QPointF(32, 19));
+    const QImage afterPan = canvas.grab().toImage();
+    ok &= check(window.pos() == windowStartWithoutOption,
+                "disabled option leaves the window in place");
+    ok &= check(beforePan != afterPan,
+                "disabled option keeps the default image-panning behavior");
+
+    std::vector<ketupaview::ui::NavigationPerfEvent> scaleEvents;
+    ketupaview::ui::NavigationPerformance::setObserver(
+        [&scaleEvents](const auto &event) { scaleEvents.push_back(event); });
+    const QSize renderSize(400, 300);
+    QImage rendered(renderSize, QImage::Format_ARGB32_Premultiplied);
+    const auto renderFrame = [&canvas, &rendered](const QString &identity, quint64 operationId) {
+        QImage source(800, 600, QImage::Format_ARGB32);
+        source.fill(QColor(40, 90, 140));
+        canvas.setImage(std::move(source), operationId, identity);
+        canvas.render(&rendered);
+    };
+    renderFrame(QStringLiteral("scaled-source-A-revision-1"), 101);
+    renderFrame(QStringLiteral("scaled-source-B-revision-1"), 102);
+    renderFrame(QStringLiteral("scaled-source-A-revision-1"), 103);
+    renderFrame(QStringLiteral("scaled-source-A-revision-2"), 104);
+    ketupaview::ui::NavigationPerformance::clearObserver();
+    const auto scaledHits = std::count_if(
+        scaleEvents.cbegin(), scaleEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ScaledImageCacheHit;
+        });
+    const auto scaledMisses = std::count_if(
+        scaleEvents.cbegin(), scaleEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ScaledImageCacheMiss;
+        });
+    ok &= check(scaledHits == 1 && scaledMisses == 3 &&
+                    canvas.scaledImageCacheCostKiB() <= 64 * 1024,
+                "scaled frames reuse only the same source revision and remain within the cache budget");
+    canvas.setScaledImageCacheMaximumCostKiB(0);
+    renderFrame(QStringLiteral("scaled-cache-disabled"), 105);
+    ok &= check(canvas.scaledImageCacheCostKiB() == 0,
+                "setting the scaled-image cache budget to zero disables retained scaled images");
+    return ok ? 0 : 1;
+}

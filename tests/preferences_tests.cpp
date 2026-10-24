@@ -1,0 +1,408 @@
+#include <ketupaview/core/viewer_preferences.h>
+
+#include <QTemporaryDir>
+
+#include <iostream>
+
+namespace {
+
+bool check(bool condition, const char *description)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << description << '\n';
+        return false;
+    }
+    std::cout << "PASS: " << description << '\n';
+    return true;
+}
+
+} // namespace
+
+int main()
+{
+    bool ok = true;
+    const auto defaults = ketupaview::ViewerPreferences::defaults();
+    ok &= check(!defaults.showTooltips && defaults.moveWindowByDraggingImage &&
+                    defaults.language == QStringLiteral("system") &&
+                    defaults.enableImagePanningAfterZoom &&
+                    !defaults.rememberCollectionPosition && !defaults.showWindowBorder &&
+                    !defaults.showBorderWhenUnfocused &&
+                    defaults.blendBorderIntoWindowWhenUnfocused &&
+                     defaults.windowBorderWidth == 5 &&
+                     defaults.windowBorderColor == QStringLiteral("#00FFFF") &&
+                    defaults.chromeOpacityPercent == 100 &&
+                    defaults.imageOverlayOpacityPercent == 70 &&
+                     defaults.showNavigationControls &&
+                     defaults.navigationControlHideDelaySeconds == 3 &&
+                     defaults.mediaControlOpacityPercent == 90 &&
+                     defaults.enableNotifications &&
+                     defaults.notificationOpacityPercent == 90 &&
+                     defaults.appearanceMode == ketupaview::AppearanceMode::Dark &&
+                     !defaults.slideshowRepeat && !defaults.slideshowRandom &&
+                     defaults.slideshowAdditionalIntervalsSeconds.isEmpty() &&
+                    !defaults.useCustomCanvasBackgroundColor &&
+                      defaults.imageScalingMode == ketupaview::ImageScalingMode::HighQuality &&
+                      defaults.archiveImageEntryLimitMiB == 256 &&
+                      defaults.overallCacheBudgetMiB == 352 &&
+                      !defaults.advancedCacheSizeControls &&
+                      defaults.decodedImageCacheMiB == 256 &&
+                      defaults.scaledImageCacheMiB == 64 &&
+                      defaults.collectionListingCacheMiB == 32 &&
+                    defaults.hideTitleBarWithMenuBar && defaults.hideStatusBarWithMenuBar &&
+                    defaults.showCompactImageCounter &&
+                     defaults.compactCounterPosition ==
+                         ketupaview::CompactCounterPosition::BottomLeft &&
+                     !defaults.showExifInformation &&
+                     defaults.imageInformationPosition ==
+                         ketupaview::ImageInformationPosition::TopLeft &&
+                     defaults.keyboardShortcuts.value(
+                          QStringLiteral("showExifInformationAction")) == QStringLiteral("I") &&
+                      defaults.keyboardShortcuts.value(
+                          QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Delete") &&
+                      defaults.keyboardShortcuts.value(QStringLiteral("nextCollectionAction")) ==
+                          QStringLiteral("Ctrl+Right") &&
+                      defaults.keyboardShortcuts.value(QStringLiteral("slideshowStopAction")) ==
+                          QStringLiteral("Ctrl+0") &&
+                      defaults.keyboardShortcuts.value(QStringLiteral("slideshowInterval9Action")) ==
+                          QStringLiteral("Ctrl+9") &&
+                     defaults.keyboardShortcuts.value(QStringLiteral("zoomInAction")) ==
+                         QStringLiteral("+") &&
+                     defaults.keyboardShortcuts.value(QStringLiteral("zoomOutAction")) ==
+                         QStringLiteral("-") &&
+                    ketupaview::mouseAction(defaults, ketupaview::MouseInput::BackButton) ==
+                        ketupaview::MouseAction::PreviousCollection &&
+                    ketupaview::mouseAction(defaults, ketupaview::MouseInput::ForwardButton) ==
+                        ketupaview::MouseAction::NextCollection &&
+                    ketupaview::mouseAction(defaults, ketupaview::MouseInput::WheelUp) ==
+                        ketupaview::MouseAction::PreviousPage &&
+                    ketupaview::mouseAction(defaults, ketupaview::MouseInput::WheelDown) ==
+                        ketupaview::MouseAction::NextPage,
+                 "defaults set requested view and mouse actions while retaining other mappings");
+    const auto defaultCacheBudgets =
+        ketupaview::imageCacheBudgetsForMiB(defaults.overallCacheBudgetMiB);
+    ok &= check(defaultCacheBudgets.decodedImagesKiB == 256 * 1024 &&
+                    defaultCacheBudgets.scaledImagesKiB == 64 * 1024 &&
+                    defaultCacheBudgets.collectionListingsKiB == 32 * 1024,
+                "default overall cache budget preserves the existing per-cache limits");
+    const auto expandedCacheBudgets = ketupaview::imageCacheBudgetsForMiB(512);
+    ok &= check(expandedCacheBudgets.decodedImagesKiB + expandedCacheBudgets.scaledImagesKiB +
+                        expandedCacheBudgets.collectionListingsKiB == 512 * 1024 &&
+                    expandedCacheBudgets.decodedImagesKiB > defaultCacheBudgets.decodedImagesKiB,
+                "overall cache budgets distribute the requested KiB across all caches");
+    const auto expandedAllocations =
+        ketupaview::imageCacheAllocationsMiBForOverallBudget(512);
+    ok &= check(expandedAllocations.decodedImages == 372 &&
+                    expandedAllocations.scaledImages == 93 &&
+                    expandedAllocations.collectionListings == 47,
+                "overall budget display uses whole-MiB allocations that sum to the target");
+    const auto manualCacheBudgets = ketupaview::imageCacheBudgetsForIndividualMiB(128, 32, 16);
+    ok &= check(manualCacheBudgets.decodedImagesKiB == 128 * 1024 &&
+                    manualCacheBudgets.scaledImagesKiB == 32 * 1024 &&
+                    manualCacheBudgets.collectionListingsKiB == 16 * 1024,
+                "advanced cache budgets independently set each cache ceiling");
+    const auto disabledCacheBudgets = ketupaview::imageCacheBudgetsForMiB(0);
+    ok &= check(disabledCacheBudgets.decodedImagesKiB == 0 &&
+                    disabledCacheBudgets.scaledImagesKiB == 0 &&
+                    disabledCacheBudgets.collectionListingsKiB == 0,
+                "zero overall cache budget disables all three caches");
+
+    QTemporaryDir directory;
+    if (!directory.isValid()) {
+        return 1;
+    }
+    const QString settingsPath = directory.filePath(QStringLiteral("preferences.ini"));
+    {
+        QSettings freshSettings(settingsPath, QSettings::IniFormat);
+        const auto fresh = ketupaview::ViewerPreferences::load(freshSettings);
+        ok &= check(!fresh.showTooltips && fresh.moveWindowByDraggingImage &&
+                        fresh.enableImagePanningAfterZoom &&
+                        !fresh.rememberCollectionPosition && !fresh.showWindowBorder &&
+                        !fresh.slideshowRepeat && !fresh.slideshowRandom &&
+                        fresh.slideshowAdditionalIntervalsSeconds.isEmpty() &&
+                         fresh.blendBorderIntoWindowWhenUnfocused &&
+                         fresh.windowBorderWidth == 5 &&
+                          fresh.chromeOpacityPercent == 100 &&
+                           fresh.imageOverlayOpacityPercent == 70 &&
+                            fresh.showNavigationControls &&
+                            fresh.navigationControlHideDelaySeconds == 3 &&
+                           fresh.mediaControlOpacityPercent == 90 &&
+                           fresh.enableNotifications &&
+                           fresh.notificationOpacityPercent == 90 &&
+                         fresh.appearanceMode == ketupaview::AppearanceMode::Dark &&
+                         !fresh.useCustomCanvasBackgroundColor &&
+                         fresh.imageScalingMode == ketupaview::ImageScalingMode::HighQuality &&
+                          fresh.archiveImageEntryLimitMiB == 256 &&
+                          fresh.overallCacheBudgetMiB == 352 &&
+                          !fresh.advancedCacheSizeControls &&
+                          fresh.decodedImageCacheMiB == 256 &&
+                          fresh.scaledImageCacheMiB == 64 &&
+                          fresh.collectionListingCacheMiB == 32 &&
+                        fresh.hideTitleBarWithMenuBar && fresh.hideStatusBarWithMenuBar &&
+                        fresh.showCompactImageCounter &&
+                         fresh.compactCounterPosition ==
+                             ketupaview::CompactCounterPosition::BottomLeft &&
+                         !fresh.showExifInformation &&
+                         fresh.imageInformationPosition ==
+                             ketupaview::ImageInformationPosition::TopLeft &&
+                         ketupaview::mouseAction(fresh, ketupaview::MouseInput::WheelUp) ==
+                            ketupaview::MouseAction::PreviousPage &&
+                        ketupaview::mouseAction(fresh, ketupaview::MouseInput::WheelDown) ==
+                            ketupaview::MouseAction::NextPage,
+                    "new settings files load the updated defaults");
+    }
+    {
+        QSettings settings(settingsPath, QSettings::IniFormat);
+        auto edited = defaults;
+        edited.language = QStringLiteral("it");
+        edited.rememberLastDirectory = false;
+        edited.rememberCollectionPosition = true;
+        edited.slideshowRepeat = true;
+        edited.slideshowRandom = true;
+        edited.slideshowAdditionalIntervalsSeconds = {15, 90, 15, 77};
+        edited.alwaysOnTop = true;
+        edited.borderlessWindow = true;
+        edited.showWindowBorder = true;
+        edited.showBorderWhenUnfocused = true;
+        edited.blendBorderIntoWindowWhenUnfocused = false;
+        edited.windowBorderWidth = 8;
+        edited.windowBorderColor = QStringLiteral("#12ABEF");
+        edited.chromeOpacityPercent = 63;
+        edited.imageOverlayOpacityPercent = 42;
+        edited.showNavigationControls = false;
+        edited.navigationControlHideDelaySeconds = 11;
+        edited.mediaControlOpacityPercent = 54;
+        edited.enableNotifications = false;
+        edited.notificationOpacityPercent = 61;
+        edited.appearanceMode = ketupaview::AppearanceMode::Light;
+        edited.useCustomCanvasBackgroundColor = true;
+        edited.backgroundColor = QStringLiteral("#334455");
+        edited.hideTitleBarWithMenuBar = false;
+        edited.hideStatusBarWithMenuBar = false;
+        edited.showCompactImageCounter = false;
+        edited.compactCounterPosition = ketupaview::CompactCounterPosition::TopRight;
+        edited.showExifInformation = true;
+        edited.imageInformationPosition = ketupaview::ImageInformationPosition::TopRight;
+        edited.moveWindowByDraggingImage = true;
+        edited.enableImagePanningAfterZoom = false;
+        edited.folderPageBoundary = ketupaview::NavigationBoundary::Wrap;
+        edited.archivePageBoundary = ketupaview::NavigationBoundary::Stop;
+        edited.collectionBoundary = ketupaview::NavigationBoundary::Stop;
+        edited.escapeBehavior = ketupaview::EscapeBehavior::CloseWindow;
+        edited.autoOrientation = false;
+        edited.imageScalingMode = ketupaview::ImageScalingMode::Fast;
+        edited.archiveImageEntryLimitMiB = 768;
+        edited.overallCacheBudgetMiB = 512;
+        edited.advancedCacheSizeControls = true;
+        edited.decodedImageCacheMiB = 128;
+        edited.scaledImageCacheMiB = 32;
+        edited.collectionListingCacheMiB = 16;
+        edited.keyboardShortcuts[QStringLiteral("nextCollectionAction")] = QStringLiteral("Alt+N");
+        edited.keyboardShortcuts[QStringLiteral("slideshowInterval1Action")] =
+            QStringLiteral("Alt+1");
+        edited.keyboardShortcuts[QStringLiteral("showExifInformationAction")] =
+            QStringLiteral("Alt+I");
+        edited.keyboardShortcuts[QStringLiteral("deleteCurrentFileAction")] =
+            QStringLiteral("Alt+Delete");
+        edited.mouseActions[static_cast<int>(ketupaview::MouseInput::BackButton)] =
+            ketupaview::MouseAction::NextPage;
+        edited.mouseActions[static_cast<int>(ketupaview::MouseInput::WheelDown)] =
+            ketupaview::MouseAction::PreviousCollection;
+        edited.save(settings);
+        settings.sync();
+        ok &= check(settings.status() == QSettings::NoError, "preferences serialize to INI without error");
+    }
+
+    QSettings restoredSettings(settingsPath, QSettings::IniFormat);
+    const auto restored = ketupaview::ViewerPreferences::load(restoredSettings);
+    ok &= check(!restored.rememberLastDirectory && restored.rememberCollectionPosition &&
+                    restored.language == QStringLiteral("it") &&
+                    restored.alwaysOnTop &&
+                    restored.slideshowRepeat && restored.slideshowRandom &&
+                    restored.slideshowAdditionalIntervalsSeconds == QList<int>{15, 90} &&
+                    restored.borderlessWindow &&
+                    restored.showWindowBorder && restored.showBorderWhenUnfocused &&
+                    !restored.blendBorderIntoWindowWhenUnfocused &&
+                    restored.windowBorderWidth == 8 &&
+                    restored.windowBorderColor == QStringLiteral("#12ABEF") &&
+                      restored.chromeOpacityPercent == 63 &&
+                      restored.imageOverlayOpacityPercent == 42 &&
+                      !restored.showNavigationControls &&
+                       restored.navigationControlHideDelaySeconds == 11 &&
+                       restored.mediaControlOpacityPercent == 54 &&
+                       !restored.enableNotifications &&
+                       restored.notificationOpacityPercent == 61 &&
+                     restored.appearanceMode == ketupaview::AppearanceMode::Light &&
+                     restored.useCustomCanvasBackgroundColor &&
+                     restored.backgroundColor == QStringLiteral("#334455") &&
+                     !restored.hideTitleBarWithMenuBar && !restored.hideStatusBarWithMenuBar &&
+                    !restored.showCompactImageCounter &&
+                     restored.compactCounterPosition ==
+                         ketupaview::CompactCounterPosition::TopRight &&
+                     restored.showExifInformation &&
+                     restored.imageInformationPosition ==
+                          ketupaview::ImageInformationPosition::TopRight &&
+                     restored.moveWindowByDraggingImage &&
+                     !restored.enableImagePanningAfterZoom &&
+                    restored.folderPageBoundary == ketupaview::NavigationBoundary::Wrap &&
+                    restored.archivePageBoundary == ketupaview::NavigationBoundary::Stop &&
+                    restored.collectionBoundary == ketupaview::NavigationBoundary::Stop &&
+                    restored.escapeBehavior == ketupaview::EscapeBehavior::CloseWindow &&
+                     !restored.autoOrientation &&
+                     restored.imageScalingMode == ketupaview::ImageScalingMode::Fast &&
+                      restored.archiveImageEntryLimitMiB == 768 &&
+                      restored.overallCacheBudgetMiB == 512 &&
+                      restored.advancedCacheSizeControls &&
+                      restored.decodedImageCacheMiB == 128 &&
+                      restored.scaledImageCacheMiB == 32 &&
+                      restored.collectionListingCacheMiB == 16,
+                "general, view, and image settings survive a reload");
+    ok &= check(restored.keyboardShortcuts.value(QStringLiteral("nextCollectionAction")) ==
+                    QStringLiteral("Alt+N") &&
+                    restored.keyboardShortcuts.value(QStringLiteral("slideshowInterval1Action")) ==
+                        QStringLiteral("Alt+1") &&
+                     restored.keyboardShortcuts.value(
+                         QStringLiteral("showExifInformationAction")) == QStringLiteral("Alt+I") &&
+                     restored.keyboardShortcuts.value(
+                         QStringLiteral("deleteCurrentFileAction")) == QStringLiteral("Alt+Delete") &&
+                    ketupaview::mouseAction(restored, ketupaview::MouseInput::BackButton) ==
+                        ketupaview::MouseAction::NextPage &&
+                    ketupaview::mouseAction(restored, ketupaview::MouseInput::WheelDown) ==
+                        ketupaview::MouseAction::PreviousCollection,
+                 "keyboard and mouse action assignments survive a reload");
+
+    QSettings legacySettings(settingsPath, QSettings::IniFormat);
+    legacySettings.remove(QStringLiteral("image/scalingMode"));
+    legacySettings.setValue(QStringLiteral("image/smoothScaling"), false);
+    const auto migratedScaling = ketupaview::ViewerPreferences::load(legacySettings);
+    ok &= check(migratedScaling.imageScalingMode == ketupaview::ImageScalingMode::Fast,
+                "legacy smooth-scaling settings migrate to the matching scaling mode");
+
+    QSettings legacyAppearance(directory.filePath(QStringLiteral("legacy-appearance.ini")),
+                               QSettings::IniFormat);
+    legacyAppearance.setValue(QStringLiteral("view/backgroundColor"),
+                              QStringLiteral("#202020"));
+    const auto migratedDefaultBackground = ketupaview::ViewerPreferences::load(legacyAppearance);
+    ok &= check(migratedDefaultBackground.appearanceMode == ketupaview::AppearanceMode::Dark &&
+                    !migratedDefaultBackground.useCustomCanvasBackgroundColor,
+                "legacy default background migrates to theme-controlled canvas color");
+    legacyAppearance.setValue(QStringLiteral("view/backgroundColor"),
+                              QStringLiteral("#ABCDEF"));
+    const auto migratedCustomBackground = ketupaview::ViewerPreferences::load(legacyAppearance);
+    ok &= check(migratedCustomBackground.useCustomCanvasBackgroundColor &&
+                    migratedCustomBackground.backgroundColor == QStringLiteral("#ABCDEF"),
+                "legacy non-default background migrates as a custom canvas override");
+
+    QSettings invalidArchiveLimitSettings(
+        directory.filePath(QStringLiteral("invalid-archive-limit.ini")), QSettings::IniFormat);
+    invalidArchiveLimitSettings.setValue(QStringLiteral("image/archiveImageEntryLimitMiB"), -1);
+    const auto invalidArchiveLimit =
+        ketupaview::ViewerPreferences::load(invalidArchiveLimitSettings);
+    ok &= check(invalidArchiveLimit.archiveImageEntryLimitMiB == 256,
+                "invalid negative archive limits fall back to the safe default");
+
+    QSettings invalidLanguageSettings(
+        directory.filePath(QStringLiteral("invalid-language.ini")), QSettings::IniFormat);
+    invalidLanguageSettings.setValue(QStringLiteral("general/language"),
+                                     QStringLiteral("unsupported"));
+    ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
+                    QStringLiteral("system"),
+                "unsupported language codes fall back to system mode");
+    invalidLanguageSettings.setValue(QStringLiteral("general/language"), QString());
+    ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
+                    QStringLiteral("system"),
+                "empty language codes fall back to system mode");
+    const QStringList validLanguages{QStringLiteral("system"), QStringLiteral("en"),
+                                     QStringLiteral("hu"), QStringLiteral("ja"),
+                                     QStringLiteral("de"), QStringLiteral("it")};
+    bool languageRoundTrips = true;
+    for (const QString &language : validLanguages) {
+        auto selected = defaults;
+        selected.language = language;
+        selected.save(invalidLanguageSettings);
+        languageRoundTrips &=
+            ketupaview::ViewerPreferences::load(invalidLanguageSettings).language == language;
+    }
+    ok &= check(languageRoundTrips,
+                "all supported stable language codes round-trip through QSettings");
+
+    QSettings invalidCacheBudgetSettings(
+        directory.filePath(QStringLiteral("invalid-cache-budget.ini")), QSettings::IniFormat);
+    invalidCacheBudgetSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"), -1);
+    const auto invalidCacheBudget = ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+    ok &= check(invalidCacheBudget.overallCacheBudgetMiB ==
+                    ketupaview::DefaultOverallCacheBudgetMiB,
+                "invalid negative overall cache budgets fall back to the default");
+    invalidCacheBudgetSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"),
+                                        ketupaview::MaximumOverallCacheBudgetMiB + 1);
+    const auto oversizedCacheBudget =
+        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+    ok &= check(oversizedCacheBudget.overallCacheBudgetMiB ==
+                    ketupaview::MaximumOverallCacheBudgetMiB,
+                "overall cache budgets are clamped to the supported maximum");
+    invalidCacheBudgetSettings.setValue(QStringLiteral("image/decodedImageCacheMiB"), -1);
+    invalidCacheBudgetSettings.setValue(
+        QStringLiteral("image/scaledImageCacheMiB"), ketupaview::MaximumOverallCacheBudgetMiB + 1);
+    const auto invalidIndividualCacheBudgets =
+        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+    ok &= check(invalidIndividualCacheBudgets.decodedImageCacheMiB ==
+                    ketupaview::DefaultDecodedImageCacheBudgetMiB &&
+                    invalidIndividualCacheBudgets.scaledImageCacheMiB ==
+                        ketupaview::MaximumOverallCacheBudgetMiB,
+                "manual cache limits validate and clamp each stored cache budget");
+
+    QSettings invalidMediaControlSettings(
+        directory.filePath(QStringLiteral("invalid-media-controls.ini")), QSettings::IniFormat);
+    invalidMediaControlSettings.setValue(
+        QStringLiteral("view/navigationControlHideDelaySeconds"), -1);
+    invalidMediaControlSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 101);
+    invalidMediaControlSettings.setValue(QStringLiteral("view/notificationOpacityPercent"), -5);
+    const auto invalidMediaControlPreferences =
+        ketupaview::ViewerPreferences::load(invalidMediaControlSettings);
+    ok &= check(invalidMediaControlPreferences.navigationControlHideDelaySeconds == 3 &&
+                    invalidMediaControlPreferences.mediaControlOpacityPercent == 100 &&
+                    invalidMediaControlPreferences.notificationOpacityPercent == 0,
+                "media control and notification opacity values are clamped to supported ranges");
+    invalidMediaControlSettings.setValue(
+        QStringLiteral("view/navigationControlHideDelaySeconds"),
+        ketupaview::MaximumNavigationControlHideDelaySeconds + 1);
+    const auto oversizedMediaControlDelay =
+        ketupaview::ViewerPreferences::load(invalidMediaControlSettings);
+    ok &= check(oversizedMediaControlDelay.navigationControlHideDelaySeconds ==
+                    ketupaview::MaximumNavigationControlHideDelaySeconds,
+                "media control hide delay is clamped to its maximum");
+
+    QSettings legacyNotificationSettings(
+        directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);
+    legacyNotificationSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 54);
+    const auto legacyNotificationPreferences =
+        ketupaview::ViewerPreferences::load(legacyNotificationSettings);
+    ok &= check(legacyNotificationPreferences.notificationOpacityPercent == 54,
+                "new notifications inherit a saved media-control opacity by default");
+
+    QSettings legacyZoomShortcuts(
+        directory.filePath(QStringLiteral("legacy-zoom-shortcuts.ini")), QSettings::IniFormat);
+    legacyZoomShortcuts.setValue(QStringLiteral("keyboard/zoomInAction"),
+                                 QStringLiteral("Ctrl+Plus"));
+    legacyZoomShortcuts.setValue(QStringLiteral("keyboard/zoomOutAction"),
+                                 QStringLiteral("Ctrl+Minus"));
+    const auto migratedZoomShortcuts = ketupaview::ViewerPreferences::load(legacyZoomShortcuts);
+    ok &= check(migratedZoomShortcuts.keyboardShortcuts.value(QStringLiteral("zoomInAction")) ==
+                        QStringLiteral("+") &&
+                    migratedZoomShortcuts.keyboardShortcuts.value(QStringLiteral("zoomOutAction")) ==
+                        QStringLiteral("-"),
+                "old persisted default zoom shortcuts migrate to plus and minus");
+
+    restoredSettings.setValue(QStringLiteral("view/chromeOpacityPercent"), 140);
+    restoredSettings.setValue(QStringLiteral("view/imageOverlayOpacityPercent"), -10);
+    const auto invalidChromeOpacity = ketupaview::ViewerPreferences::load(restoredSettings);
+    ok &= check(invalidChromeOpacity.chromeOpacityPercent == 100 &&
+                    invalidChromeOpacity.imageOverlayOpacityPercent == 0,
+                "out-of-range opacity settings are clamped to valid percentages");
+
+    restoredSettings.setValue(QStringLiteral("mouse/3"), 9999);
+    const auto invalid = ketupaview::ViewerPreferences::load(restoredSettings);
+    ok &= check(ketupaview::mouseAction(invalid, ketupaview::MouseInput::BackButton) ==
+                    ketupaview::MouseAction::PreviousCollection,
+                "invalid stored mouse action falls back to the safe default");
+    return ok ? 0 : 2;
+}

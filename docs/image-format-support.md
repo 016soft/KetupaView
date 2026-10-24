@@ -1,0 +1,60 @@
+# Image format support
+
+KetupaView requires Qt 6.12 or newer. Its full-feature image-format build pins
+KImageFormats, KArchive, and Extra CMake Modules to 6.31.0; Qt's Image Formats
+module supplies TIFF. See the development and packaging guides for exact
+platform dependencies.
+
+KetupaView builds a runtime extension list in
+`src/image/image_decoder.cpp::supportedImageExtensions()`. It combines formats
+reported by Qt's installed image readers with application aliases. The same list
+drives file filters, folder discovery, and archive listings; successful decoding
+depends on the plugins and libraries included in the selected build.
+
+## Included decoder paths
+
+- Qt image readers handle the built-in formats. The supported Qt Image Formats
+  module supplies TIFF support.
+- KDE KImageFormats 6.31 is built and staged as Qt image plugins; KArchive 6.31
+  supplies the KRA/ORA plugin dependency. The supported
+  extensions include TGA, ANI, camera RAW, FF, XCF, IFF/ILBM/LBM, KRA/ORA, PXR,
+  TIM, PFM/PHM, PSD-family formats, HDR, SCT, and Sun Raster.
+- LibRaw provides camera-RAW decoding, and OpenJPEG provides JPEG 2000 (`.jp2`).
+  RAW support can vary by camera model and file.
+- WebP files and archive entries use the libwebp decoder. GIF, ANI, and animated
+  WebP playback are supported.
+
+The application recognizes `.jpe` and `.jps` as JPEG aliases, `.pnm` as PPM,
+`.picon` as XPM, and `.dcs` through the RAW reader. JPS is displayed as a flat
+image, not stereoscopically. PICON aliasing does not imply support for every
+variant.
+
+HEIC/HEIF is disabled. KetupaView does not play video, and RAR/CBR image browsing
+is not supported.
+
+## Limits and verification
+
+Archive images have a configurable uncompressed-size limit of 256 MiB per image
+by default; **Unlimited** removes that application-level entry limit, not other
+decoder or memory limits. Qt's decoded-image allocation ceiling is separately
+set to 512 MiB at startup.
+
+`ketupaview_image_format_tests` checks extension discovery and required plugin
+keys, and uses generated fixtures for selected aliases and animation paths.
+Availability still depends on the Qt/KImageFormats plugins and dependencies
+shipped with the build. After configuring a supported preset, build and run this
+focused test, for example:
+
+```powershell
+cmake --build --preset windows-debug --target ketupaview_image_format_tests
+ctest --preset windows-debug -R ketupaview_image_format_tests
+```
+
+```sh
+cmake --build --preset linux-debug --target ketupaview_image_format_tests
+ctest --preset linux-debug -R ketupaview_image_format_tests
+```
+
+See [`development.md`](development.md) and
+[`../packaging/README.md`](../packaging/README.md) for build and packaging
+requirements.

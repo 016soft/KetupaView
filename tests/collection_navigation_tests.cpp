@@ -1,0 +1,674 @@
+#include "image/image_loading_controller.h"
+#include "image/collection_listing_cache.h"
+#include "image/image_source_catalog.h"
+#include "navigation/image_navigation_controller.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QSemaphore>
+#include <QThread>
+#include <QTemporaryDir>
+
+#include <atomic>
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+namespace {
+
+bool check(bool condition, const char *description)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << description << '\n';
+        return false;
+    }
+    std::cout << "PASS: " << description << '\n';
+    return true;
+}
+
+bool writeFile(const QString &path, const QByteArray &bytes = QByteArray("synthetic"))
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+}
+
+bool createImageFolder(const QString &parent, const QString &name, QString *imagePath = nullptr)
+{
+    const QString folder = QDir(parent).filePath(name);
+    if (!QDir().mkpath(folder)) {
+        return false;
+    }
+    const QString page = QDir(folder).filePath(QStringLiteral("page.png"));
+    if (!QImage(8, 6, QImage::Format_ARGB32).save(page)) {
+        return false;
+    }
+    if (imagePath != nullptr) {
+        *imagePath = page;
+    }
+    return true;
+}
+
+ketupaview::ui::CollectionDirectoryListing enumerate(const QString &path)
+{
+    const QFileInfo parent(path);
+    if (!parent.exists() || !parent.isDir()) {
+        return {ketupaview::ui::CollectionDirectoryListing::Status::InvalidParent, {},
+                QStringLiteral("Synthetic parent is missing")};
+    }
+    if (!parent.isReadable()) {
+        return {ketupaview::ui::CollectionDirectoryListing::Status::CannotEnumerate, {},
+                QStringLiteral("Synthetic parent is unreadable")};
+    }
+    return {ketupaview::ui::CollectionDirectoryListing::Status::Ready,
+            QDir(path).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Readable,
+                                     QDir::NoSort),
+            {}};
+}
+
+bool waitUntil(const std::function<bool()> &predicate, int timeoutMilliseconds = 5000)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (!predicate() && timer.elapsed() < timeoutMilliseconds) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+        QThread::msleep(1);
+    }
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    return predicate();
+}
+
+struct ValidationLog final {
+    std::vector<QString> archivePaths;
+    std::vector<QString> folderPaths;
+    std::atomic<int> discoveryEnumerations{0};
+    bool archiveListingRanOffGuiThread = false;
+    bool folderListingRanOffGuiThread = false;
+    QString gatedArchive;
+    QSemaphore *archiveStarted = nullptr;
+    QSemaphore *releaseArchive = nullptr;
+
+    ketupaview::ui::ImageLoadingFileOperations operations()
+    {
+        ketupaview::ui::ImageLoadingFileOperations result;
+        result.collectionDiscovery.enumerateDirectory = [this](const QString &path) {
+            discoveryEnumerations.fetch_add(1, std::memory_order_relaxed);
+            return enumerate(path);
+        };
+        result.listFolder = [this](const QString &path) {
+            folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
+                QThread::currentThread() != QCoreApplication::instance()->thread();
+            folderPaths.push_back(QFileInfo(path).fileName());
+            if (QFileInfo(path).fileName() != QStringLiteral("volume2") &&
+                QFileInfo(path).fileName() != QStringLiteral("current")) {
+                return std::vector<ketupaview::ImageReference>{};
+            }
+            return std::vector<ketupaview::ImageReference>{
+                {ketupaview::ui::toUtf8Path(QDir(path).filePath(QStringLiteral("page.png"))), {},
+                 0, -1}};
+        };
+        result.listArchive = [this](const QString &path, const QStringList &) {
+            archiveListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
+                QThread::currentThread() != QCoreApplication::instance()->thread();
+            archivePaths.push_back(QFileInfo(path).fileName());
+            if (!gatedArchive.isEmpty() && QFileInfo(path).fileName() == gatedArchive) {
+                archiveStarted->release();
+                releaseArchive->acquire();
+            }
+            ketupaview::archive::ListingResult listing;
+            listing.backendAvailable = true;
+            const QString name = QFileInfo(path).fileName();
+            if (name == QStringLiteral("volume3.zip")) {
+                listing.error = QStringLiteral("Synthetic corrupt archive");
+            } else if (name == QStringLiteral("volume4.cbz") ||
+                       name == QStringLiteral("empty.zip")) {
+                // Empty archive: no image entries and no error.
+            } else if (name == QStringLiteral("target.zip") ||
+                       name == QStringLiteral("volume10.7z")) {
+                listing.images.push_back({QStringLiteral("page.png"), 1, 1});
+            }
+            return listing;
+        };
+        return result;
+    }
+};
+
+bool metadataOnlyDiscovery()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    const QString root = temporary.path();
+    const QString currentArchive = QDir(root).filePath(QStringLiteral("volume2.zip"));
+    if (!writeFile(currentArchive)) {
+        return false;
+    }
+    for (int index = 0; index < 99; ++index) {
+        const QString name = QStringLiteral("unselected-%1.%2")
+                                 .arg(index, 3, 10, QLatin1Char('0'))
+                                 .arg(index % 3 == 0 ? QStringLiteral("ZIP")
+                                                     : (index % 3 == 1 ? QStringLiteral("cbz")
+                                                                       : QStringLiteral("7z")));
+        if (!writeFile(QDir(root).filePath(name), QByteArray("not an archive"))) {
+            return false;
+        }
+    }
+    if (!QDir().mkpath(QDir(root).filePath(QStringLiteral("empty sibling folder"))) ||
+        !QDir().mkpath(QDir(root).filePath(QStringLiteral("日本語 folder"))) ||
+        !writeFile(QDir(root).filePath(QStringLiteral("ignored.rar")))) {
+        return false;
+    }
+
+    int archiveContentReads = 0;
+    int folderContentScans = 0;
+    ketupaview::ui::CollectionDiscoveryOperations operations;
+    operations.enumerateDirectory = [currentArchive](const QString &path) {
+        auto listing = enumerate(path);
+        listing.entries.erase(
+            std::remove_if(listing.entries.begin(), listing.entries.end(),
+                           [&currentArchive](const QFileInfo &entry) {
+                               return entry.absoluteFilePath() == currentArchive;
+                           }),
+            listing.entries.end());
+        return listing;
+    };
+    operations.readArchivePages = [&archiveContentReads](const QString &) {
+        ++archiveContentReads;
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    operations.readFolderImages = [&folderContentScans](const QString &) {
+        ++folderContentScans;
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    const ketupaview::ImageReference source{ketupaview::ui::toUtf8Path(currentArchive),
+                                           "page.png", 1, 1};
+    const auto result = ketupaview::ui::collectionsForSource(source, operations);
+    bool ok = true;
+    ok &= check(result.status == ketupaview::ui::CollectionDiscoveryResult::Status::Ready,
+                "metadata-only catalog reports successful parent enumeration");
+    ok &= check(result.candidates.size() == 102,
+                "catalog includes 100 archive names and two image-candidate folders");
+    const auto activeAnchor = std::find_if(
+        result.candidates.cbegin(), result.candidates.cend(), [&currentArchive](const auto &item) {
+            return ketupaview::ui::fromUtf8Path(item.location) == currentArchive;
+        });
+    ok &= check(activeAnchor != result.candidates.cend(),
+                "active collection remains anchored when parent metadata omits it");
+    ok &= check(archiveContentReads == 0,
+                "catalog performs zero archive-content reads for unselected siblings");
+    ok &= check(folderContentScans == 0,
+                "catalog performs zero image-content scans in sibling folders");
+    const auto corruptCandidate = std::find_if(
+        result.candidates.cbegin(), result.candidates.cend(), [](const auto &candidate) {
+            return candidate.displayName == "unselected-001.cbz";
+        });
+    ok &= check(corruptCandidate != result.candidates.cend(),
+                "unselected malformed archive remains a metadata candidate");
+
+    ketupaview::ui::CollectionDiscoveryOperations denied;
+    denied.enumerateDirectory = [](const QString &) {
+        return ketupaview::ui::CollectionDirectoryListing{
+            ketupaview::ui::CollectionDirectoryListing::Status::CannotEnumerate, {},
+            QStringLiteral("Synthetic document-parent access denied")};
+    };
+    const auto deniedResult = ketupaview::ui::collectionsForSource(source, denied);
+    ok &= check(deniedResult.status ==
+                    ketupaview::ui::CollectionDiscoveryResult::Status::CannotEnumerate &&
+                    deniedResult.diagnostic.contains(QStringLiteral("Synthetic")),
+                "an injected unavailable parent is distinct from an empty catalog");
+    return ok;
+}
+
+bool queuedNavigationAndTraversal()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    const QString root = temporary.path();
+    QString currentPage;
+    if (!createImageFolder(root, QStringLiteral("volume2"), &currentPage) ||
+        !writeFile(QDir(root).filePath(QStringLiteral("volume3.zip")), "corrupt") ||
+        !writeFile(QDir(root).filePath(QStringLiteral("volume4.cbz")), "empty") ||
+        !writeFile(QDir(root).filePath(QStringLiteral("volume10.7z")), "valid")) {
+        return false;
+    }
+
+    QSemaphore discoveryStarted;
+    QSemaphore releaseDiscovery;
+    auto firstEnumeration = std::make_shared<std::atomic<bool>>(true);
+    ValidationLog log;
+    auto operations = log.operations();
+    operations.collectionDiscovery.enumerateDirectory =
+        [firstEnumeration, &discoveryStarted, &releaseDiscovery, &log](const QString &path) {
+            log.discoveryEnumerations.fetch_add(1, std::memory_order_relaxed);
+            if (firstEnumeration->exchange(false)) {
+                discoveryStarted.release();
+                releaseDiscovery.acquire();
+            }
+            return enumerate(path);
+        };
+    int discoveryArchiveReads = 0;
+    int discoveryFolderScans = 0;
+    operations.collectionDiscovery.readArchivePages = [&discoveryArchiveReads](const QString &) {
+        ++discoveryArchiveReads;
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    operations.collectionDiscovery.readFolderImages = [&discoveryFolderScans](const QString &) {
+        ++discoveryFolderScans;
+        return std::vector<ketupaview::ImageReference>{};
+    };
+
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    std::vector<ketupaview::ImageReference> requested;
+    std::vector<QString> statuses;
+    ketupaview::ui::ImageNavigationController *navigationPointer = nullptr;
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader,
+        [&requested, &navigationPointer](const ketupaview::ImageReference &source, bool reset,
+                                         ketupaview::ui::NavigationOperationId) {
+            requested.push_back(source);
+            if (reset && navigationPointer != nullptr) {
+                navigationPointer->setCurrentSource(source);
+            }
+        },
+        [&statuses](const QString &message, int) { statuses.push_back(message); });
+    navigationPointer = &navigation;
+    const ketupaview::ImageReference source{ketupaview::ui::toUtf8Path(currentPage), {}, 1, 1};
+    navigation.setCurrentSource(source);
+    bool ok = discoveryStarted.tryAcquire(1, 5000);
+    if (!ok) {
+        return check(false, "catalog worker reached deterministic discovery gate");
+    }
+    navigation.navigateCollection(true, false);
+    navigation.navigateCollection(true, false);
+    ok &= check(!statuses.empty() && statuses.back().contains(QStringLiteral("Finding")),
+                "Next pressed during discovery queues without a false boundary message");
+    releaseDiscovery.release();
+    ok &= check(loader.waitForPendingLoads(5000) &&
+                    waitUntil([&] { return !navigation.collectionDiscoveryLoading(); }),
+                "queued navigation completes after the catalog becomes ready");
+    ok &= check(requested.size() == 1 &&
+                    ketupaview::ui::fromUtf8Path(requested.front().containerPath)
+                            .endsWith(QStringLiteral("volume10.7z")),
+                "coalesced Next skips corrupt and empty archives to the next valid collection");
+    ok &= check(log.archivePaths == std::vector<QString>{QStringLiteral("volume3.zip"),
+                                                         QStringLiteral("volume4.cbz"),
+                                                         QStringLiteral("volume10.7z")},
+                "navigation validates only candidates it reaches in order");
+    ok &= check(discoveryArchiveReads == 0 && discoveryFolderScans == 0,
+                "queued catalog generation reads zero candidate archive/folder contents");
+
+    navigation.navigateCollection(false, false);
+    ok &= check(loader.waitForPendingLoads(5000) &&
+                    waitUntil([&] { return !navigation.collectionDiscoveryLoading(); }),
+                "reverse traversal returns asynchronously after skipping invalid candidates");
+    ok &= check(requested.size() == 2 &&
+                    QFileInfo(ketupaview::ui::fromUtf8Path(requested.back().containerPath))
+                            .fileName() == QStringLiteral("page.png"),
+                "Previous returns from the archive to the valid sibling folder");
+    ok &= check(log.archiveListingRanOffGuiThread && log.folderListingRanOffGuiThread,
+                "selected archive and folder validation run on worker threads");
+
+    const QString anchored = navigation.currentCollectionLocation();
+    navigation.navigateCollection(false, false);
+    ok &= check(navigation.currentCollectionLocation() == anchored && requested.size() == 2 &&
+                    !statuses.empty() && statuses.back().contains(QStringLiteral("First")),
+                "Stop boundary preserves the committed cursor and reports the true first item");
+    navigation.setCollectionBoundary(ketupaview::NavigationBoundary::Wrap);
+    navigation.navigateCollection(false, false);
+    ok &= check(loader.waitForPendingLoads(5000) &&
+                    waitUntil([&] { return !navigation.collectionDiscoveryLoading(); }) &&
+                    requested.size() == 3 &&
+                    ketupaview::ui::fromUtf8Path(requested.back().containerPath)
+                            .endsWith(QStringLiteral("volume10.7z")),
+                "Wrap traverses from the first collection to the last readable collection");
+    const auto volume10Lists = [&log] {
+        return std::count(log.archivePaths.cbegin(), log.archivePaths.cend(),
+                          QStringLiteral("volume10.7z"));
+    };
+    ok &= check(volume10Lists() == 1,
+                "revisiting an unchanged archive reuses its validated page listing");
+    ok &= check(log.discoveryEnumerations.load(std::memory_order_relaxed) == 1,
+                "same-parent A-to-B-to-A navigation reuses one sibling catalog");
+
+    if (!writeFile(QDir(root).filePath(QStringLiteral("volume10.7z")),
+                   QByteArray("changed synthetic archive revision"))) {
+        return false;
+    }
+    navigation.navigateCollection(true, false);
+    ok &= check(loader.waitForPendingLoads(5000) && requested.size() == 4,
+                "navigation remains usable after returning from the last collection");
+    navigation.navigateCollection(false, false);
+    ok &= check(loader.waitForPendingLoads(5000) && requested.size() == 5 &&
+                    volume10Lists() == 2,
+                "a changed archive revision triggers exactly one listing refresh");
+    const auto volume2Lists = [&log] {
+        return std::count(log.folderPaths.cbegin(), log.folderPaths.cend(),
+                          QStringLiteral("volume2"));
+    };
+    const int folderListingsBeforeChange = volume2Lists();
+    if (!QImage(5, 7, QImage::Format_ARGB32).save(
+            QDir(root).filePath(QStringLiteral("volume2/new-page.png")))) {
+        return false;
+    }
+    navigation.navigateCollection(true, false);
+    ok &= check(loader.waitForPendingLoads(5000) && requested.size() == 6 &&
+                    volume2Lists() == folderListingsBeforeChange + 1,
+                "a changed folder revision triggers one fresh page listing");
+    ok &= check(log.discoveryEnumerations.load(std::memory_order_relaxed) == 1,
+                "archive refresh does not force a sibling-catalog rescan");
+    return ok;
+}
+
+bool listingCacheBudgetAndDecodedIdentity()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    ketupaview::ui::CollectionListingCache listingCache;
+    bool ok = true;
+    for (int index = 0; index < ketupaview::ui::CollectionListingCache::MaxEntries + 12;
+         ++index) {
+        const QString location = QDir(temporary.path()).filePath(
+            QStringLiteral("collection-%1").arg(index));
+        const ketupaview::ui::CollectionRevision revision{-1, index + 1, true};
+        (void)listingCache.store(
+            location, ketupaview::CollectionKind::Directory, revision,
+            {{ketupaview::ui::toUtf8Path(QDir(location).filePath(QStringLiteral("page.png"))),
+              {}, 128, 1}});
+    }
+    ok &= check(listingCache.entryCount() <= ketupaview::ui::CollectionListingCache::MaxEntries &&
+                    listingCache.estimatedBytes() <=
+                        ketupaview::ui::CollectionListingCache::MaxCostKiB * 1024LL,
+                "validated listings stay within the 128-entry and 32 MiB budgets");
+    const QString newest = QDir(temporary.path()).filePath(
+        QStringLiteral("collection-%1")
+            .arg(ketupaview::ui::CollectionListingCache::MaxEntries + 11));
+    const ketupaview::ui::CollectionRevision newestRevision{
+        -1, ketupaview::ui::CollectionListingCache::MaxEntries + 12, true};
+    ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
+                                    newestRevision).status ==
+                    ketupaview::ui::CollectionListingCache::LookupStatus::Hit,
+                "the most recently inserted listing remains available");
+    ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
+                                    {-1, newestRevision.modifiedTimeMs + 1, true}).status ==
+                    ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
+                "revision mismatch invalidates a cached listing immediately");
+
+    ketupaview::ui::CollectionListingCache disabledListingCache;
+    disabledListingCache.setMaximumCostKiB(0);
+    (void)disabledListingCache.store(
+        QStringLiteral("/cache-disabled"), ketupaview::CollectionKind::Directory,
+        {-1, 1, true}, {{"/cache-disabled/image.png", {}, 10, 1}});
+    ok &= check(disabledListingCache.entryCount() == 0 &&
+                    disabledListingCache.estimatedBytes() == 0,
+                "zero listing-cache budget prevents listings from being retained");
+
+    const QString revisionFolder = QDir(temporary.path()).filePath(QStringLiteral("revision-folder"));
+    const QString revisionImage = QDir(revisionFolder).filePath(QStringLiteral("page.png"));
+    if (!QDir().mkpath(revisionFolder) || !writeFile(revisionImage, QByteArray(10, 'a'))) {
+        return false;
+    }
+    const auto folderRevisionBefore = ketupaview::ui::collectionRevision(
+        revisionFolder, ketupaview::CollectionKind::Directory);
+    (void)listingCache.store(
+        revisionFolder, ketupaview::CollectionKind::Directory, folderRevisionBefore,
+        {{ketupaview::ui::toUtf8Path(revisionImage), {}, 10, 1}});
+    if (!writeFile(revisionImage, QByteArray(100, 'b'))) {
+        return false;
+    }
+    const auto folderRevisionAfter = ketupaview::ui::collectionRevision(
+        revisionFolder, ketupaview::CollectionKind::Directory);
+    ok &= check(folderRevisionBefore.valid && folderRevisionAfter.valid &&
+                    folderRevisionBefore != folderRevisionAfter &&
+                    listingCache.lookup(revisionFolder, ketupaview::CollectionKind::Directory,
+                                        folderRevisionAfter).status ==
+                        ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
+                "metadata fingerprint invalidates folder listings after an in-place image rewrite");
+
+    const QString imagePath = QDir(temporary.path()).filePath(QStringLiteral("cache.png"));
+    if (!QImage(8, 8, QImage::Format_ARGB32).save(imagePath)) {
+        return false;
+    }
+    ketupaview::ui::ImageLoadingController loader;
+    const ketupaview::ImageReference fileSource{ketupaview::ui::toUtf8Path(imagePath), {}, 1, 1};
+    const QImage cachedImage(8, 8, QImage::Format_ARGB32);
+    loader.cacheImage(fileSource, cachedImage, false);
+    ok &= check(loader.cachedImage(fileSource, false) != nullptr &&
+                    loader.cachedImage(fileSource, true) == nullptr,
+                "decoded cache separates auto-orientation settings");
+    loader.setMaxArchiveImageEntryBytes(1);
+    ok &= check(loader.cachedImage(fileSource, false) == nullptr,
+                "decoded cache separates archive-entry limit options");
+    loader.setMaxArchiveImageEntryBytes(ketupaview::archive::MaxImageEntryBytes);
+    QFile replacement(imagePath);
+    if (!replacement.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+        replacement.write(QByteArray(1024, 'x')) != 1024) {
+        return false;
+    }
+    replacement.close();
+    ok &= check(loader.cachedImage(fileSource, false) == nullptr,
+                "decoded cache rejects an image after its local file revision changes");
+
+    const QString archivePath = QDir(temporary.path()).filePath(QStringLiteral("cache.zip"));
+    if (!writeFile(archivePath, QByteArray("archive revision one"))) {
+        return false;
+    }
+    const ketupaview::ImageReference archiveSource{
+        ketupaview::ui::toUtf8Path(archivePath), "page.png", 1, 1};
+    loader.cacheImage(archiveSource, cachedImage, false);
+    ok &= check(loader.cachedImage(archiveSource, false) != nullptr,
+                "decoded archive member cache starts with the outer archive revision");
+    if (!writeFile(archivePath, QByteArray("a different outer archive revision"))) {
+        return false;
+    }
+    ok &= check(loader.cachedImage(archiveSource, false) == nullptr,
+                "outer archive modification invalidates a cached member image");
+    return ok;
+}
+
+bool stableFailureAndStaleTarget()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    const QString root = temporary.path();
+    QString currentPage;
+    if (!createImageFolder(root, QStringLiteral("current"), &currentPage) ||
+        !QDir().mkpath(QDir(root).filePath(QStringLiteral("z-empty")))) {
+        return false;
+    }
+
+    ValidationLog log;
+    auto operations = log.operations();
+    operations.listFolder = [&log](const QString &path) {
+        log.folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
+            QThread::currentThread() != QCoreApplication::instance()->thread();
+        log.folderPaths.push_back(QFileInfo(path).fileName());
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    std::vector<ketupaview::ImageReference> requests;
+    std::vector<QString> statuses;
+    ketupaview::ui::ImageNavigationController *navigationPointer = nullptr;
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader,
+        [&requests, &navigationPointer](const ketupaview::ImageReference &source, bool reset,
+                                        ketupaview::ui::NavigationOperationId) {
+            requests.push_back(source);
+            if (reset && navigationPointer != nullptr) {
+                navigationPointer->setCurrentSource(source);
+            }
+        },
+        [&statuses](const QString &message, int) { statuses.push_back(message); });
+    navigationPointer = &navigation;
+    const ketupaview::ImageReference source{ketupaview::ui::toUtf8Path(currentPage), {}, 1, 1};
+    navigation.setCurrentSource(source);
+    bool ok = loader.waitForPendingLoads(5000) &&
+              waitUntil([&] { return !navigation.collectionDiscoveryLoading(); });
+    const QString originalLocation = navigation.currentCollectionLocation();
+    const ketupaview::ImageReference originalPage = navigation.sequence().currentPage();
+    navigation.navigateCollection(true, false);
+    ok &= check(loader.waitForPendingLoads(5000) && requests.empty() &&
+                    navigation.currentCollectionLocation() == originalLocation &&
+                    navigation.sequence().currentPage() == originalPage,
+                "all-invalid candidates leave the displayed source and committed cursor unchanged");
+    ok &= check(!statuses.empty() && statuses.back().contains(QStringLiteral("readable")),
+                "invalid alternatives report no readable collection, not a false boundary");
+    ok &= check(log.folderListingRanOffGuiThread,
+                "invalid folder candidate validation does not block the GUI thread");
+
+    // A second local root provides a deterministic source switch while an archive
+    // candidate listing is suspended in the injected filesystem adapter.
+    const QString raceRoot = QDir(root).filePath(QStringLiteral("race"));
+    QString secondPage;
+    QString raceCurrentPage;
+    if (!createImageFolder(raceRoot, QStringLiteral("current"), &raceCurrentPage) ||
+        !createImageFolder(raceRoot, QStringLiteral("z-second"), &secondPage) ||
+        !writeFile(QDir(raceRoot).filePath(QStringLiteral("target.zip")), "synthetic")) {
+        return false;
+    }
+    QSemaphore archiveStarted;
+    QSemaphore releaseArchive;
+    ValidationLog raceLog;
+    raceLog.gatedArchive = QStringLiteral("target.zip");
+    raceLog.archiveStarted = &archiveStarted;
+    raceLog.releaseArchive = &releaseArchive;
+    ketupaview::ui::ImageLoadingController raceLoader(nullptr, raceLog.operations());
+    std::vector<ketupaview::ImageReference> staleRequests;
+    ketupaview::ui::ImageNavigationController *racePointer = nullptr;
+    ketupaview::ui::ImageNavigationController raceNavigation(
+        &raceLoader,
+        [&staleRequests, &racePointer](const ketupaview::ImageReference &image, bool reset,
+                                      ketupaview::ui::NavigationOperationId) {
+            staleRequests.push_back(image);
+            if (reset && racePointer != nullptr) {
+                racePointer->setCurrentSource(image);
+            }
+        },
+        [](const QString &, int) {});
+    racePointer = &raceNavigation;
+    raceNavigation.setCurrentSource(
+        {ketupaview::ui::toUtf8Path(raceCurrentPage), {}, 1, 1});
+    ok &= raceLoader.waitForPendingLoads(5000) &&
+          waitUntil([&] { return !raceNavigation.collectionDiscoveryLoading(); });
+    raceNavigation.navigateCollection(true, false);
+    bool archiveGateReached = false;
+    const bool archiveGateObserved = waitUntil([&] {
+        archiveGateReached = archiveGateReached || archiveStarted.tryAcquire(1);
+        return archiveGateReached;
+    });
+    ok &= check(archiveGateObserved,
+                "selected target validation reached the injected archive gate");
+    raceNavigation.sourceSelectionStarted();
+    raceNavigation.setCurrentSource(
+        {ketupaview::ui::toUtf8Path(secondPage), {}, 1, 1});
+    ok &= waitUntil([&] {
+        return !raceNavigation.collectionDiscoveryLoading() &&
+               raceNavigation.currentCollectionLocation().endsWith(QStringLiteral("z-second"));
+    });
+    releaseArchive.release();
+    ok &= raceLoader.waitForPendingLoads(5000);
+    ok &= check(staleRequests.empty() &&
+                    raceNavigation.currentCollectionLocation().endsWith(QStringLiteral("z-second")),
+                "delayed target validation cannot replace a newer selected source");
+    return ok;
+}
+
+bool staleCatalogAndDestruction()
+{
+    QTemporaryDir temporary;
+    if (!temporary.isValid()) {
+        return false;
+    }
+    const QString rootA = QDir(temporary.path()).filePath(QStringLiteral("source-a"));
+    const QString rootB = QDir(temporary.path()).filePath(QStringLiteral("source-b"));
+    QString pageA;
+    QString pageB;
+    if (!createImageFolder(rootA, QStringLiteral("current-a"), &pageA) ||
+        !createImageFolder(rootB, QStringLiteral("current-b"), &pageB)) {
+        return false;
+    }
+
+    QSemaphore discoveryStarted;
+    QSemaphore releaseDiscovery;
+    auto firstEnumeration = std::make_shared<std::atomic<bool>>(true);
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.collectionDiscovery.enumerateDirectory =
+        [firstEnumeration, &discoveryStarted, &releaseDiscovery, rootA](const QString &path) {
+            if (QDir::cleanPath(path) == QDir::cleanPath(rootA) &&
+                firstEnumeration->exchange(false)) {
+                discoveryStarted.release();
+                releaseDiscovery.acquire();
+            }
+            return enumerate(path);
+        };
+    operations.listFolder = ketupaview::ui::folderImages;
+    operations.listArchive = ketupaview::archive::listImages;
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader, [](const ketupaview::ImageReference &, bool,
+                    ketupaview::ui::NavigationOperationId) {},
+        [](const QString &, int) {});
+    navigation.setCurrentSource({ketupaview::ui::toUtf8Path(pageA), {}, 1, 1});
+    bool ok = check(discoveryStarted.tryAcquire(1, 5000),
+                    "first catalog request reached the injected slow-enumeration gate");
+    navigation.sourceSelectionStarted();
+    navigation.setCurrentSource({ketupaview::ui::toUtf8Path(pageB), {}, 1, 1});
+    ok &= check(waitUntil([&] {
+                    return !navigation.collectionDiscoveryLoading() &&
+                           navigation.currentCollectionLocation().endsWith(
+                               QStringLiteral("current-b"));
+                }),
+                "new source catalog becomes ready while an older enumeration is pending");
+    releaseDiscovery.release();
+    ok &= loader.waitForPendingLoads(5000);
+    ok &= check(navigation.currentCollectionLocation().endsWith(QStringLiteral("current-b")),
+                "stale discovery completion cannot replace the newer catalog anchor");
+
+    QSemaphore destructionStarted;
+    QSemaphore releaseDestruction;
+    ketupaview::ui::ImageLoadingFileOperations destructionOperations;
+    destructionOperations.collectionDiscovery.enumerateDirectory =
+        [&destructionStarted, &releaseDestruction](const QString &path) {
+            destructionStarted.release();
+            releaseDestruction.acquire();
+            return enumerate(path);
+        };
+    ketupaview::ui::ImageLoadingController destructionLoader(nullptr,
+                                                            destructionOperations);
+    auto navigationToDestroy = std::make_unique<ketupaview::ui::ImageNavigationController>(
+        &destructionLoader, [](const ketupaview::ImageReference &, bool,
+                               ketupaview::ui::NavigationOperationId) {},
+        [](const QString &, int) {});
+    navigationToDestroy->setCurrentSource({ketupaview::ui::toUtf8Path(pageB), {}, 1, 1});
+    ok &= destructionStarted.tryAcquire(1, 5000);
+    navigationToDestroy.reset();
+    releaseDestruction.release();
+    ok &= check(destructionLoader.waitForPendingLoads(5000),
+                "queued catalog callback after controller destruction completes safely");
+    return ok;
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    bool ok = true;
+    ok &= metadataOnlyDiscovery();
+    ok &= queuedNavigationAndTraversal();
+    ok &= stableFailureAndStaleTarget();
+    ok &= staleCatalogAndDestruction();
+    ok &= listingCacheBudgetAndDecodedIdentity();
+    return ok ? 0 : 1;
+}

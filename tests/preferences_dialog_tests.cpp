@@ -1,0 +1,466 @@
+#include "preferences/preferences_dialog.h"
+#include "ui/application_theme.h"
+
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QKeySequenceEdit>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QStyleHints>
+
+#include <iostream>
+
+namespace {
+
+bool check(bool condition, const char *message)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << message << '\n';
+        return false;
+    }
+    std::cout << "PASS: " << message << '\n';
+    return condition;
+}
+
+struct AppearanceRestore final {
+    QPalette palette;
+    Qt::ColorScheme colorScheme;
+
+    ~AppearanceRestore()
+    {
+        QGuiApplication::styleHints()->setColorScheme(colorScheme);
+        QApplication::setPalette(palette);
+    }
+};
+
+void setDarkAppearance()
+{
+#if defined(Q_OS_WIN)
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+#endif
+    QApplication::setPalette(ketupaview::ui::themeColors(ketupaview::AppearanceMode::Dark)
+                                 .applicationPalette());
+}
+
+} // namespace
+
+int main(int argc, char **argv)
+{
+    QApplication app(argc, argv);
+    bool ok = true;
+    const auto defaults = ketupaview::ViewerPreferences::defaults();
+    const AppearanceRestore restoreAppearance{app.palette(),
+                                               QGuiApplication::styleHints()->colorScheme()};
+    const ketupaview::ui::ThemeColors darkColors =
+        ketupaview::ui::themeColors(ketupaview::AppearanceMode::Dark);
+    setDarkAppearance();
+    PreferencesDialog dialog(defaults);
+    ok &= check(dialog.styleSheet().isEmpty() && app.styleSheet().isEmpty() &&
+                    dialog.palette().color(QPalette::Window) == darkColors.surface &&
+                    dialog.palette().color(QPalette::WindowText) == darkColors.text,
+                "Preferences inherits the centralized Dark palette without a stylesheet");
+    dialog.show();
+    app.processEvents();
+
+    auto *nextPage = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("nextPageActionShortcutEditor"));
+    auto *previousPage = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("previousPageActionShortcutEditor"));
+    auto *nextCollection = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("nextCollectionActionShortcutEditor"));
+    auto *showExifInformationShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("showExifInformationActionShortcutEditor"));
+    auto *deleteCurrentFileShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("deleteCurrentFileActionShortcutEditor"));
+    auto *slideshowStopShortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("slideshowStopActionShortcutEditor"));
+    auto *slideshowInterval1Shortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("slideshowInterval1ActionShortcutEditor"));
+    auto *slideshowInterval9Shortcut = dialog.findChild<QKeySequenceEdit *>(
+        QStringLiteral("slideshowInterval9ActionShortcutEditor"));
+    auto *zoomInShortcut =
+        dialog.findChild<QKeySequenceEdit *>(QStringLiteral("zoomInActionShortcutEditor"));
+    auto *zoomOutShortcut =
+        dialog.findChild<QKeySequenceEdit *>(QStringLiteral("zoomOutActionShortcutEditor"));
+    auto *folderBoundary = dialog.findChild<QComboBox *>(QStringLiteral("folderPageBoundary"));
+    auto *archiveBoundary = dialog.findChild<QComboBox *>(QStringLiteral("archivePageBoundary"));
+    auto *backButton = dialog.findChild<QComboBox *>(QStringLiteral("mouseAction_3"));
+    auto *forwardButton = dialog.findChild<QComboBox *>(QStringLiteral("mouseAction_4"));
+    auto *moveWindow = dialog.findChild<QCheckBox *>(
+        QStringLiteral("moveWindowByDraggingImage"));
+    auto *panAfterZoom = dialog.findChild<QCheckBox *>(
+        QStringLiteral("enableImagePanningAfterZoom"));
+    auto *rememberPosition = dialog.findChild<QCheckBox *>(
+        QStringLiteral("rememberCollectionPosition"));
+    auto *slideshowRepeat = dialog.findChild<QCheckBox *>(QStringLiteral("slideshowRepeat"));
+    auto *slideshowRandom = dialog.findChild<QCheckBox *>(QStringLiteral("slideshowRandom"));
+    auto *slideshow10Seconds =
+        dialog.findChild<QCheckBox *>(QStringLiteral("slideshowInterval_10"));
+    auto *slideshow15Seconds =
+        dialog.findChild<QCheckBox *>(QStringLiteral("slideshowInterval_15"));
+    auto *showWindowBorder = dialog.findChild<QCheckBox *>(QStringLiteral("showWindowBorder"));
+    auto *showBorderUnfocused = dialog.findChild<QCheckBox *>(
+        QStringLiteral("showBorderWhenUnfocused"));
+    auto *blendBorderUnfocused = dialog.findChild<QCheckBox *>(
+        QStringLiteral("blendBorderIntoWindowWhenUnfocused"));
+    auto *borderWidth = dialog.findChild<QSpinBox *>(QStringLiteral("windowBorderWidth"));
+    auto *chromeOpacity =
+        dialog.findChild<QSpinBox *>(QStringLiteral("chromeOpacityPercent"));
+    auto *imageOverlayOpacity =
+        dialog.findChild<QSpinBox *>(QStringLiteral("imageOverlayOpacityPercent"));
+    auto *showNavigationControls =
+        dialog.findChild<QCheckBox *>(QStringLiteral("showNavigationControls"));
+    auto *navigationHideDelay = dialog.findChild<QSpinBox *>(
+        QStringLiteral("navigationControlHideDelaySeconds"));
+    auto *mediaControlOpacity =
+        dialog.findChild<QSpinBox *>(QStringLiteral("mediaControlOpacityPercent"));
+    auto *enableNotifications =
+        dialog.findChild<QCheckBox *>(QStringLiteral("enableNotifications"));
+    auto *notificationOpacity =
+        dialog.findChild<QSpinBox *>(QStringLiteral("notificationOpacityPercent"));
+    auto *scalingMode = dialog.findChild<QComboBox *>(QStringLiteral("imageScalingMode"));
+    auto *archiveImageLimit =
+        dialog.findChild<QSpinBox *>(QStringLiteral("archiveImageEntryLimitMiB"));
+    auto *overallCacheBudget =
+        dialog.findChild<QSpinBox *>(QStringLiteral("overallCacheBudgetMiB"));
+    auto *advancedCacheControls =
+        dialog.findChild<QCheckBox *>(QStringLiteral("advancedCacheSizeControls"));
+    auto *decodedCacheBudget =
+        dialog.findChild<QSpinBox *>(QStringLiteral("decodedImageCacheMiB"));
+    auto *scaledCacheBudget =
+        dialog.findChild<QSpinBox *>(QStringLiteral("scaledImageCacheMiB"));
+    auto *listingCacheBudget =
+        dialog.findChild<QSpinBox *>(QStringLiteral("collectionListingCacheMiB"));
+    auto *showTooltips = dialog.findChild<QCheckBox *>(QStringLiteral("showTooltips"));
+    auto *keepMenuBarVisible =
+        dialog.findChild<QCheckBox *>(QStringLiteral("keepMenuBarVisible"));
+    auto *hideTitleBarWithMenuBar =
+        dialog.findChild<QCheckBox *>(QStringLiteral("hideTitleBarWithMenuBar"));
+    auto *hideStatusBarWithMenuBar =
+        dialog.findChild<QCheckBox *>(QStringLiteral("hideStatusBarWithMenuBar"));
+    auto *showCompactImageCounter =
+        dialog.findChild<QCheckBox *>(QStringLiteral("showCompactImageCounter"));
+    auto *compactCounterPosition =
+        dialog.findChild<QComboBox *>(QStringLiteral("compactCounterPosition"));
+    auto *imageInformationPosition =
+        dialog.findChild<QComboBox *>(QStringLiteral("imageInformationPosition"));
+    auto *appearanceMode = dialog.findChild<QComboBox *>(QStringLiteral("appearanceMode"));
+    auto *languageCombo = dialog.findChild<QComboBox *>(QStringLiteral("languageCombo"));
+    auto *useCustomCanvasBackground = dialog.findChild<QCheckBox *>(
+        QStringLiteral("useCustomCanvasBackgroundColor"));
+    auto *canvasBackgroundColor =
+        dialog.findChild<QLineEdit *>(QStringLiteral("canvasBackgroundColor"));
+    auto *buttonBox = dialog.findChild<QDialogButtonBox *>();
+    auto *integrationImageTypes =
+        dialog.findChild<QCheckBox *>(QStringLiteral("osIntegrationImagesCbz"));
+    auto *integrationArchives =
+        dialog.findChild<QCheckBox *>(QStringLiteral("osIntegrationZip7z"));
+    auto *integrationFolders =
+        dialog.findChild<QCheckBox *>(QStringLiteral("osIntegrationFolders"));
+    ok &= check(nextPage && previousPage && nextCollection && showExifInformationShortcut &&
+                    slideshowStopShortcut && slideshowInterval1Shortcut &&
+                    slideshowInterval9Shortcut && slideshowRepeat && slideshowRandom &&
+                    slideshow10Seconds && slideshow15Seconds &&
+                    zoomInShortcut && zoomOutShortcut && deleteCurrentFileShortcut &&
+                    folderBoundary && archiveBoundary &&
+                    backButton && forwardButton && moveWindow && panAfterZoom && rememberPosition &&
+                    showWindowBorder && showBorderUnfocused && blendBorderUnfocused &&
+                    borderWidth && chromeOpacity && imageOverlayOpacity &&
+                    showNavigationControls && navigationHideDelay &&
+                    mediaControlOpacity && enableNotifications && notificationOpacity && scalingMode &&
+                    archiveImageLimit && overallCacheBudget && advancedCacheControls &&
+                    decodedCacheBudget && scaledCacheBudget && listingCacheBudget && showTooltips &&
+                    keepMenuBarVisible && hideTitleBarWithMenuBar && hideStatusBarWithMenuBar &&
+                    showCompactImageCounter && compactCounterPosition &&
+                    imageInformationPosition && appearanceMode && languageCombo &&
+                     useCustomCanvasBackground && canvasBackgroundColor && buttonBox &&
+                     integrationImageTypes && integrationArchives && integrationFolders &&
+                    defaults.moveWindowByDraggingImage && !defaults.rememberCollectionPosition &&
+                    !rememberPosition->isChecked() && !defaults.showWindowBorder &&
+                    !showWindowBorder->isChecked() && borderWidth->value() == 5 &&
+                    defaults.chromeOpacityPercent == 100 && chromeOpacity->value() == 100 &&
+                    defaults.imageOverlayOpacityPercent == 70 &&
+                    imageOverlayOpacity->value() == 70 &&
+                    defaults.showNavigationControls && showNavigationControls->isChecked() &&
+                    defaults.navigationControlHideDelaySeconds == 3 &&
+                    navigationHideDelay->value() == 3 && navigationHideDelay->isEnabled() &&
+                    defaults.mediaControlOpacityPercent == 90 &&
+                    mediaControlOpacity->value() == 90 && mediaControlOpacity->isEnabled() &&
+                    defaults.enableNotifications && enableNotifications->isChecked() &&
+                    defaults.notificationOpacityPercent == 90 &&
+                    notificationOpacity->value() == 90 && notificationOpacity->isEnabled() &&
+                    defaults.blendBorderIntoWindowWhenUnfocused &&
+                    blendBorderUnfocused->isChecked() &&
+                    defaults.imageScalingMode == ketupaview::ImageScalingMode::HighQuality &&
+                    defaults.archiveImageEntryLimitMiB == 256 &&
+                    defaults.overallCacheBudgetMiB == 352 &&
+                    !defaults.advancedCacheSizeControls &&
+                    defaults.decodedImageCacheMiB == 256 &&
+                    defaults.scaledImageCacheMiB == 64 &&
+                    defaults.collectionListingCacheMiB == 32 &&
+                    archiveImageLimit->value() == 256 &&
+                    overallCacheBudget->value() == 352 &&
+                    !advancedCacheControls->isChecked() && overallCacheBudget->isEnabled() &&
+                    !decodedCacheBudget->isEnabled() && decodedCacheBudget->value() == 256 &&
+                    !scaledCacheBudget->isEnabled() && scaledCacheBudget->value() == 64 &&
+                    !listingCacheBudget->isEnabled() && listingCacheBudget->value() == 32 &&
+                    archiveImageLimit->specialValueText() == QStringLiteral("Unlimited") &&
+                    zoomInShortcut->keySequence() == QKeySequence(Qt::Key_Plus) &&
+                    zoomOutShortcut->keySequence() == QKeySequence(Qt::Key_Minus) &&
+                    slideshowStopShortcut->keySequence() == QKeySequence(QStringLiteral("Ctrl+0")) &&
+                    slideshowInterval1Shortcut->keySequence() ==
+                        QKeySequence(QStringLiteral("Ctrl+1")) &&
+                    slideshowInterval9Shortcut->keySequence() ==
+                        QKeySequence(QStringLiteral("Ctrl+9")) &&
+                    deleteCurrentFileShortcut->keySequence() == QKeySequence(Qt::Key_Delete) &&
+                    !slideshowRepeat->isChecked() && !slideshowRandom->isChecked() &&
+                    !slideshow10Seconds->isChecked() && !slideshow15Seconds->isChecked() &&
+                    scalingMode->currentData().toInt() ==
+                        static_cast<int>(ketupaview::ImageScalingMode::HighQuality) &&
+                    moveWindow->isChecked() && defaults.enableImagePanningAfterZoom &&
+                    panAfterZoom->isChecked() && panAfterZoom->isEnabled() &&
+                    !defaults.showTooltips &&
+                    !showTooltips->isChecked() &&
+                    defaults.hideTitleBarWithMenuBar && hideTitleBarWithMenuBar->isChecked() &&
+                    defaults.hideStatusBarWithMenuBar && hideStatusBarWithMenuBar->isChecked() &&
+                    defaults.showCompactImageCounter && showCompactImageCounter->isChecked() &&
+                    compactCounterPosition->currentData().toInt() ==
+                        static_cast<int>(ketupaview::CompactCounterPosition::BottomLeft) &&
+                    imageInformationPosition->currentData().toInt() ==
+                        static_cast<int>(ketupaview::ImageInformationPosition::TopLeft) &&
+                    defaults.appearanceMode == ketupaview::AppearanceMode::Dark &&
+                    appearanceMode->currentData().toInt() ==
+                        static_cast<int>(ketupaview::AppearanceMode::Dark) &&
+                    !defaults.useCustomCanvasBackgroundColor &&
+                    !useCustomCanvasBackground->isChecked() &&
+                    !canvasBackgroundColor->isEnabled() &&
+                    defaults.alwaysShowMenuBar && keepMenuBarVisible->isChecked(),
+                  "preferences editor exposes navigation, mouse, menu-bar, and integration controls");
+    if (!ok) {
+        return 1;
+    }
+
+    const QStringList expectedLanguageCodes{QStringLiteral("system"), QStringLiteral("en"),
+                                            QStringLiteral("hu"), QStringLiteral("ja"),
+                                            QStringLiteral("de"), QStringLiteral("it")};
+    const QStringList expectedLanguageNames{QStringLiteral("System default"),
+                                            QStringLiteral("English"), QStringLiteral("Magyar"),
+                                            QStringLiteral("日本語"), QStringLiteral("Deutsch"),
+                                            QStringLiteral("Italiano")};
+    QStringList actualLanguageCodes;
+    QStringList actualLanguageNames;
+    for (int index = 0; index < languageCombo->count(); ++index) {
+        actualLanguageCodes.push_back(languageCombo->itemData(index).toString());
+        actualLanguageNames.push_back(languageCombo->itemText(index));
+    }
+    ok &= check(languageCombo->objectName() == QStringLiteral("languageCombo") &&
+                    actualLanguageCodes == expectedLanguageCodes &&
+                    actualLanguageNames == expectedLanguageNames &&
+                    languageCombo->currentData().toString() == QStringLiteral("system"),
+                "General language selector stores stable codes and native language names");
+
+    moveWindow->setChecked(false);
+    ok &= check(!panAfterZoom->isEnabled() && panAfterZoom->isChecked(),
+                "panning-after-zoom option is disabled when window dragging is off");
+    moveWindow->setChecked(true);
+    ok &= check(panAfterZoom->isEnabled(),
+                "panning-after-zoom option is re-enabled with window dragging");
+
+    showNavigationControls->setChecked(false);
+    ok &= check(!navigationHideDelay->isEnabled() && !mediaControlOpacity->isEnabled(),
+                "hide delay and opacity are disabled when media controls are off");
+    showNavigationControls->setChecked(true);
+    ok &= check(navigationHideDelay->isEnabled() && mediaControlOpacity->isEnabled(),
+                "hide delay and opacity are re-enabled when media controls are shown");
+    enableNotifications->setChecked(false);
+    ok &= check(!notificationOpacity->isEnabled(),
+                "notification opacity is disabled when notifications are off");
+    enableNotifications->setChecked(true);
+    ok &= check(notificationOpacity->isEnabled(),
+                "notification opacity is re-enabled with notifications");
+
+    nextPage->setKeySequence(previousPage->keySequence());
+    buttonBox->button(QDialogButtonBox::Ok)->click();
+    ok &= check(dialog.isVisible(), "duplicate keyboard shortcuts are rejected with a conflict");
+
+    nextPage->setKeySequence(QKeySequence(QStringLiteral("Alt+N")));
+    nextCollection->setKeySequence(QKeySequence(QStringLiteral("Alt+Right")));
+    showExifInformationShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+I")));
+    deleteCurrentFileShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+Delete")));
+    slideshowStopShortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+0")));
+    slideshowInterval1Shortcut->setKeySequence(QKeySequence(QStringLiteral("Alt+1")));
+    slideshowRepeat->setChecked(true);
+    slideshowRandom->setChecked(true);
+    slideshow10Seconds->setChecked(true);
+    slideshow15Seconds->setChecked(true);
+    folderBoundary->setCurrentIndex(folderBoundary->findData(
+        static_cast<int>(ketupaview::NavigationBoundary::Wrap)));
+    archiveBoundary->setCurrentIndex(archiveBoundary->findData(
+        static_cast<int>(ketupaview::NavigationBoundary::Stop)));
+    backButton->setCurrentIndex(backButton->findData(
+        static_cast<int>(ketupaview::MouseAction::NextPage)));
+    forwardButton->setCurrentIndex(forwardButton->findData(
+        static_cast<int>(ketupaview::MouseAction::PreviousCollection)));
+    moveWindow->setChecked(true);
+    panAfterZoom->setChecked(false);
+    rememberPosition->setChecked(true);
+    showWindowBorder->setChecked(true);
+    showBorderUnfocused->setChecked(true);
+    blendBorderUnfocused->setChecked(false);
+    borderWidth->setValue(8);
+    chromeOpacity->setValue(63);
+    imageOverlayOpacity->setValue(42);
+    navigationHideDelay->setValue(11);
+    mediaControlOpacity->setValue(54);
+    enableNotifications->setChecked(false);
+    notificationOpacity->setValue(61);
+    scalingMode->setCurrentIndex(
+        scalingMode->findData(static_cast<int>(ketupaview::ImageScalingMode::Smooth)));
+    archiveImageLimit->setValue(0);
+    overallCacheBudget->setValue(512);
+    ok &= check(!advancedCacheControls->isChecked() && overallCacheBudget->isEnabled() &&
+                    !decodedCacheBudget->isEnabled() && decodedCacheBudget->value() == 372 &&
+                    !scaledCacheBudget->isEnabled() && scaledCacheBudget->value() == 93 &&
+                    !listingCacheBudget->isEnabled() && listingCacheBudget->value() == 47,
+                "overall budget updates disabled per-cache fields proportionally");
+    advancedCacheControls->setChecked(true);
+    ok &= check(!overallCacheBudget->isEnabled() && decodedCacheBudget->isEnabled() &&
+                    scaledCacheBudget->isEnabled() && listingCacheBudget->isEnabled() &&
+                    decodedCacheBudget->value() == 256 && scaledCacheBudget->value() == 64 &&
+                    listingCacheBudget->value() == 32,
+                "advanced mode enables manual limits and disables the overall budget");
+    decodedCacheBudget->setValue(128);
+    scaledCacheBudget->setValue(32);
+    listingCacheBudget->setValue(16);
+    advancedCacheControls->setChecked(false);
+    ok &= check(overallCacheBudget->isEnabled() && !decodedCacheBudget->isEnabled() &&
+                    !scaledCacheBudget->isEnabled() && !listingCacheBudget->isEnabled(),
+                "overall mode enables the aggregate and disables individual limits");
+    ok &= check(decodedCacheBudget->value() == 372 && scaledCacheBudget->value() == 93 &&
+                    listingCacheBudget->value() == 47,
+                "switching to overall mode displays its proportional allocation");
+    advancedCacheControls->setChecked(true);
+    ok &= check(decodedCacheBudget->value() == 128 && scaledCacheBudget->value() == 32 &&
+                    listingCacheBudget->value() == 16,
+                "manual cache limits survive switching between modes");
+    keepMenuBarVisible->setChecked(false);
+    hideTitleBarWithMenuBar->setChecked(false);
+    compactCounterPosition->setCurrentIndex(compactCounterPosition->findData(
+        static_cast<int>(ketupaview::CompactCounterPosition::TopRight)));
+    imageInformationPosition->setCurrentIndex(imageInformationPosition->findData(
+        static_cast<int>(ketupaview::ImageInformationPosition::TopRight)));
+    showCompactImageCounter->setChecked(false);
+    hideStatusBarWithMenuBar->setChecked(false);
+    showNavigationControls->setChecked(false);
+    appearanceMode->setCurrentIndex(
+        appearanceMode->findData(static_cast<int>(ketupaview::AppearanceMode::Light)));
+    languageCombo->setCurrentIndex(languageCombo->findData(QStringLiteral("it")));
+    useCustomCanvasBackground->setChecked(true);
+    canvasBackgroundColor->setText(QStringLiteral("#334455"));
+    buttonBox->button(QDialogButtonBox::Ok)->click();
+    const auto edited = dialog.preferences();
+    ok &= check(dialog.result() == QDialog::Accepted &&
+                    edited.keyboardShortcuts.value(QStringLiteral("nextPageAction")) ==
+                        QStringLiteral("Alt+N") &&
+                    edited.keyboardShortcuts.value(QStringLiteral("nextCollectionAction")) ==
+                        QStringLiteral("Alt+Right") &&
+                    edited.keyboardShortcuts.value(
+                        QStringLiteral("showExifInformationAction")) == QStringLiteral("Alt+I") &&
+                    edited.keyboardShortcuts.value(
+                        QStringLiteral("deleteCurrentFileAction")) ==
+                        QKeySequence(QStringLiteral("Alt+Delete"))
+                            .toString(QKeySequence::PortableText) &&
+                    edited.keyboardShortcuts.value(QStringLiteral("slideshowStopAction")) ==
+                        QStringLiteral("Alt+0") &&
+                    edited.keyboardShortcuts.value(QStringLiteral("slideshowInterval1Action")) ==
+                        QStringLiteral("Alt+1"),
+                "keyboard editor applies distinct page and collection shortcuts");
+    ok &= check(edited.slideshowRepeat && edited.slideshowRandom &&
+                    edited.slideshowAdditionalIntervalsSeconds == QList<int>{10, 15},
+                "slideshow repeat, random, and optional longer intervals are configurable");
+    ok &= check(edited.folderPageBoundary == ketupaview::NavigationBoundary::Wrap &&
+                    edited.archivePageBoundary == ketupaview::NavigationBoundary::Stop,
+                "folder and archive end behavior are independently configurable");
+    ok &= check(edited.moveWindowByDraggingImage,
+                "view preference enables moving the window by dragging the image");
+    ok &= check(!edited.enableImagePanningAfterZoom,
+                "panning-after-zoom preference can be turned off");
+    ok &= check(edited.rememberCollectionPosition && edited.showWindowBorder &&
+                    edited.showBorderWhenUnfocused && edited.windowBorderWidth == 8 &&
+                    edited.chromeOpacityPercent == 63 &&
+                    edited.imageOverlayOpacityPercent == 42 &&
+                    !edited.showNavigationControls &&
+                    edited.navigationControlHideDelaySeconds == 11 &&
+                    edited.mediaControlOpacityPercent == 54 &&
+                    !edited.enableNotifications && edited.notificationOpacityPercent == 61 &&
+                    !edited.blendBorderIntoWindowWhenUnfocused &&
+                     edited.imageScalingMode == ketupaview::ImageScalingMode::Smooth &&
+                     edited.archiveImageEntryLimitMiB == 0 &&
+                     edited.overallCacheBudgetMiB == 512 &&
+                     edited.advancedCacheSizeControls &&
+                     edited.decodedImageCacheMiB == 128 &&
+                     edited.scaledImageCacheMiB == 32 &&
+                     edited.collectionListingCacheMiB == 16,
+                "collection, window, scaling, archive, and cache settings are configurable");
+    ok &= check(!edited.alwaysShowMenuBar,
+                "menu bar preference enables auto-hide when unchecked");
+    ok &= check(!edited.hideTitleBarWithMenuBar,
+                "title-bar auto-hide preference is independently configurable");
+    ok &= check(!edited.hideStatusBarWithMenuBar && !edited.showCompactImageCounter &&
+                    edited.compactCounterPosition ==
+                        ketupaview::CompactCounterPosition::TopRight &&
+                    edited.imageInformationPosition ==
+                        ketupaview::ImageInformationPosition::TopRight,
+                "status-bar auto-hide, compact counter, and its position are configurable");
+    ok &= check(edited.appearanceMode == ketupaview::AppearanceMode::Light &&
+                    edited.language == QStringLiteral("it") &&
+                    edited.useCustomCanvasBackgroundColor &&
+                    edited.backgroundColor == QStringLiteral("#334455"),
+                "light appearance and custom canvas color are configurable");
+    ok &= check(ketupaview::mouseAction(edited, ketupaview::MouseInput::BackButton) ==
+                    ketupaview::MouseAction::NextPage &&
+                    ketupaview::mouseAction(edited, ketupaview::MouseInput::ForwardButton) ==
+                        ketupaview::MouseAction::PreviousCollection,
+                "mouse editor applies independent X/Y actions");
+
+    PreferencesDialog resetDialog(defaults);
+    auto *resetLanguage = resetDialog.findChild<QComboBox *>(QStringLiteral("languageCombo"));
+    auto *resetButtons = resetDialog.findChild<QDialogButtonBox *>();
+    auto *resetFolders = resetDialog.findChild<QCheckBox *>(QStringLiteral("osIntegrationFolders"));
+    resetLanguage->setCurrentIndex(resetLanguage->findData(QStringLiteral("de")));
+    if (resetFolders != nullptr && resetFolders->isEnabled()) {
+        resetFolders->setChecked(!resetFolders->isChecked());
+    }
+    QPushButton *restoreDefaultsButton = nullptr;
+    for (QPushButton *button : resetButtons->findChildren<QPushButton *>()) {
+        if (button->text() == QStringLiteral("Restore defaults")) {
+            restoreDefaultsButton = button;
+            break;
+        }
+    }
+    ok &= check(restoreDefaultsButton != nullptr,
+                "Restore defaults button remains available");
+    if (restoreDefaultsButton != nullptr) {
+        restoreDefaultsButton->click();
+    }
+    ok &= check(restoreDefaultsButton != nullptr &&
+                    resetLanguage->currentData().toString() == QStringLiteral("system") &&
+                    resetDialog.result() == 0,
+                "Restore defaults selects system language without accepting the dialog");
+    resetButtons->button(QDialogButtonBox::Cancel)->click();
+    ok &= check(resetDialog.result() == QDialog::Rejected,
+                "Cancel after Restore defaults still rejects the pending preference changes");
+    const QString dataHome = qEnvironmentVariable("XDG_DATA_HOME");
+    const QString folderServiceMenu = dataHome +
+        QStringLiteral("/kio/servicemenus/ketupaview-folders.desktop");
+    ok &= check(!QFileInfo::exists(folderServiceMenu),
+                "Cancel and Restore defaults do not write or remove OS integration files");
+    return ok ? 0 : 2;
+}

@@ -1,0 +1,596 @@
+#include <ketupaview/archive/archive_backend.h>
+
+#include "archive_test_fixtures.h"
+
+#include "main_window.h"
+#include "performance/navigation_performance.h"
+
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QTimeZone>
+#include <QTemporaryDir>
+
+#include <zip.h>
+
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+namespace {
+
+using namespace ketupaview::archive_test;
+
+bool check(bool condition, const char *message)
+{
+    if (!condition) {
+        std::cerr << "FAIL: " << message << std::endl;
+        return false;
+    }
+    std::cout << "PASS: " << message << std::endl;
+    return true;
+}
+
+} // namespace
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+#ifdef KETUPAVIEW_HAS_WEBP
+    if (app.arguments().size() == 3 &&
+        app.arguments().at(1) == QStringLiteral("--write-webp-fixtures")) {
+        return writeWebPFixtures(app.arguments().at(2)) ? 0 : 20;
+    }
+#endif
+    if (app.arguments().size() == 3 &&
+        app.arguments().at(1) == QStringLiteral("--export-7z-smoke-fixture")) {
+        const QString root = QDir::cleanPath(app.arguments().at(2));
+        const QString peer = QDir(root).filePath(QStringLiteral("z-folder"));
+        const QByteArray page10 = pngBytes(Qt::red);
+        const QByteArray page2 = pngBytes(Qt::blue);
+        if (page10.isEmpty() || page2.isEmpty() || !QDir().mkpath(peer) ||
+            !write7Zip(QDir(root).filePath(QStringLiteral("sample.7z")),
+                       {{"nested/page10.png", page10}, {"nested/page2.png", page2}}) ||
+            !writeZip(QDir(root).filePath(QStringLiteral("empty.cbz")), {}) ||
+            !QImage(9, 6, QImage::Format_ARGB32).save(
+                QDir(peer).filePath(QStringLiteral("page.png")))) {
+            return 20;
+        }
+        return 0;
+    }
+    bool ok = true;
+    ok &= check(ketupaview::archive::isAvailable(), "libarchive backend is enabled");
+
+    QTemporaryDir temporaryDirectory;
+    if (!temporaryDirectory.isValid()) {
+        return 1;
+    }
+    const QString zipPath = temporaryDirectory.filePath(QStringLiteral("sample.zip"));
+    const QByteArray page10 = pngBytes(Qt::red);
+    const QByteArray page2 = pngBytes(Qt::blue);
+    ok &= check(!page10.isEmpty() && !page2.isEmpty(), "PNG archive fixtures are generated");
+    ok &= check(writeZip(zipPath, {{"nested/page10.png", page10},
+                                  {"../outside.png", page10},
+                                  {"nested/page2.png", page2},
+                                  {"nested/page2.png", page10},
+                                  {"nested/readme.txt", QByteArray("not an image")},
+                                  {"nested/directory.png", {}, false, true},
+                                  {"nested/link.png", QByteArray("page2.png"), true, false}}),
+                "ZIP fixture is written through libarchive");
+
+    const auto listing = ketupaview::archive::listImages(zipPath, {QStringLiteral("png")});
+    ok &= check(listing.backendAvailable && listing.error.isEmpty() && listing.images.size() == 2,
+                  "archive listing filters images, deduplicates names, rejects traversal, and skips links/directories");
+    if (listing.images.size() == 2) {
+        ok &= check(listing.images[0].path == QStringLiteral("nested/page2.png") &&
+                        listing.images[1].path == QStringLiteral("nested/page10.png"),
+                    "nested archive pages use natural order");
+        ok &= check(listing.images[0].zipCentralDirectoryIndex == 2 &&
+                        listing.images[1].zipCentralDirectoryIndex == 0,
+                    "ZIP listing retains the physical central-directory identity of each first duplicate");
+        const auto decodedBytes = ketupaview::archive::readImageEntry(zipPath, listing.images[0].path);
+        QImage decoded;
+        decoded.loadFromData(decodedBytes.bytes);
+        ok &= check(decodedBytes.error.isEmpty() && decoded.size() == QSize(13, 7) &&
+                        decoded.pixelColor(0, 0) == QColor(Qt::blue),
+                    "selected archive entry is read on demand without extraction");
+        const ketupaview::archive::ZipEntryLocator locator{
+            listing.images[0].zipCentralDirectoryIndex, listing.archiveSizeBytes,
+            listing.archiveModifiedTimeMs, listing.images[0].uncompressedSize,
+            listing.images[0].modifiedTimeSeconds, listing.images[0].zipCrc32};
+        std::vector<ketupaview::ui::NavigationPerfEvent> indexedEvents;
+        const quint64 indexedObserver = ketupaview::ui::NavigationPerformance::subscribeObserver(
+            [&indexedEvents](const auto &event) { indexedEvents.push_back(event); });
+        const auto indexedOperation =
+            ketupaview::ui::NavigationPerformance::beginOperation(false);
+        ketupaview::archive::ReadResult indexedBytes;
+        {
+            ketupaview::ui::NavigationPerformance::OperationScope scope(indexedOperation);
+            indexedBytes = ketupaview::archive::readImageEntry(
+                zipPath, listing.images[0].path, locator);
+        }
+        ketupaview::ui::NavigationPerformance::unsubscribeObserver(indexedObserver);
+        QImage indexedDecoded;
+        indexedDecoded.loadFromData(indexedBytes.bytes);
+        ok &= check(indexedBytes.error.isEmpty() && indexedBytes.bytes == page2 &&
+                        indexedDecoded.pixelColor(0, 0) == QColor(Qt::blue),
+                    "indexed read preserves the first duplicate member's exact bytes");
+        const auto hasIndexedStage = [&indexedEvents](ketupaview::ui::NavigationPerfStage stage) {
+            return std::any_of(indexedEvents.cbegin(), indexedEvents.cend(),
+                               [stage](const auto &event) { return event.stage == stage; });
+        };
+        const bool indexedBackendReported = std::any_of(
+            indexedEvents.cbegin(), indexedEvents.cend(), [](const auto &event) {
+                return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberBackend &&
+                       event.amount == 1;
+            });
+        const bool indexedTotalDurationReported = std::any_of(
+            indexedEvents.cbegin(), indexedEvents.cend(), [](const auto &event) {
+                return event.stage == ketupaview::ui::NavigationPerfStage::ArchiveMemberRead &&
+                       event.durationNs > 0;
+            });
+        ok &= check(hasIndexedStage(ketupaview::ui::NavigationPerfStage::ZipIndexOpen) &&
+                        hasIndexedStage(ketupaview::ui::NavigationPerfStage::ZipMemberLookup) &&
+                        hasIndexedStage(ketupaview::ui::NavigationPerfStage::ZipMemberDataRead),
+                    "indexed trace separates index open, member lookup and member data read");
+        ok &= check(indexedTotalDurationReported,
+                    "indexed trace records total member latency");
+        ok &= check(indexedBackendReported,
+                    "indexed trace records the selected backend enum");
+        ok &= check(!hasIndexedStage(ketupaview::ui::NavigationPerfStage::ArchiveHeaderScan) &&
+                        !hasIndexedStage(ketupaview::ui::NavigationPerfStage::ArchiveDataSkipCalls),
+                    "indexed member read emits no member header scan or data skip");
+
+        const ketupaview::archive::ZipEntryLocator wrongIdentity{
+            listing.images[1].zipCentralDirectoryIndex, listing.archiveSizeBytes,
+            listing.archiveModifiedTimeMs};
+        const auto wrongIndexRead = ketupaview::archive::readImageEntry(
+            zipPath, listing.images[0].path, wrongIdentity);
+        ok &= check(wrongIndexRead.bytes.isEmpty() && !wrongIndexRead.error.isEmpty(),
+                    "indexed read rejects an index whose normalized member identity differs");
+        const ketupaview::archive::ZipEntryLocator staleRevision{
+            listing.images[0].zipCentralDirectoryIndex, listing.archiveSizeBytes + 1,
+            listing.archiveModifiedTimeMs};
+        const auto staleIndexRead = ketupaview::archive::readImageEntry(
+            zipPath, listing.images[0].path, staleRevision);
+        ok &= check(staleIndexRead.bytes.isEmpty() && !staleIndexRead.error.isEmpty(),
+                    "indexed read rejects an archive revision mismatch without fallback");
+        const ketupaview::archive::ZipEntryLocator directoryLocator{
+            5, listing.archiveSizeBytes, listing.archiveModifiedTimeMs};
+        const auto directoryRead = ketupaview::archive::readImageEntry(
+            zipPath, QStringLiteral("nested/directory.png"), directoryLocator);
+        const ketupaview::archive::ZipEntryLocator linkLocator{
+            6, listing.archiveSizeBytes, listing.archiveModifiedTimeMs};
+        const auto linkRead = ketupaview::archive::readImageEntry(
+            zipPath, QStringLiteral("nested/link.png"), linkLocator);
+        ok &= check(directoryRead.bytes.isEmpty() && !directoryRead.error.isEmpty() &&
+                        linkRead.bytes.isEmpty() && !linkRead.error.isEmpty(),
+                    "indexed read rejects directory and symbolic-link members");
+    }
+
+    const QString revisionZipPath =
+        temporaryDirectory.filePath(QStringLiteral("revision-snapshot.zip"));
+    const QString replacementZipPath =
+        temporaryDirectory.filePath(QStringLiteral("revision-replacement.zip"));
+    const bool wroteRevisionFixtures = page2.size() == page10.size() &&
+        writeZip(revisionZipPath, {{"nested/revision.png", page2}}, true) &&
+        writeZip(replacementZipPath, {{"nested/revision.png", page10}}, true);
+    const QDateTime fixedRevisionTime = QDateTime::fromMSecsSinceEpoch(
+        1'700'000'000'123LL, QTimeZone::utc());
+    const auto setGeneratedArchiveTime = [&fixedRevisionTime](const QString &path) {
+        QFile file(path);
+        const bool set = file.open(QIODevice::ReadWrite) &&
+                         file.setFileTime(fixedRevisionTime,
+                                          QFileDevice::FileModificationTime);
+        file.close();
+        return set;
+    };
+    const bool fixedOriginalTime = wroteRevisionFixtures &&
+                                   setGeneratedArchiveTime(revisionZipPath);
+    const bool fixedReplacementTime = wroteRevisionFixtures &&
+                                      setGeneratedArchiveTime(replacementZipPath);
+    const auto revisionListing = ketupaview::archive::listImages(
+        revisionZipPath, {QStringLiteral("png")});
+    QFile replacementFile(replacementZipPath);
+    const bool openedReplacement = replacementFile.open(QIODevice::ReadOnly);
+    const QByteArray replacementArchive = openedReplacement ? replacementFile.readAll()
+                                                            : QByteArray();
+    replacementFile.close();
+    QFile replaceInPlace(revisionZipPath);
+    const bool wroteReplacementBytes = openedReplacement &&
+        replaceInPlace.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
+        replaceInPlace.write(replacementArchive) == replacementArchive.size();
+    replaceInPlace.close();
+    const bool replacedBytes = wroteReplacementBytes &&
+                               setGeneratedArchiveTime(revisionZipPath);
+    const QFileInfo replacedArchiveInfo(revisionZipPath);
+    const auto unchangedMetadataRead = revisionListing.images.empty()
+        ? ketupaview::archive::ReadResult{}
+        : ketupaview::archive::readImageEntry(
+              revisionZipPath, revisionListing.images.front().path,
+              ketupaview::archive::ZipEntryLocator{
+                  revisionListing.images.front().zipCentralDirectoryIndex,
+                  revisionListing.archiveSizeBytes, revisionListing.archiveModifiedTimeMs,
+                  revisionListing.images.front().uncompressedSize,
+                  revisionListing.images.front().modifiedTimeSeconds,
+                  revisionListing.images.front().zipCrc32});
+    ok &= check(wroteRevisionFixtures && fixedOriginalTime && fixedReplacementTime &&
+                    replacedBytes &&
+                    replacedArchiveInfo.size() == revisionListing.archiveSizeBytes &&
+                    replacedArchiveInfo.lastModified().toMSecsSinceEpoch() ==
+                        revisionListing.archiveModifiedTimeMs &&
+                    unchangedMetadataRead.bytes.isEmpty() &&
+                    !unchangedMetadataRead.error.isEmpty(),
+                "same-size/same-mtime ZIP replacement is rejected by listed member CRC identity");
+
+    const QString separatorZipPath =
+        temporaryDirectory.filePath(QStringLiteral("separator-duplicates.zip"));
+    ok &= check(writeZip(separatorZipPath,
+                         {{"nested\\variant.png", page10},
+                          {"nested/variant.png", page2}}),
+                "ZIP fixture with raw backslash and slash variants is generated");
+    const auto separatorListing = ketupaview::archive::listImages(
+        separatorZipPath, {QStringLiteral("png")});
+    const auto separatorRead = separatorListing.images.empty()
+        ? ketupaview::archive::ReadResult{}
+        : ketupaview::archive::readImageEntry(
+              separatorZipPath, separatorListing.images.front().path,
+              ketupaview::archive::ZipEntryLocator{
+                  separatorListing.images.front().zipCentralDirectoryIndex,
+                  separatorListing.archiveSizeBytes, separatorListing.archiveModifiedTimeMs});
+    ok &= check(separatorListing.error.isEmpty() && separatorListing.images.size() == 1 &&
+                    separatorListing.images.front().path == QStringLiteral("nested/variant.png") &&
+                    separatorListing.images.front().zipCentralDirectoryIndex == 0 &&
+                    separatorRead.error.isEmpty() && separatorRead.bytes == page10,
+                "normalized slash aliases retain and read the first physical ZIP member");
+
+    const QString unicodeEntryPath = QString::fromUtf16(
+        u"\u65e5\u672c\u8a9e/\u96ea\u3068\u732b \U0001F408 \u2013 caf\u00e9 (100%) [test].png");
+    const QString unicodeZipAsciiPath = temporaryDirectory.filePath(QStringLiteral("unicode.zip"));
+    const QString unicodeZipPath = temporaryDirectory.filePath(QString::fromUtf16(
+        u"\u65e5\u672c\u8a9e \U0001F408.zip"));
+    const bool wroteUnicodeZip = writeZip(unicodeZipAsciiPath,
+                                          {{unicodeEntryPath.toUtf8(), page10}});
+    ok &= check(wroteUnicodeZip,
+                "UTF-8 ZIP member with Japanese/special path is written");
+    const bool copiedUnicodeZip = wroteUnicodeZip && QFile::copy(unicodeZipAsciiPath, unicodeZipPath);
+    ok &= check(copiedUnicodeZip,
+                "ZIP file is copied to a Japanese/emoji outer filename");
+    const auto unicodeListing = ketupaview::archive::listImages(
+        unicodeZipPath, {QStringLiteral("png")});
+    if (!unicodeListing.error.isEmpty()) {
+        std::cerr << "UTF-8 listing error: " << unicodeListing.error.toUtf8().constData() << '\n';
+    }
+    ok &= check(unicodeListing.error.isEmpty() && unicodeListing.images.size() == 1 &&
+                    unicodeListing.images.front().path == unicodeEntryPath,
+                "ZIP UTF-8 path is converted without losing Japanese, emoji, or punctuation");
+    const ketupaview::archive::ZipEntryLocator unicodeLocator{
+        unicodeListing.images.empty() ? -1 : unicodeListing.images.front().zipCentralDirectoryIndex,
+        unicodeListing.archiveSizeBytes, unicodeListing.archiveModifiedTimeMs,
+        unicodeListing.images.empty() ? -1 : unicodeListing.images.front().uncompressedSize,
+        unicodeListing.images.empty() ? -1 : unicodeListing.images.front().modifiedTimeSeconds,
+        unicodeListing.images.empty() ? -1 : unicodeListing.images.front().zipCrc32};
+    const auto unicodeBytes = ketupaview::archive::readImageEntry(
+        unicodeZipPath, unicodeEntryPath, unicodeLocator);
+    QImage unicodeDecoded;
+    unicodeDecoded.loadFromData(unicodeBytes.bytes);
+    ok &= check(unicodeBytes.error.isEmpty() && unicodeDecoded.size() == QSize(13, 7) &&
+                    unicodeDecoded.pixelColor(0, 0) == QColor(Qt::red),
+                "UTF-8 ZIP member is found and decoded using its exact Unicode path");
+
+    // A generated 1x1 RGBA PNG wrapped by Python stdlib zipfile's ZIP_BZIP2 writer.
+    const QByteArray bzipPng = QByteArray::fromHex(
+        "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+        "0000000d49444154789c63f8cfc0f01f00050001ff89993d1d0000000049454e44ae426082");
+    const QByteArray bzipArchive = QByteArray::fromHex(
+        "504b03042e0000000c009d8b555d39610a6b75000000460000000f0000006e65737465642f"
+        "627a69702e706e67425a6839314159265359b939de3100001e6ff4e3520212800236e15400"
+        "480000401020002400014400c040a0005463464d18081919193d4da114f48d3d4f51ea003"
+        "693234018eb3c2a26cc0048c000324b32685277794719c9ce5608a10abf4357ca110f8740"
+        "454044696177245385090b939de310504b01022e002e0000000c009d8b555d39610a6b7500"
+        "0000460000000f00000000000000000000008001000000006e65737465642f627a69702e706e"
+        "67504b050600000000010001003d000000a20000000000");
+    const QString bzipZipPath = temporaryDirectory.filePath(QStringLiteral("bzip-member.zip"));
+    QFile bzipFixture(bzipZipPath);
+    const bool wroteBzipFixture = bzipFixture.open(QIODevice::WriteOnly) &&
+                                  bzipFixture.write(bzipArchive) == bzipArchive.size();
+    bzipFixture.close();
+    ok &= check(wroteBzipFixture,
+                "generated ZIP BZIP2 compatibility fixture is written locally");
+    const auto bzipListing = ketupaview::archive::listImages(
+        bzipZipPath, {QStringLiteral("png")});
+    std::vector<ketupaview::ui::NavigationPerfEvent> bzipEvents;
+    const quint64 bzipObserver = ketupaview::ui::NavigationPerformance::subscribeObserver(
+        [&bzipEvents](const auto &event) { bzipEvents.push_back(event); });
+    const auto bzipOperation = ketupaview::ui::NavigationPerformance::beginOperation(false);
+    ketupaview::archive::ReadResult bzipRead;
+    if (!bzipListing.images.empty()) {
+        ketupaview::ui::NavigationPerformance::OperationScope scope(bzipOperation);
+        bzipRead = ketupaview::archive::readImageEntry(
+            bzipZipPath, bzipListing.images.front().path,
+            ketupaview::archive::ZipEntryLocator{
+                bzipListing.images.front().zipCentralDirectoryIndex,
+                bzipListing.archiveSizeBytes, bzipListing.archiveModifiedTimeMs,
+                bzipListing.images.front().uncompressedSize,
+                bzipListing.images.front().modifiedTimeSeconds,
+                bzipListing.images.front().zipCrc32});
+    }
+    ketupaview::ui::NavigationPerformance::unsubscribeObserver(bzipObserver);
+    const bool bzipFallbackObserved = std::any_of(
+        bzipEvents.cbegin(), bzipEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberFallback &&
+                   event.amount == 2;
+        });
+    const bool bzipNeedsFallback = zip_compression_method_supported(ZIP_CM_BZIP2, 0) == 0;
+    ok &= check(!bzipListing.images.empty() && bzipRead.error.isEmpty() &&
+                    bzipRead.bytes == bzipPng && bzipFallbackObserved == bzipNeedsFallback,
+                "ZIP BZIP2 reads preserve bytes using indexed libzip or the narrow libarchive compatibility fallback");
+
+    // Generated by Python stdlib zipfile's ZIP_LZMA writer around the same PNG.
+    const QByteArray lzmaArchive = QByteArray::fromHex(
+        "504b03043f0002000e00b78b555d39610a6b51000000460000000f0000006e65737465642f"
+        "6c7a6d612e706e67090405005d0000800000449405c47a27f6f7ee898e509088b3aad550209"
+        "63377fa5e9c0f25cbd0622fec74d3ea18fc369a43fd8248acd65dc689ea8a75008f74d25e"
+        "ab17b35620148bf0bc471ffd440c00504b01023f003f0002000e00b78b555d39610a6b5100"
+        "0000460000000f00000000000000000000008001000000006e65737465642f6c7a6d612e706e"
+        "67504b050600000000010001003d0000007e0000000000");
+    const QString lzmaZipPath = temporaryDirectory.filePath(QStringLiteral("lzma-member.zip"));
+    QFile lzmaFixture(lzmaZipPath);
+    const bool wroteLzmaFixture = lzmaFixture.open(QIODevice::WriteOnly) &&
+                                  lzmaFixture.write(lzmaArchive) == lzmaArchive.size();
+    lzmaFixture.close();
+    const auto lzmaListing = ketupaview::archive::listImages(
+        lzmaZipPath, {QStringLiteral("png")});
+    std::vector<ketupaview::ui::NavigationPerfEvent> lzmaEvents;
+    const quint64 lzmaObserver = ketupaview::ui::NavigationPerformance::subscribeObserver(
+        [&lzmaEvents](const auto &event) { lzmaEvents.push_back(event); });
+    const auto lzmaOperation = ketupaview::ui::NavigationPerformance::beginOperation(false);
+    ketupaview::archive::ReadResult lzmaRead;
+    if (!lzmaListing.images.empty()) {
+        ketupaview::ui::NavigationPerformance::OperationScope scope(lzmaOperation);
+        lzmaRead = ketupaview::archive::readImageEntry(
+            lzmaZipPath, lzmaListing.images.front().path,
+            ketupaview::archive::ZipEntryLocator{
+                lzmaListing.images.front().zipCentralDirectoryIndex,
+                lzmaListing.archiveSizeBytes, lzmaListing.archiveModifiedTimeMs,
+                lzmaListing.images.front().uncompressedSize,
+                lzmaListing.images.front().modifiedTimeSeconds,
+                lzmaListing.images.front().zipCrc32});
+    }
+    ketupaview::ui::NavigationPerformance::unsubscribeObserver(lzmaObserver);
+    const bool lzmaFallbackObserved = std::any_of(
+        lzmaEvents.cbegin(), lzmaEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberFallback &&
+                   event.amount == 2;
+        });
+    ok &= check(wroteLzmaFixture && !lzmaListing.images.empty() && lzmaRead.error.isEmpty() &&
+                    lzmaRead.bytes == bzipPng && lzmaFallbackObserved,
+                "ZIP LZMA uses the explicit libarchive compatibility fallback and preserves bytes");
+
+    const QString encryptedZipPath =
+        temporaryDirectory.filePath(QStringLiteral("encrypted-member.zip"));
+    const bool wroteEncryptedZip = writeEncryptedZip(
+        encryptedZipPath, QByteArrayLiteral("nested/encrypted.png"), page2);
+    const auto encryptedListing = ketupaview::archive::listImages(
+        encryptedZipPath, {QStringLiteral("png")});
+    const auto encryptedRead = ketupaview::archive::readImageEntry(
+        encryptedZipPath, QStringLiteral("nested/encrypted.png"),
+        ketupaview::archive::ZipEntryLocator{
+            0, encryptedListing.archiveSizeBytes, encryptedListing.archiveModifiedTimeMs});
+    ok &= check(wroteEncryptedZip && encryptedListing.images.empty() &&
+                    encryptedRead.bytes.isEmpty() && !encryptedRead.error.isEmpty(),
+                "encrypted ZIP image members remain hidden and cannot be extracted by index");
+
+    const QString rarPath = QDir(QCoreApplication::applicationDirPath()).filePath(
+        QStringLiteral("test_read_format_rar.rar"));
+    const auto rarListing = ketupaview::archive::listImages(rarPath, {QStringLiteral("txt")});
+    ok &= check(rarListing.error.isEmpty() && rarListing.images.size() == 2,
+                "libarchive reads the upstream RAR fixture and lists regular nested entries");
+    if (rarListing.images.size() == 2) {
+        const auto rarBytes = ketupaview::archive::readImageEntry(rarPath,
+                                                                  QStringLiteral("test.txt"));
+        ok &= check(rarBytes.error.isEmpty() && rarBytes.bytes == QByteArray("test text document\r\n"),
+                    "libarchive reads a selected RAR member without extraction");
+    }
+
+    const QString sevenZipPath = temporaryDirectory.filePath(QStringLiteral("sample.7z"));
+    ok &= check(write7Zip(sevenZipPath, {{"nested/page10.png", page10},
+                                        {"nested/page2.png", page2}}),
+                "7z image fixture is created through libarchive's 7zip writer");
+    const auto sevenZipListing = ketupaview::archive::listImages(sevenZipPath,
+                                                                 {QStringLiteral("png")});
+    ok &= check(sevenZipListing.error.isEmpty() && sevenZipListing.images.size() == 2 &&
+                    sevenZipListing.images[0].path == QStringLiteral("nested/page2.png") &&
+                    sevenZipListing.images[1].path == QStringLiteral("nested/page10.png"),
+                "libarchive 7z backend lists nested images in natural order");
+    if (sevenZipListing.images.size() == 2) {
+        const auto bytes = ketupaview::archive::readImageEntry(sevenZipPath,
+                                                               sevenZipListing.images[0].path);
+        QImage decoded;
+        decoded.loadFromData(bytes.bytes);
+        ok &= check(bytes.error.isEmpty() && decoded.pixelColor(0, 0) == QColor(Qt::blue),
+                    "libarchive 7z backend reads image data on demand");
+    }
+
+    const auto sizeLimited = ketupaview::archive::readImageEntry(zipPath,
+                                                                  QStringLiteral("nested/page2.png"), 8);
+    ok &= check(sizeLimited.bytes.isEmpty() && !sizeLimited.error.isEmpty() &&
+                    sizeLimited.sizeLimitExceeded,
+                "archive image read enforces the caller size limit");
+    const ketupaview::archive::ZipEntryLocator page2Locator{
+        listing.images.empty() ? -1 : listing.images.front().zipCentralDirectoryIndex,
+        listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
+        listing.images.empty() ? -1 : listing.images.front().uncompressedSize,
+        listing.images.empty() ? -1 : listing.images.front().modifiedTimeSeconds,
+        listing.images.empty() ? -1 : listing.images.front().zipCrc32};
+    const auto indexedSizeLimited = ketupaview::archive::readImageEntry(
+        zipPath, QStringLiteral("nested/page2.png"), page2Locator, 8);
+    ok &= check(indexedSizeLimited.bytes.isEmpty() && !indexedSizeLimited.error.isEmpty() &&
+                    indexedSizeLimited.sizeLimitExceeded,
+                "indexed archive image read enforces the caller size limit");
+    const auto unlimitedRead = ketupaview::archive::readImageEntry(
+        zipPath, QStringLiteral("nested/page2.png"), 0);
+    ok &= check(unlimitedRead.error.isEmpty() && unlimitedRead.bytes == page2,
+                "zero archive-entry limit disables the application-level size cap");
+    const auto indexedUnlimitedRead = ketupaview::archive::readImageEntry(
+        zipPath, QStringLiteral("nested/page2.png"), page2Locator, 0);
+    ok &= check(indexedUnlimitedRead.error.isEmpty() && indexedUnlimitedRead.bytes == page2,
+                "indexed read honors the zero-limit unlimited policy");
+
+    const QString crcPath = temporaryDirectory.filePath(QStringLiteral("bad-crc.zip"));
+    ok &= check(writeZip(crcPath, {{"nested/crc.png", page10}}, true) &&
+                    corruptStoredMemberPayload(crcPath, page10),
+                "stored ZIP fixture is generated and its member payload is corrupted");
+    const auto crcListing = ketupaview::archive::listImages(crcPath, {QStringLiteral("png")});
+    const auto crcRead = crcListing.images.empty()
+        ? ketupaview::archive::ReadResult{}
+        : ketupaview::archive::readImageEntry(
+              crcPath, crcListing.images.front().path,
+              ketupaview::archive::ZipEntryLocator{
+                  crcListing.images.front().zipCentralDirectoryIndex,
+                  crcListing.archiveSizeBytes, crcListing.archiveModifiedTimeMs,
+                  crcListing.images.front().uncompressedSize,
+                  crcListing.images.front().modifiedTimeSeconds,
+                  crcListing.images.front().zipCrc32});
+    ok &= check(crcRead.bytes.isEmpty() && !crcRead.error.isEmpty(),
+                "indexed ZIP read rejects corrupted member data/CRC without returning partial bytes");
+    const auto missing = ketupaview::archive::readImageEntry(zipPath, QStringLiteral("missing.png"));
+    ok &= check(missing.bytes.isEmpty() && !missing.error.isEmpty(),
+                "missing archive entry produces a controlled error");
+
+    const QString emptyPath = temporaryDirectory.filePath(QStringLiteral("empty.cbz"));
+    ok &= check(writeZip(emptyPath, {}), "empty CBZ-compatible ZIP fixture is written");
+    const auto emptyListing = ketupaview::archive::listImages(emptyPath, {QStringLiteral("png")});
+    ok &= check(emptyListing.error.isEmpty() && emptyListing.images.empty(),
+                "empty archives are distinguished from corrupt archives");
+
+    const QString corruptPath = temporaryDirectory.filePath(QStringLiteral("corrupt.zip"));
+    QFile corruptFile(corruptPath);
+    ok &= check(corruptFile.open(QIODevice::WriteOnly) && corruptFile.write("not a zip") == 9,
+                "corrupt archive fixture is written");
+    corruptFile.close();
+    const auto corruptListing = ketupaview::archive::listImages(corruptPath, {QStringLiteral("png")});
+    ok &= check(!corruptListing.error.isEmpty(), "corrupt archive returns a controlled error");
+
+    const QString viewerDirectory = temporaryDirectory.filePath(QStringLiteral("viewer"));
+    const QString viewerArchivePath = QDir(viewerDirectory).filePath(QStringLiteral("sample.cbz"));
+    const QString sizeLimitDirectory = temporaryDirectory.filePath(QStringLiteral("size-limit"));
+    const QString sizeLimitArchivePath = QDir(sizeLimitDirectory).filePath(
+        QStringLiteral("size-limit.cbz"));
+    const QString viewerEmptyPath = QDir(viewerDirectory).filePath(QStringLiteral("empty.cbz"));
+    const QString peerDirectory = QDir(viewerDirectory).filePath(QStringLiteral("z-folder"));
+    ok &= check(QDir().mkpath(viewerDirectory) &&
+                    writeZip(viewerArchivePath, {{"nested/page10.png", page10},
+                                                 {"nested/page2.png", page2}}) &&
+                    QDir().mkpath(sizeLimitDirectory) && writeZip(sizeLimitArchivePath,
+                             {{"nested/page1.png", page2},
+                              {"nested/page2.png", page2 + QByteArray(1024 * 1024, 'x')},
+                              {"nested/page3.png", page10},
+                              {"nested/page4.png", QByteArray("not an image")},
+                              {"nested/page5.png", page2}}) &&
+                    writeZip(viewerEmptyPath, {}),
+                "viewer CBZ, size-limit, and empty archive fixtures are written");
+    ok &= check(QDir().mkpath(peerDirectory) &&
+                    QImage(9, 6, QImage::Format_ARGB32).save(
+                        QDir(peerDirectory).filePath(QStringLiteral("page.png"))),
+                "peer image-folder fixture is created");
+
+    MainWindow window(nullptr, temporaryDirectory.filePath(QStringLiteral("archive-settings.ini")));
+    const QString dragDropImagePath = temporaryDirectory.filePath(QStringLiteral("drag-drop.png"));
+    ok &= check(QImage::fromData(page2).save(dragDropImagePath),
+                "regular image drag-and-drop fixture is written");
+    ok &= check(window.dragDropSmokeTest(dragDropImagePath, {}),
+                "drag-and-drop opens a regular image on both canvas and window");
+    int archiveSmokeFailureStep = 0;
+    const bool archiveSmokePassed =
+        window.archiveSmokeTest(viewerArchivePath, viewerEmptyPath, &archiveSmokeFailureStep);
+    if (!archiveSmokePassed) {
+        std::cerr << "archive navigation smoke failure step: " << archiveSmokeFailureStep << '\n';
+    }
+    ok &= check(archiveSmokePassed,
+                "viewer navigates archive pages and mixed folder/archive collections in both directions");
+    int sizeLimitSmokeFailureStep = 0;
+    const bool sizeLimitSmokePassed =
+        window.archiveSizeLimitSmokeTest(sizeLimitArchivePath, &sizeLimitSmokeFailureStep);
+    if (!sizeLimitSmokePassed) {
+        std::cerr << "archive size-limit smoke failure step: " << sizeLimitSmokeFailureStep << '\n';
+    }
+    ok &= check(sizeLimitSmokePassed,
+                "an oversized archive image warns without trapping navigation from later pages");
+    ok &= check(window.dragDropSmokeTest(unicodeZipPath, unicodeEntryPath),
+                "drag-and-drop opens a Unicode-named ZIP and its Unicode image member");
+
+    const QString sevenZipViewerDirectory = temporaryDirectory.filePath(QStringLiteral("viewer-7z"));
+    const QString sevenZipViewerPath = QDir(sevenZipViewerDirectory).filePath(
+        QStringLiteral("sample.7z"));
+    const QString sevenZipEmptyPath = QDir(sevenZipViewerDirectory).filePath(
+        QStringLiteral("empty.cbz"));
+    const QString sevenZipPeer = QDir(sevenZipViewerDirectory).filePath(QStringLiteral("z-folder"));
+    ok &= check(QDir().mkpath(sevenZipViewerDirectory) &&
+                    write7Zip(sevenZipViewerPath, {{"nested/page10.png", page10},
+                                                   {"nested/page2.png", page2}}) &&
+                    writeZip(sevenZipEmptyPath, {}) && QDir().mkpath(sevenZipPeer) &&
+                    QImage(9, 6, QImage::Format_ARGB32).save(
+                        QDir(sevenZipPeer).filePath(QStringLiteral("page.png"))),
+                "7z viewer and peer-folder fixtures are prepared");
+    ok &= check(window.archiveSmokeTest(sevenZipViewerPath, sevenZipEmptyPath),
+                "viewer opens 7z, navigates pages and collections, and handles an empty archive");
+
+    const QByteArray animatedGif = animatedGifBytes();
+    const QString animatedGifPath = QDir(viewerDirectory).filePath(QStringLiteral("animated.gif"));
+    const QString animatedGifArchivePath =
+        QDir(viewerDirectory).filePath(QStringLiteral("animated.zip"));
+    QFile animatedGifFile(animatedGifPath);
+    ok &= check(animatedGifFile.open(QIODevice::WriteOnly) &&
+                    animatedGifFile.write(animatedGif) == animatedGif.size(),
+                "two-frame GIF fixture is written");
+    animatedGifFile.close();
+    ok &= check(writeZip(animatedGifArchivePath,
+                         {{"nested/animated.gif", animatedGif}}),
+                "two-frame GIF archive fixture is written");
+    ok &= check(window.animationPlaybackSmokeTest(animatedGifPath, animatedGifArchivePath,
+                                                   QStringLiteral("nested/animated.gif")),
+                "viewer recognizes and plays GIFs from files and archive entries");
+
+    const QString stillWebPSource = QDir(QCoreApplication::applicationDirPath()).filePath(
+        QStringLiteral("still.webp"));
+    QFile stillWebPSourceFile(stillWebPSource);
+    const bool openedStillWebP = stillWebPSourceFile.open(QIODevice::ReadOnly);
+    const QByteArray stillWebP = openedStillWebP ? stillWebPSourceFile.readAll() : QByteArray();
+    const QString stillWebPPath = QDir(viewerDirectory).filePath(QStringLiteral("still.webp"));
+    const QString stillWebPArchivePath =
+        QDir(viewerDirectory).filePath(QStringLiteral("still-webp.zip"));
+    ok &= check(openedStillWebP && !stillWebP.isEmpty() &&
+                    QFile::copy(stillWebPSource, stillWebPPath),
+                "still WebP fixture is available for file decoding");
+    ok &= check(writeZip(stillWebPArchivePath, {{"nested/still.webp", stillWebP}}),
+                "still WebP archive fixture is written");
+    ok &= check(window.dragDropSmokeTest(stillWebPPath),
+                "viewer recognizes and opens ordinary WebP files");
+    ok &= check(window.dragDropSmokeTest(stillWebPArchivePath,
+                                          QStringLiteral("nested/still.webp")),
+                "viewer recognizes and opens ordinary WebP archive entries");
+
+    const QString animatedWebPSource = QDir(QCoreApplication::applicationDirPath()).filePath(
+        QStringLiteral("animated.webp"));
+    QFile webpSourceFile(animatedWebPSource);
+    const bool openedWebPFixture = webpSourceFile.open(QIODevice::ReadOnly);
+    const QByteArray animatedWebP = openedWebPFixture ? webpSourceFile.readAll() : QByteArray();
+    const QString animatedWebPPath = QDir(viewerDirectory).filePath(QStringLiteral("animated.webp"));
+    const QString animatedWebPArchivePath =
+        QDir(viewerDirectory).filePath(QStringLiteral("animated-webp.zip"));
+    ok &= check(openedWebPFixture && !animatedWebP.isEmpty() &&
+                    QFile::copy(animatedWebPSource, animatedWebPPath),
+                "animated WebP fixture is available for the standalone viewer test");
+    ok &= check(writeZip(animatedWebPArchivePath,
+                         {{"nested/animated.webp", animatedWebP}}),
+                "animated WebP archive fixture is written");
+    ok &= check(window.animationPlaybackSmokeTest(animatedWebPPath, animatedWebPArchivePath,
+                                                   QStringLiteral("nested/animated.webp")),
+                "viewer recognizes and plays WebP animations from files and archive entries");
+
+    return ok ? 0 : 2;
+}

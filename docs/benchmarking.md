@@ -1,0 +1,403 @@
+# Benchmarking KetupaView
+
+This guide covers the current synthetic benchmarks and links to the detailed
+[interactive navigation-trace runbook](manual-navigation-benchmark.md). Use
+generated fixtures and write all outputs under an ignored, task-specific
+directory such as `build/agents/<task>/`. Archive-specific benchmark targets
+are opt-in; the navigation and trace-overhead targets follow their own CMake
+conditions. None are CTest timing gates.
+
+## Available benchmarks
+
+| Target / tool | Measures |
+| --- | --- |
+| `ketupaview_navigation_performance_benchmark` | End-to-end synthetic collection/image navigation stages, including metadata-only discovery, cold and warm switches, late ZIP members, folder opens, scaled-image caching, and first Qt canvas paint. Generates its own temporary fixtures. |
+| `ketupaview_archive_listing_benchmark` + `run_archive_listing_benchmarks.py` | Production ZIP/CBZ listing against direct libarchive modes; counts entries, reads, skips, seeks, and working set. Reports paired raw samples and summary CSV. |
+| `ketupaview_archive_member_read_benchmark` + `run_archive_member_benchmarks.py` | Generated ZIP/CBZ member reads using libarchive and indexed libzip, with content-hash checks and listing/read/decode/paint stage timings. |
+| `ketupaview_archive_member_reuse_benchmark` + `run_archive_member_reuse_benchmarks.py` | Sequential reads of multiple members using libarchive, a fresh libzip handle per member, and a reused read-only libzip index. Reuse is a benchmark comparison mode, not the application's production handle policy. |
+| `ketupaview_navigation_trace_overhead_benchmark` | JSONL recording overhead with a fake decoder and callback workload. It does not measure native image rendering. |
+| KetupaView `--perf-log` + `summarize_navigation_trace.py` | User-command-to-image-set/first-Qt-paint timings and instrumented stages from interactive runs. Follow the linked runbook for the complete procedure. |
+
+The three `ketupaview_archive_*_benchmark` targets require
+`KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS=ON`, plus required libarchive and libzip.
+`ketupaview_navigation_performance_benchmark` is added when archive libraries are
+available. `ketupaview_navigation_trace_overhead_benchmark` is added regardless
+of that option. The Python runners use only the standard library; use Python 3.10
+or newer.
+
+## Configure and build
+
+Use the existing Release preset for measurements and a distinct agent build
+directory. Follow [`development.md`](development.md) for SDK and dependency
+setup. Do not reuse or clean an IDE build tree.
+
+Windows PowerShell (from the repository root, in an x64 Visual Studio Developer
+PowerShell):
+
+```powershell
+$env:QT_MSVC_ROOT = '<Qt 6.12.x msvc2022_64 directory>'
+$env:VCPKG_ROOT = '<vcpkg checkout>'
+$build = 'build/agents/benchmarking/windows-release'
+
+cmake --preset windows-release -B $build -DKETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS=ON
+cmake --build $build --target `
+  ketupaview_archive_listing_benchmark `
+  ketupaview_archive_member_read_benchmark `
+  ketupaview_archive_member_reuse_benchmark `
+  ketupaview_navigation_performance_benchmark `
+  ketupaview_navigation_trace_overhead_benchmark
+```
+
+Build the ordinary app separately only if you will collect an interactive
+`--perf-log` trace; that target also stages the image plugins:
+
+```powershell
+cmake --build $build --target ketupaview
+```
+
+Linux shell (from the repository root; set these using the paths for the chosen
+Qt/vcpkg installation):
+
+```bash
+export QT_ROOT='<Qt 6.12.x gcc_64 SDK directory>'
+export VCPKG_ROOT='<vcpkg checkout>'
+export KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX='<vcpkg x64-linux installed prefix>'
+# Optional when libzip is not discoverable from the dependency prefix:
+export LIBZIP_DIR='<libzip prefix>/lib/cmake/libzip'
+build='build/agents/benchmarking/linux-release'
+
+cmake --preset linux-release -B "$build" -DKETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS=ON
+cmake --build "$build" --target \
+  ketupaview_archive_listing_benchmark \
+  ketupaview_archive_member_read_benchmark \
+  ketupaview_archive_member_reuse_benchmark \
+  ketupaview_navigation_performance_benchmark \
+  ketupaview_navigation_trace_overhead_benchmark
+```
+
+For interactive `--perf-log` traces, also build `ketupaview`:
+
+```bash
+cmake --build "$build" --target ketupaview
+```
+
+The presets require archive support. On Windows the manifest supplies libzip
+and libarchive; Linux needs both discoverable to CMake. Qt/KImageFormats and the
+image-decoder dependencies are still project configure requirements; see the
+development guide for the full setup.
+
+## Generate deterministic archive fixtures
+
+The listing generator can make a tiny four-entry archive for a quick smoke run.
+Its image-named payloads are not decoded by the listing benchmark.
+
+Windows PowerShell:
+
+```powershell
+$build = 'build/agents/benchmarking/windows-release'
+$listingFixtures = Join-Path $build 'fixtures/listing-small'
+if (Test-Path $listingFixtures) { throw "Fixture directory exists: $listingFixtures" }
+python .\tools\generate_archive_listing_fixtures.py $listingFixtures `
+  --large-count-only --large-entries 4 --payload-bytes 16
+```
+
+Linux:
+
+```bash
+build='build/agents/benchmarking/linux-release'
+listing_fixtures="$build/fixtures/listing-small"
+test ! -e "$listing_fixtures" || { echo "Fixture directory exists: $listing_fixtures" >&2; exit 1; }
+python3 tools/generate_archive_listing_fixtures.py "$listing_fixtures" \
+  --large-count-only --large-entries 4 --payload-bytes 16
+```
+
+For member-read and reuse benchmarks, generate valid PNG-bearing ZIP/CBZ files.
+The smallest valid fixture set has 317 entries so the early, middle, entry-315,
+and late targets have distinct physical indexes. The generator creates four
+archives (ZIP/CBZ, stored/deflate); filter the run to one archive/position for a
+quick check.
+
+```powershell
+$memberFixtures = Join-Path $build 'fixtures/member-small'
+if (Test-Path $memberFixtures) { throw "Fixture directory exists: $memberFixtures" }
+python .\tools\generate_archive_member_fixtures.py $memberFixtures --entries 317
+```
+
+```bash
+member_fixtures="$build/fixtures/member-small"
+test ! -e "$member_fixtures" || { echo "Fixture directory exists: $member_fixtures" >&2; exit 1; }
+python3 tools/generate_archive_member_fixtures.py "$member_fixtures" --entries 317
+```
+
+Both generators refuse an existing output directory. Preserve fixture roots for
+comparisons; use a new name for each generated set.
+
+## Run archive benchmarks
+
+The commands below assume the build and fixtures above. Each runner refuses an
+existing results directory. A one-run, zero-warmup invocation checks the path
+and output format; use the defaults (21 measured runs and one warmup) or more
+for a meaningful comparison.
+
+For Windows benchmark executables, make the selected Qt and vcpkg runtime
+available in the same Developer PowerShell:
+
+```powershell
+$buildRoot = (Resolve-Path $build).Path
+$env:PATH = "$env:QT_MSVC_ROOT\bin;$buildRoot\vcpkg_installed\x64-windows\bin;$buildRoot;$env:PATH"
+$env:QT_PLUGIN_PATH = Join-Path $env:QT_MSVC_ROOT 'plugins'
+```
+
+For Linux, add the selected Qt and dependency libraries before running the Qt
+benchmarks:
+
+```bash
+export LD_LIBRARY_PATH="$QT_ROOT/lib:$KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX/lib:$build/kimageformats-prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$QT_ROOT/plugins"
+```
+
+For Windows commands, use this Developer PowerShell and the same environment
+for configuring, building, and running the targets.
+
+Archive listing, Windows:
+
+```powershell
+$exe = Join-Path $build 'ketupaview_archive_listing_benchmark.exe'
+$results = Join-Path $build 'results/listing-small'
+python .\tools\run_archive_listing_benchmarks.py $exe $listingFixtures $results `
+  --fixture-contains large_4_stored_16b.cbz `
+  --runs 1 --warmups 0
+Get-Content (Join-Path $results 'summary.csv')
+```
+
+Archive listing, Linux:
+
+```bash
+exe="$build/ketupaview_archive_listing_benchmark"
+results="$build/results/listing-small"
+python3 tools/run_archive_listing_benchmarks.py "$exe" "$listing_fixtures" "$results" \
+  --fixture-contains large_4_stored_16b.cbz \
+  --runs 1 --warmups 0
+cat "$results/summary.csv"
+```
+
+The runner compares `production`, `all`, and `zip_seekable` modes by default.
+It writes `raw_samples.csv` and `summary.csv`; the summary includes listing
+p50/p95/worst, read/seek/skip counts, bytes, and peak working set.
+
+For a quick member-read check, use the generated member fixture root and a fresh
+output directory:
+
+```powershell
+$memberResults = Join-Path $build 'results/member-small'
+$previousQpaPlatform = $env:QT_QPA_PLATFORM
+try {
+  $env:QT_QPA_PLATFORM = 'offscreen'
+  python .\tools\run_archive_member_benchmarks.py `
+    (Join-Path $build 'ketupaview_archive_member_read_benchmark.exe') `
+    $memberFixtures $memberResults `
+    --modes libarchive indexed --positions early `
+    --archive-contains generated_317_deflate.zip --runs 1 --warmups 0
+  if ($LASTEXITCODE -ne 0) { throw 'Member-read benchmark failed' }
+  Get-Content (Join-Path $memberResults 'summary.csv')
+} finally {
+  if ($null -eq $previousQpaPlatform) {
+    Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+  } else {
+    $env:QT_QPA_PLATFORM = $previousQpaPlatform
+  }
+}
+```
+
+```bash
+member_results="$build/results/member-small"
+QT_QPA_PLATFORM=offscreen python3 tools/run_archive_member_benchmarks.py \
+  "$build/ketupaview_archive_member_read_benchmark" \
+  "$member_fixtures" "$member_results" \
+  --modes libarchive indexed --positions early \
+  --archive-contains generated_317_deflate.zip --runs 1 --warmups 0
+cat "$member_results/summary.csv"
+```
+
+The reuse benchmark can be run over the same selected archive. Use fresh results
+directories; both scripts validate member indexes and hashes.
+
+```powershell
+$reuseResults = Join-Path $build 'results/member-reuse-small'
+python .\tools\run_archive_member_reuse_benchmarks.py `
+  (Join-Path $build 'ketupaview_archive_member_reuse_benchmark.exe') `
+  $memberFixtures $reuseResults `
+  --archive-contains generated_317_deflate.zip --runs 1 --warmups 0
+Get-Content (Join-Path $reuseResults 'summary.csv')
+```
+
+```bash
+reuse_results="$build/results/member-reuse-small"
+python3 tools/run_archive_member_reuse_benchmarks.py \
+  "$build/ketupaview_archive_member_reuse_benchmark" \
+  "$member_fixtures" "$reuse_results" \
+  --archive-contains generated_317_deflate.zip --runs 1 --warmups 0
+cat "$reuse_results/summary.csv"
+```
+
+The member runner validates selected-member SHA-256 and reports listing, open,
+lookup, scan, read, extraction, decode, first-Qt-paint, and total timings. To
+compare index reuse, the reuse runner compares `libarchive`, `libzip-fresh`, and
+`libzip-reuse` and checks every member hash.
+
+## Navigation and trace-overhead benchmarks
+
+`ketupaview_navigation_performance_benchmark` generates its own temporary
+fixtures, runs metadata, cold/warm navigation, late-member, folder, and scaled
+image scenarios, then prints CSV-style samples and per-scenario p50/p95 rows to
+stdout. It runs at least 20 switch pairs; the optional numeric argument requests
+the warm-pair count but values below 20 are raised to 20. It is an integration
+workload, not a tiny smoke test. Redirect output to a new file:
+
+```powershell
+$out = Join-Path $build 'results/navigation-performance.txt'
+$resultsRoot = Split-Path $out
+New-Item -ItemType Directory -Force -Path $resultsRoot | Out-Null
+if (Test-Path $out) { throw "Output exists: $out" }
+$previousQpaPlatform = $env:QT_QPA_PLATFORM
+try {
+  $env:QT_QPA_PLATFORM = 'offscreen'
+  & (Join-Path $build 'ketupaview_navigation_performance_benchmark.exe') 20 > $out
+  if ($LASTEXITCODE -ne 0) { throw 'Navigation benchmark failed' }
+} finally {
+  if ($null -eq $previousQpaPlatform) {
+    Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+  } else {
+    $env:QT_QPA_PLATFORM = $previousQpaPlatform
+  }
+}
+```
+
+```bash
+out="$build/results/navigation-performance.txt"
+mkdir -p "$(dirname "$out")"
+test ! -e "$out" || { echo "Output exists: $out" >&2; exit 1; }
+QT_QPA_PLATFORM=offscreen \
+  "$build/ketupaview_navigation_performance_benchmark" 20 > "$out"
+```
+
+On Linux this example uses Qt offscreen painting. The benchmark forces the
+canvas paint path if needed; that is not compositor/display-presentation time.
+Use a separate native-desktop terminal for interactive trace collection; do not
+carry `QT_QPA_PLATFORM=offscreen` into that run.
+The trace-overhead target uses a fake decoder and a fixed 40-operation workload:
+
+```powershell
+$out = Join-Path $build 'results/trace-overhead.csv'
+New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
+if (Test-Path $out) { throw "Output exists: $out" }
+& (Join-Path $build 'ketupaview_navigation_trace_overhead_benchmark.exe') > $out
+if ($LASTEXITCODE -ne 0) { throw 'Trace overhead benchmark failed' }
+```
+
+```bash
+out="$build/results/trace-overhead.csv"
+mkdir -p "$(dirname "$out")"
+test ! -e "$out" || { echo "Output exists: $out" >&2; exit 1; }
+"$build/ketupaview_navigation_trace_overhead_benchmark" > "$out"
+```
+
+## Interactive navigation trace
+
+Use the ordinary KetupaView binary and a generated fixture, on a desktop session
+when you need to interact with the viewer. Open one generated archive, press
+`Ctrl+Right` to visit a sibling and `Ctrl+Left` to return, then repeat that
+round-trip at least 20 times for warm samples. Use a new absolute log path and
+fresh summary paths for every session. Set
+`KETUPAVIEW_PERF_DISABLE_SCALED_IMAGE_CACHE=1` for a separate scaled-cache A/B
+run; keep the fixture and other preferences unchanged.
+
+Windows PowerShell:
+
+```powershell
+$fixture = Join-Path $build 'fixtures/member-small/generated_317_deflate.zip'
+$resultsRoot = Join-Path (Resolve-Path $build).Path 'results'
+New-Item -ItemType Directory -Force -Path $resultsRoot | Out-Null
+$log = Join-Path $resultsRoot 'navigation.jsonl'
+if (Test-Path $log) { throw "Trace exists: $log" }
+$previousQpaPlatform = $env:QT_QPA_PLATFORM
+try {
+  $env:QT_QPA_PLATFORM = 'windows'
+  & (Join-Path $build 'ketupaview.exe') --perf-log $log `
+    --perf-scenario synthetic_archive_navigation $fixture
+} finally {
+  if ($null -eq $previousQpaPlatform) {
+    Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+  } else {
+    $env:QT_QPA_PLATFORM = $previousQpaPlatform
+  }
+}
+```
+
+Linux desktop shell:
+
+```bash
+fixture="$build/fixtures/member-small/generated_317_deflate.zip"
+results="$build/results"
+mkdir -p "$results"
+log="$(pwd -P)/$results/navigation.jsonl"
+test ! -e "$log" || { echo "Trace exists: $log" >&2; exit 1; }
+"$build/ketupaview" --perf-log "$log" \
+  --perf-scenario synthetic_archive_navigation "$fixture"
+```
+
+After closing the application, summarize the trace (outputs must be new):
+
+```powershell
+$csv = Join-Path $build 'results/navigation-summary.csv'
+$json = Join-Path $build 'results/navigation-summary.json'
+python .\tools\summarize_navigation_trace.py $log --csv $csv --json $json
+```
+
+```bash
+python3 tools/summarize_navigation_trace.py "$log" \
+  --csv "$build/results/navigation-summary.csv" \
+  --json "$build/results/navigation-summary.json"
+```
+
+See [`manual-navigation-benchmark.md`](manual-navigation-benchmark.md) for
+scenario setup, trace fields, and interactive interpretation details.
+
+The summarizer's synthetic schema-v1 fixture test can also run without building
+the app:
+
+```powershell
+python .\tests\navigation_trace_summarizer_tests.py .\tools\summarize_navigation_trace.py
+```
+
+```sh
+python3 tests/navigation_trace_summarizer_tests.py tools/summarize_navigation_trace.py
+```
+
+When the project is configured with Python available, the same test is registered
+as `ketupaview_navigation_trace_summarizer_tests` in CTest.
+
+## Measurement and comparison notes
+
+- Keep fixtures, settings, runs, and build type identical when comparing code
+  revisions. Use the same machine, OS, Qt/archive dependencies, compiler, and
+  Release configuration; record the revision and exact command with results.
+- The archive runners perform a warmup per mode, then shuffle the paired mode
+  order for each measured iteration. Use repeated runs (the default is 21) and
+  compare distributions and operation counts, not a single sample. A one-run
+  invocation only validates the workflow.
+- The archive runners start a fresh process for each sample, but do not flush OS
+  caches. The navigation benchmark's cold-switch cases create a fresh
+  `MainWindow` and viewer caches per sample within one process. For interactive
+  traces, restart KetupaView for a cold in-process sample and keep it open for
+  warm revisits. None of these methods flushes OS or network-filesystem caches.
+- `first_qt_paint` / `command_to_first_qt_paint` ends at a QWidget paint event; it
+  does not measure compositor scheduling, monitor scan-out, or display
+  presentation. Offscreen and WSL timings are not native desktop presentation
+  evidence.
+- CSV/JSONL output contains generated or user-selected trace data. Keep it in
+  ignored `build/agents/<task>/` directories, do not commit it, and choose a new
+  output name for each run. The runners and analyzer refuse to overwrite results.
+- Configure and build each source revision in its own task-specific directory
+  when comparing versions. The runners compare benchmark modes on the same
+  current build; they do not require an obsolete pre-change executable.

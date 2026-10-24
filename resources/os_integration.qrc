@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/integration">
+        <file alias="file-types.json">../packaging/integration/file-types.json</file>
+    </qresource>
+</RCC>

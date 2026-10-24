@@ -1,0 +1,126 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "hidden": true,
+      "name": "Qt",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "$env{QTDIR}"
+      }
+    },
+    {
+      "hidden": true,
+      "name": "ketupaview-ninja",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/ide/${presetName}",
+      "cacheVariables": {
+        "KETUPAVIEW_ENABLE_ARCHIVES": "ON",
+        "KETUPAVIEW_REQUIRE_ARCHIVES": "ON"
+      }
+    },
+    {
+      "name": "windows-debug",
+      "displayName": "Windows x64 Debug (Ninja)",
+      "description": "Reusable IDE build. Set QT_MSVC_ROOT and VCPKG_ROOT first.",
+      "inherits": "ketupaview-ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": "$env{QT_MSVC_ROOT}",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_MANIFEST_MODE": "ON"
+      }
+    },
+    {
+      "name": "windows-release",
+      "displayName": "Windows x64 Release (Ninja)",
+      "description": "Reusable IDE build. Set QT_MSVC_ROOT and VCPKG_ROOT first.",
+      "inherits": "windows-debug",
+      "binaryDir": "${sourceDir}/build/ide/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-debug",
+      "displayName": "Linux x86_64 Debug (Ninja)",
+      "description": "Reusable IDE build. Set QT_ROOT and KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX first.",
+      "inherits": "ketupaview-ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": "$env{QT_ROOT}",
+        "KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX": "$env{KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}",
+        "libzip_DIR": "$env{LIBZIP_DIR}"
+      }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Linux x86_64 Release (Ninja)",
+      "description": "Reusable IDE build. Set QT_ROOT and KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX first.",
+      "inherits": "linux-debug",
+      "binaryDir": "${sourceDir}/build/ide/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "libzip_DIR": "$env{LIBZIP_DIR}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-debug",
+      "configurePreset": "windows-debug",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows-release",
+      "configurePreset": "windows-release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-debug",
+      "configurePreset": "windows-debug",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "windows-release",
+      "configurePreset": "windows-release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

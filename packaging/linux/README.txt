@@ -1,0 +1,75 @@
+KetupaView x86_64 AppImage test build
+====================================
+
+The GitHub Release workflow targets Ubuntu 24.04 x86_64 with GCC 13.3 and Qt
+6.12.0; the local packaging baseline has also been tested on WSL Ubuntu 24.04.
+The package uses KImageFormats 6.31.0, libarchive 3.7.2, and libzip 1.11.4. ZIP/CBZ
+listing and indexed member reads use statically linked libzip; 7z listing and
+reads use libarchive.
+ZIP methods unavailable in libzip use the validated libarchive compatibility
+fallback. RAR/CBR are not exposed; the checked RAR fixture contains no images.
+The distribution baseline is Ubuntu 24.04 or newer; no compatibility claim is
+made for older distributions.
+KetupaView is an image viewer and does not play video files such as MKV (.mkv)
+or WebM (.webm). WebP image decoding uses libwebp and does not include WebM video playback.
+
+Image support includes the Qt/KImageFormats plugin set (including ANI, TGA,
+TIFF, JP2, RAW, PSD, XCF, KRA/ORA, HDR, PFM/PHM, IFF, Pixar, TIM, Scitex CT,
+and Sun Raster), plus JPEG/PNM/PICON aliases. HEIC/HEIF is intentionally not
+enabled. JPS is displayed as a flat JPEG; stereoscopic interpretation is not
+included.
+Representative DNG and 51 MP CR2 samples opened with LibRaw. KetupaView sets a
+finite 512 MiB Qt image-allocation limit for high-resolution images; camera-RAW
+coverage can vary by camera/model and file. See the image-format audit for
+sample-tested coverage.
+The uncompressed size limit for each archive image is configurable in Image
+Processing preferences (256 MiB by default; Unlimited is available). Unsupported
+or oversized entries show a centered warning; the previous image is cleared and
+navigation can continue to later entries.
+The right-click Zoom submenu includes Reset zoom, which returns to the initial
+fit-to-window scale. Zoom in/out actions keep the context menu open for repeated
+clicks; other menu items close it normally. The default zoom keys are + and -
+(including Shift+3/keypad plus for zoom in).
+
+Make the file executable if needed, then run KetupaView-x86_64.AppImage. The
+AppImage bundles KetupaView, Qt libraries/plugins, libarchive, font/text
+rendering libraries, and the redistributable runtime dependencies selected by
+linuxdeploy. It does not bundle glibc or the host X11/OpenGL graphics stack.
+It uses Qt's xcb plugin; Wayland sessions need XWayland. Normal mounting
+requires FUSE and /dev/fuse (tested on WSL Ubuntu 24.04). On systems without FUSE, use the
+supported APPIMAGE_EXTRACT_AND_RUN=1 mode or extract the AppImage to a directory.
+The launcher defaults to Qt's XDG desktop portal platform theme for file and
+folder choosers. When a FileChooser portal is available, Qt delegates to the
+desktop chooser; when the portal isn't advertised, Qt falls back to its base
+platform dialog (the Qt widget dialog on the generic XCB theme). An explicit
+QT_QPA_PLATFORMTHEME environment setting is respected. If a portal is present
+but broken, its backend may reject the request; test on the target desktop.
+
+The base desktop entry lists supported image MIME types and CBZ as an Open With
+candidate without changing the user's default; ZIP, 7z, and directories are not
+ordinary associations. Native Linux package rules install the generated desktop
+entry and hicolor icons under the package prefix. The user-level optional
+Dolphin/Nautilus actions are available in Preferences for unconfined native and
+AppImage builds; they live under XDG_DATA_HOME, with Nautilus using its Scripts
+submenu. Native Dolphin/Nautilus smoke testing has not been performed here.
+Flatpak and Snap context-menu integration is capability-gated and not enabled.
+
+Test checklist
+--------------
+1. Launch the AppImage.
+2. Open JPEG aliases, PNM, PICON, TGA, TIFF, JP2, ANI, and WebP files.
+3. Open representative KImageFormats files (RAW, PSD, XCF, KRA/ORA, HDR, PFM, IFF, and TIM).
+4. Open ZIP, CBZ, and 7z archives, including ZIP entries with Japanese/Unicode names.
+5. Use Left/Right to navigate archive pages in each format.
+6. Drag an image, folder, and archive onto both the window and image area.
+7. Use Mouse Back/Forward (or Ctrl+Left/Ctrl+Right) to change folder/archive.
+8. Open File > Preferences and change keyboard/mouse settings.
+9. Restart and confirm settings persist.
+10. Test fullscreen, zoom, pan, and page navigation.
+11. Toggle View > Show EXIF information (or press I), verify it persists after
+    restarting, and try both top-left and top-right overlay positions.
+12. On a portal-enabled Wayland desktop, confirm Open Image/Folder uses the
+    desktop chooser; without a portal, confirm the Qt fallback remains usable.
+
+License notices, including the embedded AppImage runtime's MIT, LGPL, and BSD
+components, are under usr/share/doc/ketupaview/licenses and its dependency docs.

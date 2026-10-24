@@ -1,0 +1,39 @@
+#pragma once
+
+#include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/core/image_sequence.h>
+
+#include <QByteArray>
+#include <QImage>
+#include <QString>
+#include <QStringList>
+
+namespace ketupaview::ui {
+
+struct ImageDecodeResult final {
+    QImage image;
+    QByteArray animationData;
+    QString format;
+    bool animated = false;
+    bool archiveSizeLimitExceeded = false;
+    QString error;
+    qint64 workerCompletedAtNs = 0;
+};
+
+[[nodiscard]] QStringList supportedImageExtensions();
+[[nodiscard]] QString imageFormatName(QString format);
+[[nodiscard]] QString imageFormatFromSource(const ImageReference &source);
+[[nodiscard]] QString imageSourceDisplayName(const ImageReference &source);
+[[nodiscard]] bool isGifSource(const ImageReference &source);
+[[nodiscard]] bool isAniSource(const ImageReference &source);
+[[nodiscard]] bool isWebPSource(const ImageReference &source);
+[[nodiscard]] bool mayBeAnimatedSource(const ImageReference &source);
+
+// Decode a source on the caller's worker thread. All readers and archive buffers are local to
+// the call so concurrent decodes do not share mutable Qt or codec state.
+[[nodiscard]] ImageDecodeResult decodeImage(const ImageReference &source,
+                                           bool autoOrientation,
+                                           std::int64_t maxArchiveImageBytes =
+                                               ketupaview::archive::MaxImageEntryBytes);
+
+} // namespace ketupaview::ui

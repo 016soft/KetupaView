@@ -1,0 +1,291 @@
+#include "image_decoder.h"
+
+#include <ketupaview/archive/archive_backend.h>
+
+#include <QBuffer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QCoreApplication>
+
+#ifdef KETUPAVIEW_HAS_WEBP
+#include <webp/decode.h>
+#include <webp/demux.h>
+#endif
+
+#include <cstdint>
+#include <string>
+
+namespace ketupaview::ui {
+namespace {
+
+QString fromUtf8(const std::string &value)
+{
+    return QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size()));
+}
+
+QString sourceSuffix(const ImageReference &source)
+{
+    const QString path = source.isArchiveEntry() ? fromUtf8(source.entryPath)
+                                                  : fromUtf8(source.containerPath);
+    return QFileInfo(path).suffix().toLower();
+}
+
+QByteArray formatOverrideForAlias(const ImageReference &source)
+{
+    const QString suffix = sourceSuffix(source);
+    if (suffix == QStringLiteral("jpe") || suffix == QStringLiteral("jps")) {
+        return QByteArrayLiteral("jpeg");
+    }
+    if (suffix == QStringLiteral("pnm")) {
+        return QByteArrayLiteral("ppm");
+    }
+    if (suffix == QStringLiteral("picon")) {
+        return QByteArrayLiteral("xpm");
+    }
+    // KImageFormats' LibRaw handler accepts the raw key but does not advertise
+    // DCS separately; selecting that handler lets LibRaw inspect the content.
+    if (suffix == QStringLiteral("dcs")) {
+        return QByteArrayLiteral("raw");
+    }
+    return {};
+}
+
+ketupaview::archive::ReadResult readArchiveMember(const ImageReference &source,
+                                                 std::int64_t maxBytes)
+{
+    const QString archivePath = fromUtf8(source.containerPath);
+    const QString entryPath = fromUtf8(source.entryPath);
+    if (source.zipCentralDirectoryIndex >= 0) {
+        const ketupaview::archive::ZipEntryLocator locator{
+            source.zipCentralDirectoryIndex, source.zipListingArchiveSizeBytes,
+            source.zipListingArchiveModifiedTimeMs, source.fileSizeBytes,
+            source.modifiedTimeSeconds, source.zipCrc32};
+        return ketupaview::archive::readImageEntry(archivePath, entryPath, locator, maxBytes);
+    }
+    return ketupaview::archive::readImageEntry(archivePath, entryPath, maxBytes);
+}
+
+#ifdef KETUPAVIEW_HAS_WEBP
+ImageDecodeResult decodeWebP(const QByteArray &bytes)
+{
+    ImageDecodeResult result;
+    result.format = QStringLiteral("WEBP");
+    WebPBitstreamFeatures features{};
+    const auto *data = reinterpret_cast<const uint8_t *>(bytes.constData());
+    const VP8StatusCode status = WebPGetFeatures(data, static_cast<size_t>(bytes.size()), &features);
+    if (status != VP8_STATUS_OK) {
+        result.error = QCoreApplication::translate("ImageDecoder", "Invalid WebP image");
+        return result;
+    }
+
+    if (features.has_animation) {
+        WebPData webpData;
+        WebPDataInit(&webpData);
+        // The decoder borrows this byte storage and is deleted before the source buffer leaves scope.
+        webpData.bytes = data;
+        webpData.size = static_cast<size_t>(bytes.size());
+        WebPAnimDecoderOptions options;
+        if (!WebPAnimDecoderOptionsInit(&options)) {
+            result.error = QCoreApplication::translate("ImageDecoder", "Cannot initialize WebP animation decoder");
+            return result;
+        }
+        options.color_mode = MODE_RGBA;
+        WebPAnimDecoder *decoder = WebPAnimDecoderNew(&webpData, &options);
+        if (decoder == nullptr) {
+            result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP animation");
+            return result;
+        }
+        WebPAnimInfo info{};
+        uint8_t *pixels = nullptr;
+        int timestamp = 0;
+        const bool decoded = WebPAnimDecoderGetInfo(decoder, &info) && info.frame_count > 0 &&
+                             WebPAnimDecoderGetNext(decoder, &pixels, &timestamp) &&
+                             pixels != nullptr;
+        if (decoded) {
+            result.image = QImage(pixels, static_cast<int>(info.canvas_width),
+                                  static_cast<int>(info.canvas_height),
+                                  static_cast<int>(info.canvas_width) * 4,
+                                  QImage::Format_RGBA8888).copy();
+            result.animated = info.frame_count > 1;
+            if (result.animated) {
+                result.animationData = bytes;
+            }
+        }
+        WebPAnimDecoderDelete(decoder);
+        if (!decoded || result.image.isNull()) {
+            result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP animation frame");
+        }
+        return result;
+    }
+
+    int width = 0;
+    int height = 0;
+    uint8_t *pixels = WebPDecodeRGBA(data, static_cast<size_t>(bytes.size()), &width, &height);
+    if (pixels == nullptr || width <= 0 || height <= 0) {
+        if (pixels != nullptr) {
+            WebPFree(pixels);
+        }
+        result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP image");
+        return result;
+    }
+    result.image = QImage(pixels, width, height, width * 4, QImage::Format_RGBA8888).copy();
+    WebPFree(pixels);
+    if (result.image.isNull()) {
+        result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP image");
+    }
+    return result;
+}
+#endif
+
+} // namespace
+
+QStringList supportedImageExtensions()
+{
+    QStringList extensions;
+    for (const QByteArray &format : QImageReader::supportedImageFormats()) {
+        extensions.append(QString::fromLatin1(format).toLower());
+    }
+#ifdef KETUPAVIEW_HAS_WEBP
+    if (!extensions.contains(QStringLiteral("webp"))) {
+        extensions.append(QStringLiteral("webp"));
+    }
+#endif
+    // Qt plugins do not consistently include every accepted suffix in their
+    // format list. These aliases also drive folder and archive discovery.
+    extensions.append({
+        QStringLiteral("jpe"), QStringLiteral("jps"), QStringLiteral("pnm"),
+        QStringLiteral("picon"), QStringLiteral("tiff"), QStringLiteral("jp2"),
+        QStringLiteral("ani"), QStringLiteral("arw"), QStringLiteral("cr2"),
+        QStringLiteral("cr3"), QStringLiteral("dcs"), QStringLiteral("dng"),
+        QStringLiteral("ff"), QStringLiteral("xcf"), QStringLiteral("iff"),
+        QStringLiteral("ilbm"), QStringLiteral("lbm"), QStringLiteral("kra"),
+        QStringLiteral("ora"), QStringLiteral("pxr"), QStringLiteral("tim"),
+        QStringLiteral("pfm"), QStringLiteral("phm"), QStringLiteral("psd"),
+        QStringLiteral("psb"), QStringLiteral("pdd"), QStringLiteral("psdt"),
+        QStringLiteral("hdr"), QStringLiteral("sct"), QStringLiteral("im1"),
+        QStringLiteral("im8"), QStringLiteral("im24"), QStringLiteral("im32"),
+        QStringLiteral("ras"), QStringLiteral("sun")});
+    extensions.removeDuplicates();
+    return extensions;
+}
+
+QString imageFormatName(QString format)
+{
+    format = format.trimmed().toUpper();
+    if (format == QStringLiteral("JPG") || format == QStringLiteral("JPE")) {
+        return QStringLiteral("JPEG");
+    }
+    if (format == QStringLiteral("TIF")) {
+        return QStringLiteral("TIFF");
+    }
+    return format;
+}
+
+QString imageFormatFromSource(const ImageReference &source)
+{
+    return imageFormatName(sourceSuffix(source));
+}
+
+QString imageSourceDisplayName(const ImageReference &source)
+{
+    return source.isArchiveEntry() ? QFileInfo(fromUtf8(source.entryPath)).fileName()
+                                   : QFileInfo(fromUtf8(source.containerPath)).fileName();
+}
+
+bool isGifSource(const ImageReference &source)
+{
+    return sourceSuffix(source) == QStringLiteral("gif");
+}
+
+bool isAniSource(const ImageReference &source)
+{
+    return sourceSuffix(source) == QStringLiteral("ani");
+}
+
+bool isWebPSource(const ImageReference &source)
+{
+    return sourceSuffix(source) == QStringLiteral("webp");
+}
+
+bool mayBeAnimatedSource(const ImageReference &source)
+{
+    return isGifSource(source) || isAniSource(source) || isWebPSource(source);
+}
+
+ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation,
+                              std::int64_t maxArchiveImageBytes)
+{
+    ImageDecodeResult result;
+#ifdef KETUPAVIEW_HAS_WEBP
+    if (isWebPSource(source)) {
+        QByteArray webpBytes;
+        if (source.isArchiveEntry()) {
+            const auto bytes = readArchiveMember(source, maxArchiveImageBytes);
+            if (!bytes.error.isEmpty() || bytes.bytes.isEmpty()) {
+                result.error = bytes.error.isEmpty() ? QCoreApplication::translate("ImageDecoder", "Archive WebP entry is empty")
+                                                     : bytes.error;
+                result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
+                return result;
+            }
+            webpBytes = bytes.bytes;
+        } else {
+            QFile file(fromUtf8(source.containerPath));
+            if (!file.open(QIODevice::ReadOnly)) {
+                result.error = file.errorString();
+                return result;
+            }
+            webpBytes = file.readAll();
+            if (file.error() != QFileDevice::NoError) {
+                result.error = file.errorString();
+                return result;
+            }
+        }
+        return decodeWebP(webpBytes);
+    }
+#endif
+    if (!source.isArchiveEntry()) {
+        QImageReader reader(fromUtf8(source.containerPath));
+        const QByteArray formatOverride = formatOverrideForAlias(source);
+        if (!formatOverride.isEmpty()) {
+            reader.setFormat(formatOverride);
+        }
+        reader.setAutoTransform(autoOrientation);
+        result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
+        result.image = reader.read();
+        result.format = imageFormatName(QString::fromLatin1(reader.format()));
+        result.error = reader.errorString();
+        return result;
+    }
+
+    const auto bytes = readArchiveMember(source, maxArchiveImageBytes);
+    if (!bytes.error.isEmpty() || bytes.bytes.isEmpty()) {
+        result.error = bytes.error.isEmpty() ? QCoreApplication::translate("ImageDecoder", "Archive image entry is empty")
+                                             : bytes.error;
+        result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
+        return result;
+    }
+    QBuffer buffer;
+    buffer.setData(bytes.bytes);
+    if (!buffer.open(QIODevice::ReadOnly)) {
+        result.error = buffer.errorString();
+        return result;
+    }
+    QImageReader reader(&buffer);
+    const QByteArray formatOverride = formatOverrideForAlias(source);
+    if (!formatOverride.isEmpty()) {
+        reader.setFormat(formatOverride);
+    }
+    reader.setAutoTransform(autoOrientation);
+    result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
+    if (result.animated) {
+        // Keep archive bytes in the result because playback starts after this reader is destroyed.
+        result.animationData = bytes.bytes;
+    }
+    result.image = reader.read();
+    result.format = imageFormatName(QString::fromLatin1(reader.format()));
+    result.error = reader.errorString();
+    return result;
+}
+
+} // namespace ketupaview::ui

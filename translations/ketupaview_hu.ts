@@ -1,0 +1,2159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="hu" sourcelanguage="en">
+<context>
+    <name>ArchiveErrors</name>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="283"/>
+        <source>Cannot initialize archive reader</source>
+        <translation>Nem inicializálható az archívumolvasó</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="294"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="305"/>
+        <source>Cannot open archive</source>
+        <translation>Nem nyitható meg az archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="300"/>
+        <source>Cannot initialize archive seek callback</source>
+        <translation>Nem inicializálható az archívum keresési visszahívása</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="398"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="495"/>
+        <source>Cannot allocate archive reader</source>
+        <translation>Nem foglalható le az archívumolvasó</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="429"/>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="192"/>
+        <source>Archive has too many entries</source>
+        <translation>Az archívum túl sok bejegyzést tartalmaz</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="438"/>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="163"/>
+        <source>Archive has too many image entries</source>
+        <translation>Az archívum túl sok képfájlt tartalmaz</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="451"/>
+        <source>Cannot read archive listing</source>
+        <translation>Nem olvasható az archívum tartalomjegyzéke</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="461"/>
+        <source>Archive listing failed</source>
+        <translation>Nem sikerült beolvasni az archívum tartalmát</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="486"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="130"/>
+        <source>Invalid archive entry size limit</source>
+        <translation>Érvénytelen archívumbejegyzés-méretkorlát</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="522"/>
+        <source>Cannot scan archive</source>
+        <translation>Nem vizsgálható át az archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="528"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="242"/>
+        <source>Archive entry is encrypted or not a regular file</source>
+        <translation>Az archívumbejegyzés titkosított vagy nem normál fájl</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="539"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="301"/>
+        <source>Archive image exceeds the configured size limit</source>
+        <translation>Az archívumban lévő kép túllépi a beállított méretkorlátot</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="565"/>
+        <source>Archive entry read failed</source>
+        <translation>Nem sikerült beolvasni az archívumbejegyzést</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="570"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="355"/>
+        <source>Decompressed archive image exceeds the size limit</source>
+        <translation>A kicsomagolt archívumkép túllépi a méretkorlátot</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="581"/>
+        <source>Image entry not found</source>
+        <translation>Nem található a képbejegyzés</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="583"/>
+        <source>Archive scan failed</source>
+        <translation>Nem sikerült átvizsgálni az archívumot</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="109"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="175"/>
+        <source>Cannot open ZIP archive</source>
+        <translation>Nem nyitható meg a ZIP-archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="117"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="186"/>
+        <source>Cannot read ZIP directory</source>
+        <translation>Nem olvasható a ZIP-könyvtár</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="141"/>
+        <source>Cannot read ZIP listing</source>
+        <translation>Nem olvasható a ZIP tartalomjegyzéke</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_listing_backend.cpp" line="155"/>
+        <source>Cannot read ZIP entry attributes</source>
+        <translation>Nem olvashatók a ZIP-bejegyzés attribútumai</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="143"/>
+        <source>Archive changed since its ZIP member was listed</source>
+        <translation>Az archívum megváltozott a ZIP-bejegyzés listázása óta</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="147"/>
+        <source>ZIP member index is unavailable</source>
+        <translation>A ZIP-bejegyzés indexe nem érhető el</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="153"/>
+        <source>Invalid archive image path</source>
+        <translation>Érvénytelen archívumképfájl-útvonal</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="199"/>
+        <source>ZIP member index is out of range</source>
+        <translation>A ZIP-bejegyzés indexe kívül esik a tartományon</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="210"/>
+        <source>Cannot read ZIP member metadata</source>
+        <translation>Nem olvashatók a ZIP-bejegyzés metaadatai</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="217"/>
+        <source>ZIP member no longer matches its listed identity</source>
+        <translation>A ZIP-bejegyzés már nem egyezik a listázott azonosítóval</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="232"/>
+        <source>ZIP member metadata no longer matches its listing</source>
+        <translation>A ZIP-bejegyzés metaadatai már nem egyeznek a listával</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="244"/>
+        <source>Cannot read ZIP member attributes</source>
+        <translation>Nem olvashatók a ZIP-bejegyzés attribútumai</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="255"/>
+        <source>Cannot determine ZIP member compression method</source>
+        <translation>Nem állapítható meg a ZIP-bejegyzés tömörítési módja</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="294"/>
+        <source>Unsupported ZIP compression with ambiguous member identity</source>
+        <translation>Nem támogatott ZIP-tömörítés, és a bejegyzés azonossága nem egyértelmű</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="295"/>
+        <source>Unsupported ZIP compression method</source>
+        <translation>Nem támogatott ZIP-tömörítési mód</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="323"/>
+        <source>Cannot open ZIP image member</source>
+        <translation>Nem nyitható meg a ZIP képfájlbejegyzése</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="356"/>
+        <source>Archive image exceeds the supported buffer size</source>
+        <translation>Az archívumkép meghaladja a támogatott puffer méretét</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="367"/>
+        <source>ZIP member integrity check failed</source>
+        <translation>Nem sikerült a ZIP-bejegyzés integritás-ellenőrzése</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp" line="375"/>
+        <source>ZIP member size does not match its declared length</source>
+        <translation>A ZIP-bejegyzés mérete nem egyezik a megadott hosszal</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_loading_controller.cpp" line="297"/>
+        <source>Archive changed while its contents were being listed</source>
+        <translation>Az archívum tartalma listázás közben megváltozott</translation>
+    </message>
+</context>
+<context>
+    <name>CommandLine</name>
+    <message>
+        <location filename="../src/main.cpp" line="47"/>
+        <source>%1 requires a value.</source>
+        <translation>A(z) %1 kapcsolónak értéket kell megadni.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="69"/>
+        <source>KetupaView manual navigation diagnostics (opt-in):
+  ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
+  --perf-log creates a new file and refuses to overwrite an existing file.
+  Choose a local destination yourself; source paths and names are not logged.
+  --perf-scenario accepts 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.
+  Qt canvas paint is measured; native compositor presentation is unmeasured.</source>
+        <translation>KetupaView kézi navigációs diagnosztika (bekapcsolható):
+  ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
+  A --perf-log új fájlt hoz létre, és nem ír felül meglévőt.
+  Válasszon helyi célfájlt; a forrás útvonalát és nevét nem naplózzuk.
+  A --perf-scenario 1–48 ASCII betűt, számot, &apos;_&apos; vagy &apos;-&apos; jelet fogad el.
+  A Qt vászonrajzolást mérjük; a natív kompozitor megjelenítését nem.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="79"/>
+        <source>KetupaView performance logging</source>
+        <translation>KetupaView teljesítménynaplózás</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="90"/>
+        <source>KetupaView could not start</source>
+        <translation>A KetupaView nem indítható el</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="98"/>
+        <source>--perf-log requires a non-empty absolute file path.</source>
+        <translation>A --perf-log nem üres, abszolút fájlútvonalat igényel.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="103"/>
+        <location filename="../src/main.cpp" line="222"/>
+        <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
+        <translation>A --perf-scenario értéke 1–48 ASCII betű, szám, &apos;_&apos; vagy &apos;-&apos; lehet.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="164"/>
+        <source>KetupaView image viewer with optional private navigation timing logs.</source>
+        <translation>KetupaView képnézegető opcionális, privát navigációs időzítési naplóval.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="168"/>
+        <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
+        <translation>Opcionális JSONL navigációs nyomvonal mentése egy új, helyben kiválasztott fájlba.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="174"/>
+        <source>Attach a sanitized scenario label to the trace.</source>
+        <translation>Tisztított forgatókönyvcímke hozzáfűzése a nyomvonalhoz.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="178"/>
+        <source>Show privacy and usage information for performance logging.</source>
+        <translation>Adatvédelmi és használati tudnivalók megjelenítése a teljesítménynaplózáshoz.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="182"/>
+        <source>Optional image, folder, or archive paths; only the first is opened.</source>
+        <translation>Opcionális kép-, mappa- vagy archívumútvonalak; csak az első nyílik meg.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="199"/>
+        <location filename="../src/main.cpp" line="217"/>
+        <source>--perf-scenario requires --perf-log.</source>
+        <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
+    </message>
+</context>
+<context>
+    <name>ImageCanvas</name>
+    <message>
+        <location filename="../src/image/image_canvas.cpp" line="26"/>
+        <source>Open an image to begin</source>
+        <translation>A kezdéshez nyisson meg egy képet</translation>
+    </message>
+</context>
+<context>
+    <name>ImageDecoder</name>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="78"/>
+        <source>Invalid WebP image</source>
+        <translation>Érvénytelen WebP-kép</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="90"/>
+        <source>Cannot initialize WebP animation decoder</source>
+        <translation>Nem inicializálható a WebP-animáció dekódolója</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="96"/>
+        <source>Cannot decode WebP animation</source>
+        <translation>Nem dekódolható a WebP-animáció</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="117"/>
+        <source>Cannot decode WebP animation frame</source>
+        <translation>Nem dekódolható a WebP-animáció képkockája</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="129"/>
+        <location filename="../src/image/image_decoder.cpp" line="135"/>
+        <source>Cannot decode WebP image</source>
+        <translation>Nem dekódolható a WebP-kép</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="226"/>
+        <source>Archive WebP entry is empty</source>
+        <translation>Az archívumban lévő WebP-bejegyzés üres</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="263"/>
+        <source>Archive image entry is empty</source>
+        <translation>Az archívum képfájlbejegyzése üres</translation>
+    </message>
+</context>
+<context>
+    <name>ImageLoadingController</name>
+    <message>
+        <location filename="../src/image/image_loading_controller.cpp" line="198"/>
+        <source>Image source changed while loading</source>
+        <translation>A kép forrása betöltés közben megváltozott</translation>
+    </message>
+</context>
+<context>
+    <name>ImageNavigation</name>
+    <message>
+        <location filename="../src/image/image_source_catalog.cpp" line="51"/>
+        <source>The parent folder is unavailable.</source>
+        <translation>A szülőmappa nem érhető el.</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_source_catalog.cpp" line="55"/>
+        <source>The parent folder cannot be read.</source>
+        <translation>A szülőmappa nem olvasható.</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="112"/>
+        <location filename="../src/window/window_chrome.cpp" line="314"/>
+        <source>Enter fullscreen</source>
+        <translation>Teljes képernyő</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="119"/>
+        <location filename="../src/window/window_chrome.cpp" line="311"/>
+        <source>Maximize</source>
+        <translation>Teljes méret</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="126"/>
+        <location filename="../src/window/window_chrome.cpp" line="253"/>
+        <source>Minimize</source>
+        <translation>Kis méret</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="130"/>
+        <location filename="../src/window/window_chrome.cpp" line="254"/>
+        <source>Close</source>
+        <translation>Bezárás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="311"/>
+        <source>Restore</source>
+        <translation>Visszaállítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_chrome.cpp" line="313"/>
+        <location filename="../src/window/viewer_actions.cpp" line="337"/>
+        <source>Leave fullscreen</source>
+        <translation>Kilépés a teljes képernyőből</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="148"/>
+        <location filename="../src/window/viewer_actions.cpp" line="349"/>
+        <source>Show the image filename, file size, modification date, and image type.</source>
+        <translation>A kép fájlnevének, méretének, módosítási dátumának és típusának megjelenítése.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="153"/>
+        <location filename="../src/window/viewer_actions.cpp" line="361"/>
+        <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
+        <translation>Kikapcsolva vigye a mutatót a felső szélhez a menüsor, valamint az automatikusan elrejtett címsor és állapotsor megjelenítéséhez.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/window/viewer_actions.cpp" line="160"/>
+        <location filename="../src/window/viewer_actions.cpp" line="185"/>
+        <source>%n second(s)</source>
+        <translation>
+            <numerusform>%n másodperc</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="168"/>
+        <source>&amp;Slideshow</source>
+        <translation>&amp;Diavetítés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="174"/>
+        <source>Stop Slideshow</source>
+        <translation>Diavetítés leállítása</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="208"/>
+        <source>Repeat</source>
+        <translation>Ismétlés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="215"/>
+        <source>Random</source>
+        <translation>Véletlenszerű</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="239"/>
+        <source>&amp;File</source>
+        <translation>&amp;Fájl</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="241"/>
+        <source>&amp;Open…</source>
+        <translation>&amp;Megnyitás…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="247"/>
+        <location filename="../src/window/viewer_actions.cpp" line="436"/>
+        <source>Open folder…</source>
+        <translation>Mappa megnyitása…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="252"/>
+        <location filename="../src/window/viewer_actions.cpp" line="547"/>
+        <source>Delete current file…</source>
+        <translation>Jelenlegi fájl törlése…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="257"/>
+        <source>Preferences…</source>
+        <translation>Beállítások…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="262"/>
+        <location filename="../src/window/viewer_actions.cpp" line="564"/>
+        <source>Exit</source>
+        <translation>Kilépés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="272"/>
+        <source>&amp;Navigate</source>
+        <translation>&amp;Navigálás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="275"/>
+        <source>Previous image/page</source>
+        <translation>Előző kép/oldal</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="280"/>
+        <source>Next image/page</source>
+        <translation>Következő kép/oldal</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="286"/>
+        <location filename="../src/window/viewer_actions.cpp" line="455"/>
+        <source>Previous folder/archive</source>
+        <translation>Előző mappa/archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="291"/>
+        <location filename="../src/window/viewer_actions.cpp" line="460"/>
+        <source>Next folder/archive</source>
+        <translation>Következő mappa/archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="299"/>
+        <source>&amp;View</source>
+        <translation>&amp;Nézet</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="309"/>
+        <location filename="../src/window/viewer_actions.cpp" line="496"/>
+        <source>Fit to window</source>
+        <translation>Ablakhoz igazítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="311"/>
+        <location filename="../src/window/viewer_actions.cpp" line="499"/>
+        <source>Fit to width</source>
+        <translation>Szélességhez igazítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="313"/>
+        <location filename="../src/window/viewer_actions.cpp" line="502"/>
+        <source>Actual size</source>
+        <translation>Eredeti méret</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="315"/>
+        <location filename="../src/window/viewer_actions.cpp" line="486"/>
+        <source>Zoom in</source>
+        <translation>Nagyítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="318"/>
+        <location filename="../src/window/viewer_actions.cpp" line="489"/>
+        <source>Zoom out</source>
+        <translation>Kicsinyítés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="321"/>
+        <location filename="../src/window/viewer_actions.cpp" line="516"/>
+        <source>Rotate clockwise</source>
+        <translation>Forgatás jobbra</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="324"/>
+        <location filename="../src/window/viewer_actions.cpp" line="518"/>
+        <source>Rotate counter-clockwise</source>
+        <translation>Forgatás balra</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="328"/>
+        <location filename="../src/window/viewer_actions.cpp" line="521"/>
+        <source>Flip horizontally</source>
+        <translation>Vízszintes tükrözés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="331"/>
+        <location filename="../src/window/viewer_actions.cpp" line="523"/>
+        <source>Flip vertically</source>
+        <translation>Függőleges tükrözés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="334"/>
+        <source>Fullscreen</source>
+        <translation>Teljes képernyő</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="343"/>
+        <source>Show EXIF information</source>
+        <translation>EXIF-adatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="356"/>
+        <source>Keep menu bar visible</source>
+        <translation>Menüsor folyamatos megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="430"/>
+        <source>Open file…</source>
+        <translation>Fájl megnyitása…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="444"/>
+        <location filename="../src/main_window.cpp" line="141"/>
+        <location filename="../src/main_window.cpp" line="491"/>
+        <source>First image</source>
+        <translation>Első kép</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="449"/>
+        <location filename="../src/main_window.cpp" line="141"/>
+        <location filename="../src/main_window.cpp" line="491"/>
+        <source>Last image</source>
+        <translation>Utolsó kép</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="468"/>
+        <source>Zoom</source>
+        <translation>Nagyítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="492"/>
+        <source>Reset zoom</source>
+        <translation>Nagyítás visszaállítása</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="505"/>
+        <source>Rotate</source>
+        <translation>Forgatás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="528"/>
+        <source>Open containing folder</source>
+        <translation>Tartalmazó mappa megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="537"/>
+        <source>Show in folder</source>
+        <translation>Megjelenítés a mappában</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="541"/>
+        <source>Open the containing folder and select the current file or archive.</source>
+        <translation>Megnyitja a tartalmazó mappát, és kijelöli a jelenlegi fájlt vagy archívumot.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="555"/>
+        <source>Copy image to clipboard</source>
+        <translation>Kép másolása a vágólapra</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_page_sequence_controller.cpp" line="148"/>
+        <location filename="../src/navigation/image_page_sequence_controller.cpp" line="181"/>
+        <location filename="../src/navigation/image_page_sequence_controller.cpp" line="215"/>
+        <source>Loading image list…</source>
+        <translation>Képlista betöltése…</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_page_sequence_controller.cpp" line="155"/>
+        <source>Last image in collection</source>
+        <translation>A gyűjtemény utolsó képe</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_page_sequence_controller.cpp" line="156"/>
+        <source>First image in collection</source>
+        <translation>A gyűjtemény első képe</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="175"/>
+        <source>Indexing archive %1…</source>
+        <translation>Archívum indexelése: %1…</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="188"/>
+        <source>Could not open archive: %1</source>
+        <translation>Nem sikerült megnyitni az archívumot: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="196"/>
+        <source>No supported images in archive: %1</source>
+        <translation>Nincsenek támogatott képek az archívumban: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="387"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="399"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="444"/>
+        <source>Opening collection…</source>
+        <translation>Gyűjtemény megnyitása…</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="439"/>
+        <source>Finding neighboring collections…</source>
+        <translation>Szomszédos gyűjtemények keresése…</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="451"/>
+        <source>Cannot find neighboring collections; the parent folder is unavailable.</source>
+        <translation>Nem találhatók szomszédos gyűjtemények; a szülőmappa nem érhető el.</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="460"/>
+        <source>Cannot find neighboring collections; the current location is not in the catalog.</source>
+        <translation>Nem találhatók szomszédos gyűjtemények; a jelenlegi hely nincs a katalógusban.</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="499"/>
+        <source>Collection discovery returned a different source location</source>
+        <translation>A gyűjteménykeresés másik forráshelyet adott vissza</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="516"/>
+        <source>The parent folder cannot be accessed to find neighboring collections. The selected file may be available without permission to its containing folder.</source>
+        <translation>A szülőmappa nem érhető el a szomszédos gyűjtemények kereséséhez. Előfordulhat, hogy a kiválasztott fájl megnyitható, de a tartalmazó mappa nem hozzáférhető.</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="539"/>
+        <source>Cannot find the current collection in its parent folder</source>
+        <translation>A jelenlegi gyűjtemény nem található a szülőmappájában</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="568"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="585"/>
+        <source>Last image collection</source>
+        <translation>A gyűjtemény utolsó képe</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="570"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="587"/>
+        <source>First image collection</source>
+        <translation>A gyűjtemény első képe</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="572"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="589"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="733"/>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="744"/>
+        <source>No readable collection in that direction</source>
+        <translation>Nincs olvasható gyűjtemény ebben az irányban</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/image_navigation_controller.cpp" line="770"/>
+        <source>Skipping a collection with unreadable images…</source>
+        <translation>Kihagyás: a gyűjtemény képei nem olvashatók…</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="116"/>
+        <location filename="../src/main_window.cpp" line="1017"/>
+        <source>KetupaView</source>
+        <translation>KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="227"/>
+        <source>Open an image to start a slideshow.</source>
+        <translation>Nyisson meg egy képet a diavetítés indításához.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="257"/>
+        <source>Slideshow finished.</source>
+        <translation>A diavetítés befejeződött.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="272"/>
+        <location filename="../src/main_window.cpp" line="409"/>
+        <location filename="../src/main_window.cpp" line="411"/>
+        <location filename="../src/main_window.cpp" line="594"/>
+        <location filename="../src/main_window.cpp" line="953"/>
+        <source>Open an image to begin</source>
+        <translation>A kezdéshez nyisson meg egy képet</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="320"/>
+        <source>Cannot read folder: %1</source>
+        <translation>Nem olvasható a mappa: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="324"/>
+        <source>Finding images in %1…</source>
+        <translation>Képek keresése itt: %1…</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="335"/>
+        <source>No supported images in folder: %1</source>
+        <translation>Nincsenek támogatott képek a mappában: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="408"/>
+        <location filename="../src/main_window.cpp" line="410"/>
+        <location filename="../src/main_window.cpp" line="898"/>
+        <source>Loading…</source>
+        <translation>Betöltés…</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="415"/>
+        <location filename="../src/main_window.cpp" line="851"/>
+        <location filename="../src/main_window.cpp" line="929"/>
+        <source>Could not open image: %1</source>
+        <translation>Nem sikerült megnyitni a képet: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="517"/>
+        <source>The current file no longer exists: %1</source>
+        <translation>A jelenlegi fájl már nem létezik: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="525"/>
+        <source>The current image is inside an archive. Delete the entire archive file?
+
+%1</source>
+        <translation>A jelenlegi kép egy archívumban található. Törli a teljes archívumfájlt?
+
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="527"/>
+        <source>Delete this image file?
+
+%1</source>
+        <translation>Törli ezt a képfájlt?
+
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="528"/>
+        <source>Confirm deletion</source>
+        <translation>Törlés megerősítése</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="562"/>
+        <source>Could not delete file</source>
+        <translation>Nem sikerült törölni a fájlt</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="563"/>
+        <source>Could not delete the file:
+
+%1
+
+%2</source>
+        <translation>Nem sikerült törölni a fájlt:
+
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="578"/>
+        <source>Deleted file: %1</source>
+        <translation>Fájl törölve: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="663"/>
+        <location filename="../src/main_window.cpp" line="665"/>
+        <source>All files (*)</source>
+        <translation>Minden fájl (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="666"/>
+        <source>Open image</source>
+        <translation>Kép megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="683"/>
+        <source>Open image folder</source>
+        <translation>Képmappa megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="843"/>
+        <source>Use the mouse wheel to zoom; drag to move the window or pan the image after zooming</source>
+        <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot vagy nagyítás után a képet.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="844"/>
+        <source>Use the mouse wheel to zoom; drag to move the window</source>
+        <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="845"/>
+        <source>Use the mouse wheel to zoom; drag to pan</source>
+        <translation>Az egérgörgővel nagyíthat; húzással pásztázhatja a képet.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="853"/>
+        <source>
+Increase the archive image limit in Preferences to open it.</source>
+        <translation>
+A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="900"/>
+        <source>Loading %1…</source>
+        <translation>Betöltés: %1…</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="993"/>
+        <source>Opened archive: %1</source>
+        <translation>Archívum megnyitva: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="994"/>
+        <source>Opened folder: %1</source>
+        <translation>Mappa megnyitva: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="1019"/>
+        <source>%1 — %2 — KetupaView</source>
+        <translation>%1 — %2 — KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="1023"/>
+        <source>%1 — KetupaView</source>
+        <translation>%1 — KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="1056"/>
+        <source>All supported (%1)</source>
+        <translation>Minden támogatott (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="1060"/>
+        <source>Supported images (%1)</source>
+        <translation>Támogatott képek (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="1063"/>
+        <source>ZIP / CBZ / 7z archives (*.zip *.cbz *.7z)</source>
+        <translation>ZIP / CBZ / 7z archívumok (*.zip *.cbz *.7z)</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_status_display.cpp" line="166"/>
+        <source>Image</source>
+        <translation>Kép</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_status_display.cpp" line="216"/>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_status_display.cpp" line="220"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location filename="../src/window/window_status_display.cpp" line="223"/>
+        <source>%1/%2</source>
+        <translation>%1/%2</translation>
+    </message>
+</context>
+<context>
+    <name>MediaControlPanel</name>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="343"/>
+        <source>Click or drag to seek through images</source>
+        <translation>Kattintson vagy húzza a csúszkát a képek közötti léptetéshez</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="348"/>
+        <location filename="../src/window/media_control_panel.cpp" line="493"/>
+        <source>Open image</source>
+        <translation>Kép megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="351"/>
+        <location filename="../src/window/media_control_panel.cpp" line="494"/>
+        <source>Open folder</source>
+        <translation>Mappa megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="354"/>
+        <location filename="../src/window/media_control_panel.cpp" line="495"/>
+        <source>Zoom out</source>
+        <translation>Kicsinyítés</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="356"/>
+        <location filename="../src/window/media_control_panel.cpp" line="496"/>
+        <source>Zoom in</source>
+        <translation>Nagyítás</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="358"/>
+        <location filename="../src/window/media_control_panel.cpp" line="497"/>
+        <source>Rotate left</source>
+        <translation>Forgatás balra</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="360"/>
+        <location filename="../src/window/media_control_panel.cpp" line="498"/>
+        <source>Rotate right</source>
+        <translation>Forgatás jobbra</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="364"/>
+        <location filename="../src/window/media_control_panel.cpp" line="499"/>
+        <source>Previous image</source>
+        <translation>Előző kép</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="367"/>
+        <location filename="../src/window/media_control_panel.cpp" line="500"/>
+        <source>Next image</source>
+        <translation>Következő kép</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="371"/>
+        <location filename="../src/window/media_control_panel.cpp" line="501"/>
+        <location filename="../src/window/media_control_panel.cpp" line="602"/>
+        <source>Keep controls visible</source>
+        <translation>Vezérlők folyamatos megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="405"/>
+        <location filename="../src/window/media_control_panel.cpp" line="503"/>
+        <source>Current image and image count</source>
+        <translation>Jelenlegi kép és képszám</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="465"/>
+        <location filename="../src/window/media_control_panel.cpp" line="505"/>
+        <source>Image %1 of %2 — click or drag to seek</source>
+        <translation>%1/%2. kép — kattintson vagy húzza a léptetéshez</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="468"/>
+        <location filename="../src/window/media_control_panel.cpp" line="508"/>
+        <source>Open a collection to seek through images</source>
+        <translation>Nyisson meg egy gyűjteményt a képek közötti léptetéshez</translation>
+    </message>
+    <message>
+        <location filename="../src/window/media_control_panel.cpp" line="601"/>
+        <source>Controls pinned — click to auto-hide</source>
+        <translation>A vezérlők rögzítve vannak — kattintson az automatikus elrejtéshez</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationTraceWriter</name>
+    <message>
+        <location filename="../src/performance/navigation_trace_writer.cpp" line="222"/>
+        <source>Could not create the selected log file (it may already exist or the folder may not be writable).</source>
+        <translation>Nem sikerült létrehozni a kiválasztott naplófájlt (lehet, hogy már létezik, vagy a mappa nem írható).</translation>
+    </message>
+    <message>
+        <location filename="../src/performance/navigation_trace_writer.cpp" line="232"/>
+        <source>Timed out opening the selected log file.</source>
+        <translation>Időtúllépés a kiválasztott naplófájl megnyitásakor.</translation>
+    </message>
+</context>
+<context>
+    <name>OsIntegration</name>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="99"/>
+        <source>Available</source>
+        <translation>Elérhető</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="100"/>
+        <source>Enabled</source>
+        <translation>Engedélyezve</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="101"/>
+        <source>Managed by package</source>
+        <translation>A csomag kezeli</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="102"/>
+        <source>Permission required</source>
+        <translation>Engedély szükséges</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="103"/>
+        <source>Repair needed</source>
+        <translation>Javítás szükséges</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="104"/>
+        <source>Unsupported</source>
+        <translation>Nem támogatott</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="105"/>
+        <source>Registration conflict</source>
+        <translation>Regisztrációs ütközés</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="240"/>
+        <source>A file with that name is not owned by KetupaView.</source>
+        <translation>Az ilyen nevű fájl nem a KetupaView tulajdona.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="247"/>
+        <source>The KetupaView integration ownership marker is invalid.</source>
+        <translation>A KetupaView-integráció tulajdonosi jelölője érvénytelen.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="253"/>
+        <source>A KetupaView integration file was edited; it was left unchanged.</source>
+        <translation>A KetupaView integrációs fájlt módosították; változatlanul maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="273"/>
+        <source>This integration file belongs to a different KetupaView installation.</source>
+        <translation>Ez az integrációs fájl egy másik KetupaView-telepítéshez tartozik.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="286"/>
+        <source>Cannot create the user integration directory.</source>
+        <translation>Nem hozható létre a felhasználói integrációs mappa.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="297"/>
+        <source>Cannot set integration file permissions.</source>
+        <translation>Nem állíthatók be az integrációs fájl engedélyei.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="315"/>
+        <source>Cannot remove the owned integration file.</source>
+        <translation>Nem távolítható el a saját integrációs fájl.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="354"/>
+        <source>KetupaView needs a local file or folder selection.</source>
+        <translation>A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="369"/>
+        <source>This selection type is not enabled.</source>
+        <translation>Ez a kijelöléstípus nincs engedélyezve.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="418"/>
+        <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
+        <translation>Nem sikerült frissíteni a felhasználói asztali bejegyzések gyorsítótárát; ha a Megnyitás ezzel menüben nem jelenik meg a KetupaView, indítsa újra az asztali munkamenetet.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="480"/>
+        <source>The moved AppImage icon changed; it was left untouched.</source>
+        <translation>Az áthelyezett AppImage ikonja megváltozott; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="485"/>
+        <source>Cannot remove the moved AppImage icon.</source>
+        <translation>Nem távolítható el az áthelyezett AppImage ikonja.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="511"/>
+        <source>The registered icon changed; it was left untouched.</source>
+        <translation>A regisztrált ikon megváltozott; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="516"/>
+        <source>Cannot remove the registered icon.</source>
+        <translation>Nem távolítható el a regisztrált ikon.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="532"/>
+        <source>An icon already exists at this integration path and is not owned by KetupaView.</source>
+        <translation>Az integrációs útvonalon már van egy nem KetupaView-tulajdonú ikon.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="164"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="537"/>
+        <source>The KetupaView application icon is unavailable.</source>
+        <translation>A KetupaView alkalmazásikon nem érhető el.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="545"/>
+        <source>A different icon already uses this integration name.</source>
+        <translation>Másik ikon használja ezt az integrációs nevet.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="601"/>
+        <source>No Flatpak application ID or package-exported handler metadata has been approved for this build.</source>
+        <translation>Ehhez a buildhez nincs jóváhagyva Flatpak-alkalmazásazonosító vagy csomag által exportált kezelő-metaadat.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="602"/>
+        <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
+        <translation>Snap-csomagmetaadat nem része ennek a buildnek; ez a build nem állítja, hogy támogatott a Snap-kezelő.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="636"/>
+        <source>Host metadata paths and narrow writable permissions have not been verified for Flatpak.</source>
+        <translation>A gazdagép metaadatútvonalait és a szűk írási engedélyeket nem ellenőriztük Flatpak alatt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="637"/>
+        <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
+        <translation>A szigorú Snap-elkülönítés nem engedélyezi a gazdamenük írását; a personal-files hozzáféréshez áruházi jóváhagyás kell.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="608"/>
+        <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
+        <translation>Az Open With asztali bejegyzést a csomag kezeli; a KetupaView nem módosítja az alapértelmezett alkalmazást.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="174"/>
+        <source>A different icon already uses the KetupaView context-menu icon path; it was left unchanged.</source>
+        <translation>Egy másik ikon használja a KetupaView helyi menüjének ikonjához tartozó útvonalat; változatlanul maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="179"/>
+        <source>Cannot create the user icon directory.</source>
+        <translation>Nem hozható létre a felhasználói ikonmappa.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="191"/>
+        <source>Cannot set context-menu icon permissions.</source>
+        <translation>Nem állíthatók be a helyi menü ikonjának engedélyei.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="209"/>
+        <source>The KetupaView context-menu icon was changed; it was left untouched.</source>
+        <translation>A KetupaView helyi menüjének ikonja megváltozott; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="215"/>
+        <source>Cannot remove the KetupaView context-menu icon.</source>
+        <translation>Nem távolítható el a KetupaView helyi menüjének ikonja.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="623"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="727"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="736"/>
+        <source>The application launcher could not be located.</source>
+        <translation>Az alkalmazásindító nem található.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="625"/>
+        <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
+        <translation>A rendszer áthelyezett AppImage-regisztrációt talált; a bejegyzés engedélyezése csak az elavult, saját fájlokat cseréli le.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="626"/>
+        <source>Registers an Open With candidate only; it never sets the default app.</source>
+        <translation>Csak Open With lehetőségként regisztrálja; nem állítja be alapértelmezettnek.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="657"/>
+        <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
+        <translation>Az egyik fájlkezelő-regisztráció hiányzik; javításhoz kapcsolja ki, majd be ezt a beállítást.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="658"/>
+        <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
+        <translation>Felhasználónkénti Dolphin- és Nautilus-műveleteket ad hozzá; a Nautilusban a Parancsfájlok alatt jelennek meg.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="725"/>
+        <source>File-handler metadata is managed by the package or sandbox policy.</source>
+        <translation>A fájltársítási metaadatokat a csomag vagy a sandbox szabályzata kezeli.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="734"/>
+        <source>Host file-manager integration is not available for this sandbox package.</source>
+        <translation>A gazdagép fájlkezelő-integrációja nem érhető el ehhez a sandboxcsomaghoz.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="54"/>
+        <source>Windows registration failed (registry status %1).</source>
+        <translation>A Windows-regisztráció nem sikerült (a rendszerleíró adatbázis állapota: %1).</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="402"/>
+        <source>A Windows context-menu entry is not owned by this KetupaView installation.</source>
+        <translation>A Windows helyi menü bejegyzése nem ehhez a KetupaView-telepítéshez tartozik.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="413"/>
+        <source>A Windows context-menu entry already exists and was left unchanged.</source>
+        <translation>Már létezik Windows helyi menü bejegyzés; változatlanul maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="145"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="330"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="416"/>
+        <source>View with KetupaView</source>
+        <translation>Megtekintés a KetupaView alkalmazással</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="441"/>
+        <source>Could not verify ownership of the Windows context-menu entry.</source>
+        <translation>Nem sikerült ellenőrizni a Windows helyi menü bejegyzésének tulajdonosát.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="475"/>
+        <source>A stale portable registration contains a modified ProgID; it was left untouched.</source>
+        <translation>Az elavult hordozható regisztráció módosított ProgID-t tartalmaz; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="485"/>
+        <source>Could not remove a stale portable image-handler entry.</source>
+        <translation>Nem távolítható el az elavult hordozható képkezelő-bejegyzés.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="491"/>
+        <source>Could not remove stale portable application capabilities.</source>
+        <translation>Nem távolíthatók el az elavult hordozható alkalmazás-képességek.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="563"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="567"/>
+        <source>A stale Explorer verb was modified; it was left untouched.</source>
+        <translation>Az elavult Explorer-műveletet módosították; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="571"/>
+        <source>Could not remove a stale owned Explorer verb.</source>
+        <translation>Nem távolítható el az elavult, saját Explorer-művelet.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="581"/>
+        <source>Image and CBZ handlers are managed by the KetupaView installer.</source>
+        <translation>A kép- és CBZ-kezelőket a KetupaView telepítője kezeli.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="595"/>
+        <source>The registered application value changed; it was left untouched.</source>
+        <translation>A regisztrált alkalmazás értéke megváltozott; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="602"/>
+        <source>A KetupaView ProgID was modified by another owner; it was left untouched.</source>
+        <translation>Egy másik tulajdonos módosította a KetupaView ProgID-t; érintetlenül maradt.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="612"/>
+        <source>Could not remove an owned Windows image-handler entry.</source>
+        <translation>Nem távolítható el a saját Windows képkezelő-bejegyzés.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="630"/>
+        <source>The registered application name belongs to another registration.</source>
+        <translation>A regisztrált alkalmazás neve egy másik regisztrációhoz tartozik.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="637"/>
+        <source>A KetupaView ProgID name is already owned by another registration.</source>
+        <translation>Egy másik regisztráció már birtokolja ezt a KetupaView ProgID-nevet.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="643"/>
+        <source>Could not record the portable registration owner.</source>
+        <translation>Nem sikerült rögzíteni a hordozható regisztráció tulajdonosát.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="661"/>
+        <source>Could not add an Open With image-handler entry.</source>
+        <translation>Nem sikerült hozzáadni az Open With képkezelő-bejegyzést.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="732"/>
+        <source>Image and CBZ Open With registration is managed by the installer.</source>
+        <translation>A képek és CBZ Open With-regisztrációját a telepítő kezeli.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="740"/>
+        <source>A moved portable registration was found; enabling this entry will remove only stale records whose executable is missing.</source>
+        <translation>Áthelyezett hordozható regisztráció található; a bejegyzés bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult adatokat távolítja el.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="741"/>
+        <source>Registers an Open With candidate only; the user&apos;s default and UserChoice are never written.</source>
+        <translation>Csak Open With lehetőségként regisztrálja; a felhasználói alapértelmezett beállítást és a UserChoice értéket nem írja.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="777"/>
+        <source>A moved portable Explorer verb was found; enabling this group will remove only stale entries whose executable is missing.</source>
+        <translation>Áthelyezett hordozható Explorer-művelet található; a csoport bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult bejegyzéseket távolítja el.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="778"/>
+        <source>Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification.</source>
+        <translation>Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.</translation>
+    </message>
+</context>
+<context>
+    <name>OsIntegrationPage</name>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="35"/>
+        <source>Make KetupaView available for images and CBZ</source>
+        <translation>A KetupaView legyen elérhető képekhez és CBZ-fájlokhoz</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="42"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <source>File associations</source>
+        <translation>Fájltársítások</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
+        <source>Context menu</source>
+        <translation>Helyi menü</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="143"/>
+        <source>Images and CBZ</source>
+        <translation>Képek és CBZ</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="144"/>
+        <source>ZIP and 7z</source>
+        <translation>ZIP és 7z</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="144"/>
+        <source>Folders</source>
+        <translation>Mappák</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
+        <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP and 7z are context-menu-only.</source>
+        <translation>A fájltársításokkal a KetupaView választható lesz a Megnyitás ezzel menüben; az alapértelmezett alkalmazás nem változik. A ZIP és 7z csak a helyi menüben szerepel.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="99"/>
+        <source>Integration status is unavailable.</source>
+        <translation>Az integráció állapota nem érhető el.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="145"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="150"/>
+        <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
+%1</source>
+        <translation>Nem minden integrációs módosítás alkalmazható. Az aktuális operációsrendszer-állapot újbóli lekérdezése megtörtént; részleges módosítások már aktívak lehetnek.
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>PreferencesDialog</name>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="44"/>
+        <source>Preferences</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="61"/>
+        <source>Restore defaults</source>
+        <translation>Alapértelmezések visszaállítása</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="71"/>
+        <source>OS Integration</source>
+        <translation>Operációs rendszer integráció</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="78"/>
+        <source>Remember the last opened directory</source>
+        <translation>Utoljára megnyitott mappa megjegyzése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="81"/>
+        <source>Remember the last image when switching folders or archives</source>
+        <translation>Utolsó kép megjegyzése mappa- vagy archívumváltáskor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="84"/>
+        <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
+        <translation>Mappa vagy archívum újbóli megnyitásakor nyissa meg a legutóbb megtekintett képet.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="86"/>
+        <source>Keep KetupaView above other windows</source>
+        <translation>A KetupaView maradjon a többi ablak fölött</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="90"/>
+        <source>System default</source>
+        <translation>Rendszer alapértelmezése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="91"/>
+        <source>English</source>
+        <translation>Angol</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
+        <source>Exit fullscreen</source>
+        <translation>Kilépés a teljes képernyőből</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="99"/>
+        <source>Close the window</source>
+        <translation>Ablak bezárása</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="100"/>
+        <source>Do nothing</source>
+        <translation>Nincs művelet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="104"/>
+        <source>Stop at the first/last image</source>
+        <translation>Megállás az első/utolsó képnél</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="106"/>
+        <source>Wrap to the opposite image</source>
+        <translation>Váltás az ellenkező oldali képre</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="112"/>
+        <source>Stop at the first/last archive page</source>
+        <translation>Megállás az archívum első/utolsó oldalán</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="114"/>
+        <source>Wrap within the archive</source>
+        <translation>Körbefordulás az archívumon belül</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="119"/>
+        <source>Stop at the first/last collection</source>
+        <translation>Megállás az első/utolsó gyűjteménynél</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="121"/>
+        <source>Wrap to the opposite collection</source>
+        <translation>Váltás az ellenkező oldali gyűjteményre</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="128"/>
+        <source>Language</source>
+        <translation>Nyelv</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="129"/>
+        <source>Escape key</source>
+        <translation>Escape billentyű</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="130"/>
+        <source>Folder image boundary</source>
+        <translation>Mappában lévő képek széle</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="131"/>
+        <source>Archive page boundary</source>
+        <translation>Archívumoldalak széle</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="132"/>
+        <source>First/last folder/archive</source>
+        <translation>Első/utolsó mappa vagy archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="133"/>
+        <source>General</source>
+        <translation>Általános</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="142"/>
+        <source>Dark</source>
+        <translation>Sötét</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
+        <source>Light</source>
+        <translation>Világos</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
+        <source>Borderless main window</source>
+        <translation>Szegély nélküli főablak</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
+        <source>Show a colored border around the main window</source>
+        <translation>Színes keret megjelenítése a főablak körül</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="151"/>
+        <source>Keep the border visible when unfocused</source>
+        <translation>Keret megjelenítése fókuszvesztéskor is</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="155"/>
+        <source>Blend the border into the window background when unfocused</source>
+        <translation>Keret beleolvasztása az ablak hátterébe fókuszvesztéskor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="159"/>
+        <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
+        <translation>A keret helye megmarad, de fókuszvesztéskor felveszi az ablak színét.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="165"/>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="179"/>
+        <source>Keep menu bar visible</source>
+        <translation>Menüsor folyamatos megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
+        <source>When unchecked, move the pointer to the top edge to show the menu bar.</source>
+        <translation>Kikapcsolva vigye a mutatót a felső szélhez a menüsor megjelenítéséhez.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="187"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="195"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="332"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="343"/>
+        <source>%</source>
+        <translation>%</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="190"/>
+        <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
+        <translation>Beállítja a címsor, a menüsor és az állapotsor hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="198"/>
+        <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
+        <translation>Beállítja a kompakt képszámláló és az EXIF-adatokat tartalmazó doboz hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="201"/>
+        <source>Hide title bar when menu bar is hidden</source>
+        <translation>Címsor elrejtése a menüsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge.</source>
+        <translation>A menüsor automatikus elrejtésekor rejtse el a címsort is, és a felső szélre mutatva jelenítse meg mindkettőt.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
+        <source>Hide status bar when menu bar is hidden</source>
+        <translation>Állapotsor elrejtése a menüsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="210"/>
+        <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
+        <translation>Az alsó állapotsor elrejtése a menüsor automatikus elrejtésekor.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="213"/>
+        <source>Show compact image counter when status bar is hidden</source>
+        <translation>Kompakt képszámláló megjelenítése az állapotsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="216"/>
+        <source>Show only the current image and image count, for example 1/2.</source>
+        <translation>Csak az aktuális kép sorszámának és a képek számának megjelenítése, például: 1/2.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="221"/>
+        <source>Bottom left</source>
+        <translation>Bal alsó</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="223"/>
+        <source>Bottom right</source>
+        <translation>Jobb alsó</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="225"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="233"/>
+        <source>Top left</source>
+        <translation>Bal felső</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="227"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="235"/>
+        <source>Top right</source>
+        <translation>Jobb felső</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="248"/>
+        <source>Show bottom image information</source>
+        <translation>Alsó képadatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="250"/>
+        <source>Show filename and image information</source>
+        <translation>Fájlnév és képadatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
+        <source>Show zoom information</source>
+        <translation>Nagyítási adatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="254"/>
+        <source>Show tooltips</source>
+        <translation>Eszköztippek megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
+        <source>Drag to move window instead of panning the image</source>
+        <translation>Húzással az ablak mozgatása a kép pásztázása helyett</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="262"/>
+        <source>Enable image panning when image zoom is used</source>
+        <translation>Kép pásztázásának engedélyezése nagyítás után</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="269"/>
+        <source>Use a custom image canvas background color</source>
+        <translation>Egyéni képfelület-háttérszín használata</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
+        <source>Appearance</source>
+        <translation>Megjelenés</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="283"/>
+        <source>Window border width</source>
+        <translation>Ablakkeret vastagsága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
+        <source>Window border color (name or #RRGGBB)</source>
+        <translation>Ablakkeret színe (név vagy #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
+        <source>Chrome background opacity</source>
+        <translation>Kezelőfelület hátterének átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="287"/>
+        <source>Image overlay opacity</source>
+        <translation>Képinformációs réteg átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="291"/>
+        <source>Compact counter position</source>
+        <translation>Kompakt számláló pozíciója</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="292"/>
+        <source>Information overlay position</source>
+        <translation>Információs réteg pozíciója</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="300"/>
+        <source>Image canvas color (name or #RRGGBB)</source>
+        <translation>Képfelület színe (név vagy #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="301"/>
+        <source>View</source>
+        <translation>Nézet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="311"/>
+        <source>Show navigation controls</source>
+        <translation>Navigációs vezérlők megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="315"/>
+        <source>Show or hide the shared navigation panel and image sequence slider.</source>
+        <translation>A közös navigációs panel és a képsorozat-csúszka megjelenítése vagy elrejtése.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="322"/>
+        <source>Immediately</source>
+        <translation>Azonnal</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
+        <source>How long the pointer must remain outside both controls before they hide when unlocked.</source>
+        <translation>Mennyi ideig kell a mutatónak mindkét vezérlőn kívül maradnia, mielőtt feloldott állapotban elrejtődnek.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
+        <source>Opacity shared by the navigation controls and image sequence slider.</source>
+        <translation>A navigációs vezérlők és a képsorozat-csúszka közös átlátszatlansága.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="337"/>
+        <source>Enable notifications</source>
+        <translation>Értesítések engedélyezése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="346"/>
+        <source>Sets the notification background opacity; the text remains fully opaque.</source>
+        <translation>Az értesítési háttér átlátszatlanságát állítja be; a szöveg teljesen átlátszatlan marad.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="359"/>
+        <source>Delay before hiding both controls if unlocked</source>
+        <translation>Elrejtési késleltetés feloldott vezérlőknél</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="361"/>
+        <source>Media control opacity</source>
+        <translation>Médiavezérlők átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="363"/>
+        <source>Notification opacity</source>
+        <translation>Értesítések átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <source>Media Controls</source>
+        <translation>Médiavezérlők</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="375"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="403"/>
+        <source>Action</source>
+        <translation>Művelet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="375"/>
+        <source>Shortcut</source>
+        <translation>Billentyűparancs</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="383"/>
+        <source>Keyboard</source>
+        <translation>Billentyűzet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="389"/>
+        <source>Slideshow</source>
+        <translation>Diavetítés</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="397"/>
+        <source>Back/Forward use Qt&apos;s standard BackButton/ForwardButton events. Physical X/Y labels can vary by device.</source>
+        <translation>A Vissza/Előre a Qt szabványos BackButton/ForwardButton eseményeit használja. A fizikai X/Y jelölés eszközönként eltérhet.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="403"/>
+        <source>Mouse input</source>
+        <translation>Egérbemenet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="408"/>
+        <source>Mouse</source>
+        <translation>Egér</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="415"/>
+        <source>Apply EXIF orientation automatically</source>
+        <translation>EXIF-tájolás automatikus alkalmazása</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="419"/>
+        <source>Fast (nearest neighbor)</source>
+        <translation>Gyors (legközelebbi szomszéd)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="421"/>
+        <source>Smooth</source>
+        <translation>Simított</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="423"/>
+        <source>High quality</source>
+        <translation>Kiváló minőség</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="431"/>
+        <source>Unlimited</source>
+        <translation>Korlátlan</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="432"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="447"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="459"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="468"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="477"/>
+        <source> MiB</source>
+        <translation> MiB</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="435"/>
+        <source>Maximum uncompressed size of one image read from an archive. Unlimited may use substantial memory for very large entries.</source>
+        <translation>Egy archívumból beolvasott kép legnagyobb kicsomagolt mérete. A korlátlan beállítás nagyon nagy bejegyzéseknél jelentős memóriát használhat.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="438"/>
+        <source>Enable advanced cache size controls</source>
+        <translation>Speciális gyorsítótár-méretbeállítások engedélyezése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="442"/>
+        <source>Set each cache limit separately instead of dividing the overall cache budget.</source>
+        <translation>Az egyes gyorsítótárak korlátjának külön beállítása az összkeret felosztása helyett.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="446"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="458"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="467"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="476"/>
+        <source>Disabled</source>
+        <translation>Letiltva</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="450"/>
+        <source>Combined budget for decoded images, scaled images, and folder/archive listings. This does not limit temporary decoding memory or the image and scaled frame currently being viewed.</source>
+        <translation>A dekódolt és átméretezett képek, valamint a mappa- és archívumlisták együttes kerete. Nem korlátozza az ideiglenes dekódolási memóriát, illetve a jelenleg megtekintett képet és átméretezett képkockát.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="460"/>
+        <source>Maximum retained decoded image pixel data.</source>
+        <translation>A gyorsítótárban megtartható dekódolt képpontadatok felső korlátja.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="469"/>
+        <source>Maximum retained high-quality scaled image data.</source>
+        <translation>A gyorsítótárban megtartható kiváló minőségű átméretezett képadatok felső korlátja.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="479"/>
+        <source>Estimated maximum retained folder and archive image listings.</source>
+        <translation>A mappa- és archívumképlisták becsült maximális gyorsítótár-mérete.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="512"/>
+        <source>Image scaling</source>
+        <translation>Képátméretezés</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="513"/>
+        <source>Maximum archive image size</source>
+        <translation>Archívumkép maximális mérete</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="515"/>
+        <source>Overall cache budget</source>
+        <translation>Teljes gyorsítótár-keret</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="516"/>
+        <source>Decoded image cache</source>
+        <translation>Dekódolt képek gyorsítótára</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="517"/>
+        <source>Scaled image cache</source>
+        <translation>Átméretezett képek gyorsítótára</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="518"/>
+        <source>Folder/archive listing cache</source>
+        <translation>Mappa-/archívumlisták gyorsítótára</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="520"/>
+        <source>Image Processing</source>
+        <translation>Képfeldolgozás</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="692"/>
+        <source>Shortcut conflict: %1 is assigned more than once.</source>
+        <translation>Billentyűparancs-ütközés: a(z) %1 többször van hozzárendelve.</translation>
+    </message>
+</context>
+<context>
+    <name>SlideshowPreferencesPage</name>
+    <message>
+        <location filename="../src/preferences/slideshow_preferences_page.cpp" line="13"/>
+        <source>Repeat slideshow at the end</source>
+        <translation>Diavetítés ismétlése a végén</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/slideshow_preferences_page.cpp" line="15"/>
+        <source>Choose images in random order</source>
+        <translation>Képek véletlenszerű sorrendje</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/slideshow_preferences_page.cpp" line="20"/>
+        <source>Additional menu intervals</source>
+        <translation>További menüidőközök</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/slideshow_preferences_page.cpp" line="23"/>
+        <source>Select which longer intervals to show in the Slideshow menu. No additional intervals are enabled by default.</source>
+        <translation>Válassza ki, mely hosszabb időközök jelenjenek meg a Diavetítés menüben. Alapértelmezés szerint nincs engedélyezve további időköz.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/slideshow_preferences_page.cpp" line="28"/>
+        <source>%1 seconds</source>
+        <translation>%1 másodperc</translation>
+    </message>
+</context>
+<context>
+    <name>ViewerPreferences</name>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="442"/>
+        <source>Left button</source>
+        <translation>Bal gomb</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="444"/>
+        <source>Middle button</source>
+        <translation>Középső gomb</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="446"/>
+        <source>Right button</source>
+        <translation>Jobb gomb</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="448"/>
+        <source>Back / X button</source>
+        <translation>Vissza / X gomb</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="450"/>
+        <source>Forward / Y button</source>
+        <translation>Előre / Y gomb</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="452"/>
+        <source>Wheel up</source>
+        <translation>Görgő felfelé</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="454"/>
+        <source>Wheel down</source>
+        <translation>Görgő lefelé</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="456"/>
+        <source>Double-click</source>
+        <translation>Dupla kattintás</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="458"/>
+        <source>Left screen-side click</source>
+        <translation>Kattintás a képernyő bal oldalán</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="460"/>
+        <source>Right screen-side click</source>
+        <translation>Kattintás a képernyő jobb oldalán</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="462"/>
+        <source>Unknown input</source>
+        <translation>Ismeretlen bemenet</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="469"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="505"/>
+        <source>No action</source>
+        <translation>Nincs művelet</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="471"/>
+        <source>Pan image</source>
+        <translation>Kép pásztázása</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="473"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="511"/>
+        <source>Open image</source>
+        <translation>Kép megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="475"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="514"/>
+        <source>Open folder</source>
+        <translation>Mappa megnyitása</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="477"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="526"/>
+        <source>Previous image/page</source>
+        <translation>Előző kép/oldal</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="479"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="529"/>
+        <source>Next image/page</source>
+        <translation>Következő kép/oldal</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="481"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="532"/>
+        <source>Previous folder/archive</source>
+        <translation>Előző mappa/archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="483"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="535"/>
+        <source>Next folder/archive</source>
+        <translation>Következő mappa/archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="485"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="556"/>
+        <source>Zoom in</source>
+        <translation>Nagyítás</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="487"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="559"/>
+        <source>Zoom out</source>
+        <translation>Kicsinyítés</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="489"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="547"/>
+        <source>Fit to window</source>
+        <translation>Ablakhoz igazítás</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="491"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="550"/>
+        <source>Fit to width</source>
+        <translation>Szélességhez igazítás</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="493"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="553"/>
+        <source>Actual size</source>
+        <translation>Eredeti méret</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="495"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="562"/>
+        <source>Toggle fullscreen</source>
+        <translation>Teljes képernyő váltása</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="497"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="565"/>
+        <source>Rotate clockwise</source>
+        <translation>Forgatás jobbra</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="499"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="568"/>
+        <source>Rotate counter-clockwise</source>
+        <translation>Forgatás balra</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="501"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="571"/>
+        <source>Flip horizontally</source>
+        <translation>Vízszintes tükrözés</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="503"/>
+        <location filename="../src/core/viewer_preferences.cpp" line="574"/>
+        <source>Flip vertically</source>
+        <translation>Függőleges tükrözés</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="517"/>
+        <source>Preferences</source>
+        <translation>Beállítások</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="520"/>
+        <source>Delete current file</source>
+        <translation>Jelenlegi fájl törlése</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="523"/>
+        <source>Show EXIF information</source>
+        <translation>EXIF-adatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="538"/>
+        <source>Stop slideshow</source>
+        <translation>Diavetítés leállítása</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/core/viewer_preferences.cpp" line="542"/>
+        <source>Slideshow: %n second(s)</source>
+        <translation>
+            <numerusform>Diavetítés: %n másodperc</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/core/viewer_preferences.cpp" line="577"/>
+        <source>Escape / close action</source>
+        <translation>Escape / bezárás művelet</translation>
+    </message>
+</context>
+</TS>

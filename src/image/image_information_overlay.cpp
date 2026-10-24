@@ -1,0 +1,121 @@
+#include "image_information_overlay.h"
+
+#include "ui/application_theme.h"
+
+#include <QFontMetrics>
+#include <QStringList>
+
+#include <algorithm>
+
+namespace ketupaview::ui::detail {
+namespace {
+
+constexpr int maxLineCharacters = 48;
+constexpr int maxFieldCharacters = 180;
+constexpr int margin = 12;
+constexpr int padding = 8;
+
+QStringList wrapInformationLine(QString text, const QFontMetrics &fontMetrics, int maxWidth)
+{
+    if (text.size() > maxFieldCharacters) {
+        text = text.left(maxFieldCharacters - 1) + QChar(0x2026);
+    }
+
+    QStringList lines;
+    while (!text.isEmpty()) {
+        int length = 0;
+        int lastSpace = -1;
+        while (length < text.size() && length < maxLineCharacters &&
+               fontMetrics.horizontalAdvance(text.left(length + 1)) <= maxWidth) {
+            if (text.at(length).isSpace()) {
+                lastSpace = length;
+            }
+            ++length;
+        }
+        if (length == 0) {
+            length = 1;
+        }
+        int consumed = length;
+        if (length < text.size() && lastSpace > 0) {
+            consumed = lastSpace;
+        }
+        QString line = text.left(consumed).trimmed();
+        if (line.isEmpty()) {
+            line = text.left(length);
+            consumed = length;
+        }
+        lines.append(line);
+        text.remove(0, consumed);
+        while (!text.isEmpty() && text.front().isSpace()) {
+            text.remove(0, 1);
+        }
+    }
+    return lines;
+}
+
+} // namespace
+
+void paintImageInformationOverlay(QPainter &painter, const QRect &canvasRect,
+                                  const QFont &baseFont, const QString &text,
+                                  ImageInformationPosition position,
+                                  int backgroundOpacityPercent, int topInset,
+                                  AppearanceMode appearanceMode)
+{
+    if (text.isEmpty()) {
+        return;
+    }
+    QFont overlayFont = baseFont;
+    if (overlayFont.pointSizeF() > 0.0) {
+        overlayFont.setPointSizeF(std::max(8.0, overlayFont.pointSizeF()));
+    }
+    const QFontMetrics metrics(overlayFont);
+    const int availableWidth = std::max(1, canvasRect.width() - 2 * (margin + padding));
+    const int maximumTextWidth =
+        std::min(availableWidth, std::min(520, std::max(120, canvasRect.width() * 48 / 100)));
+    QStringList lines;
+    const QStringList fields = text.split(QLatin1Char('\n'));
+    for (const QString &field : fields) {
+        lines.append(wrapInformationLine(field, metrics, maximumTextWidth));
+    }
+    if (lines.isEmpty()) {
+        return;
+    }
+
+    int contentWidth = 0;
+    for (const QString &line : lines) {
+        contentWidth = std::max(contentWidth, metrics.horizontalAdvance(line));
+    }
+    const int lineHeight = metrics.height() + 2;
+    const int boxWidth = contentWidth + 2 * padding;
+    const int boxHeight = lines.size() * lineHeight + 2 * padding;
+    const bool alignLeft = position == ImageInformationPosition::TopLeft;
+    const int x = alignLeft ? margin : canvasRect.width() - margin - boxWidth;
+    const int top = margin + std::max(0, topInset);
+    const QRect box(x, top, boxWidth, boxHeight);
+
+    painter.save();
+    painter.setFont(overlayFont);
+    painter.setPen(Qt::NoPen);
+    const int alpha = qRound(std::clamp(backgroundOpacityPercent, 0, 100) * 255.0 / 100.0);
+    const ThemeColors colors = themeColors(appearanceMode);
+    QColor background = colors.surface;
+    background.setAlpha(alpha);
+    painter.setBrush(background);
+    painter.drawRoundedRect(box, 5.0, 5.0);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    for (int index = 0; index < lines.size(); ++index) {
+        const QString &line = lines.at(index);
+        const int lineWidth = metrics.horizontalAdvance(line);
+        const int textX = alignLeft ? x + padding : x + boxWidth - padding - lineWidth;
+        const int baseline = top + padding + metrics.ascent() + index * lineHeight;
+        QColor shadow = appearanceMode == AppearanceMode::Light ? Qt::white : Qt::black;
+        shadow.setAlpha(220);
+        painter.setPen(shadow);
+        painter.drawText(textX + 1, baseline + 1, line);
+        painter.setPen(colors.text);
+        painter.drawText(textX, baseline, line);
+    }
+    painter.restore();
+}
+
+} // namespace ketupaview::ui::detail

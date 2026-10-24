@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=KetupaView
+Comment=Image viewer with folder and archive navigation
+Exec=ketupaview %F
+Icon=ketupaview
+Categories=Graphics;Viewer;
+Terminal=false
+StartupWMClass=ketupaview
+MimeType=@KETUPAVIEW_DESKTOP_MIME_TYPES@;

@@ -1,0 +1,42 @@
+#pragma once
+
+#include "collection_listing_cache.h"
+
+#include <ketupaview/core/image_sequence.h>
+
+#include <QString>
+
+#include <QHash>
+#include <memory>
+#include <vector>
+
+namespace ketupaview::ui {
+
+class ImageCollectionState final {
+public:
+    // UI-thread-only state; worker threads return archive listings to be committed here.
+    void clearArchivePages(const QString &archivePath);
+    void setListingCacheMaximumCostKiB(int costKiB);
+    [[nodiscard]] CollectionListingCache::Lookup cachedListing(
+        const QString &location, CollectionKind kind, const CollectionRevision &revision);
+    [[nodiscard]] std::optional<CollectionListingCache::Snapshot> listingSnapshot(
+        const QString &location, CollectionKind kind);
+    [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> storeArchivePages(
+        const QString &archivePath, const CollectionRevision &revision,
+        std::vector<ImageReference> pages);
+    [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> storeFolderPages(
+        const QString &folderPath, const CollectionRevision &revision,
+        std::vector<ImageReference> pages);
+    [[nodiscard]] ImageReference preferredPage(
+        const std::vector<ImageReference> &pages, const QString &collectionLocation,
+        bool rememberCollectionPosition) const;
+    void rememberPage(const ImageReference &page, bool rememberCollectionPosition);
+    [[nodiscard]] qint64 listingCacheEstimatedBytes() const noexcept;
+    [[nodiscard]] int listingCacheEntryCount() const noexcept;
+
+private:
+    CollectionListingCache listingCache_;
+    QHash<QString, QString> rememberedPages_;
+};
+
+} // namespace ketupaview::ui

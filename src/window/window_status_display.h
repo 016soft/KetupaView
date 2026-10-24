@@ -1,0 +1,41 @@
+#pragma once
+
+#include <ketupaview/core/image_sequence.h>
+#include <ketupaview/core/viewer_preferences.h>
+
+#include <QObject>
+#include <QString>
+
+class ImageCanvas;
+class QLabel;
+class QMainWindow;
+class QMenuBar;
+
+class WindowStatusDisplay final : public QObject {
+public:
+    WindowStatusDisplay(QMainWindow *window, ImageCanvas *canvas, QMenuBar *menuBar);
+
+    [[nodiscard]] QLabel *compactCounter() const noexcept;
+    void update(const ketupaview::ViewerPreferences &preferences,
+                const ketupaview::ImageSequence &sequence, const QString &currentPath,
+                const QString &currentEntryPath, const QString &imageFormat,
+                int imageInformationTopInset);
+    void updateCompactCounter(const ketupaview::ViewerPreferences &preferences,
+                              const ketupaview::ImageSequence &sequence);
+    void updateImageInformation(const ketupaview::ViewerPreferences &preferences,
+                                 const ketupaview::ImageSequence &sequence,
+                                 const QString &currentPath, const QString &currentEntryPath,
+                                 const QString &imageFormat, int imageInformationTopInset);
+    void positionCompactCounter(ketupaview::CompactCounterPosition position);
+
+private:
+    void updateStatusBar(const ketupaview::ViewerPreferences &preferences,
+                         const ketupaview::ImageSequence &sequence);
+
+    QMainWindow *window_ = nullptr;
+    ImageCanvas *canvas_ = nullptr;
+    QMenuBar *menuBar_ = nullptr;
+    QLabel *compactCounter_ = nullptr;
+    int compactCounterOpacityPercent_ = -1;
+    int compactCounterAppearanceMode_ = -1;
+};

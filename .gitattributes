@@ -1,0 +1,20 @@
+# Keep text files reproducible across Windows, Linux, and macOS checkouts.
+* text=auto eol=lf
+
+# Platform-native launcher/script inputs also use stable source endings.
+*.sh text eol=lf
+*.desktop text eol=lf
+*.ps1 text eol=lf
+
+# Binary fixtures and application artwork must never be line-ending converted.
+*.7z binary
+*.gif binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.rar binary
+*.tif binary
+*.tiff binary
+*.webp binary
+*.zip binary

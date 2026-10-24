@@ -1,0 +1,208 @@
+# Development and build guide
+
+KetupaView has one CMake project for development and releases. The checked-in
+presets use Ninja and stable, reusable IDE build directories. They contain no
+machine-specific SDK or dependency paths.
+
+## Requirements
+
+| Platform | Required tools and dependencies |
+| --- | --- |
+| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, and OpenJPEG. |
+| Linux x86_64 (validated target) | GCC or Clang with C++20 support, CMake 3.30+, Ninja, Git, Qt **6.12.x** including **Qt DBus**, **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), libarchive development files, and a vcpkg x64-linux prefix with libwebp, LibRaw, and OpenJPEG. libzip may be in that prefix or selected through `LIBZIP_DIR`. Ubuntu 24.04 is the verified AppImage baseline. |
+| macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
+
+Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
+KImageFormats, KArchive, and Extra CMake Modules are different projects; CMake
+fetches and builds their pinned KDE Frameworks 6.31.0 sources. A first build
+needs Git/network access unless those sources are already cached in that build
+tree.
+
+`.github/workflows/cmake-build.yml` is manually dispatched from `main` and runs
+the shared Debug presets and full CTest on Windows x64 and Ubuntu 24.04. Agents
+should use local build/test results and must not wait for hosted Actions. The
+separate release workflow is also manual-only on `main` and requires an existing
+GitHub Release tag; ordinary builds do not create or publish release packages.
+
+Before configuring, run the read-only diagnostic from the repository root:
+
+```powershell
+./scripts/check-deps.ps1
+```
+
+```sh
+bash scripts/check-deps.sh
+```
+
+The checks report `PASS`, `WARN`, or `FAIL`; they do not install software,
+change global settings, or write user presets. If an image-format test executable
+already exists in the IDE build tree, the check runs it to verify actual Qt and
+KImageFormats decoding. Otherwise it explains how to run the decode test after
+building. Set `KETUPAVIEW_BUILD_DIR` to check an existing isolated agent build
+instead of the IDE tree.
+
+## SDK environment
+
+### Windows
+
+Use an x64 Visual Studio Developer PowerShell (or Developer Command Prompt) so
+`cl.exe` is available. Install/enable Ninja and the C++ CMake tools with Visual
+Studio or install Ninja separately. Set local environment variables; do not
+commit SDK paths:
+
+```powershell
+$env:QT_MSVC_ROOT = '<Qt 6.12.x msvc2022_64 directory>'
+$env:VCPKG_ROOT = '<vcpkg checkout>'
+```
+
+Install Qt's **Image Formats** component for the exact Qt kit. vcpkg manifest
+mode is enabled by the Windows presets and uses the repository's pinned
+`vcpkg.json` baseline. A local Qt Creator/VS Code kit may set these environment
+variables or use an ignored `CMakeUserPresets.json`.
+
+Install the Qt Tools/LinguistTools and Qt Translations components as well. CMake
+uses `lupdate`/`lrelease`, and `MERGE_QT_TRANSLATIONS` needs the matching Qt base
+catalogs for Hungarian, Japanese, German, and Italian.
+
+### Linux
+
+Set `QT_ROOT` to the selected Qt 6.12.x SDK and set
+`KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX` to a vcpkg `x64-linux` installed
+prefix. The package can be prepared with the repository's vcpkg checkout and
+Linux classic/prefix workflow; see [`../packaging/README.md`](../packaging/README.md)
+for the tested dependency versions and commands.
+
+```sh
+export QT_ROOT='<Qt 6.12.x SDK directory>'
+export VCPKG_ROOT='<vcpkg checkout>'
+export KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX='<vcpkg x64-linux installed prefix>'
+# Optional if libzip is installed outside that vcpkg prefix:
+export LIBZIP_DIR='<libzip prefix>/lib/cmake/libzip'
+```
+
+Install Qt's **Image Formats** module for that SDK before configuring. For a
+vcpkg manifest workflow, use an isolated installed root for this checkout and
+point `KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX` at its `x64-linux` triplet
+directory. If libzip's CMake package is outside that prefix, set `LIBZIP_DIR` to
+its package directory; for explicit AppImage packaging, also set
+`LIBZIP_COPYRIGHT_FILE` if its license notice is outside the dependency prefix.
+Do not share a mutable package install tree between concurrent agent builds.
+The selected Qt kit must also include Qt Tools/LinguistTools and the Qt
+Translations catalogs; these are needed to update catalogs and merge Qt's own
+standard-widget strings into KetupaView's embedded catalogs.
+
+## Shared IDE presets
+
+List the presets available on the current host and select the matching one:
+
+```sh
+cmake --list-presets
+cmake --preset linux-debug       # linux-release, windows-debug, windows-release
+cmake --build --preset linux-debug
+ctest --preset linux-debug
+```
+
+PowerShell uses the same CMake commands:
+
+```powershell
+cmake --preset windows-debug
+cmake --build --preset windows-debug
+ctest --preset windows-debug
+```
+
+The configure presets require `KETUPAVIEW_ENABLE_ARCHIVES=ON` and
+`KETUPAVIEW_REQUIRE_ARCHIVES=ON`. They create `build/ide/<preset-name>` and are
+intended to persist between IDE sessions. Do not switch a build directory
+between generators, architectures, compilers, or configurations. Use a separate
+build directory for each such combination.
+
+### IDEs
+
+- **Visual Studio:** Open the repository as a CMake project/folder and choose a
+  Windows preset. For the shared presets, use the Ninja generator and an x64
+  Developer environment. A native Visual Studio generator is also usable with
+  a distinct build directory; CMake stages both Qt/KDE Debug and Release plugin
+  variants for its multi-configuration runtime.
+- **VS Code:** Install CMake Tools and C/C++ extensions, open the repository,
+  and use **CMake: Select Configure Preset**. `.vscode/` is ignored completely;
+  keep machine-specific launch/settings files local. No Qt DLL path is needed
+  in a checked-in launch configuration. See the optional portable template in
+  [`ide/vscode.md`](ide/vscode.md).
+- **Qt Creator:** Open the root `CMakeLists.txt`, select the shared preset (or a
+  local kit/preset), and build the `ketupaview` target. The Qt Creator-generated
+  `CMakeUserPresets.json` and `.user` files are local and ignored.
+
+Building `ketupaview` also stages Qt/KImageFormats image plugins and the required
+Windows runtime DLLs beside the selected executable. This is necessary for an
+ordinary IDE launch, not just CTest. To validate actual formats after building:
+
+```sh
+ctest --test-dir build/ide/linux-debug -R ketupaview_image_format_tests --output-on-failure
+```
+
+On Windows, use the selected `build/ide/windows-debug` or Release directory and
+add `--build-config Debug` or `Release` to CTest when using a multi-config
+generator.
+
+## Isolated Codex/agent builds
+
+Agents must not configure or clean `build/ide/`. Reuse the shared CMake
+definitions while overriding the binary directory for each task:
+
+```sh
+cmake --preset linux-debug -B build/agents/<task-name>/linux-debug
+cmake --build build/agents/<task-name>/linux-debug
+ctest --test-dir build/agents/<task-name>/linux-debug --output-on-failure
+```
+
+Windows follows the same pattern with `windows-debug`. Use different task paths
+for candidate/baseline builds and keep benchmark results/fixtures inside their
+own ignored task tree. Preserve comparison data and old build trees; cleanup is
+explicit and opt-in, never part of a routine agent build.
+
+## Explicit release builds
+
+For OS integration changes, follow the phased validation and safe host mutation
+rules in [`os-integration-developer.md`](os-integration-developer.md) and
+[`os-integration-test-matrix.md`](os-integration-test-matrix.md). Automated
+integration tests must use temporary XDG roots or a test-only filesystem/INI
+registry adapter; do not change the developer's default apps, real Windows
+registry, or live shell registrations.
+
+Release packaging is not part of ordinary development. Choose a unique ID and
+use a dedicated Release build tree and a new package destination. Stop before
+building if the package destination already exists. Complete platform-specific
+checks, test the exact build tree, and then invoke the packaging script. Full
+commands and package acceptance details are in
+[`../packaging/README.md`](../packaging/README.md).
+
+Example isolated Windows configure/build/test (PowerShell):
+
+```powershell
+$id = 'my_release_20261023'
+$build = "build/release/windows-x64_$id"
+$package = "release/windows-x64_$id"
+if (Test-Path $package) { throw "Release destination exists: $package" }
+cmake --preset windows-release -B $build
+cmake --build $build
+ctest --test-dir $build --output-on-failure
+```
+
+Example isolated Linux configure/build/test:
+
+```sh
+id='my_release_20261023'
+build="build/release/linux-x86_64_$id"
+package="release/linux-x86_64_$id"
+test ! -e "$package" || { echo "Release destination exists: $package" >&2; exit 1; }
+cmake --preset linux-release -B "$build"
+cmake --build "$build"
+ctest --test-dir "$build" --output-on-failure
+```
+
+The Windows packager and Linux AppImage script accept the explicit build tree;
+the Linux AppImage must still be assembled in a fresh ext4 staging directory.
+The Linux script auto-discovers hash-valid `ketupaview-pinned-*` tools under
+`$HOME/tools/appimage`; set `APPIMAGE_TOOLS_DIR` only to override discovery.
+Packages are unsigned local test distributions, not installers or public
+releases.
