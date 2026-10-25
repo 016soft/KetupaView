@@ -348,6 +348,7 @@ target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::Widgets k
 add_test(NAME ketupaview_preferences_dialog_tests COMMAND ketupaview_preferences_dialog_tests)
 add_executable(ketupaview_preferences_theme_parity_tests
     tests/preferences_dialog_theme_parity_tests.cpp
+    tests/preferences_dialog_theme_diagnostics.cpp
     src/preferences/preferences_dialog.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/slideshow_preferences_page.cpp

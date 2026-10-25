@@ -1,4 +1,5 @@
 #include "preferences/preferences_dialog.h"
+#include "preferences_dialog_theme_diagnostics.h"
 #include "ui/application_theme.h"
 
 #include <QAbstractItemView>
@@ -419,6 +420,7 @@ bool controlsMatchPalette(const PreferencesDialog &dialog,
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+    ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
     const AppearanceRestore restore{app.palette(), QGuiApplication::styleHints()->colorScheme()};
     bool ok = true;
     const auto defaults = ketupaview::ViewerPreferences::defaults();
@@ -435,6 +437,7 @@ int main(int argc, char **argv)
     darkDialog.show();
     app.processEvents();
     const DialogMetrics darkMetrics = measureDialog(darkDialog, app);
+    preferences_test::printThemeDiagnostics(ketupaview::AppearanceMode::Dark, app, darkDialog);
     darkDialog.hide();
 
     auto lightPreferences = samePreferences;
@@ -453,6 +456,7 @@ int main(int argc, char **argv)
     lightDialog.show();
     app.processEvents();
     const DialogMetrics lightMetrics = measureDialog(lightDialog, app);
+    preferences_test::printThemeDiagnostics(ketupaview::AppearanceMode::Light, app, lightDialog);
     lightDialog.hide();
 
     setTestAppearance(ketupaview::AppearanceMode::Dark);
@@ -474,8 +478,17 @@ int main(int argc, char **argv)
         darkColors.text.lightness() > darkColors.surface.lightness() &&
         lightColors.selectionText.lightness() > lightColors.selection.lightness() &&
         darkColors.selectionText.lightness() > darkColors.selection.lightness();
+#if defined(Q_OS_WIN)
+    const bool menuStylesAreExplicit =
+        !ketupaview::ui::menuWidgetStyleSheet(ketupaview::AppearanceMode::Dark).isEmpty() &&
+        !ketupaview::ui::menuWidgetStyleSheet(ketupaview::AppearanceMode::Light).isEmpty();
+#else
+    const bool menuStylesAreExplicit = true;
+#endif
     ok &= check(darkPaletteMatches && lightPaletteMatches && paletteContrastIsCoherent,
                 "application and effective control palettes use readable mode-specific roles");
+    ok &= check(menuStylesAreExplicit,
+                "Windows menubar dropdowns use explicit mode-specific colors");
     ok &= check(app.styleSheet().isEmpty() && darkDialog.styleSheet().isEmpty() &&
                     lightDialog.styleSheet().isEmpty() &&
                     preferencesUseNativeStyle(darkDialog, app) &&
@@ -489,5 +502,19 @@ int main(int argc, char **argv)
                     lightMetrics.popup.keyboardAcceptedSelection &&
                     metricsMatch(darkMetrics, darkRoundTripMetrics),
                 "Dark-Light-Dark preserves widget tree, metrics, popup, and interactions");
+#if defined(Q_OS_WIN)
+    QApplication::setStyle(QStringLiteral("windowsvista"));
+    ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
+    const bool vistaStyleUsesPaletteAwareFallback =
+        QString::fromLatin1(app.style()->metaObject()->className()) ==
+        QStringLiteral("QFusionStyle");
+    QApplication::setStyle(QStringLiteral("windows"));
+    ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
+    const bool otherWindowsStyleIsPreserved =
+        QString::fromLatin1(app.style()->metaObject()->className()) ==
+        QStringLiteral("QWindowsStyle");
+    ok &= check(vistaStyleUsesPaletteAwareFallback && otherWindowsStyleIsPreserved,
+                "only QWindowsVistaStyle opts into the palette-aware fallback");
+#endif
     return ok ? 0 : 1;
 }

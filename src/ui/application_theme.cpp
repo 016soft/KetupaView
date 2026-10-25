@@ -1,5 +1,8 @@
 #include "application_theme.h"
 
+#include <QApplication>
+#include <QStyle>
+
 namespace ketupaview::ui {
 
 // Resolve both widget palette roles and explicit colors from the same mode.
@@ -84,8 +87,8 @@ ThemeColors themeColors(AppearanceMode mode)
 QString menuWidgetStyleSheet(AppearanceMode mode)
 {
 #if defined(Q_OS_WIN)
-    if (mode != AppearanceMode::Light) {
-        return {};
+    if (mode == AppearanceMode::Dark) {
+        return contextMenuStyleSheet(mode);
     }
 
     const ThemeColors colors = themeColors(mode);
@@ -122,6 +125,20 @@ QString contextMenuStyleSheet(AppearanceMode mode)
 #else
     Q_UNUSED(mode)
     return {};
+#endif
+}
+
+void applyPaletteAwareWindowsStyleFallback(QApplication &application)
+{
+#if defined(Q_OS_WIN)
+    // QWindowsVistaStyle uses native light assets that do not honor a dark palette.
+    // Keep Fusion for both appearance modes so switching modes changes colors only.
+    if (QString::fromLatin1(application.style()->metaObject()->className()) ==
+        QStringLiteral("QWindowsVistaStyle")) {
+        application.setStyle(QStringLiteral("Fusion"));
+    }
+#else
+    Q_UNUSED(application)
 #endif
 }
 

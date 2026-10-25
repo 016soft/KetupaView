@@ -12,6 +12,7 @@
 #include "main_window.h"
 #include "i18n/application_language_manager.h"
 #include "performance/navigation_trace_session.h"
+#include "ui/application_theme.h"
 #include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/archive/archive_format.h>
 
@@ -121,6 +122,7 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
     const QString testSettingsRoot = qEnvironmentVariable("KETUPAVIEW_TEST_SETTINGS_ROOT");
     if (!testSettingsRoot.isEmpty()) {
         QDir().mkpath(testSettingsRoot);
