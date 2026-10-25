@@ -6,6 +6,8 @@
 #include <QPalette>
 #include <QString>
 
+class QApplication;
+
 namespace ketupaview::ui {
 
 // Shared palette values keep standard controls and custom-painted UI in sync.
@@ -27,5 +29,6 @@ struct ThemeColors final {
 [[nodiscard]] ThemeColors themeColors(AppearanceMode mode);
 [[nodiscard]] QString menuWidgetStyleSheet(AppearanceMode mode);
 [[nodiscard]] QString contextMenuStyleSheet(AppearanceMode mode);
+void applyPaletteAwareWindowsStyleFallback(QApplication &application);
 
 } // namespace ketupaview::ui
