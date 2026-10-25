@@ -64,7 +64,7 @@ or `QCoreApplication::translate()` in a stable context. Update all five
 run the catalog checker; machine-facing MIME names, extensions, XDG paths, and
 registry identifiers are not translated.
 
-For the reviewed OS-integration wording, run
+For maintained OS-integration and archive UI/error wording, run
 `python scripts/apply-os-integration-translations.py` after `update_translations`
 and before the catalog checker. The helper updates only its listed context/source
 messages; it does not replace normal Qt extraction or review of unrelated text.

@@ -146,7 +146,7 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
     'libzip: vcpkg 1.11.4, x64-windows',
     'libwebp: vcpkg 1.6.0, x64-windows',
     'vcpkg baseline: 3cd21e48a75f67acfef289da52893ce79144aaa1',
-    'Archive features: ZIP/CBZ listing and indexed reads (libzip); 7z (libarchive)',
+    'Archive features: ZIP/CBZ listing and indexed reads (libzip); 7z/RAR/CBR (libarchive)',
     'Image formats: Qt image plugins, KImageFormats, LibRaw, OpenJPEG, and WebP',
     "Packaged: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
 ) | Set-Content -Encoding UTF8 (Join-Path $licenseDirectory 'BUILD-INFO.txt')

@@ -24,14 +24,19 @@ def main() -> int:
     mime_types = catalog["fileHandlerMimeTypes"]
     if len(mime_types) != len(set(mime_types)):
         raise ValueError("duplicate file-handler MIME type")
-    forbidden = {"application/zip", "application/x-7z-compressed", "inode/directory"}
+    forbidden = {
+        "application/zip", "application/x-7z-compressed", "application/vnd.rar",
+        "inode/directory",
+    }
     if forbidden.intersection(mime_types):
-        raise ValueError("ZIP, 7z, and directories must not be general associations")
+        raise ValueError("ZIP, 7z, RAR, and directories must not be general associations")
     handler_extensions = catalog["fileHandlerExtensions"]
     if len(handler_extensions) != len(set(handler_extensions)):
         raise ValueError("duplicate file-handler extension")
-    if {"zip", "7z"}.intersection(handler_extensions):
-        raise ValueError("ZIP and 7z must not be ordinary file-handler extensions")
+    if {"zip", "7z", "rar"}.intersection(handler_extensions):
+        raise ValueError("ZIP, 7z, and RAR must not be ordinary file-handler extensions")
+    if "cbr" not in handler_extensions:
+        raise ValueError("CBR must be an ordinary Open With file-handler extension")
     group_exts: dict[str, set[str]] = {}
     for group, data in catalog["contextGroups"].items():
         extensions = data["extensions"]
@@ -40,8 +45,18 @@ def main() -> int:
         group_exts[group] = set(extensions)
     if group_exts["imagesAndCbz"].intersection(group_exts["zipAnd7z"]):
         raise ValueError("archive context groups overlap image/CBZ extensions")
-    if group_exts["zipAnd7z"] != {"zip", "7z"}:
-        raise ValueError("ZIP/7z context group must contain exactly .zip and .7z")
+    if group_exts["zipAnd7z"] != {"zip", "7z", "rar"}:
+        raise ValueError("general archive context group must contain .zip, .7z, and .rar")
+    if "cbr" not in group_exts["imagesAndCbz"]:
+        raise ValueError("CBR must be in the image/comic context group")
+    image_mimes = set(catalog["contextGroups"]["imagesAndCbz"]["mimeTypes"])
+    archive_mimes = set(catalog["contextGroups"]["zipAnd7z"]["mimeTypes"])
+    if "application/vnd.comicbook-rar" not in mime_types or \
+       "application/vnd.comicbook-rar" not in image_mimes:
+        raise ValueError("CBR must use application/vnd.comicbook-rar as an Open With type")
+    if "application/vnd.rar" not in archive_mimes or \
+       "application/vnd.rar" in image_mimes:
+        raise ValueError("RAR must use application/vnd.rar in the general archive context group")
     desktop_files = [args.desktop]
     if args.appimage_desktop:
         desktop_files.append(args.appimage_desktop)
@@ -58,7 +73,7 @@ def main() -> int:
         if desktop_mimes != mime_types:
             raise ValueError(f"{desktop_path}: MIME list does not match the canonical catalog")
         if any(mime in desktop_mimes for mime in forbidden):
-            raise ValueError(f"{desktop_path}: advertises ZIP, 7z, or directories")
+            raise ValueError(f"{desktop_path}: advertises ZIP, 7z, RAR, or directories")
     if args.installer:
         installer = args.installer.read_text(encoding="utf-8")
         association_entries = re.findall(

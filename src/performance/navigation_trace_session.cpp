@@ -107,6 +107,8 @@ struct NavigationTraceSession::Core final {
                             case 1: operation->second.collectionFormat = QStringLiteral("zip"); break;
                             case 2: operation->second.collectionFormat = QStringLiteral("cbz"); break;
                             case 3: operation->second.collectionFormat = QStringLiteral("7z"); break;
+                            case 6: operation->second.collectionFormat = QStringLiteral("rar"); break;
+                            case 7: operation->second.collectionFormat = QStringLiteral("cbr"); break;
                             case 4: operation->second.collectionFormat = QStringLiteral("image"); break;
                             default: operation->second.collectionFormat = QStringLiteral("other"); break;
                             }

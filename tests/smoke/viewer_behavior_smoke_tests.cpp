@@ -83,7 +83,9 @@ bool MainWindow::viewerSmokeTest()
     if (ketupaview::archive::isAvailable() &&
         (filters.size() < 3 ||
          !filters.first().contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive) ||
-         !filters.at(2).contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive))) {
+         !filters.at(2).contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive) ||
+         !filters.at(2).contains(QStringLiteral("*.rar"), Qt::CaseInsensitive) ||
+         !filters.at(2).contains(QStringLiteral("*.cbr"), Qt::CaseInsensitive))) {
         return fail(48);
     }
 

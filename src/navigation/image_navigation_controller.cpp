@@ -11,6 +11,8 @@
 #include <QPointer>
 #include <QTimer>
 
+#include <ketupaview/archive/archive_format.h>
+
 #include <algorithm>
 #include <utility>
 
@@ -668,11 +670,8 @@ void ImageNavigationController::tryNextCollectionCandidate(quint64 attemptGenera
     const NavigationOperationId operationId = attempt.operationId;
     qint64 formatCode = 0;
     if (kind == CollectionKind::Archive) {
-        const QString suffix = QFileInfo(location).suffix().toLower();
-        formatCode = suffix == QStringLiteral("zip") ? 1
-                     : suffix == QStringLiteral("cbz") ? 2
-                     : suffix == QStringLiteral("7z") ? 3
-                                                         : 5;
+        formatCode = ketupaview::archive::collectionFormatTraceCode(
+            ketupaview::archive::archiveFormatForPath(location));
     }
     NavigationPerformance::instant(operationId, NavigationPerfStage::CollectionFormat,
                                    formatCode, kind == CollectionKind::Archive);

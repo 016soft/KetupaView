@@ -7,11 +7,12 @@ test was available.
 
 | Area | Required behavior | Automated check | Current result |
 |---|---|---|---|
-| Catalog | No ZIP/7z/directory general associations; context group separation; Inno list parity | `python scripts/check-os-integration-metadata.py ... --installer ...` | Verified on Linux/WSL |
-| Linux desktop entry | One process receives all selected files; images/CBZ only | `desktop-file-validate`; generated metadata CTest | Verified on Linux/WSL |
+| Catalog | No ZIP/7z/RAR/directory general associations; CBR handler; context group separation; Inno list parity | `python scripts/check-os-integration-metadata.py ... --installer ...` | Verified on Linux/WSL |
+| Linux desktop entry | One process receives all selected files; images/CBZ/CBR only | `desktop-file-validate`; generated metadata CTest | Verified on Linux/WSL |
 | CLI | First path only; `--` protects leading-dash filenames | `ketupaview_startup_integration_tests` | Verified Windows and Linux |
 | Linux install | Executable, generated desktop file, and hicolor icons install under a temporary prefix | `cmake --install ... --prefix <task-prefix>` | Verified on Linux/WSL |
-| Windows associations | Open With capabilities/ProgIDs only; never write defaults or `UserChoice` | INI-backed registry adapter tests; disposable VM | Backend verified in adapter; live registry/VM unverified |
+| Windows associations | Image/CBZ/CBR Open With capabilities/ProgIDs only; never write defaults or `UserChoice`; RAR is context-only | INI-backed registry adapter tests; disposable VM | Backend verified in adapter; live registry/VM unverified |
+| Upgrade/repair | Re-enable old owned integration data to add CBR Open With and CBR/RAR verbs without losing ownership protection | temporary XDG files; INI-backed registry adapter | Automated upgrade/repair covered; native install/Explorer upgrade unverified |
 | Windows Explorer verbs | Three independent opt-in groups; `Player` + `%1` passes first selected path to one app process | INI-backed registry test; Windows ShellExecute probe | Old `%*` registration reproduced launching with no source argument; new `%1` command verified in adapter, needs retest from updated app in Explorer |
 | Dolphin/Nautilus | Owned XDG files, atomic writes, executable permissions, quoting, icon lookup, modified-file conflict checks | `ketupaview_os_integration_tests`; shell syntax check where installed | Service-menu structure and user hicolor icon payload covered; KDE tester reports actions work, icon pending re-test |
 | AppImage opt-in | Per-launcher desktop/icon lifecycle and moved-image repair | `ketupaview_os_integration_tests`; packaged smoke | Temporary-root and fresh AppImage Preferences/help smoke verified under WSLg/XCB |

@@ -14,6 +14,9 @@
 
 #include <windows.h>
 
+#include <memory>
+#include <utility>
+
 namespace ketupaview::platform {
 namespace {
 
@@ -22,18 +25,36 @@ constexpr auto ownerValue = L"KetupaViewOwner";
 constexpr auto contextDigestValue = L"KetupaViewEntryHash";
 
 thread_local QString registryTestFile;
+thread_local std::unique_ptr<QSettings> registryTestSettings;
 
 class RegistryTestScope final {
 public:
     explicit RegistryTestScope(const QString &path)
         : previous_(registryTestFile)
+        , previousSettings_(std::move(registryTestSettings))
     {
         registryTestFile = path;
+        if (!path.isEmpty()) {
+            registryTestSettings = std::make_unique<QSettings>(path, QSettings::IniFormat);
+        }
     }
-    ~RegistryTestScope() { registryTestFile = previous_; }
+    ~RegistryTestScope()
+    {
+        if (registryTestSettings) {
+            registryTestSettings->sync();
+        }
+        registryTestSettings = std::move(previousSettings_);
+        registryTestFile = std::move(previous_);
+    }
 private:
     QString previous_;
+    std::unique_ptr<QSettings> previousSettings_;
 };
+
+QSettings &registryTestStore()
+{
+    return *registryTestSettings;
+}
 
 QString testKeyPath(const QString &path, const QString &name)
 {
@@ -84,7 +105,7 @@ RegistryValue readValue(const QString &path, const QString &name)
 {
     RegistryValue result;
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         const QString key = testKeyPath(path, name);
         result.exists = store.contains(key);
         if (result.exists) {
@@ -120,9 +141,8 @@ RegistryValue readValue(const QString &path, const QString &name)
 LSTATUS setString(const QString &path, const QString &name, const QString &value)
 {
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         store.setValue(testKeyPath(path, name), value);
-        store.sync();
         return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
     }
     HKEY key = nullptr;
@@ -145,9 +165,8 @@ LSTATUS setString(const QString &path, const QString &name, const QString &value
 LSTATUS setEmptyValue(const QString &path, const QString &name)
 {
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         store.setValue(testKeyPath(path, name), QStringLiteral("__KETUPAVIEW_REG_NONE__"));
-        store.sync();
         return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
     }
     HKEY key = nullptr;
@@ -167,9 +186,8 @@ LSTATUS setEmptyValue(const QString &path, const QString &name)
 LSTATUS deleteValue(const QString &path, const QString &name)
 {
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         store.remove(testKeyPath(path, name));
-        store.sync();
         return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
     }
     HKEY key = nullptr;
@@ -190,11 +208,10 @@ LSTATUS deleteValue(const QString &path, const QString &name)
 LSTATUS deleteTree(const QString &path)
 {
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         QString normalized = path;
         normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
         store.remove(normalized);
-        store.sync();
         return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
     }
     const std::wstring widePath = path.toStdWString();
@@ -205,7 +222,7 @@ LSTATUS deleteTree(const QString &path)
 bool keyExists(const QString &path)
 {
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         QString normalized = path;
         normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
         const QString prefix = normalized + QLatin1Char('/');
@@ -228,7 +245,7 @@ QStringList registryValueNames(const QString &path)
 {
     QStringList names;
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         QString normalized = path;
         normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
         store.beginGroup(normalized);
@@ -260,7 +277,7 @@ QStringList registrySubKeyNames(const QString &path)
 {
     QStringList names;
     if (!registryTestFile.isEmpty()) {
-        QSettings store(registryTestFile, QSettings::IniFormat);
+        QSettings &store = registryTestStore();
         QString normalized = path;
         normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
         const QString prefix = normalized + QLatin1Char('/');
@@ -580,7 +597,7 @@ bool removeStaleContextVerbs(IntegrationFeature feature, const QString &extensio
 bool applyAssociation(bool enabled, const IntegrationOptions &options, QString *error)
 {
     if (options.windowsInstalled) {
-        *error = QCoreApplication::translate("OsIntegration", "Image and CBZ handlers are managed by the KetupaView installer.");
+        *error = QCoreApplication::translate("OsIntegration", "Image, CBZ and CBR handlers are managed by the KetupaView installer.");
         return false;
     }
     const QString id = executableId(options);
@@ -731,7 +748,7 @@ QVector<IntegrationState> inspectWindowsIntegrations(const IntegrationOptions &o
     if (options.windowsInstalled) {
         states.append({IntegrationFeature::ImageAndCbzAssociation,
                        IntegrationStatus::PackageManaged, true, false,
-                       QCoreApplication::translate("OsIntegration", "Image and CBZ Open With registration is managed by the installer.")});
+                        QCoreApplication::translate("OsIntegration", "Image, CBZ and CBR Open With registration is managed by the installer.")});
     } else {
         const bool stale = stalePortableAssociationExists(options);
         states.append({IntegrationFeature::ImageAndCbzAssociation,

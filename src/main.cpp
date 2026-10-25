@@ -13,6 +13,7 @@
 #include "i18n/application_language_manager.h"
 #include "performance/navigation_trace_session.h"
 #include <ketupaview/core/viewer_preferences.h>
+#include <ketupaview/archive/archive_format.h>
 
 #include <algorithm>
 #include <limits>
@@ -68,9 +69,8 @@ QStringList stripPerfOptions(const QStringList &arguments, QString *logPath,
 
 bool isArchivePath(const QString &path)
 {
-    const QString suffix = QFileInfo(path).suffix().toLower();
-    return suffix == QStringLiteral("zip") || suffix == QStringLiteral("cbz") ||
-           suffix == QStringLiteral("7z");
+    return ketupaview::archive::isArchiveFormat(
+        ketupaview::archive::archiveFormatForPath(path));
 }
 
 void printPerfHelp()

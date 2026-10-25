@@ -31,9 +31,15 @@ components together.
   revision-aware `CollectionListingCache`, shared by collection and page
   navigation.
 - **Archives — `src/archive/`**: ZIP/CBZ listings and indexed member reads use
-  libzip; selected compatibility cases fall back to libarchive. 7z uses
-  libarchive. The build can select a stub only in an explicitly feature-reduced
-  configuration; full-feature configurations require archive support.
+  libzip; selected compatibility cases fall back to libarchive. 7z, RAR and CBR
+  use libarchive. `libarchive_file_reader.*` preserves Windows wide-path opening
+  and Linux QFile callbacks. A shared extension classifier is used by CLI,
+  source-open dispatch, sibling discovery and trace format IDs; the ZIP-specific
+  backend remains ZIP/CBZ-only. A bounded RAR5 metadata preflight enforces the
+  encryption and single-volume policy across libarchive versions; libarchive
+  still performs all listing and extraction. The build can select a stub only in an explicitly
+  feature-reduced configuration; full-feature configurations require archive
+  support.
 - **Preferences and language — `src/preferences/`, `src/core/`, and `src/i18n/`**:
   preference widgets are separate from persisted preference values. The
   application-lifetime `ApplicationLanguageManager` installs the selected Qt
@@ -64,7 +70,7 @@ components together.
 - Page navigation and listing readiness:
   `src/navigation/image_page_sequence_controller.cpp` and
   `src/image/image_collection_state.cpp`.
-- ZIP/CBZ/7z listing and member reads: `src/archive/`.
+- ZIP/CBZ/7z/RAR/CBR listing and member reads: `src/archive/`.
 - Menus, window chrome, and preferences:
   `src/window/viewer_actions.cpp`, `src/window/window_chrome.cpp`, and
   `src/preferences/preferences_dialog.cpp`.

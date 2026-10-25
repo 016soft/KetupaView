@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore maintained OS-integration translations after Qt lupdate updates catalogs."""
+"""Restore maintained integration/archive translations after Qt lupdate."""
 
 from __future__ import annotations
 
@@ -117,8 +117,8 @@ TRANSLATIONS: dict[tuple[str, str], tuple[str, str, str, str]] = {
         ("A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.", "KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。", "KetupaView benötigt eine lokale Datei- oder Ordnerauswahl.", "KetupaView richiede la selezione di un file o una cartella locale."),
     ("OsIntegration", "This selection type is not enabled."):
         ("Ez a kijelöléstípus nincs engedélyezve.", "この選択タイプは有効になっていません。", "Dieser Auswahltyp ist nicht aktiviert.", "Questo tipo di selezione non è abilitato."),
-    ("OsIntegration", "Image and CBZ handlers are managed by the KetupaView installer."):
-        ("A kép- és CBZ-kezelőket a KetupaView telepítője kezeli.", "画像およびCBZハンドラーはKetupaViewインストーラーが管理します。", "Die Bild- und CBZ-Zuordnungen werden vom KetupaView-Installationsprogramm verwaltet.", "Le associazioni per immagini e CBZ sono gestite dal programma di installazione di KetupaView."),
+    ("OsIntegration", "Image, CBZ and CBR handlers are managed by the KetupaView installer."):
+        ("A kép-, CBZ- és CBR-kezelőket a KetupaView telepítője kezeli.", "画像、CBZ、CBRのハンドラーはKetupaViewインストーラーが管理します。", "Bild-, CBZ- und CBR-Zuordnungen werden vom KetupaView-Installationsprogramm verwaltet.", "Le associazioni per immagini, CBZ e CBR sono gestite dal programma di installazione di KetupaView."),
     ("OsIntegration", "The registered application value changed; it was left untouched."):
         ("A regisztrált alkalmazás értéke megváltozott; érintetlenül maradt.", "登録済みアプリケーションの値が変更されているため、そのまま残しました。", "Der Wert der registrierten Anwendung wurde geändert und blieb unangetastet.", "Il valore dell'applicazione registrata è cambiato; è stato lasciato intatto."),
     ("OsIntegration", "A KetupaView ProgID was modified by another owner; it was left untouched."):
@@ -149,26 +149,38 @@ TRANSLATIONS: dict[tuple[str, str], tuple[str, str, str, str]] = {
         ("Az elavult Explorer-műveletet módosították; érintetlenül maradt.", "古いExplorerコマンドが変更されているため、そのまま残しました。", "Ein veralteter Explorer-Befehl wurde geändert und blieb unangetastet.", "Un verbo Explorer obsoleto è stato modificato; è stato lasciato intatto."),
     ("OsIntegration", "Could not remove a stale owned Explorer verb."):
         ("Nem távolítható el az elavult, saját Explorer-művelet.", "所有する古いExplorerコマンドを削除できませんでした。", "Ein eigener veralteter Explorer-Befehl konnte nicht entfernt werden.", "Impossibile rimuovere un verbo Explorer obsoleto di KetupaView."),
-    ("OsIntegration", "Image and CBZ Open With registration is managed by the installer."):
-        ("A képek és CBZ Open With-regisztrációját a telepítő kezeli.", "画像およびCBZのOpen With登録はインストーラーが管理します。", "Die Open-With-Registrierung für Bilder und CBZ wird vom Installationsprogramm verwaltet.", "La registrazione Open With per immagini e CBZ è gestita dal programma di installazione."),
+    ("OsIntegration", "Image, CBZ and CBR Open With registration is managed by the installer."):
+        ("A képek, CBZ és CBR Open With-regisztrációját a telepítő kezeli.", "画像、CBZ、CBRのOpen With登録はインストーラーが管理します。", "Die Open-With-Registrierung für Bilder, CBZ und CBR wird vom Installationsprogramm verwaltet.", "La registrazione Open With per immagini, CBZ e CBR è gestita dal programma di installazione."),
     ("OsIntegration", "Registers an Open With candidate only; the user's default and UserChoice are never written."):
         ("Csak Open With lehetőségként regisztrálja; a felhasználói alapértelmezett beállítást és a UserChoice értéket nem írja.", "Open Withの候補として登録するだけで、既定のアプリやUserChoiceは変更しません。", "Registriert nur eine Open-With-Auswahl; Standardanwendung und UserChoice werden nie geändert.", "Registra solo un'opzione Open With; non modifica mai l'app predefinita né UserChoice."),
     ("OsIntegration", "Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification."):
         ("Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.", "ユーザーごとの従来型Explorerコマンドを使用します。Windows 11では「その他のオプションを表示」にあります。複数選択の動作はVMでの確認が必要です。", "Verwendet einen benutzerspezifischen klassischen Explorer-Befehl. Unter Windows 11 erscheint er bei „Weitere Optionen anzeigen“; Mehrfachauswahl muss noch in einer VM geprüft werden.", "Usa un verbo Explorer classico per utente. In Windows 11 appare in Mostra altre opzioni; il comportamento con selezioni multiple va ancora verificato in una VM."),
-    ("OsIntegrationPage", "Make KetupaView available for images and CBZ"):
-        ("A KetupaView legyen elérhető képekhez és CBZ-fájlokhoz", "画像とCBZにKetupaViewを使用可能にする", "KetupaView für Bilder und CBZ verfügbar machen", "Rendi KetupaView disponibile per immagini e CBZ"),
+    ("OsIntegrationPage", "Make KetupaView available for images, CBZ and CBR"):
+        ("A KetupaView legyen elérhető képekhez, CBZ- és CBR-fájlokhoz", "画像、CBZ、CBRでKetupaViewを使用可能にする", "KetupaView für Bilder, CBZ und CBR verfügbar machen", "Rendi KetupaView disponibile per immagini, CBZ e CBR"),
     ("OsIntegrationPage", "File associations"):
         ("Fájltársítások", "ファイルの関連付け", "Dateizuordnungen", "Associazioni file"),
     ("OsIntegrationPage", "Context menu"):
         ("Helyi menü", "コンテキストメニュー", "Kontextmenü", "Menu contestuale"),
-    ("OsIntegrationPage", "Images and CBZ"):
-        ("Képek és CBZ", "画像とCBZ", "Bilder und CBZ", "Immagini e CBZ"),
-    ("OsIntegrationPage", "ZIP and 7z"):
-        ("ZIP és 7z", "ZIPと7z", "ZIP und 7z", "ZIP e 7z"),
+    ("OsIntegrationPage", "Images, CBZ and CBR"):
+        ("Képek, CBZ és CBR", "画像、CBZ、CBR", "Bilder, CBZ und CBR", "Immagini, CBZ e CBR"),
+    ("OsIntegrationPage", "ZIP, 7z and RAR"):
+        ("ZIP, 7z és RAR", "ZIP、7z、RAR", "ZIP, 7z und RAR", "ZIP, 7z e RAR"),
     ("OsIntegrationPage", "Folders"):
         ("Mappák", "フォルダー", "Ordner", "Cartelle"),
-    ("OsIntegrationPage", "File associations make KetupaView an available Open With choice; they do not change the default app. ZIP and 7z are context-menu-only."):
-        ("A fájltársításokkal a KetupaView választható lesz a Megnyitás ezzel menüben; az alapértelmezett alkalmazás nem változik. A ZIP és 7z csak a helyi menüben szerepel.", "ファイルの関連付けによりKetupaViewが「アプリで開く」の候補になりますが、既定のアプリは変更しません。ZIPと7zはコンテキストメニューのみです。", "Dateizuordnungen machen KetupaView unter „Öffnen mit“ verfügbar, ändern aber nicht die Standardanwendung. ZIP und 7z sind nur im Kontextmenü verfügbar.", "Le associazioni rendono KetupaView disponibile in Apri con senza cambiare l'app predefinita. ZIP e 7z sono disponibili solo nel menu contestuale."),
+    ("OsIntegrationPage", "File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only."):
+        ("A fájltársításokkal a KetupaView választható lesz a Megnyitás ezzel menüben; az alapértelmezett alkalmazás nem változik. A ZIP, 7z és RAR csak a helyi menüben érhető el.", "ファイルの関連付けによりKetupaViewが「アプリで開く」の候補になりますが、既定のアプリは変更しません。ZIP、7z、RARはコンテキストメニューのみです。", "Dateizuordnungen machen KetupaView unter „Öffnen mit“ verfügbar, ändern aber nicht die Standardanwendung. ZIP, 7z und RAR sind nur im Kontextmenü verfügbar.", "Le associazioni rendono KetupaView disponibile in Apri con senza cambiare l'app predefinita. ZIP, 7z e RAR sono disponibili solo nel menu contestuale."),
+    ("MainWindow", "ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)"):
+        ("ZIP / CBZ / 7z / RAR / CBR-archívumok (*.zip *.cbz *.7z *.rar *.cbr)", "ZIP / CBZ / 7z / RAR / CBR アーカイブ (*.zip *.cbz *.7z *.rar *.cbr)", "ZIP-/CBZ-/7z-/RAR-/CBR-Archive (*.zip *.cbz *.7z *.rar *.cbr)", "Archivi ZIP / CBZ / 7z / RAR / CBR (*.zip *.cbz *.7z *.rar *.cbr)"),
+    ("ImageDecoder", "Archive changed since its images were listed"):
+        ("Az archívum megváltozott a képek listázása óta", "画像の一覧作成後にアーカイブが変更されました", "Das Archiv wurde geändert, seit die Bilder aufgelistet wurden", "L'archivio è stato modificato dopo l'elenco delle immagini"),
+    ("ImageDecoder", "Archive changed while an image was being read"):
+        ("Az archívum megváltozott a kép olvasása közben", "画像の読み取り中にアーカイブが変更されました", "Das Archiv wurde während des Lesens eines Bildes geändert", "L'archivio è cambiato durante la lettura di un'immagine"),
+    ("ArchiveErrors", "Encrypted RAR entries are not supported"):
+        ("A titkosított RAR-bejegyzések nem támogatottak", "暗号化されたRARエントリーには対応していません", "Verschlüsselte RAR-Einträge werden nicht unterstützt", "Le voci RAR cifrate non sono supportate"),
+    ("ArchiveErrors", "Multi-volume RAR archives are not supported"):
+        ("A többkötetes RAR-archívumok nem támogatottak", "分割ボリュームRARアーカイブには対応していません", "RAR-Archive mit mehreren Volumes werden nicht unterstützt", "Gli archivi RAR multi-volume non sono supportati"),
+    ("ArchiveErrors", "Could not validate RAR5 archive metadata"):
+        ("A RAR5-archívum metaadatait nem sikerült ellenőrizni", "RAR5アーカイブのメタデータを検証できませんでした", "Die RAR5-Archivmetadaten konnten nicht überprüft werden", "Impossibile convalidare i metadati dell'archivio RAR5"),
     ("OsIntegrationPage", "Integration status is unavailable."):
         ("Az integráció állapota nem érhető el.", "統合状態を取得できません。", "Der Integrationsstatus ist nicht verfügbar.", "Lo stato dell'integrazione non è disponibile."),
     ("OsIntegrationPage", "%1 — %2"):
@@ -227,7 +239,7 @@ def main() -> int:
             changed_for_language += changed
         path.write_text(text, encoding="utf-8", newline="")
         total += changed_for_language
-        print(f"{language}: filled {changed_for_language} OS-integration translations")
+        print(f"{language}: filled {changed_for_language} maintained translations")
     if total == 0:
         print("No unfinished OS-integration translations needed filling.")
     return 0

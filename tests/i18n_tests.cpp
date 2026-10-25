@@ -117,8 +117,8 @@ int main(int argc, char **argv)
         QStringLiteral("Operációs rendszer integráció"), QStringLiteral("OS統合"),
         QStringLiteral("Betriebssystemintegration"), QStringLiteral("Integrazione sistema operativo")};
     const std::array<QString, 4> integrationGroupTexts{
-        QStringLiteral("Képek és CBZ"), QStringLiteral("画像とCBZ"),
-        QStringLiteral("Bilder und CBZ"), QStringLiteral("Immagini e CBZ")};
+        QStringLiteral("Képek, CBZ és CBR"), QStringLiteral("画像、CBZ、CBR"),
+        QStringLiteral("Bilder, CBZ und CBR"), QStringLiteral("Immagini, CBZ e CBR")};
 
     {
         ketupaview::i18n::ApplicationLanguageManager manager(&application);
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
                         "preferences action and mouse-input strings are translated");
             ok &= check(QCoreApplication::translate("PreferencesDialog", "OS Integration") ==
                             integrationTabTexts[index] &&
-                        QCoreApplication::translate("OsIntegrationPage", "Images and CBZ") ==
+                        QCoreApplication::translate("OsIntegrationPage", "Images, CBZ and CBR") ==
                             integrationGroupTexts[index] &&
                         QCoreApplication::translate("OsIntegration", "Registration conflict") !=
                             QStringLiteral("Registration conflict"),

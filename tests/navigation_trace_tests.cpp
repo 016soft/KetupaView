@@ -99,6 +99,8 @@ int main(int argc, char **argv)
             ++legacyObserverCalls;
         });
     quint64 successOperation = 0;
+    quint64 rarFormatOperation = 0;
+    quint64 cbrFormatOperation = 0;
     quint64 ignoredOperation = 0;
     quint64 incompleteOperation = 0;
     {
@@ -127,6 +129,19 @@ int main(int argc, char **argv)
             2'000'000, 0, true);
         ketupaview::ui::NavigationTraceSession::completeOperation(
             successOperation, QStringLiteral("success"));
+
+        rarFormatOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
+            QStringLiteral("open_source"), QStringLiteral("programmatic"));
+        ketupaview::ui::NavigationPerformance::instant(
+            rarFormatOperation, ketupaview::ui::NavigationPerfStage::CollectionFormat, 6);
+        ketupaview::ui::NavigationTraceSession::completeOperation(
+            rarFormatOperation, QStringLiteral("success"));
+        cbrFormatOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
+            QStringLiteral("open_source"), QStringLiteral("programmatic"));
+        ketupaview::ui::NavigationPerformance::instant(
+            cbrFormatOperation, ketupaview::ui::NavigationPerfStage::CollectionFormat, 7);
+        ketupaview::ui::NavigationTraceSession::completeOperation(
+            cbrFormatOperation, QStringLiteral("success"));
 
         ignoredOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             QStringLiteral("next_collection"), QStringLiteral("context_menu"));
@@ -163,6 +178,8 @@ int main(int argc, char **argv)
     int ignoredEnds = 0;
     int incompleteEnds = 0;
     bool measuredGuiRevision = false;
+    bool serializedRarFormat = false;
+    bool serializedCbrFormat = false;
     bool sawSessionEnd = false;
     for (const QJsonValue &value : records) {
         const QJsonObject object = value.toObject();
@@ -179,6 +196,14 @@ int main(int argc, char **argv)
                 ok &= check(object.value(QStringLiteral("in_process_cache_state")) ==
                                 QStringLiteral("warm_hit_observed"),
                             "operation records in-process cache warmth without claiming storage warmth");
+            } else if (id == static_cast<qint64>(rarFormatOperation)) {
+                serializedRarFormat =
+                    object.value(QStringLiteral("collection_format")).toString() ==
+                    QStringLiteral("rar");
+            } else if (id == static_cast<qint64>(cbrFormatOperation)) {
+                serializedCbrFormat =
+                    object.value(QStringLiteral("collection_format")).toString() ==
+                    QStringLiteral("cbr");
             } else if (id == static_cast<qint64>(ignoredOperation) &&
                        outcome == QStringLiteral("ignored_busy")) {
                 ++ignoredEnds;
@@ -203,6 +228,8 @@ int main(int argc, char **argv)
                 "success, ignored, incomplete, and session-end records are each emitted once");
     ok &= check(measuredGuiRevision,
                 "simulated synchronous metadata latency is represented");
+    ok &= check(serializedRarFormat && serializedCbrFormat,
+                "RAR and CBR trace format IDs serialize to distinct stable names");
 
     QFile privacyCheck(tracePath);
     if (privacyCheck.open(QIODevice::ReadOnly)) {

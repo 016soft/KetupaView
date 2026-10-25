@@ -6,8 +6,8 @@ distribution directory and run ketupaview.exe. Qt 6.12 runtime DLLs, Qt platform
 and image-format plugins, KImageFormats 6.31 plugins, libarchive 3.8.9,
 libzip 1.11.4, libwebp 1.6.0, LibRaw 0.22.2, OpenJPEG 2.5.4, and their vcpkg
 runtime dependencies are included. ZIP/CBZ listing and indexed member reads use
-libzip; 7z listing and reads use libarchive. ZIP compression methods unavailable
-in libzip use the validated libarchive compatibility fallback.
+libzip; 7z, RAR and CBR listing and reads use libarchive. ZIP compression methods
+unavailable in libzip use the validated libarchive compatibility fallback.
 Image support includes the Qt/KImageFormats plugin set (including ANI, TGA,
 TIFF, JP2, RAW, PSD, XCF, KRA/ORA, HDR, PFM/PHM, IFF, Pixar, TIM, Scitex CT,
 and Sun Raster), plus JPEG/PNM/PICON aliases. HEIC/HEIF is intentionally not
@@ -25,8 +25,9 @@ The right-click Zoom submenu includes Reset zoom, which returns to the initial
 fit-to-window scale. Zoom in/out actions keep the context menu open for repeated
 clicks; other menu items close it normally. The default zoom keys are + and -
 (including Shift+3/keypad plus for zoom in).
-RAR/CBR browsing is not enabled: the current RAR fixture contains text only,
-not comic images.
+RAR3/RAR5 and CBR image browsing uses the bundled libarchive 3.8.9. Ordinary
+unencrypted single-volume archives are covered by image-bearing fixtures; see
+`docs/rar-cbr-support.md` for solid-archive and format limitations.
 KetupaView does not play video files such as MKV (.mkv) or WebM (.webm); WebP
 support is for images only.
 
@@ -58,16 +59,16 @@ The release workflow uploads this unsigned portable distribution as
 KetupaView-Windows-x64-portable.zip; it is not a signed installer.
 
 When run from a portable location, Preferences can register KetupaView per-user
-as an available Open With choice for the supported image/CBZ types and can
-independently add legacy Explorer verbs for Images and CBZ, ZIP and 7z, and
-Folders. These are opt-in; the verbs are visible under Show more options on
+as an available Open With choice for supported image/CBZ/CBR types and can
+independently add legacy Explorer verbs for Images, CBZ and CBR; ZIP, 7z and RAR;
+and Folders. These are opt-in; the verbs are visible under Show more options on
 Windows 11. They never write the default handler or UserChoice. Explorer
 multi-selection uses the `Player` verb model and still requires Windows 10/11 VM
 acceptance testing before its first-selection behavior is claimed as verified.
 Do not enable registration merely by extracting the ZIP.
 
 The optional Inno Setup source is in `packaging/windows/inno/`. It consumes this
-deployed directory and advertises image/CBZ handlers in the chosen installation
+deployed directory and advertises image/CBZ/CBR handlers in the chosen installation
 scope. The installer has not yet been compiled or tested; this unsigned package
 remains a portable test distribution.
 
@@ -76,7 +77,8 @@ Test checklist
 1. Launch ketupaview.exe.
 2. Open JPEG aliases, PNM, PICON, TGA, TIFF, JP2, ANI, and WebP files.
 3. Open representative KImageFormats files (RAW, PSD, XCF, KRA/ORA, HDR, PFM, IFF, and TIM).
-4. Open ZIP, CBZ, and 7z archives, including WebP and Japanese/Unicode ZIP entries.
+4. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; verify the bundled RAR5 solid
+   fixture and WebP/GIF behavior. See the compatibility notes in the docs.
 5. Use Left/Right to navigate archive pages in each format.
 6. Drag an image, folder, and archive onto both the window and image area.
 7. Use Mouse Back/Forward (or Ctrl+Left/Ctrl+Right) to change folder/archive.

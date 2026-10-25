@@ -39,6 +39,14 @@ bool check(bool condition, const char *message)
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    if (app.arguments().size() == 3 &&
+        app.arguments().at(1) == QStringLiteral("--write-gif-fixture")) {
+        QFile fixture(app.arguments().at(2));
+        const QByteArray bytes = animatedGifBytes();
+        return fixture.open(QIODevice::WriteOnly) && fixture.write(bytes) == bytes.size()
+                   ? 0
+                   : 21;
+    }
 #ifdef KETUPAVIEW_HAS_WEBP
     if (app.arguments().size() == 3 &&
         app.arguments().at(1) == QStringLiteral("--write-webp-fixtures")) {

@@ -1,5 +1,6 @@
 #include "main_window.h"
 #include "image/image_canvas.h"
+#include <ketupaview/archive/archive_format.h>
 #include "image/image_loading_controller.h"
 #include "navigation/image_navigation_controller.h"
 #include "window/title_bar_button.h"
@@ -99,6 +100,14 @@ bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
                     : navigationController_->sequence().currentIndex() == *archiveIndex);
     }
     if (QFileInfo(path).isFile()) {
+        if (ketupaview::archive::isArchiveFormat(
+                ketupaview::archive::archiveFormatForPath(path))) {
+            return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) &&
+                   canvas_->hasImage() &&
+                   currentPath_ == QFileInfo(path).absoluteFilePath() &&
+                   !currentEntryPath_.isEmpty() &&
+                   navigationController_->sequence().count() > 0;
+        }
         return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
                currentPath_ == QFileInfo(path).absoluteFilePath() &&
                currentEntryPath_.isEmpty() && navigationController_->sequence().count() == 1;

@@ -32,7 +32,7 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
     auto *associationBlock = new QWidget(this);
     auto *associationLayout = new QVBoxLayout(associationBlock);
     associationLayout->setContentsMargins(0, 0, 0, 0);
-    association_ = new QCheckBox(tr("Make KetupaView available for images and CBZ"), associationBlock);
+    association_ = new QCheckBox(tr("Make KetupaView available for images, CBZ and CBR"), associationBlock);
     association_->setObjectName(QStringLiteral("osIntegrationAssociation"));
     associationStatus_ = new QLabel(associationBlock);
     associationStatus_->setObjectName(QStringLiteral("osIntegrationAssociationStatus"));
@@ -56,16 +56,16 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
         row->addWidget(*status);
         form->addRow(label, block);
     };
-    addGroup(tr("Context menu"), tr("Images and CBZ"),
+    addGroup(tr("Context menu"), tr("Images, CBZ and CBR"),
              QStringLiteral("osIntegrationImagesCbz"), &imageAndCbz_, &imageAndCbzStatus_);
-    addGroup(tr("Context menu"), tr("ZIP and 7z"),
+    addGroup(tr("Context menu"), tr("ZIP, 7z and RAR"),
              QStringLiteral("osIntegrationZip7z"), &zipAnd7z_, &zipAnd7zStatus_);
     addGroup(tr("Context menu"), tr("Folders"),
              QStringLiteral("osIntegrationFolders"), &folders_, &foldersStatus_);
     layout->addLayout(form);
 
     auto *notice = new QLabel(
-        tr("File associations make KetupaView an available Open With choice; they do not change the default app. ZIP and 7z are context-menu-only."),
+        tr("File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only."),
         this);
     notice->setWordWrap(true);
     layout->addWidget(notice);
@@ -140,8 +140,8 @@ bool OsIntegrationPage::applyChanges()
         if (!result.success) {
             const QString label = result.feature == IntegrationFeature::ImageAndCbzAssociation
                 ? tr("File associations") :
-                result.feature == IntegrationFeature::ImageAndCbzContextMenu ? tr("Images and CBZ") :
-                result.feature == IntegrationFeature::ZipAnd7zContextMenu ? tr("ZIP and 7z") : tr("Folders");
+                result.feature == IntegrationFeature::ImageAndCbzContextMenu ? tr("Images, CBZ and CBR") :
+                result.feature == IntegrationFeature::ZipAnd7zContextMenu ? tr("ZIP, 7z and RAR") : tr("Folders");
             failures.append(tr("%1: %2").arg(label, result.diagnostic));
         }
     }

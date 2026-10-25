@@ -54,7 +54,8 @@ ctest --test-dir $build --output-on-failure
 
 `KETUPAVIEW_REQUIRE_ARCHIVES=ON` makes missing libarchive or libzip a configure
 error, not a silent stub selection. ZIP/CBZ listing and indexed member reads
-use libzip; 7z listing/reads remain on libarchive. ZIP compression methods not
+use libzip; 7z/RAR/CBR listing and reads use libarchive. RAR/CBR use the existing
+libarchive runtime and add no package dependency. ZIP compression methods not
 available in the configured libzip build use a narrow libarchive fallback only
 when the normalized member name is unique. Corruption, identity mismatches,
 encryption and size-policy failures do not fall back. CMake reports both versions.
@@ -89,8 +90,9 @@ directories.
 
 `packaging/windows/inno/ketupaview.iss` consumes the already deployed directory
 from `package-release.ps1`. It supports Inno Setup 6 current-user and
-all-users modes, registers only the catalog's image/CBZ Open With types, and
-does not register ZIP/7z or write default-app values. Use the wrapper only with
+all-users modes, registers only the catalog's image/CBZ/CBR Open With types, and
+does not register ZIP/7z/RAR or write default-app values. RAR remains
+context-menu-only. Use the wrapper only with
 a new output directory:
 
 ```powershell
@@ -116,7 +118,7 @@ are built from their pinned KDE releases. A finite 512 MiB Qt decoded-image
 allocation ceiling accommodates the tested 51 MP CR2. HEIC/HEIF remains disabled. The
 artifact targets Ubuntu 24.04 or newer; other distributions have not been
 tested. ZIP/CBZ listing and indexed member reads use statically linked libzip;
-7z listing and reads use libarchive. ZIP methods unavailable in the configured libzip build
+7z/RAR/CBR listing and reads use libarchive. ZIP methods unavailable in the configured libzip build
 use the validated compatibility fallback described above.
 It bundles KetupaView, Qt/KImageFormats plugins, KArchive and libarchive; libzip
 is statically linked into KetupaView. Font/text libraries and selected runtime
@@ -124,9 +126,9 @@ dependencies are included, but not glibc or the
 host X11/OpenGL graphics stack. It uses Qt's xcb plugin; Wayland sessions need
 a functioning XWayland bridge. Normal mounting requires FUSE and `/dev/fuse`;
 `APPIMAGE_EXTRACT_AND_RUN=1` is the fallback.
-The desktop entry advertises selected supported image types and CBZ as Open With
-candidates, without setting default-app ownership. It does not advertise ZIP or
-7z; those formats remain available from within KetupaView.
+The desktop entry advertises selected supported image types and CBZ/CBR as Open
+With candidates, without setting default-app ownership. It does not advertise
+ZIP, 7z or RAR; those formats remain available from within KetupaView.
 Native Linux installs additionally install package-owned desktop metadata and
 hicolor icons via `cmake --install`. Preferences creates optional Dolphin and
 Nautilus integrations only below the current user's XDG data directory; it
@@ -230,7 +232,8 @@ Also drag a local image, folder, and archive onto both the window and image area
 
 1. Launch the packaged application.
 2. Open JPEG and PNG files.
-3. Open ZIP, CBZ, and 7z archives. RAR/CBR image browsing is not claimed.
+3. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; include an actual bundled RAR5
+   solid archive. See `docs/rar-cbr-support.md` for coverage and limitations.
 4. Navigate archive pages in both directions.
 5. Use Mouse Back/Forward to change collections (`Ctrl+Left`/`Ctrl+Right` is
    the keyboard fallback).
