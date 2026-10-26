@@ -112,6 +112,8 @@ add_library(ketupaview_ui
     src/window/title_bar_button.cpp
     src/window/window_chrome.cpp
     src/window/viewer_actions.cpp
+    src/window/viewer_context_menu.cpp
+    src/window/about_dialog.cpp
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
     src/window/toast_notification.cpp
@@ -332,8 +334,11 @@ endif()
 add_executable(ketupaview_preferences_tests tests/preferences_tests.cpp)
 target_link_libraries(ketupaview_preferences_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_preferences_tests COMMAND ketupaview_preferences_tests)
-add_executable(ketupaview_i18n_tests tests/i18n_tests.cpp)
+add_executable(ketupaview_i18n_tests
+    tests/i18n_tests.cpp
+    resources/icons/ketupaview.qrc)
 target_include_directories(ketupaview_i18n_tests PRIVATE src)
+set_target_properties(ketupaview_i18n_tests PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview_i18n_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_i18n_tests COMMAND ketupaview_i18n_tests)
 add_executable(ketupaview_preferences_dialog_tests

@@ -5,11 +5,13 @@
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QKeySequence>
+#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
-#include <QKeySequence>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
@@ -228,23 +230,73 @@ int main(int argc, char **argv)
     window.show();
     application.processEvents();
     QMenu *fileMenu = window.findChild<QMenu *>(QStringLiteral("fileMenu"));
+    QMenu *helpMenu = window.findChild<QMenu *>(QStringLiteral("helpMenu"));
     QAction *openAction = window.findChild<QAction *>(QStringLiteral("openImageAction"));
     QAction *preferencesAction = window.findChild<QAction *>(QStringLiteral("preferencesAction"));
+    QAction *checkForUpdatesAction =
+        window.findChild<QAction *>(QStringLiteral("checkForUpdatesAction"));
+    QAction *aboutAction = window.findChild<QAction *>(QStringLiteral("aboutAction"));
     QToolButton *mediaOpenImage =
         window.findChild<QToolButton *>(QStringLiteral("mediaOpenImageButton"));
     ok &= check(fileMenu != nullptr && openAction != nullptr && preferencesAction != nullptr &&
-                    mediaOpenImage != nullptr,
-                "main window exposes its existing menu actions and media controls");
+                    mediaOpenImage != nullptr && helpMenu != nullptr &&
+                    checkForUpdatesAction != nullptr && aboutAction != nullptr,
+                "main window exposes its menu actions and media controls");
     if (fileMenu == nullptr || openAction == nullptr || preferencesAction == nullptr ||
-        mediaOpenImage == nullptr) {
+        mediaOpenImage == nullptr || helpMenu == nullptr || checkForUpdatesAction == nullptr ||
+        aboutAction == nullptr) {
         return 1;
     }
+    ok &= check(helpMenu->actions().size() == 2 &&
+                    helpMenu->actions().front() == checkForUpdatesAction &&
+                    !checkForUpdatesAction->isEnabled(),
+                "Help contains a disabled update placeholder and the About action");
+
+    bool aboutDialogContentCorrect = false;
+    QTimer::singleShot(0, [&window, &aboutDialogContentCorrect] {
+        QDialog *dialog = window.findChild<QDialog *>(QStringLiteral("ketupaviewAboutDialog"));
+        if (dialog == nullptr) {
+            return;
+        }
+        const QLabel *logo = dialog->findChild<QLabel *>(QStringLiteral("aboutLogoLabel"));
+        const QLabel *version =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutVersionLabel"));
+        const QLabel *buildTime =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutBuildTimeLabel"));
+        const QLabel *homepage =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutHomepageLabel"));
+        const QLabel *license =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutLicenseModelLabel"));
+        const QLabel *licenseLink =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutLicenseLink"));
+        const QLabel *warranty =
+            dialog->findChild<QLabel *>(QStringLiteral("aboutWarrantyLabel"));
+        aboutDialogContentCorrect =
+            logo != nullptr && !logo->pixmap(Qt::ReturnByValue).isNull() &&
+            version != nullptr && version->text() == QStringLiteral("Version: To be determined") &&
+            buildTime != nullptr && buildTime->text().startsWith(QStringLiteral("Build time: ")) &&
+            homepage != nullptr && homepage->text().contains(QStringLiteral("https://ketupaview.com")) &&
+            license != nullptr && license->text().contains(QStringLiteral("GPL-3.0-only")) &&
+            licenseLink != nullptr &&
+            licenseLink->text().contains(QStringLiteral("https://www.gnu.org/licenses/gpl-3.0.html")) &&
+            warranty != nullptr &&
+            warranty->text() == QStringLiteral(
+                "This program is distributed in the hope that it will be useful, but WITHOUT "
+                "ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS "
+                "FOR A PARTICULAR PURPOSE.");
+        dialog->accept();
+    });
+    aboutAction->trigger();
+    ok &= check(aboutDialogContentCorrect,
+                "About dialog shows the logo, homepage, GPL model, warranty, placeholder, and build time");
     const QKeySequence originalShortcut = openAction->shortcut();
     const QList<QAction *> originalActions = fileMenu->actions();
     (void)manager.activate(QStringLiteral("de"));
     application.processEvents();
     ok &= check(fileMenu->title() == QStringLiteral("&Datei"),
                 "live language change retranslates the existing menu");
+    ok &= check(helpMenu->title() == QStringLiteral("&Hilfe"),
+                "live language change retranslates the Help menu");
     ok &= check(mediaOpenImage->accessibleName() == QStringLiteral("Bild öffnen"),
                 "live language change retranslates existing accessibility labels");
     QMessageBox qtStandardDialog(QMessageBox::Question, QStringLiteral("Question"),

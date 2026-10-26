@@ -4,8 +4,8 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="162"/>
-        <location filename="../src/window/viewer_actions.cpp" line="187"/>
+        <location filename="../src/window/viewer_actions.cpp" line="110"/>
+        <location filename="../src/window/viewer_actions.cpp" line="135"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n second</numerusform>
