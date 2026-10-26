@@ -2,6 +2,29 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja" sourcelanguage="en">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="31"/>
+        <source>About KetupaView</source>
+        <translation>KetupaView について</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="38"/>
+        <source>KetupaView logo</source>
+        <translation>KetupaView ロゴ</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="53"/>
+        <source>Version: To be determined</source>
+        <translation>バージョン: 未定</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="56"/>
+        <source>Build time: %1</source>
+        <translation>ビルド日時: %1</translation>
+    </message>
+</context>
+<context>
     <name>ArchiveErrors</name>
     <message>
         <location filename="../src/archive/libarchive_file_reader.cpp" line="205"/>
@@ -20,93 +43,93 @@
         <translation>アーカイブのシーク処理を初期化できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="236"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="337"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="235"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="336"/>
         <source>Cannot allocate archive reader</source>
         <translation>アーカイブリーダーを確保できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="200"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="267"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="363"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="199"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="266"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="362"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="192"/>
         <source>Archive has too many entries</source>
         <translation>アーカイブの項目数が多すぎます</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="191"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="190"/>
         <source>Encrypted RAR entries are not supported</source>
         <translation>暗号化されたRARエントリーには対応していません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="194"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="193"/>
         <source>Multi-volume RAR archives are not supported</source>
         <translation>分割ボリュームRARアーカイブには対応していません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="197"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="202"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="196"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="201"/>
         <source>Could not validate RAR5 archive metadata</source>
         <translation>RAR5アーカイブのメタデータを検証できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="276"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="275"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="163"/>
         <source>Archive has too many image entries</source>
         <translation>アーカイブ内の画像が多すぎます</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="289"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="288"/>
         <source>Cannot read archive listing</source>
         <translation>アーカイブの一覧を読み取れません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="299"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="298"/>
         <source>Archive listing failed</source>
         <translation>アーカイブの一覧取得に失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="324"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="323"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="130"/>
         <source>Invalid archive entry size limit</source>
         <translation>アーカイブ項目のサイズ上限が無効です</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="369"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="368"/>
         <source>Cannot scan archive</source>
         <translation>アーカイブをスキャンできません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="375"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="374"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="242"/>
         <source>Archive entry is encrypted or not a regular file</source>
         <translation>アーカイブ項目が暗号化されているか、通常のファイルではありません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="386"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="385"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="301"/>
         <source>Archive image exceeds the configured size limit</source>
         <translation>アーカイブ内の画像が設定されたサイズ上限を超えています</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="412"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="411"/>
         <source>Archive entry read failed</source>
         <translation>アーカイブ項目の読み取りに失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="417"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="416"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="355"/>
         <source>Decompressed archive image exceeds the size limit</source>
         <translation>展開後のアーカイブ画像がサイズ上限を超えています</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="428"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="427"/>
         <source>Image entry not found</source>
         <translation>画像項目が見つかりません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="430"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="429"/>
         <source>Archive scan failed</source>
         <translation>アーカイブのスキャンに失敗しました</translation>
     </message>
@@ -216,12 +239,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="50"/>
+        <location filename="../src/main.cpp" line="51"/>
         <source>%1 requires a value.</source>
         <translation>%1 には値が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="78"/>
+        <location filename="../src/main.cpp" line="79"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -236,84 +259,84 @@
   Qt のキャンバス描画を計測します。ネイティブコンポジターの表示は計測しません。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="88"/>
+        <location filename="../src/main.cpp" line="89"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView のパフォーマンス記録</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="99"/>
+        <location filename="../src/main.cpp" line="100"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView を起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="107"/>
+        <location filename="../src/main.cpp" line="108"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log には空でない絶対パスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="112"/>
-        <location filename="../src/main.cpp" line="275"/>
+        <location filename="../src/main.cpp" line="113"/>
+        <location filename="../src/main.cpp" line="277"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="175"/>
+        <location filename="../src/main.cpp" line="177"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="179"/>
+        <location filename="../src/main.cpp" line="181"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="185"/>
+        <location filename="../src/main.cpp" line="187"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="189"/>
+        <location filename="../src/main.cpp" line="191"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="203"/>
+        <location filename="../src/main.cpp" line="205"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="220"/>
-        <location filename="../src/main.cpp" line="270"/>
+        <location filename="../src/main.cpp" line="222"/>
+        <location filename="../src/main.cpp" line="272"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="193"/>
+        <location filename="../src/main.cpp" line="195"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="198"/>
+        <location filename="../src/main.cpp" line="200"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="231"/>
+        <location filename="../src/main.cpp" line="233"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="237"/>
+        <location filename="../src/main.cpp" line="239"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="246"/>
+        <location filename="../src/main.cpp" line="248"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="255"/>
+        <location filename="../src/main.cpp" line="257"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>
@@ -329,48 +352,48 @@
 <context>
     <name>ImageDecoder</name>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="70"/>
+        <location filename="../src/image/image_decoder.cpp" line="81"/>
         <source>Archive changed since its images were listed</source>
         <translation>画像の一覧作成後にアーカイブが変更されました</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="86"/>
+        <location filename="../src/image/image_decoder.cpp" line="97"/>
         <source>Archive changed while an image was being read</source>
         <translation>画像の読み取り中にアーカイブが変更されました</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="102"/>
+        <location filename="../src/image/image_decoder.cpp" line="113"/>
         <source>Invalid WebP image</source>
         <translation>WebP 画像が無効です</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="114"/>
+        <location filename="../src/image/image_decoder.cpp" line="125"/>
         <source>Cannot initialize WebP animation decoder</source>
         <translation>WebP アニメーションデコーダーを初期化できません</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="120"/>
+        <location filename="../src/image/image_decoder.cpp" line="131"/>
         <source>Cannot decode WebP animation</source>
         <translation>WebP アニメーションをデコードできません</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="141"/>
+        <location filename="../src/image/image_decoder.cpp" line="152"/>
         <source>Cannot decode WebP animation frame</source>
         <translation>WebP アニメーションのフレームをデコードできません</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="153"/>
-        <location filename="../src/image/image_decoder.cpp" line="159"/>
+        <location filename="../src/image/image_decoder.cpp" line="164"/>
+        <location filename="../src/image/image_decoder.cpp" line="170"/>
         <source>Cannot decode WebP image</source>
         <translation>WebP 画像をデコードできません</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="250"/>
+        <location filename="../src/image/image_decoder.cpp" line="261"/>
         <source>Archive WebP entry is empty</source>
         <translation>アーカイブ内の WebP 項目が空です</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="287"/>
+        <location filename="../src/image/image_decoder.cpp" line="298"/>
         <source>Archive image entry is empty</source>
         <translation>アーカイブ内の画像項目が空です</translation>
     </message>
@@ -419,8 +442,8 @@
     <message>
         <location filename="../src/window/window_chrome.cpp" line="130"/>
         <location filename="../src/window/window_chrome.cpp" line="254"/>
-        <location filename="../src/window/viewer_actions.cpp" line="259"/>
-        <location filename="../src/window/viewer_actions.cpp" line="465"/>
+        <location filename="../src/window/viewer_actions.cpp" line="207"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -431,235 +454,250 @@
     </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="313"/>
-        <location filename="../src/window/viewer_actions.cpp" line="349"/>
+        <location filename="../src/window/viewer_actions.cpp" line="297"/>
         <source>Leave fullscreen</source>
         <translation>全画面表示を終了</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="150"/>
-        <location filename="../src/window/viewer_actions.cpp" line="361"/>
+        <location filename="../src/window/viewer_actions.cpp" line="98"/>
+        <location filename="../src/window/viewer_actions.cpp" line="309"/>
         <source>Show the image filename, file size, modification date, and image type.</source>
         <translation>画像のファイル名、サイズ、更新日時、種類を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="155"/>
-        <location filename="../src/window/viewer_actions.cpp" line="373"/>
+        <location filename="../src/window/viewer_actions.cpp" line="103"/>
+        <location filename="../src/window/viewer_actions.cpp" line="321"/>
         <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
         <translation>オフの場合、ポインターを上端に移動するとメニューバーと自動非表示のタイトルバー／ステータスバーを表示します。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="162"/>
-        <location filename="../src/window/viewer_actions.cpp" line="187"/>
+        <location filename="../src/window/viewer_actions.cpp" line="110"/>
+        <location filename="../src/window/viewer_actions.cpp" line="135"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n 秒</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="170"/>
+        <location filename="../src/window/viewer_actions.cpp" line="118"/>
         <source>&amp;Slideshow</source>
         <translation>スライドショー(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="176"/>
+        <location filename="../src/window/viewer_actions.cpp" line="124"/>
         <source>Stop Slideshow</source>
         <translation>スライドショーを停止</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="210"/>
+        <location filename="../src/window/viewer_actions.cpp" line="158"/>
         <source>Repeat</source>
         <translation>繰り返す</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="217"/>
+        <location filename="../src/window/viewer_actions.cpp" line="165"/>
         <source>Random</source>
         <translation>ランダム</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="241"/>
+        <location filename="../src/window/viewer_actions.cpp" line="189"/>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="243"/>
+        <location filename="../src/window/viewer_actions.cpp" line="191"/>
         <source>&amp;Open…</source>
         <translation>開く(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="249"/>
-        <location filename="../src/window/viewer_actions.cpp" line="448"/>
+        <location filename="../src/window/viewer_actions.cpp" line="197"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="111"/>
         <source>Open folder…</source>
         <translation>フォルダーを開く…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="264"/>
-        <location filename="../src/window/viewer_actions.cpp" line="580"/>
+        <location filename="../src/window/viewer_actions.cpp" line="212"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="241"/>
         <source>Delete current file…</source>
         <translation>現在のファイルを削除…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="269"/>
+        <location filename="../src/window/viewer_actions.cpp" line="217"/>
         <source>Preferences…</source>
         <translation>設定…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="274"/>
-        <location filename="../src/window/viewer_actions.cpp" line="598"/>
+        <location filename="../src/window/viewer_actions.cpp" line="222"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="259"/>
         <source>Exit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="284"/>
+        <location filename="../src/window/viewer_actions.cpp" line="232"/>
         <source>&amp;Navigate</source>
         <translation>移動(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="287"/>
+        <location filename="../src/window/viewer_actions.cpp" line="235"/>
         <source>Previous image/page</source>
         <translation>前の画像／ページ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="292"/>
+        <location filename="../src/window/viewer_actions.cpp" line="240"/>
         <source>Next image/page</source>
         <translation>次の画像／ページ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="298"/>
-        <location filename="../src/window/viewer_actions.cpp" line="487"/>
+        <location filename="../src/window/viewer_actions.cpp" line="246"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="149"/>
         <source>Previous folder/archive</source>
         <translation>前のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="303"/>
-        <location filename="../src/window/viewer_actions.cpp" line="492"/>
+        <location filename="../src/window/viewer_actions.cpp" line="251"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="155"/>
         <source>Next folder/archive</source>
         <translation>次のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="311"/>
+        <location filename="../src/window/viewer_actions.cpp" line="259"/>
         <source>&amp;View</source>
         <translation>表示(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="321"/>
-        <location filename="../src/window/viewer_actions.cpp" line="528"/>
+        <location filename="../src/window/viewer_actions.cpp" line="269"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="191"/>
         <source>Fit to window</source>
         <translation>ウィンドウに合わせる</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="323"/>
-        <location filename="../src/window/viewer_actions.cpp" line="531"/>
+        <location filename="../src/window/viewer_actions.cpp" line="271"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="194"/>
         <source>Fit to width</source>
         <translation>幅に合わせる</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="325"/>
-        <location filename="../src/window/viewer_actions.cpp" line="534"/>
+        <location filename="../src/window/viewer_actions.cpp" line="273"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="197"/>
         <source>Actual size</source>
         <translation>実際のサイズ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="327"/>
-        <location filename="../src/window/viewer_actions.cpp" line="518"/>
+        <location filename="../src/window/viewer_actions.cpp" line="275"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="181"/>
         <source>Zoom in</source>
         <translation>拡大</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="330"/>
-        <location filename="../src/window/viewer_actions.cpp" line="521"/>
+        <location filename="../src/window/viewer_actions.cpp" line="278"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="184"/>
         <source>Zoom out</source>
         <translation>縮小</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="333"/>
-        <location filename="../src/window/viewer_actions.cpp" line="548"/>
+        <location filename="../src/window/viewer_actions.cpp" line="281"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="210"/>
         <source>Rotate clockwise</source>
         <translation>右に回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="336"/>
-        <location filename="../src/window/viewer_actions.cpp" line="550"/>
+        <location filename="../src/window/viewer_actions.cpp" line="284"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="212"/>
         <source>Rotate counter-clockwise</source>
         <translation>左に回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="340"/>
-        <location filename="../src/window/viewer_actions.cpp" line="553"/>
+        <location filename="../src/window/viewer_actions.cpp" line="288"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="215"/>
         <source>Flip horizontally</source>
         <translation>左右反転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="343"/>
-        <location filename="../src/window/viewer_actions.cpp" line="555"/>
+        <location filename="../src/window/viewer_actions.cpp" line="291"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="217"/>
         <source>Flip vertically</source>
         <translation>上下反転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="346"/>
+        <location filename="../src/window/viewer_actions.cpp" line="294"/>
         <source>Fullscreen</source>
         <translation>全画面表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="355"/>
+        <location filename="../src/window/viewer_actions.cpp" line="303"/>
         <source>Show EXIF information</source>
         <translation>EXIF 情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="368"/>
+        <location filename="../src/window/viewer_actions.cpp" line="316"/>
         <source>Keep menu bar visible</source>
         <translation>メニューバーを常に表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="442"/>
+        <location filename="../src/window/viewer_actions.cpp" line="331"/>
+        <source>&amp;Help</source>
+        <translation>ヘルプ(&amp;H)</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="335"/>
+        <source>Check for updates</source>
+        <translation>更新を確認</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="340"/>
+        <source>About KetupaView</source>
+        <translation>KetupaView について</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_context_menu.cpp" line="105"/>
         <source>Open file…</source>
         <translation>ファイルを開く…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="476"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="144"/>
         <location filename="../src/main_window.cpp" line="509"/>
         <source>First image</source>
         <translation>最初の画像</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="481"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="144"/>
         <location filename="../src/main_window.cpp" line="509"/>
         <source>Last image</source>
         <translation>最後の画像</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="500"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="163"/>
         <source>Zoom</source>
         <translation>ズーム</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="524"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="187"/>
         <source>Reset zoom</source>
         <translation>ズームをリセット</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="537"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="200"/>
         <source>Rotate</source>
         <translation>回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="560"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="222"/>
         <source>Open containing folder</source>
         <translation>親フォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="569"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="231"/>
         <source>Show in folder</source>
         <translation>フォルダーに表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="573"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="234"/>
         <source>Open the containing folder and select the current file or archive.</source>
         <translation>親フォルダーを開き、現在のファイルまたはアーカイブを選択します。</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="589"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="250"/>
         <source>Copy image to clipboard</source>
         <translation>画像をクリップボードにコピー</translation>
     </message>
@@ -962,8 +1000,8 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="255"/>
-        <location filename="../src/window/viewer_actions.cpp" line="455"/>
+        <location filename="../src/window/viewer_actions.cpp" line="203"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="118"/>
         <source>Open as new instance</source>
         <translation>新しいインスタンスで開く</translation>
     </message>

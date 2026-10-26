@@ -1,5 +1,7 @@
 #pragma once
 
+#include "viewer_context_menu.h"
+
 #include <ketupaview/core/viewer_command.h>
 #include <ketupaview/core/viewer_preferences.h>
 
@@ -31,14 +33,7 @@ public:
         std::function<void(bool)> slideshowRandomChanged;
     };
 
-    struct ContextMenuState {
-        bool hasCurrentImage = false;
-        std::size_t currentIndex = 0;
-        std::size_t imageCount = 0;
-        std::size_t collectionCount = 0;
-        QString currentPath;
-        bool hasImage = false;
-    };
+    using ContextMenuState = ketupaview::ui::ViewerContextMenu::ContextMenuState;
 
     ViewerActions(QMainWindow *window, QMenuBar *menuBar, Callbacks callbacks);
 
@@ -54,12 +49,14 @@ private:
     void createNavigationMenu();
     void createSlideshowMenu(const ketupaview::ViewerPreferences &preferences);
     void createViewMenu(const ketupaview::ViewerPreferences &preferences);
+    void createHelpMenu();
     void registerWindowShortcut(QAction *action);
     void bindCommand(QAction *action, ketupaview::ViewerCommand command);
 
     QMainWindow *window_ = nullptr;
     QMenuBar *menuBar_ = nullptr;
     Callbacks callbacks_;
+    ketupaview::ui::ViewerContextMenu *contextMenu_ = nullptr;
     QAction *alwaysShowMenuBarAction_ = nullptr;
     QAction *showExifInformationAction_ = nullptr;
     QAction *openNewInstanceAction_ = nullptr;
@@ -69,5 +66,4 @@ private:
     QAction *slideshowRandomAction_ = nullptr;
     QActionGroup *slideshowIntervalGroup_ = nullptr;
     QMap<int, QAction *> slideshowIntervalActions_;
-    ketupaview::AppearanceMode appearanceMode_ = ketupaview::AppearanceMode::Dark;
 };

@@ -16,6 +16,8 @@
 #include <QImage>
 #include <QLabel>
 #include <QLayout>
+#include <QMenu>
+#include <QMenuBar>
 #include <QMimeData>
 #include <QStatusBar>
 #include <QToolButton>
@@ -34,7 +36,14 @@ bool MainWindow::smokeTest() const
     const QLabel *titleIcon = windowChrome_->titleBar() == nullptr
                                   ? nullptr
                                   : windowChrome_->titleBar()->findChild<QLabel *>(
-                                        QStringLiteral("ketupaviewWindowIcon"));
+                                      QStringLiteral("ketupaviewWindowIcon"));
+    const QMenu *helpMenu = windowChrome_->menuBar() == nullptr
+                                ? nullptr
+                                : windowChrome_->menuBar()->findChild<QMenu *>(
+                                      QStringLiteral("helpMenu"));
+    const QAction *checkForUpdatesAction =
+        findChild<QAction *>(QStringLiteral("checkForUpdatesAction"));
+    const QAction *aboutAction = findChild<QAction *>(QStringLiteral("aboutAction"));
     const auto hasVisibleGlyph = [](QToolButton *button) {
         if (button == nullptr) {
             return false;
@@ -57,8 +66,9 @@ bool MainWindow::smokeTest() const
            !windowIcon().isNull() && windowChrome_->minimizeButton() != nullptr && windowChrome_->maximizeButton() != nullptr &&
            windowChrome_->fullscreenButton() != nullptr && windowChrome_->closeButton() != nullptr &&
             titleLayout != nullptr && titleLayout->indexOf(windowChrome_->fullscreenButton()) <
-                                       titleLayout->indexOf(windowChrome_->maximizeButton()) &&
-            titleLayout->indexOf(windowChrome_->maximizeButton()) < titleLayout->indexOf(windowChrome_->minimizeButton()) &&
+                                         titleLayout->indexOf(windowChrome_->maximizeButton()) &&
+            titleLayout->indexOf(windowChrome_->maximizeButton()) <
+                titleLayout->indexOf(windowChrome_->minimizeButton()) &&
             titleLayout->indexOf(windowChrome_->minimizeButton()) <
                 titleLayout->indexOf(windowChrome_->closeButton()) &&
             static_cast<const ketupaview::ui::TitleBarButton *>(
@@ -78,7 +88,10 @@ bool MainWindow::smokeTest() const
             hasVisibleGlyph(windowChrome_->minimizeButton()) &&
             hasVisibleGlyph(windowChrome_->closeButton()) &&
             windowChrome_->titleBar()->styleSheet().contains(QStringLiteral("border-radius: 0px")) &&
-            findChild<QAction *>(QStringLiteral("exitAction")) != nullptr;
+            findChild<QAction *>(QStringLiteral("exitAction")) != nullptr &&
+            helpMenu != nullptr && helpMenu->actions().size() == 2 &&
+            checkForUpdatesAction != nullptr && !checkForUpdatesAction->isEnabled() &&
+            aboutAction != nullptr;
 }
 
 bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
