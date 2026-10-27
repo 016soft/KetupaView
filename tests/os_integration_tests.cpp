@@ -13,10 +13,59 @@
 #include <QTextStream>
 
 #include <algorithm>
+#include <array>
 
 using namespace ketupaview::platform;
 
 namespace {
+
+constexpr std::array<int, 11> iconSizes = {16, 22, 24, 32, 48, 64, 96, 128, 256, 512, 1024};
+
+QString themedIconPath(const QString &dataHome, const QString &iconName, int size)
+{
+    return dataHome + QStringLiteral("/icons/hicolor/%1x%1/apps/%2.png")
+        .arg(size).arg(iconName);
+}
+
+bool pngHasExpectedSize(const QByteArray &bytes, int size)
+{
+    if (bytes.size() < 24 || !bytes.startsWith(QByteArray::fromHex("89504e470d0a1a0a")) ||
+        bytes.mid(12, 4) != "IHDR") {
+        return false;
+    }
+    const auto *data = reinterpret_cast<const unsigned char *>(bytes.constData());
+    const auto readDimension = [data](int pos) {
+        return (static_cast<quint32>(data[pos]) << 24) |
+               (static_cast<quint32>(data[pos + 1]) << 16) |
+               (static_cast<quint32>(data[pos + 2]) << 8) |
+               static_cast<quint32>(data[pos + 3]);
+    };
+    return readDimension(16) == static_cast<quint32>(size) &&
+           readDimension(20) == static_cast<quint32>(size);
+}
+
+bool allIconSizesMatch(const QString &dataHome, const QString &iconName)
+{
+    for (const int size : iconSizes) {
+        QFile expected(QStringLiteral(":/integration/icons/%1x%1.png").arg(size));
+        QFile installed(themedIconPath(dataHome, iconName, size));
+        if (!expected.open(QIODevice::ReadOnly) || !installed.open(QIODevice::ReadOnly)) {
+            return false;
+        }
+        const QByteArray png = expected.readAll();
+        if (!pngHasExpectedSize(png, size) || png != installed.readAll()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool noIconSizesRemain(const QString &dataHome, const QString &iconName)
+{
+    return std::all_of(iconSizes.cbegin(), iconSizes.cend(), [&](int size) {
+        return !QFileInfo::exists(themedIconPath(dataHome, iconName, size));
+    });
+}
 
 bool check(bool condition, const char *message)
 {
@@ -153,20 +202,35 @@ int main(int argc, char **argv)
                 "Dolphin service menu follows KDE's Service/action format with a dedicated icon name");
     const QStringList contextIconNames = QDir(dataHome + QStringLiteral("/icons/hicolor/512x512/apps"))
         .entryList({QStringLiteral("ketupaview-menu-*.png")}, QDir::Files);
-    bool contextIconMatchesResource = contextIconNames.size() == 1;
-    if (contextIconMatchesResource) {
-        QFile icon(dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") +
-                   contextIconNames.front());
-        QFile expectedIcon(QStringLiteral(":/icons/ketupaview.png"));
-        contextIconMatchesResource = icon.open(QIODevice::ReadOnly) &&
-                                     expectedIcon.open(QIODevice::ReadOnly) &&
-                                     icon.readAll() == expectedIcon.readAll() &&
-                                     imageMenuContents.contains(
-                                         "Icon=" + QFileInfo(contextIconNames.front())
-                                                      .completeBaseName().toUtf8());
-    }
+    const QString contextIconName = contextIconNames.size() == 1
+        ? QFileInfo(contextIconNames.front()).completeBaseName() : QString();
+    const bool contextIconMatchesResource = !contextIconName.isEmpty() &&
+        imageMenuContents.contains((QStringLiteral("Icon=") + contextIconName).toUtf8()) &&
+        allIconSizesMatch(dataHome, contextIconName);
     ok &= check(contextIconMatchesResource,
-                "Dolphin icon is installed in the isolated user hicolor icon theme");
+                "Dolphin icon is installed at every bundled hicolor size with the correct PNG");
+    // An older AppImage wrote the large Qt icon into 512x512; on Plasma a
+    // user could also copy that same icon into 256x256 as a workaround.
+    // Re-enabling must migrate these known legacy bytes without a conflict.
+    bool oldContextIconsStaged = !contextIconName.isEmpty();
+    QFile oldContextResource(QStringLiteral(":/icons/ketupaview.png"));
+    oldContextIconsStaged = oldContextIconsStaged &&
+        oldContextResource.open(QIODevice::ReadOnly);
+    if (oldContextIconsStaged) {
+        const QByteArray legacyPng = oldContextResource.readAll();
+        for (const int size : {256, 512}) {
+            QFile oldIcon(themedIconPath(dataHome, contextIconName, size));
+            if (!oldIcon.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+                oldIcon.write(legacyPng) != legacyPng.size()) {
+                oldContextIconsStaged = false;
+            }
+        }
+    }
+    const bool contextIconsMigrated = oldContextIconsStaged &&
+        allSucceeded(apply(manager, {{IntegrationFeature::FolderContextMenu, true}})) &&
+        allIconSizesMatch(dataHome, contextIconName);
+    ok &= check(contextIconsMigrated,
+                "re-enabling Dolphin actions replaces old 256/512 icon copies with correctly sized PNGs");
 #ifdef Q_OS_WIN
     ok &= check(QFileInfo(dolphinFolders).isFile() && QFileInfo(nautilus).isFile(),
                 "Dolphin and Nautilus integration files were generated in the isolated test tree");
@@ -287,19 +351,12 @@ int main(int argc, char **argv)
     ok &= check(registeredContents.count("StartupWMClass=KetupaView\n") == 1 &&
                 !registeredContents.contains("StartupWMClass=ketupaview"),
                 "Open With desktop entry matches Qt/XCB WM_CLASS used by Plasma");
-    bool registeredIconResolvable = !registeredDesktopPath.isEmpty();
-    if (registeredIconResolvable) {
-        const QString iconName = QFileInfo(registeredDesktopPath).completeBaseName();
-        const QString iconPath = dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") +
-                                 iconName + QStringLiteral(".png");
-        QFile icon(iconPath);
-        QFile expectedIcon(QStringLiteral(":/icons/ketupaview.png"));
-        registeredIconResolvable =
-            registeredContents.contains((QStringLiteral("Icon=") + iconName + QLatin1Char('\n')).toUtf8()) &&
-            icon.open(QIODevice::ReadOnly) &&
-            expectedIcon.open(QIODevice::ReadOnly) &&
-            icon.readAll() == expectedIcon.readAll();
-    }
+    const QString registeredIconName = !registeredDesktopPath.isEmpty()
+        ? QFileInfo(registeredDesktopPath).completeBaseName() : QString();
+    const bool registeredIconResolvable = !registeredIconName.isEmpty() &&
+        registeredContents.contains((QStringLiteral("Icon=") + registeredIconName +
+                                     QLatin1Char('\n')).toUtf8()) &&
+        allIconSizesMatch(dataHome, registeredIconName);
     ok &= check(registeredIconResolvable,
                 "Open With desktop icon name resolves to the installed KetupaView image");
     if (registered.size() == 1) {
@@ -320,6 +377,20 @@ int main(int argc, char **argv)
         if (ownerStart >= 0 &&
             legacyBody.count("StartupWMClass=KetupaView\n") == 1) {
             legacyBody.replace("StartupWMClass=KetupaView\n", "");
+            // Test the previously shipped full-resolution 512x512 icon and
+            // the hand-copied 256x256 Plasma workaround in the same upgrade.
+            QFile legacyResource(QStringLiteral(":/icons/ketupaview.png"));
+            bool legacyIconsStaged = legacyResource.open(QIODevice::ReadOnly);
+            if (legacyIconsStaged) {
+                const QByteArray legacyPng = legacyResource.readAll();
+                for (const int size : {256, 512}) {
+                    QFile legacyIcon(themedIconPath(dataHome, registeredIconName, size));
+                    if (!legacyIcon.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+                        legacyIcon.write(legacyPng) != legacyPng.size()) {
+                        legacyIconsStaged = false;
+                    }
+                }
+            }
             const QByteArray owner = oldMarker.mid(ownerStart + 7);
             const QByteArray legacyContents =
                 "# KetupaView-OS-Integration v1 sha256=" +
@@ -340,7 +411,8 @@ int main(int argc, char **argv)
                         legacyClassUpgraded =
                             updatedEntries == registered &&
                             updatedContents.count("StartupWMClass=KetupaView\n") == 1 &&
-                            registeredIconResolvable &&
+                            registeredIconResolvable && legacyIconsStaged &&
+                            allIconSizesMatch(dataHome, registeredIconName) &&
                             state(manager, IntegrationFeature::ImageAndCbzAssociation).status ==
                                 IntegrationStatus::Enabled;
                     }
@@ -349,12 +421,13 @@ int main(int argc, char **argv)
         }
     }
     ok &= check(legacyClassUpgraded,
-                "re-enabling an owned legacy Open With entry upgrades WM_CLASS in place");
+                "re-enabling an owned legacy Open With entry upgrades WM_CLASS and sized icons in place");
     ok &= check(allSucceeded(apply(manager, {
                     {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
                 QDir(applications).entryList({QStringLiteral("ketupaview-user-*.desktop")},
-                                             QDir::Files).isEmpty(),
-                "removal deletes only the owned optional desktop entry");
+                                             QDir::Files).isEmpty() &&
+                noIconSizesRemain(dataHome, registeredIconName),
+                "removal deletes the owned Open With entry and all 11 icon sizes");
 
     const QString oldAppImage = temporary.filePath(QStringLiteral("KetupaView old AppImage.exe"));
     const bool oldImageCopied = QFile::copy(executable, oldAppImage);
@@ -378,12 +451,19 @@ int main(int argc, char **argv)
         {IntegrationFeature::ImageAndCbzAssociation, true}}));
     const QStringList repairedDesktopNames = QDir(applications).entryList(
         {QStringLiteral("ketupaview-user-*.desktop")}, QDir::Files);
+    const QString oldIconName = oldDesktopFound
+        ? QFileInfo(oldDesktopNames.front()).completeBaseName() : QString();
+    const QString repairedIconName = repairedDesktopNames.size() == 1
+        ? QFileInfo(repairedDesktopNames.front()).completeBaseName() : QString();
     ok &= check(repaired && repairedDesktopNames.size() == 1 &&
-                repairedDesktopNames.front() != oldDesktopNames.value(0),
-                "explicitly re-enabling Open With replaces only a stale owned AppImage entry");
+                repairedDesktopNames.front() != oldDesktopNames.value(0) &&
+                noIconSizesRemain(dataHome, oldIconName) &&
+                allIconSizesMatch(dataHome, repairedIconName),
+                "repair removes every stale AppImage icon size and installs the replacement variants");
     ok &= check(allSucceeded(apply(manager, {
-                    {IntegrationFeature::ImageAndCbzAssociation, false}})),
-                "repaired AppImage association remains removable");
+                    {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                noIconSizesRemain(dataHome, repairedIconName),
+                "repaired AppImage association and all icon variants remain removable");
 
     QFile appendScript(nautilus);
     if (appendScript.open(QIODevice::Append | QIODevice::Text)) {
@@ -405,14 +485,49 @@ int main(int argc, char **argv)
         {IntegrationFeature::FolderContextMenu, true}}));
     const QString iconLifecycleDirectory = iconLifecycleOptions.dataHome +
         QStringLiteral("/icons/hicolor/512x512/apps");
-    const bool iconPresent = QDir(iconLifecycleDirectory)
-        .entryList({QStringLiteral("ketupaview-menu-*.png")}, QDir::Files).size() == 1;
-    const bool iconDisable = allSucceeded(apply(iconLifecycleManager, {
+    const QStringList lifecycleIcons = QDir(iconLifecycleDirectory)
+        .entryList({QStringLiteral("ketupaview-menu-*.png")}, QDir::Files);
+    const QString lifecycleName = lifecycleIcons.size() == 1
+        ? QFileInfo(lifecycleIcons.front()).completeBaseName() : QString();
+    const bool iconPresent = !lifecycleName.isEmpty() &&
+        allIconSizesMatch(iconLifecycleOptions.dataHome, lifecycleName);
+
+    // No size may be deleted when even one icon has user-modified bytes.
+    bool modifiedIconStaged = !lifecycleName.isEmpty();
+    const QString modifiedIconPath =
+        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 96);
+    if (modifiedIconStaged) {
+        QFile edited(modifiedIconPath);
+        modifiedIconStaged = edited.open(QIODevice::Append) &&
+                             edited.write("user edit", 9) == 9;
+    }
+    const bool editedRemovalBlocked = modifiedIconStaged &&
+        !allSucceeded(apply(iconLifecycleManager, {
+            {IntegrationFeature::FolderContextMenu, false}}));
+    const bool otherIconsUntouched = QFileInfo::exists(
+        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 16)) &&
+        QFileInfo::exists(
+        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 512)) &&
+        QFileInfo::exists(modifiedIconPath);
+    ok &= check(iconEnable && iconPresent && editedRemovalBlocked && otherIconsUntouched,
+                "one changed icon prevents deleting any of the other managed icon sizes");
+
+    // Restore the known resource and ensure a subsequent removal succeeds.
+    QFile correctIcon(QStringLiteral(":/integration/icons/96x96.png"));
+    QByteArray correctBytes;
+    if (correctIcon.open(QIODevice::ReadOnly)) {
+        correctBytes = correctIcon.readAll();
+    }
+    QFile restoredIcon(modifiedIconPath);
+    const bool iconRestored = !correctBytes.isEmpty() &&
+        restoredIcon.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
+        restoredIcon.write(correctBytes) == correctBytes.size();
+    restoredIcon.close();
+    const bool iconDisable = iconRestored && allSucceeded(apply(iconLifecycleManager, {
         {IntegrationFeature::FolderContextMenu, false}}));
-    ok &= check(iconEnable && iconPresent && iconDisable &&
-                QDir(iconLifecycleDirectory)
-                    .entryList({QStringLiteral("ketupaview-menu-*.png")}, QDir::Files).isEmpty(),
-                "user hicolor icon is added with a context action and removed with the final action");
+    ok &= check(iconDisable &&
+                noIconSizesRemain(iconLifecycleOptions.dataHome, lifecycleName),
+                "removing the final context action deletes all 11 owned hicolor icon sizes");
 
 #ifdef Q_OS_WIN
     const QString registryFile = temporary.filePath(QStringLiteral("registry-adapter.ini"));

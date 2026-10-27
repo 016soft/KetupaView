@@ -52,7 +52,11 @@ are not ordinary associations. For KDE Plasma's task manager the native entry
 and the AppImage's opt-in per-user Open With entry use
 `StartupWMClass=KetupaView` to match the Qt/XCB window class. After replacing a
 previously registered AppImage, toggle Open With integration off and on under
-Preferences > OS Integration to refresh the entry, then restart KetupaView. Native Linux package rules install the generated desktop
+Preferences > OS Integration to refresh both the entry and icon sizes, then
+restart KetupaView. Open With and Dolphin context-menu icons use the existing
+pre-rendered 16/22/24/32/48/64/96/128/256/512/1024 pixel PNGs, rather than
+placing one full-resolution PNG only under 512x512. Unchanged legacy icon
+copies can be upgraded; edited icons are preserved. Native Linux package rules install the generated desktop
 entry and hicolor icons under the package prefix. The user-level optional
 Dolphin/Nautilus actions are available in Preferences for unconfined native and
 AppImage builds; they live under XDG_DATA_HOME, with Nautilus using its Scripts

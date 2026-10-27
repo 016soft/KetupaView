@@ -14,6 +14,8 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <algorithm>
+#include <array>
+#include <utility>
 
 namespace ketupaview::platform {
 namespace {
@@ -153,71 +155,144 @@ QString contextMenuIconName(const IntegrationOptions &options)
     return QStringLiteral("ketupaview-menu-") + ownerIdentity(options);
 }
 
-QString contextMenuIconPath(const IntegrationOptions &options)
+// The same pre-rendered Linux icons are already shipped with native packages.
+// Reuse their exact PNG bytes in AppImage Open With and Dolphin integrations.
+constexpr std::array<int, 11> iconSizes = {
+    16, 22, 24, 32, 48, 64, 96, 128, 256, 512, 1024
+};
+
+struct ManagedIconTarget {
+    QString path;
+    QByteArray png;
+    bool exists = false;
+    bool upToDate = false;
+};
+
+QString hicolorIconPath(const IntegrationOptions &options, const QString &name, int size)
 {
-    return options.dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") +
-           contextMenuIconName(options) + QStringLiteral(".png");
+    return options.dataHome +
+           QStringLiteral("/icons/hicolor/%1x%1/apps/%2.png").arg(size).arg(name);
+}
+
+bool prepareManagedIcons(const IntegrationOptions &options, const QString &name,
+                         QVector<ManagedIconTarget> *targets, QString *error)
+{
+    // Older versions copied the full-resolution application resource to
+    // 512x512. Users may also have manually copied that same PNG to 256x256
+    // to work around Plasma's missing taskbar icon. Both are safe to migrate.
+    QFile legacyResource(QStringLiteral(":/icons/ketupaview.png"));
+    const QByteArray legacyPng = legacyResource.open(QIODevice::ReadOnly)
+        ? legacyResource.readAll() : QByteArray();
+    targets->clear();
+    for (const int size : iconSizes) {
+        QFile resource(QStringLiteral(":/integration/icons/%1x%1.png").arg(size));
+        if (!resource.open(QIODevice::ReadOnly)) {
+            *error = QCoreApplication::translate(
+                "OsIntegration", "The KetupaView application icon is unavailable.");
+            return false;
+        }
+        ManagedIconTarget target;
+        target.path = hicolorIconPath(options, name, size);
+        target.png = resource.readAll();
+        if (target.png.isEmpty()) {
+            *error = QCoreApplication::translate(
+                "OsIntegration", "The KetupaView application icon is unavailable.");
+            return false;
+        }
+        const QFileInfo info(target.path);
+        if (info.isSymLink()) {
+            *error = QCoreApplication::translate(
+                "OsIntegration", "A different icon already uses this integration name.");
+            return false;
+        }
+        target.exists = info.exists();
+        if (target.exists) {
+            QFile existing(target.path);
+            if (!existing.open(QIODevice::ReadOnly)) {
+                *error = existing.errorString();
+                return false;
+            }
+            const QByteArray currentPng = existing.readAll();
+            target.upToDate = currentPng == target.png;
+            if (!target.upToDate && (legacyPng.isEmpty() || currentPng != legacyPng)) {
+                // Preflight every size before touching any icon or desktop
+                // file. Never replace a user-modified or unrelated icon.
+                *error = QCoreApplication::translate(
+                    "OsIntegration", "A different icon already uses this integration name.");
+                return false;
+            }
+        }
+        targets->append(std::move(target));
+    }
+    return true;
+}
+
+bool applyManagedIcons(const QVector<ManagedIconTarget> &targets, bool install,
+                       QString *error, QVector<QString> *createdPaths = nullptr)
+{
+    for (const ManagedIconTarget &target : targets) {
+        if (!install) {
+            if (target.exists && !QFile::remove(target.path)) {
+                *error = QCoreApplication::translate(
+                    "OsIntegration", "Cannot remove the registered icon.");
+                return false;
+            }
+            continue;
+        }
+        if (target.upToDate) {
+            continue;
+        }
+        if (!QDir().mkpath(QFileInfo(target.path).absolutePath())) {
+            *error = QCoreApplication::translate(
+                "OsIntegration", "Cannot create the user icon directory.");
+            return false;
+        }
+        QSaveFile file(target.path);
+        if (!file.open(QIODevice::WriteOnly) ||
+            file.write(target.png) != target.png.size() || !file.commit()) {
+            *error = file.errorString();
+            return false;
+        }
+#ifndef Q_OS_WIN
+        if (!QFile::setPermissions(target.path,
+                QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
+            *error = QCoreApplication::translate(
+                "OsIntegration", "Cannot set context-menu icon permissions.");
+            if (!target.exists) {
+                QFile::remove(target.path);
+            }
+            return false;
+        }
+#endif
+        if (createdPaths && !target.exists) {
+            createdPaths->append(target.path);
+        }
+    }
+    return true;
 }
 
 bool ensureContextMenuIcon(const IntegrationOptions &options, QString *error)
 {
-    QFile resource(QStringLiteral(":/icons/ketupaview.png"));
-    if (!resource.open(QIODevice::ReadOnly)) {
-        *error = QCoreApplication::translate("OsIntegration", "The KetupaView application icon is unavailable.");
+    QVector<ManagedIconTarget> targets;
+    if (!prepareManagedIcons(options, contextMenuIconName(options), &targets, error)) {
         return false;
     }
-    const QByteArray iconBytes = resource.readAll();
-    const QString path = contextMenuIconPath(options);
-    if (QFileInfo::exists(path)) {
-        QFile existing(path);
-        if (existing.open(QIODevice::ReadOnly) && existing.readAll() == iconBytes) {
-            return true;
+    QVector<QString> createdIcons;
+    if (!applyManagedIcons(targets, true, error, &createdIcons)) {
+        for (const QString &path : createdIcons) {
+            QFile::remove(path);
         }
-        *error = QCoreApplication::translate(
-            "OsIntegration", "A different icon already uses the KetupaView context-menu icon path; it was left unchanged.");
         return false;
     }
-    if (!QDir().mkpath(QFileInfo(path).absolutePath())) {
-        *error = QCoreApplication::translate("OsIntegration", "Cannot create the user icon directory.");
-        return false;
-    }
-    QSaveFile icon(path);
-    if (!icon.open(QIODevice::WriteOnly) || icon.write(iconBytes) != iconBytes.size() ||
-        !icon.commit()) {
-        *error = icon.errorString();
-        return false;
-    }
-#ifndef Q_OS_WIN
-    if (!QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                      QFileDevice::ReadGroup | QFileDevice::ReadOther)) {
-        *error = QCoreApplication::translate("OsIntegration", "Cannot set context-menu icon permissions.");
-        QFile::remove(path);
-        return false;
-    }
-#endif
     return true;
 }
 
 bool removeContextMenuIcon(const IntegrationOptions &options, QString *error)
 {
-    const QString path = contextMenuIconPath(options);
-    if (!QFileInfo::exists(path)) {
-        return true;
-    }
-    QFile resource(QStringLiteral(":/icons/ketupaview.png"));
-    QFile existing(path);
-    if (!resource.open(QIODevice::ReadOnly) || !existing.open(QIODevice::ReadOnly) ||
-        existing.readAll() != resource.readAll()) {
-        *error = QCoreApplication::translate(
-            "OsIntegration", "The KetupaView context-menu icon was changed; it was left untouched.");
-        return false;
-    }
-    existing.close();
-    if (!QFile::remove(path)) {
-        *error = QCoreApplication::translate("OsIntegration", "Cannot remove the KetupaView context-menu icon.");
-        return false;
-    }
-    return true;
+    QVector<ManagedIconTarget> targets;
+    return prepareManagedIcons(options, contextMenuIconName(options), &targets, error) &&
+           applyManagedIcons(targets, false, error);
 }
 
 QByteArray markOwned(const QByteArray &body, const QString &owner)
@@ -405,11 +480,9 @@ QString appImageDesktopPath(const IntegrationOptions &options)
            QString::fromLatin1(hash) + QStringLiteral(".desktop");
 }
 
-QString appImageIconPath(const IntegrationOptions &options)
+QString appImageIconName(const IntegrationOptions &options)
 {
-    const QString filename = QFileInfo(appImageDesktopPath(options)).completeBaseName();
-    return options.dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") + filename +
-           QStringLiteral(".png");
+    return QFileInfo(appImageDesktopPath(options)).completeBaseName();
 }
 
 bool refreshUserApplicationCache(const IntegrationOptions &options, QString *error)
@@ -467,31 +540,18 @@ QVector<QString> staleAppImageDesktopEntries(const IntegrationOptions &options)
 bool removeStaleAppImageDesktopEntries(const IntegrationOptions &options, QString *error)
 {
     const QString currentOwner = ownerIdentity(options);
-    QFile resource(QStringLiteral(":/icons/ketupaview.png"));
-    const bool haveIconBytes = resource.open(QIODevice::ReadOnly);
-    const QByteArray iconBytes = haveIconBytes ? resource.readAll() : QByteArray();
     for (const QString &path : staleAppImageDesktopEntries(options)) {
         QString owner;
         QByteArray body;
         if (!readOwnedFile(path, &owner, &body, error) || owner == currentOwner) {
             return false;
         }
-        if (!removeOwned(path, owner, error)) {
+        QVector<ManagedIconTarget> icons;
+        if (!prepareManagedIcons(options, QFileInfo(path).completeBaseName(), &icons, error)) {
             return false;
         }
-        const QString iconPath = options.dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") +
-                                 QFileInfo(path).completeBaseName() + QStringLiteral(".png");
-        if (QFileInfo::exists(iconPath)) {
-            QFile icon(iconPath);
-            if (!haveIconBytes || !icon.open(QIODevice::ReadOnly) || icon.readAll() != iconBytes) {
-                *error = QCoreApplication::translate("OsIntegration", "The moved AppImage icon changed; it was left untouched.");
-                return false;
-            }
-            icon.close();
-            if (!QFile::remove(iconPath)) {
-                *error = QCoreApplication::translate("OsIntegration", "Cannot remove the moved AppImage icon.");
-                return false;
-            }
+        if (!removeOwned(path, owner, error) || !applyManagedIcons(icons, false, error)) {
+            return false;
         }
     }
     return true;
@@ -501,72 +561,43 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Catalog &
                               bool enabled, QString *error)
 {
     const QString desktopPath = appImageDesktopPath(options);
-    const QString iconPath = appImageIconPath(options);
+    const QString iconName = appImageIconName(options);
+    QVector<ManagedIconTarget> icons;
+    // Validate all installed sizes, including any legacy full-resolution
+    // copies, before modifying desktop registration or other integration.
+    if (!prepareManagedIcons(options, iconName, &icons, error)) {
+        return false;
+    }
     if (!enabled) {
-        const bool hadOwnedDesktop = QFileInfo::exists(desktopPath);
-        if (hadOwnedDesktop && !isOwnedAndUnmodified(desktopPath, ownerIdentity(options), error)) {
+        if (QFileInfo::exists(desktopPath) &&
+            !isOwnedAndUnmodified(desktopPath, ownerIdentity(options), error)) {
             return false;
         }
-        if (!removeOwned(desktopPath, ownerIdentity(options), error)) {
+        if (!removeOwned(desktopPath, ownerIdentity(options), error) ||
+            !applyManagedIcons(icons, false, error)) {
             return false;
-        }
-        QFile icon(iconPath);
-        if (hadOwnedDesktop && icon.exists()) {
-            QFile resource(QStringLiteral(":/icons/ketupaview.png"));
-            if (!resource.open(QIODevice::ReadOnly) || !icon.open(QIODevice::ReadOnly) ||
-                icon.readAll() != resource.readAll()) {
-                *error = QCoreApplication::translate("OsIntegration", "The registered icon changed; it was left untouched.");
-                return false;
-            }
-            icon.close();
-            if (!QFile::remove(iconPath)) {
-                *error = QCoreApplication::translate("OsIntegration", "Cannot remove the registered icon.");
-                return false;
-            }
         }
         return refreshUserApplicationCache(options, error);
     }
     if (!removeStaleAppImageDesktopEntries(options, error)) {
         return false;
     }
-    const bool desktopExists = QFileInfo::exists(desktopPath);
-    const bool desktopOwned = desktopExists &&
-                              isOwnedAndUnmodified(desktopPath, ownerIdentity(options), error);
-    if (desktopExists && !desktopOwned) {
+    if (QFileInfo::exists(desktopPath) &&
+        !isOwnedAndUnmodified(desktopPath, ownerIdentity(options), error)) {
         return false;
     }
-    if (QFileInfo::exists(iconPath) && !desktopOwned) {
-        *error = QCoreApplication::translate("OsIntegration", "An icon already exists at this integration path and is not owned by KetupaView.");
-        return false;
-    }
-    QFile resource(QStringLiteral(":/icons/ketupaview.png"));
-    if (!resource.open(QIODevice::ReadOnly)) {
-        *error = QCoreApplication::translate("OsIntegration", "The KetupaView application icon is unavailable.");
-        return false;
-    }
-    const QByteArray iconBytes = resource.readAll();
-    bool createdIcon = false;
-    if (QFileInfo::exists(iconPath)) {
-        QFile existing(iconPath);
-        if (!existing.open(QIODevice::ReadOnly) || existing.readAll() != iconBytes) {
-            *error = QCoreApplication::translate("OsIntegration", "A different icon already uses this integration name.");
-            return false;
+    QVector<QString> createdIcons;
+    if (!applyManagedIcons(icons, true, error, &createdIcons)) {
+        for (const QString &path : createdIcons) {
+            QFile::remove(path);
         }
-    } else {
-        QDir().mkpath(QFileInfo(iconPath).absolutePath());
-        QSaveFile icon(iconPath);
-        if (!icon.open(QIODevice::WriteOnly) || icon.write(iconBytes) != iconBytes.size() ||
-            !icon.commit()) {
-            *error = icon.errorString();
-            return false;
-        }
-        createdIcon = true;
+        return false;
     }
     const QString launcher = launcherPath(options);
     QStringList mimeTypes = catalog.associationMimes;
     const QByteArray body = (QStringLiteral("[Desktop Entry]\nType=Application\nName=KetupaView\n") +
         QStringLiteral("Comment=Image viewer\nExec=") + desktopQuote(launcher) +
-        QStringLiteral(" %F\nIcon=") + QFileInfo(desktopPath).completeBaseName() +
+        QStringLiteral(" %F\nIcon=") + iconName +
         // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
         // The desktop file uses a per-launcher hash, so Plasma cannot infer
         // this association from the desktop entry's filename alone.
@@ -578,10 +609,15 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Catalog &
     const bool written = writeOwned(desktopPath, body, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
                                     QFileDevice::ReadGroup | QFileDevice::ReadOther,
                                     ownerIdentity(options), error);
-    if (!written && createdIcon) {
-        QFile::remove(iconPath);
+    if (!written) {
+        // Only roll back names that were absent before registration; do not
+        // touch any verified, pre-existing icon or user-managed file.
+        for (const QString &path : createdIcons) {
+            QFile::remove(path);
+        }
+        return false;
     }
-    return written && refreshUserApplicationCache(options, error);
+    return refreshUserApplicationCache(options, error);
 }
 
 IntegrationState stateFor(IntegrationFeature feature, IntegrationStatus status, bool enabled,

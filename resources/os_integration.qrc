@@ -1,5 +1,16 @@
 <RCC>
     <qresource prefix="/integration">
         <file alias="file-types.json">../packaging/integration/file-types.json</file>
+        <file alias="icons/16x16.png">../packaging/linux/hicolor/16x16/apps/ketupaview.png</file>
+        <file alias="icons/22x22.png">../packaging/linux/hicolor/22x22/apps/ketupaview.png</file>
+        <file alias="icons/24x24.png">../packaging/linux/hicolor/24x24/apps/ketupaview.png</file>
+        <file alias="icons/32x32.png">../packaging/linux/hicolor/32x32/apps/ketupaview.png</file>
+        <file alias="icons/48x48.png">../packaging/linux/hicolor/48x48/apps/ketupaview.png</file>
+        <file alias="icons/64x64.png">../packaging/linux/hicolor/64x64/apps/ketupaview.png</file>
+        <file alias="icons/96x96.png">../packaging/linux/hicolor/96x96/apps/ketupaview.png</file>
+        <file alias="icons/128x128.png">../packaging/linux/hicolor/128x128/apps/ketupaview.png</file>
+        <file alias="icons/256x256.png">../packaging/linux/hicolor/256x256/apps/ketupaview.png</file>
+        <file alias="icons/512x512.png">../packaging/linux/hicolor/512x512/apps/ketupaview.png</file>
+        <file alias="icons/1024x1024.png">../packaging/linux/hicolor/1024x1024/apps/ketupaview.png</file>
     </qresource>
 </RCC>

@@ -15,7 +15,13 @@
   hicolor icon so it does not overwrite the package-owned entry. Both native
   metadata and the per-user AppImage Open With entry explicitly set
   `StartupWMClass=KetupaView` (matching Qt/XCB's `WM_CLASS` class field).
-  The AppImage's hashed `Icon=` name must match its installed hicolor PNG.
+  The AppImage's hashed `Icon=` name must match its installed hicolor PNGs
+  at the 11 pre-rendered sizes (16, 22, 24, 32, 48, 64, 96, 128, 256,
+  512, 1024). Correct WM_CLASS alone is insufficient when Plasma cannot
+  resolve that icon name. Assets from
+  `packaging/linux/hicolor/<size>x<size>/apps/ketupaview.png` are embedded
+  through `resources/os_integration.qrc` so the QtCore-only backend can
+  install them without image scaling.
   Do not infer the X11 window class from the hashed desktop filename or use
   the AppRun instance `AppRun.ketupaview` as `StartupWMClass`.
 - **Windows identifiers:** portable registrations use a path-derived ProgID
@@ -79,8 +85,11 @@ disposable Windows 10 and 11 hosts before claiming end-to-end behavior.
 - `ketupaview_os_integration_tests` — checks independent XDG group toggles,
   safe file ownership, AppImage Open With metadata, matching `StartupWMClass`,
   per-user desktop icon resolution, and upgrading an unchanged older AppImage
-  registration by re-enabling it. Also checks shell quoting and edited script
-  conflict handling. On Windows it also exercises the registry backend
+  registration by re-enabling it. It checks all 11 PNG sizes, migrating known
+  legacy full-resolution copies in 256x256 and 512x512, protection of
+  user-modified icons, and complete stale/disabled icon cleanup. It also
+  tests shell quoting and edited script conflicts. On Windows it exercises
+  the registry backend
   through an INI-backed adapter; it never writes the live Windows registry.
 - KDE service-menu files use KDE's documented `Type=Service`, which is outside
   the generic Desktop Entry validator's accepted `Type` values. Tests validate

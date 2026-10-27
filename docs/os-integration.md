@@ -47,8 +47,12 @@ not have Inno Setup, so the installer has not been compiled or installed here.
   identifies the window with `WM_CLASS` instance `AppRun.ketupaview` and
   class `KetupaView`. The matching class lets Plasma associate the running
   window with the correct desktop entry and its installed `Icon=` image.
-  The AppImage's icon name is installation-specific and the matching PNG is
-  written under `~/.local/share/icons/hicolor/512x512/apps/` by default.
+  The AppImage's icon name is installation-specific; Plasma must also resolve
+  that icon through the user's hicolor theme. Older AppImages installed only
+  one full-resolution PNG under `512x512/apps`. On Arch Plasma Wayland,
+  copying that PNG into `256x256/apps` restored the question-mark taskbar icon.
+  KetupaView now installs the project's existing, correctly sized PNGs at all
+  11 available sizes: 16, 22, 24, 32, 48, 64, 96, 128, 256, 512 and 1024.
 - The three independent context switches generate per-user Dolphin Service
   Menu files and a single Nautilus script. Dolphin actions use the supported
   MIME group; Nautilus actions appear under **Scripts → View with KetupaView**.
@@ -56,11 +60,11 @@ not have Inno Setup, so the installer has not been compiled or installed here.
   The script derives those extension sets from the shared catalog, selects the
   first local path, classifies its type, and refuses
   disabled/unsupported groups. It does not require `nautilus-python`.
-- Dolphin actions install a per-user KetupaView icon into the XDG hicolor icon
-  theme and reference it by an installation-specific icon name. The icon is
-  removed when the last context action is disabled; changed icon files are left
-  untouched. Toggle existing groups off and on after updating to create this
-  icon for previously registered actions.
+- Dolphin actions install all 11 pre-rendered sizes into the user's XDG
+  hicolor icon theme and reference them by an installation-specific name.
+  All unchanged managed icon sizes are removed when the final context action
+  is disabled; modified or unrelated files are left untouched. Toggle existing
+  groups off and on after updating to regenerate these icons.
 - Generated Dolphin action labels and the Nautilus Scripts filename use the
   current interface language when those files are created. Desktop environments
   may cache menu entries; if the language changes, turn all context groups off
@@ -101,7 +105,9 @@ per-user registration. After updating an AppImage that was registered before
 the Plasma taskbar icon fix, turn **Open With** registration off and on in
 Preferences > OS Integration to regenerate its desktop entry with the correct
 `StartupWMClass`. Close and reopen KetupaView so Plasma rematches its window.
-The existing icon is already installed and does not need to be copied by hand.
+The app automatically installs every bundled size, so manual copying is
+unnecessary. Existing unmodified legacy full-resolution icons (including
+copies in 256x256) are recognized and upgraded when integration is re-enabled.
 If a file was modified outside KetupaView, the ownership protection deliberately
 refuses to overwrite it; do not bypass that protection by editing generated
 desktop files manually. A modified script/desktop file or an entry owned by
