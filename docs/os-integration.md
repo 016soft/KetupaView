@@ -42,6 +42,13 @@ not have Inno Setup, so the installer has not been compiled or installed here.
   overwrite desktop entries owned by other integration tools. It refreshes the
   user application MIME cache with `update-desktop-database` when that standard
   utility is present; otherwise a desktop/file-manager refresh may be needed.
+- Both the native desktop entry and the AppImage's per-user Open With entry set
+  `StartupWMClass=KetupaView`. Qt/XCB (including XWayland on Plasma Wayland)
+  identifies the window with `WM_CLASS` instance `AppRun.ketupaview` and
+  class `KetupaView`. The matching class lets Plasma associate the running
+  window with the correct desktop entry and its installed `Icon=` image.
+  The AppImage's icon name is installation-specific and the matching PNG is
+  written under `~/.local/share/icons/hicolor/512x512/apps/` by default.
 - The three independent context switches generate per-user Dolphin Service
   Menu files and a single Nautilus script. Dolphin actions use the supported
   MIME group; Nautilus actions appear under **Scripts → View with KetupaView**.
@@ -90,7 +97,14 @@ and [personal-files] interface docs.
 ## Removal and repair
 
 Use the Preferences switches to remove only an unchanged, KetupaView-owned
-per-user registration. A modified script/desktop file or an entry owned by
+per-user registration. After updating an AppImage that was registered before
+the Plasma taskbar icon fix, turn **Open With** registration off and on in
+Preferences > OS Integration to regenerate its desktop entry with the correct
+`StartupWMClass`. Close and reopen KetupaView so Plasma rematches its window.
+The existing icon is already installed and does not need to be copied by hand.
+If a file was modified outside KetupaView, the ownership protection deliberately
+refuses to overwrite it; do not bypass that protection by editing generated
+desktop files manually. A modified script/desktop file or an entry owned by
 another application is reported as a conflict and left alone. Native package
 metadata is removed by the package manager. Windows installed handler metadata
 is removed by its uninstaller; per-user context verbs are user-owned and should

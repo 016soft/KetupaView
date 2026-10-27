@@ -6,5 +6,5 @@ Exec=ketupaview %F
 Icon=ketupaview
 Categories=Graphics;Viewer;
 Terminal=false
-StartupWMClass=ketupaview
+StartupWMClass=KetupaView
 MimeType=@KETUPAVIEW_DESKTOP_MIME_TYPES@;

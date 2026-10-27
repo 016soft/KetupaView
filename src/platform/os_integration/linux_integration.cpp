@@ -567,7 +567,10 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Catalog &
     const QByteArray body = (QStringLiteral("[Desktop Entry]\nType=Application\nName=KetupaView\n") +
         QStringLiteral("Comment=Image viewer\nExec=") + desktopQuote(launcher) +
         QStringLiteral(" %F\nIcon=") + QFileInfo(desktopPath).completeBaseName() +
-        QStringLiteral("\nX-KetupaView-Launcher=") +
+        // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
+        // The desktop file uses a per-launcher hash, so Plasma cannot infer
+        // this association from the desktop entry's filename alone.
+        QStringLiteral("\nStartupWMClass=KetupaView\nX-KetupaView-Launcher=") +
         QString::fromLatin1(launcher.toUtf8().toBase64(QByteArray::Base64UrlEncoding |
                                                        QByteArray::OmitTrailingEquals)) +
         QStringLiteral("\nTerminal=false\nCategories=Graphics;Viewer;\nMimeType=") +

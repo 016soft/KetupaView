@@ -12,7 +12,12 @@
 - **Current desktop ID:** native package metadata uses `ketupaview.desktop`;
   CMake generates and installs it from the canonical MIME catalog. An AppImage
   opt-in uses a hashed `ketupaview-user-<launcher-hash>.desktop` ID and matching
-  hicolor icon so it does not overwrite the package-owned entry.
+  hicolor icon so it does not overwrite the package-owned entry. Both native
+  metadata and the per-user AppImage Open With entry explicitly set
+  `StartupWMClass=KetupaView` (matching Qt/XCB's `WM_CLASS` class field).
+  The AppImage's hashed `Icon=` name must match its installed hicolor PNG.
+  Do not infer the X11 window class from the hashed desktop filename or use
+  the AppRun instance `AppRun.ketupaview` as `StartupWMClass`.
 - **Windows identifiers:** portable registrations use a path-derived ProgID
   family and `RegisteredApplications` capabilities; installed IDs are owned by
   the Inno Setup installer. Both use only Open With records. They never write
@@ -72,8 +77,10 @@ disposable Windows 10 and 11 hosts before claiming end-to-end behavior.
 - `ketupaview_startup_integration_tests` — checks CLI path selection and
   leading-dash handling.
 - `ketupaview_os_integration_tests` — checks independent XDG group toggles,
-  safe file ownership, AppImage Open With metadata, shell quoting, and edited
-  script conflict handling. On Windows it also exercises the registry backend
+  safe file ownership, AppImage Open With metadata, matching `StartupWMClass`,
+  per-user desktop icon resolution, and upgrading an unchanged older AppImage
+  registration by re-enabling it. Also checks shell quoting and edited script
+  conflict handling. On Windows it also exercises the registry backend
   through an INI-backed adapter; it never writes the live Windows registry.
 - KDE service-menu files use KDE's documented `Type=Service`, which is outside
   the generic Desktop Entry validator's accepted `Type` values. Tests validate

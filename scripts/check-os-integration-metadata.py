@@ -66,6 +66,14 @@ def main() -> int:
             raise ValueError(f"{desktop_path}: desktop entry must contain exactly one main group")
         if "Exec=ketupaview %F" not in desktop:
             raise ValueError(f"{desktop_path}: launcher must forward selections with %F")
+        # X11/XWayland WM_CLASS is "AppRun.ketupaview", "KetupaView".
+        # Incorrect case breaks Plasma's window-to-desktop-entry icon match.
+        classes = [line for line in desktop.splitlines()
+                   if line.startswith("StartupWMClass=")]
+        if classes != ["StartupWMClass=KetupaView"]:
+            raise ValueError(
+                f"{desktop_path}: StartupWMClass must be exactly KetupaView"
+            )
         mime_lines = [line for line in desktop.splitlines() if line.startswith("MimeType=")]
         if len(mime_lines) != 1:
             raise ValueError(f"{desktop_path}: desktop entry must contain one MIME list")

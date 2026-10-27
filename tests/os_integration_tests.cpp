@@ -264,23 +264,44 @@ int main(int argc, char **argv)
     const QString applications = dataHome + QStringLiteral("/applications");
     const QStringList registered = QDir(applications).entryList(
         {QStringLiteral("ketupaview-user-*.desktop")}, QDir::Files);
+    const QString registeredDesktopPath = registered.size() == 1
+        ? applications + QLatin1Char('/') + registered.front() : QString();
+    QByteArray registeredContents;
     bool noArchiveAssociation = registered.size() == 1;
     if (noArchiveAssociation) {
-        QFile desktop(applications + QLatin1Char('/') + registered.front());
+        QFile desktop(registeredDesktopPath);
         noArchiveAssociation = desktop.open(QIODevice::ReadOnly);
         if (noArchiveAssociation) {
-            const QByteArray contents = desktop.readAll();
-                noArchiveAssociation = contents.contains("%F") &&
-                contents.contains("application/vnd.comicbook+zip") &&
-                contents.contains("application/vnd.comicbook-rar") &&
-                !contents.contains("application/zip") &&
-                !contents.contains("application/x-7z-compressed") &&
-                !contents.contains("application/vnd.rar") &&
-                !contents.contains("inode/directory");
+            registeredContents = desktop.readAll();
+            noArchiveAssociation = registeredContents.contains("%F") &&
+                registeredContents.contains("application/vnd.comicbook+zip") &&
+                registeredContents.contains("application/vnd.comicbook-rar") &&
+                !registeredContents.contains("application/zip") &&
+                !registeredContents.contains("application/x-7z-compressed") &&
+                !registeredContents.contains("application/vnd.rar") &&
+                !registeredContents.contains("inode/directory");
         }
     }
     ok &= check(noArchiveAssociation,
                 "Open With registration advertises images, CBZ and CBR only and never changes defaults");
+    ok &= check(registeredContents.count("StartupWMClass=KetupaView\n") == 1 &&
+                !registeredContents.contains("StartupWMClass=ketupaview"),
+                "Open With desktop entry matches Qt/XCB WM_CLASS used by Plasma");
+    bool registeredIconResolvable = !registeredDesktopPath.isEmpty();
+    if (registeredIconResolvable) {
+        const QString iconName = QFileInfo(registeredDesktopPath).completeBaseName();
+        const QString iconPath = dataHome + QStringLiteral("/icons/hicolor/512x512/apps/") +
+                                 iconName + QStringLiteral(".png");
+        QFile icon(iconPath);
+        QFile expectedIcon(QStringLiteral(":/icons/ketupaview.png"));
+        registeredIconResolvable =
+            registeredContents.contains((QStringLiteral("Icon=") + iconName + QLatin1Char('\n')).toUtf8()) &&
+            icon.open(QIODevice::ReadOnly) &&
+            expectedIcon.open(QIODevice::ReadOnly) &&
+            icon.readAll() == expectedIcon.readAll();
+    }
+    ok &= check(registeredIconResolvable,
+                "Open With desktop icon name resolves to the installed KetupaView image");
     if (registered.size() == 1) {
         ok &= check(validateDesktopFile(applications + QLatin1Char('/') + registered.front()),
                     "generated Open With desktop entry validates when the validator is installed");
@@ -288,6 +309,47 @@ int main(int argc, char **argv)
     ok &= check(state(manager, IntegrationFeature::ImageAndCbzAssociation).status ==
                     IntegrationStatus::Enabled,
                 "association state is inspected from the owned desktop file");
+    // Simulate a valid, owned Open With entry written by an older KetupaView.
+    // Re-enabling must update its WM_CLASS in place without changing its ID.
+    bool legacyClassUpgraded = false;
+    const qsizetype headerEnd = registeredContents.indexOf('\n');
+    if (!registeredDesktopPath.isEmpty() && headerEnd >= 0) {
+        const QByteArray oldMarker = registeredContents.left(headerEnd);
+        const qsizetype ownerStart = oldMarker.indexOf(" owner=");
+        QByteArray legacyBody = registeredContents.mid(headerEnd + 1);
+        if (ownerStart >= 0 &&
+            legacyBody.count("StartupWMClass=KetupaView\n") == 1) {
+            legacyBody.replace("StartupWMClass=KetupaView\n", "");
+            const QByteArray owner = oldMarker.mid(ownerStart + 7);
+            const QByteArray legacyContents =
+                "# KetupaView-OS-Integration v1 sha256=" +
+                QCryptographicHash::hash(legacyBody, QCryptographicHash::Sha256).toHex() +
+                " owner=" + owner + '\n' + legacyBody;
+            QFile legacyDesktop(registeredDesktopPath);
+            if (legacyDesktop.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                const bool legacyWritten = legacyDesktop.write(legacyContents) ==
+                                           legacyContents.size();
+                legacyDesktop.close();
+                if (legacyWritten && allSucceeded(apply(manager, {
+                        {IntegrationFeature::ImageAndCbzAssociation, true}}))) {
+                    QFile updatedDesktop(registeredDesktopPath);
+                    if (updatedDesktop.open(QIODevice::ReadOnly)) {
+                        const QByteArray updatedContents = updatedDesktop.readAll();
+                        const QStringList updatedEntries = QDir(applications).entryList(
+                            {QStringLiteral("ketupaview-user-*.desktop")}, QDir::Files);
+                        legacyClassUpgraded =
+                            updatedEntries == registered &&
+                            updatedContents.count("StartupWMClass=KetupaView\n") == 1 &&
+                            registeredIconResolvable &&
+                            state(manager, IntegrationFeature::ImageAndCbzAssociation).status ==
+                                IntegrationStatus::Enabled;
+                    }
+                }
+            }
+        }
+    }
+    ok &= check(legacyClassUpgraded,
+                "re-enabling an owned legacy Open With entry upgrades WM_CLASS in place");
     ok &= check(allSucceeded(apply(manager, {
                     {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
                 QDir(applications).entryList({QStringLiteral("ketupaview-user-*.desktop")},

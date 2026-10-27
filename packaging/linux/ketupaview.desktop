@@ -6,5 +6,5 @@ Exec=ketupaview %F
 Icon=ketupaview
 Categories=Graphics;Viewer;
 Terminal=false
-StartupWMClass=ketupaview
+StartupWMClass=KetupaView
 MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;image/tiff;application/vnd.comicbook+zip;application/vnd.comicbook-rar;

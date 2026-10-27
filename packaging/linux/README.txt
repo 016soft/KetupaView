@@ -48,7 +48,11 @@ but broken, its backend may reject the request; test on the target desktop.
 
 The base desktop entry lists supported image MIME types and CBZ/CBR as Open With
 candidates without changing the user's default; ZIP, 7z, RAR, and directories
-are not ordinary associations. Native Linux package rules install the generated desktop
+are not ordinary associations. For KDE Plasma's task manager the native entry
+and the AppImage's opt-in per-user Open With entry use
+`StartupWMClass=KetupaView` to match the Qt/XCB window class. After replacing a
+previously registered AppImage, toggle Open With integration off and on under
+Preferences > OS Integration to refresh the entry, then restart KetupaView. Native Linux package rules install the generated desktop
 entry and hicolor icons under the package prefix. The user-level optional
 Dolphin/Nautilus actions are available in Preferences for unconfined native and
 AppImage builds; they live under XDG_DATA_HOME, with Nautilus using its Scripts
