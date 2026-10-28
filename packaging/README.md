@@ -15,6 +15,22 @@ Check that the relevant release directory does not already exist before
 building. Do not overwrite or delete an existing artifact to make room; the
 packaging workflow must stop if its canonical destination is already present.
 
+## Linux display backends
+
+The Linux AppImage includes Qt 6.12 native Wayland and XCB platform plugins.
+`packaging/linux/qt-wayland.sh` checks the Qt SDK for the unified
+`platforms/libqwayland.so` and matching `libQt6WaylandClient.so.6`,
+requests that the Wayland platform plugin be included by linuxdeploy, and
+checks the resulting AppDir for both Wayland and XCB support. The separate
+Ubuntu 18.04 experimental CI packager uses the same checks.
+
+Leave `QT_QPA_PLATFORM` unset for normal automatic platform selection. To
+verify explicitly in a Wayland session, run
+`QT_QPA_PLATFORM=wayland ./KetupaView-x86_64.AppImage`; set it to `xcb`
+to test X11 or XWayland. The portal platform theme is independent of the
+QPA display backend. The CI repository tests the complete AppImage using a
+headless Weston compositor alongside existing XCB tests.
+
 ## Windows x64 Release with image plugins
 
 Verified prerequisites:

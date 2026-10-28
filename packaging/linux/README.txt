@@ -36,13 +36,16 @@ Make the file executable if needed, then run KetupaView-x86_64.AppImage. The
 AppImage bundles KetupaView, Qt libraries/plugins, libarchive, font/text
 rendering libraries, and the redistributable runtime dependencies selected by
 linuxdeploy. It does not bundle glibc or the host X11/OpenGL graphics stack.
-It uses Qt's xcb plugin; Wayland sessions need XWayland. Normal mounting
-requires FUSE and /dev/fuse (tested on WSL Ubuntu 24.04). On systems without FUSE, use the
+The AppImage packages both native Wayland and Qt XCB platform plugins. Qt
+selects the appropriate display backend for the user's desktop session when
+QT_QPA_PLATFORM is unset; X11/XWayland remains supported. To force a backend
+for diagnostics, use QT_QPA_PLATFORM=wayland or QT_QPA_PLATFORM=xcb.
+Normal mounting requires FUSE and /dev/fuse (tested on WSL Ubuntu 24.04). On systems without FUSE, use the
 supported APPIMAGE_EXTRACT_AND_RUN=1 mode or extract the AppImage to a directory.
 The launcher defaults to Qt's XDG desktop portal platform theme for file and
 folder choosers. When a FileChooser portal is available, Qt delegates to the
 desktop chooser; when the portal isn't advertised, Qt falls back to its base
-platform dialog (the Qt widget dialog on the generic XCB theme). An explicit
+platform dialog (the Qt widget dialog on the generic platform theme). An explicit
 QT_QPA_PLATFORMTHEME environment setting is respected. If a portal is present
 but broken, its backend may reject the request; test on the target desktop.
 
@@ -50,7 +53,8 @@ The base desktop entry lists supported image MIME types and CBZ/CBR as Open With
 candidates without changing the user's default; ZIP, 7z, RAR, and directories
 are not ordinary associations. For KDE Plasma's task manager the native entry
 and the AppImage's opt-in per-user Open With entry use
-`StartupWMClass=KetupaView` to match the Qt/XCB window class. After replacing a
+`StartupWMClass=KetupaView` to match the Qt/XCB window class; native Wayland
+uses the desktop application's identity instead. After replacing a
 previously registered AppImage, toggle Open With integration off and on under
 Preferences > OS Integration to refresh both the entry and icon sizes, then
 restart KetupaView. Open With and Dolphin context-menu icons use the existing
