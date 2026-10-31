@@ -1,6 +1,6 @@
 # Operating-system integration
 
-KetupaView can be advertised as an **available** image/CBZ/CBR viewer without
+KetupaView can be advertised as an **available** image/CBZ/CBR viewer (including HEIC/HEIF/HIF) without
 becoming the default. Ordinary associations contain only the conservative MIME
 list in [`../packaging/integration/file-types.json`](../packaging/integration/file-types.json).
 CBR is an ordinary Open With candidate; ZIP, 7z, RAR and folders are never

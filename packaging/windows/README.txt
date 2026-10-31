@@ -4,14 +4,14 @@ KetupaView x64 Release test package
 This is an unsigned, local test build for Windows 10/11 x64. Extract the
 distribution directory and run ketupaview.exe. Qt 6.12 runtime DLLs, Qt platform
 and image-format plugins, KImageFormats 6.31 plugins, libarchive 3.8.9,
-libzip 1.11.4, libwebp 1.6.0, LibRaw 0.22.2, OpenJPEG 2.5.4, and their vcpkg
+libzip 1.11.4, libwebp 1.6.0, LibRaw 0.22.2, OpenJPEG 2.5.4,
+libheif 1.23.5, libde265 1.1.3 (HEIC decoding only), and their vcpkg
 runtime dependencies are included. ZIP/CBZ listing and indexed member reads use
 libzip; 7z, RAR and CBR listing and reads use libarchive. ZIP compression methods
 unavailable in libzip use the validated libarchive compatibility fallback.
 Image support includes the Qt/KImageFormats plugin set (including ANI, TGA,
 TIFF, JP2, RAW, PSD, XCF, KRA/ORA, HDR, PFM/PHM, IFF, Pixar, TIM, Scitex CT,
-and Sun Raster), plus JPEG/PNM/PICON aliases. HEIC/HEIF is intentionally not
-enabled. Still and animated WebP files and archive entries are supported.
+and Sun Raster), plus HEIC/HEIF/HIF (HEVC decode) and JPEG/PNM/PICON aliases. Still and animated WebP files and archive entries are supported.
 JPS is displayed as a flat JPEG; stereoscopic interpretation is not included.
 Representative DNG and 51 MP CR2 samples opened with LibRaw. KetupaView sets a
 finite 512 MiB Qt image-allocation limit for high-resolution images; camera-RAW
@@ -76,7 +76,8 @@ Test checklist
 --------------
 1. Launch ketupaview.exe.
 2. Open JPEG aliases, PNM, PICON, TGA, TIFF, JP2, ANI, and WebP files.
-3. Open representative KImageFormats files (RAW, PSD, XCF, KRA/ORA, HDR, PFM, IFF, and TIM).
+3. Open representative KImageFormats files (HEIC/HEIF/HIF, RAW, PSD, XCF,
+   KRA/ORA, HDR, PFM, IFF, and TIM), including an iPhone HEIC sample.
 4. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; verify the bundled RAR5 solid
    fixture and WebP/GIF behavior. See the compatibility notes in the docs.
 5. Use Left/Right to navigate archive pages in each format.

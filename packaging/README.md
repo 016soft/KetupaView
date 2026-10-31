@@ -47,9 +47,11 @@ Verified prerequisites:
 - vcpkg checkout; set `VCPKG_ROOT` to its installation directory
 - `vcpkg.json` pins baseline
   `3cd21e48a75f67acfef289da52893ce79144aaa1`; manifest restore provides
-  libarchive 3.8.9, libzip 1.11.4, libwebp 1.6.0, LibRaw 0.22.2, and OpenJPEG 2.5.4.
+  libarchive 3.8.9, libzip 1.11.4, libwebp 1.6.0, LibRaw 0.22.2,
+  OpenJPEG 2.5.4, libheif 1.23.5, libde265 1.1.3, and host pkgconf.
 - KImageFormats, KArchive, and Extra CMake Modules are built from their pinned
-  KDE Frameworks 6.31.0 releases. HEIC/HEIF is explicitly disabled.
+  KDE Frameworks 6.31.0 releases. The HEIC/HEIF/HIF reader is enabled,
+  and libheif's default x265 encoder features are explicitly disabled.
 - KetupaView sets Qt's decoded-image allocation ceiling to a finite 512 MiB for
   high-resolution RAW files.
 - Archive image entries have a configurable uncompressed-size limit (256 MiB by
@@ -119,7 +121,8 @@ legal records, not accidental runtime folders; preserve them for
 redistribution review.
 
 The script refuses to overwrite output and checks for `vc_redist.x64.exe`,
-`archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, Qt's Windows platform plugin, and
+`archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, heif.dll, libde265.dll,
+Qt's Windows platform plugin, and
 required image plugins. The runtime test must use a `PATH` without Qt or vcpkg
 directories.
 
@@ -330,3 +333,31 @@ access limitation rather than bypassing it.
 CTest and CLI smoke modes are automated/headless where configured. A separate
 VM, native Wayland/X11 sessions, macOS, and non-Ubuntu Linux compatibility are
 not implied by WSL/offscreen results.
+
+## HEIC/HEIF (new feature)
+
+KDE KImageFormats 6.31.0 supplies a Qt plugin `kimg_heif`. It delegates
+HEIF container handling to libheif 1.23.5 and HEVC image decoding to
+libde265 1.1.3. KetupaView uses this path for **read-only** HEIC, HEIF and
+HIF files and image members stored inside archives. Other HEIF container
+codecs are not necessarily supported.
+
+The pinned vcpkg `libheif` port **enables x265 encoding by default**.
+This application explicitly installs it with `default-features=false`,
+which keeps the decoder and avoids bundling the HEVC encoder. For classic
+vcpkg prefix builds, install `libheif[core]` rather than unqualified
+`libheif`, with the same pinned baseline and triplet. Native Linux
+development instead requires distribution-provided libheif >=1.17.0 and
+libde265 development packages.
+
+The Windows packager must ship `heif.dll`, `libde265.dll` and
+`imageformats/kimg_heif.dll`. The Linux AppImage must include
+`libheif.so*`, `libde265.so*` and `kimg_heif.so`. The image-format
+CTest performs **actual HEVC decoding** of a small upstream KDE fixture,
+not just a check for plugin filenames.
+
+Release acceptance is **pending** Windows and Linux clean-system runs on
+real user HEIC samples, orientation/metadata and corrupt-file tests,
+dependency security review, and assessment of HEVC patent/redistribution
+requirements for intended release territories. GPL/LGPL compatibility
+does not by itself settle patent permissions.

@@ -65,7 +65,7 @@ qt_dbus_library="${qt_root}/lib/libQt6DBus.so.6"
 }
 ketupaview_require_wayland_sdk "${qt_root}/plugins" "${qt_root}/lib"
 
-for plugin in ani ff hdr iff jp2 pfm psd pxr ras sct tim tga xcf raw kra; do
+for plugin in ani ff hdr iff jp2 pfm psd pxr ras sct tim tga xcf raw kra heif; do
     compgen -G "${plugin_dir}/*kimg_${plugin}*" >/dev/null || {
         echo "Required KImageFormats plugin is missing: kimg_${plugin}" >&2
         exit 1
@@ -221,7 +221,7 @@ find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
 find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
     -name 'libqwebp.so*' -delete
 cp -a "${plugin_dir}/." "${appdir}/usr/plugins/imageformats/"
-for plugin in kimg_ani kimg_jp2 kimg_kra kimg_raw kimg_tga; do
+for plugin in kimg_ani kimg_jp2 kimg_kra kimg_raw kimg_tga kimg_heif; do
     compgen -G "${appdir}/usr/plugins/imageformats/*${plugin}*" >/dev/null || {
         echo "AppDir is missing required plugin ${plugin}" >&2
         exit 1
@@ -231,6 +231,15 @@ done
 # Qt SDK plugins can retain RPATHs pointing to the wrong AppDir location.
 # Fix plugin-local search paths without overriding the host loader globally.
 bash "$source_dir/packaging/linux/normalize-plugin-rpaths.sh" "$appdir"
+
+# A Qt HEIF plugin alone is not sufficient. The pinned libheif builds its
+# libde265 HEVC backend in, so both shared libraries must be inside the AppDir.
+for codec in libheif libde265; do
+    compgen -G "${appdir}/usr/lib/${codec}.so*" >/dev/null || {
+        echo "AppDir is missing HEIC decoder runtime: ${codec}" >&2
+        exit 1
+    }
+done
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

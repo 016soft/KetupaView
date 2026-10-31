@@ -62,8 +62,8 @@ Copy-Item $app $OutputDirectory
         }
     }
 
-# Stage vcpkg and KDE runtime DLLs used by the archive, RAW, JP2 and image
-# plugins. Exclude optional WebP muxing and the unneeded DXC runtime.
+# Stage vcpkg and KDE runtime DLLs used by archive, RAW, JP2 and HEIC
+# image plugins. Exclude optional WebP muxing and the unneeded DXC runtime.
 Get-ChildItem (Join-Path $VcpkgInstalled 'bin') -File -Filter '*.dll' |
     Where-Object { $_.Name -notin @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll') } |
     ForEach-Object { Copy-Item $_.FullName $OutputDirectory -Force }
@@ -130,7 +130,7 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Copy-Item (Join-Path $projectRoot 'LICENSE') $licenseDirectory
 Copy-Item (Join-Path $projectRoot 'NOTICE') $licenseDirectory
 Copy-Item (Join-Path $projectRoot 'THIRD_PARTY.md') $licenseDirectory
-foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4', 'zstd', 'libwebp', 'libraw', 'openjpeg')) {
+foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4', 'zstd', 'libwebp', 'libraw', 'openjpeg', 'libheif', 'libde265')) {
     $source = Join-Path (Join-Path (Join-Path $VcpkgInstalled 'share') $package) 'copyright'
     if (Test-Path $source) {
         Copy-Item $source (Join-Path $licenseDirectory "$package-copyright.txt")
@@ -141,7 +141,8 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
     "Architecture: x64 / Visual Studio 2026 / $Configuration",
     'Qt: 6.12.0 msvc2022_64',
     'Qt Image Formats: 6.12.0 (TIFF plugin only; TGA/WebP use other handlers)',
-    'KDE KImageFormats: 6.31.0 (HEIC/HEIF disabled)',
+    'KDE KImageFormats: 6.31.0 (HEIC/HEIF read support enabled)',
+    'HEIC decoder: libheif 1.23.5 with libde265 1.1.3 (no x265 encoder)',
     'LibRaw: vcpkg 0.22.2, x64-windows',
     'OpenJPEG: vcpkg 2.5.4, x64-windows',
     'libarchive: vcpkg 3.8.9, x64-windows',
@@ -158,10 +159,11 @@ Copy-Item $readme $OutputDirectory
 
 $requiredFiles = @(
     'ketupaview.exe', 'vc_redist.x64.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll',
-    'archive.dll', 'zip.dll', 'KF6Archive.dll', 'openjp2.dll', 'raw.dll',
+    'archive.dll', 'zip.dll', 'KF6Archive.dll', 'openjp2.dll', 'raw.dll', 'heif.dll', 'libde265.dll',
     'platforms/qwindows.dll', 'imageformats/qjpeg.dll', 'imageformats/qgif.dll',
     'imageformats/qtiff.dll', 'imageformats/kimg_ani.dll', 'imageformats/kimg_jp2.dll',
-    'imageformats/kimg_kra.dll', 'imageformats/kimg_raw.dll', 'imageformats/kimg_tga.dll'
+    'imageformats/kimg_kra.dll', 'imageformats/kimg_raw.dll', 'imageformats/kimg_tga.dll',
+    'imageformats/kimg_heif.dll'
 )
 foreach ($relative in $requiredFiles) {
     if (!(Test-Path (Join-Path $OutputDirectory $relative))) {

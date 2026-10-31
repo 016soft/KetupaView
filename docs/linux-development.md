@@ -12,7 +12,7 @@ Run this command explicitly if you agree to install system-wide packages:
 ```sh
 sudo pacman -S --needed base-devel cmake ninja git pkgconf gdb \
   qt6-base qt6-tools qt6-imageformats qt6-translations \
-  libraw openjpeg2 libwebp libzip libarchive lcms2
+  libraw openjpeg2 libwebp libzip libarchive lcms2 libheif libde265
 ```
 
 These packages are installed into Arch's normal system-managed locations and
@@ -22,7 +22,8 @@ Qt is a different version, select a matching Qt 6.12 SDK; see below.
 
 KDE **KImageFormats**, **KArchive**, and **ECM** are not manually installed:
 KetupaView CMake fetches the pinned KDE 6.31 sources at first build and builds
-them inside the selected build directory. Internet access is required for this
+them inside the selected build directory. System libheif >=1.17.0 and
+libde265 are required for HEIC decoding. Internet access is required for this
 step. A first build can take substantially longer than subsequent builds.
 
 ## 2. Read-only preflight

@@ -15,8 +15,8 @@ The existing Windows and AppImage CI instructions below remain supported.
 
 | Platform | Required tools and dependencies |
 | --- | --- |
-| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, and OpenJPEG. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG and lcms2 development packages. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
 | Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
 | macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
 
@@ -68,7 +68,8 @@ $env:VCPKG_ROOT = '<vcpkg checkout>'
 
 Install Qt's **Image Formats** component for the exact Qt kit. vcpkg manifest
 mode is enabled by the Windows presets and uses the repository's pinned
-`vcpkg.json` baseline. A local Qt Creator/VS Code kit may set these environment
+`vcpkg.json` baseline. Its libheif default encoder features are disabled;
+only HEVC decoding through libde265 is included. A local Qt Creator/VS Code kit may set these environment
 variables or use an ignored `CMakeUserPresets.json`.
 
 Install the Qt Tools/LinguistTools and Qt Translations components as well. CMake
