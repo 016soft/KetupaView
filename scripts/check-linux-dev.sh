@@ -35,10 +35,11 @@ if command -v gdb >/dev/null 2>&1; then
 else
     printf 'WARN %-22s\n' "GDB (optional)"
 fi
-for p in libwebp libwebpdemux libwebpmux libraw lcms2 libarchive libzip; do
+for p in libwebp libwebpdemux libwebpmux libraw lcms2 libarchive libzip libheif libde265; do
     check "$p" pkg-config --exists "$p"
 done
 check "LibRaw >= 0.20.2" pkg-config --atleast-version=0.20.2 libraw
+check "libheif >= 1.17" pkg-config --atleast-version=1.17.0 libheif
 check "OpenJPEG CMake config" bash -c 'find /usr/lib /usr/local/lib -name OpenJPEGConfig.cmake -print -quit 2>/dev/null | grep -q .'
 # Query the selected kit using CMake's config discovery when possible. A
 # standalone Qt SDK can be chosen with CMAKE_PREFIX_PATH, not shell exports.

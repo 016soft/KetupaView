@@ -47,13 +47,13 @@ fi
 manifest_path="$repo_root/vcpkg.json"
 manifest_baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-fA-F]*\)".*/\1/p' "$manifest_path" | head -n 1)
 missing_manifest_packages=()
-for package in libarchive libzip libwebp libraw openjpeg; do
+for package in libarchive libzip libwebp libraw openjpeg libheif pkgconf; do
     grep -q "\"${package}\"" "$manifest_path" || missing_manifest_packages+=("$package")
 done
 if [[ $manifest_baseline =~ ^[0-9a-fA-F]{40}$ ]] && ((${#missing_manifest_packages[@]} == 0)); then
-    add_check 'vcpkg manifest' PASS "Pinned baseline $manifest_baseline includes the five required packages."
+    add_check 'vcpkg manifest' PASS "Pinned baseline $manifest_baseline includes HEIC decoding and pkgconf host dependencies."
 else
-    add_check 'vcpkg manifest' FAIL "vcpkg.json needs a 40-digit baseline and libarchive, libzip, libwebp, libraw, and openjpeg; missing ${missing_manifest_packages[*]}"
+    add_check 'vcpkg manifest' FAIL "vcpkg.json needs a 40-digit baseline and required archive/HEIC codecs; missing ${missing_manifest_packages[*]}"
 fi
 
 platform=$(uname -s)
@@ -156,7 +156,7 @@ if [[ -z $dependency_prefix ]]; then
         if [[ -d $candidate ]]; then dependency_prefix=$candidate; break; fi
     done
 fi
-required_packages=(libwebp libraw openjpeg)
+required_packages=(libwebp libraw openjpeg libheif libde265)
 prefix_packages_ready=0
 if [[ -n $dependency_prefix && -d $dependency_prefix ]]; then
     missing_packages=()
@@ -170,16 +170,16 @@ if [[ -n $dependency_prefix && -d $dependency_prefix ]]; then
         add_check 'vcpkg libraries' FAIL "Missing ${missing_packages[*]} under $dependency_prefix. Restore the vcpkg manifest or set KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX to a complete $triplet prefix."
     fi
 else
-    add_check 'vcpkg libraries' WARN "No installed $triplet prefix found yet. The Linux workflow restores libarchive, libzip, libwebp, libraw, and openjpeg through vcpkg before configure."
+    add_check 'vcpkg libraries' WARN "No installed $triplet prefix found yet. The Linux workflow restores libarchive, libzip, libwebp, libraw, openjpeg, libheif and libde265 through vcpkg before configure."
 fi
 
 if [[ -n $dependency_prefix && -d $dependency_prefix ]]; then
     missing_cmake_configs=()
-    for relative in share/WebP/WebPConfig.cmake share/libraw/librawConfig.cmake share/openjpeg/OpenJPEGConfig.cmake; do
+    for relative in share/WebP/WebPConfig.cmake share/libraw/librawConfig.cmake share/openjpeg/OpenJPEGConfig.cmake share/libheif/libheif-config.cmake; do
         [[ -f "$dependency_prefix/$relative" ]] || missing_cmake_configs+=("$relative")
     done
     if ((${#missing_cmake_configs[@]} == 0)); then
-        add_check 'CMake package discovery' PASS "WebP, LibRaw, and OpenJPEG config files resolve under $dependency_prefix."
+        add_check 'CMake package discovery' PASS "WebP, LibRaw, OpenJPEG and libheif config files resolve under $dependency_prefix."
     else
         add_check 'CMake package discovery' FAIL "Missing ${missing_cmake_configs[*]} under $dependency_prefix. Restore the vcpkg packages for $triplet."
     fi

@@ -64,14 +64,23 @@ try {
     $manifestDependencies = @($manifest.dependencies | ForEach-Object {
         if ($_ -is [string]) { $_ } else { $_.name }
     })
-    $requiredManifestPackages = @('libarchive', 'libzip', 'libwebp', 'libraw', 'openjpeg')
+    $requiredManifestPackages = @('libarchive', 'libzip', 'libwebp', 'libraw', 'openjpeg', 'libheif', 'pkgconf')
     $missingManifestPackages = @($requiredManifestPackages | Where-Object {
         $_ -notin $manifestDependencies
     })
     if ($baseline -match '^[0-9a-fA-F]{40}$' -and $missingManifestPackages.Count -eq 0) {
-        Add-Check 'vcpkg manifest' 'PASS' "Pinned baseline $baseline includes the five CMake-required packages."
+        Add-Check 'vcpkg manifest' 'PASS' "Pinned baseline $baseline includes HEIC decoder and pkgconf host dependencies."
     } else {
         Add-Check 'vcpkg manifest' 'FAIL' "vcpkg.json needs a 40-digit builtin-baseline and dependencies $($requiredManifestPackages -join ', '); missing $($missingManifestPackages -join ', ')."
+    }
+    # Decoder-only vcpkg builds should not pick up the x265 encoder feature.
+    $heifItems = @($manifest.dependencies | Where-Object {
+        $_ -isnot [string] -and $_.name -eq 'libheif'
+    })
+    if ($heifItems.Count -ne 1 -or $heifItems[0].'default-features' -ne $false) {
+        Add-Check 'HEIC decoder-only' 'FAIL' 'libheif must use default-features=false to avoid the x265 encoder.'
+    } else {
+        Add-Check 'HEIC decoder-only' 'PASS' 'libheif default encoder features are disabled.'
     }
 } catch {
     Add-Check 'vcpkg manifest' 'FAIL' "Cannot parse $manifestPath as vcpkg manifest JSON: $($_.Exception.Message)"
@@ -148,7 +157,7 @@ if (!$dependencyPrefix) {
         if ($candidate -and (Test-Path $candidate)) { $dependencyPrefix = $candidate; break }
     }
 }
-$requiredPackages = @('libarchive', 'libzip', 'libwebp', 'libraw', 'openjpeg')
+$requiredPackages = @('libarchive', 'libzip', 'libwebp', 'libraw', 'openjpeg', 'libheif', 'libde265')
 if ($dependencyPrefix -and (Test-Path $dependencyPrefix)) {
     $missingPackages = @($requiredPackages | Where-Object {
         !(Test-Path (Join-Path $dependencyPrefix "share\$_"))
@@ -159,14 +168,15 @@ if ($dependencyPrefix -and (Test-Path $dependencyPrefix)) {
         Add-Check 'vcpkg libraries' 'FAIL' "Missing $($missingPackages -join ', ') under $dependencyPrefix. Restore the vcpkg manifest or set KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX to a complete x64-windows prefix."
     }
 } else {
-    Add-Check 'vcpkg libraries' 'WARN' "No installed x64-windows prefix found yet. CMake manifest mode restores libarchive, libzip, libwebp, libraw, and openjpeg into $manifestPrefix."
+    Add-Check 'vcpkg libraries' 'WARN' "No installed x64-windows prefix found yet. CMake manifest mode restores libarchive, libzip, libwebp, libraw, openjpeg, libheif and libde265 into $manifestPrefix."
 }
 if ($dependencyPrefix -and (Test-Path $dependencyPrefix)) {
     $cmakeConfigs = @(
         'share\libzip\libzip-config.cmake',
         'share\WebP\WebPConfig.cmake',
         'share\libraw\librawConfig.cmake',
-        'share\openjpeg\OpenJPEGConfig.cmake'
+        'share\openjpeg\OpenJPEGConfig.cmake',
+        'share\libheif\libheif-config.cmake'
     )
     $missingConfigs = @($cmakeConfigs | Where-Object {
         !(Test-Path (Join-Path $dependencyPrefix $_))
@@ -177,9 +187,15 @@ if ($dependencyPrefix -and (Test-Path $dependencyPrefix)) {
         $missingConfigs += 'libarchive Find-module header/library'
     }
     if ($missingConfigs.Count -eq 0) {
-        Add-Check 'CMake package discovery' 'PASS' "vcpkg WebP, libzip, LibRaw, OpenJPEG configs and libarchive files resolve under $dependencyPrefix."
+        Add-Check 'CMake package discovery' 'PASS' "vcpkg WebP, libzip, LibRaw, OpenJPEG, libheif configs and libarchive files resolve under $dependencyPrefix."
     } else {
         Add-Check 'CMake package discovery' 'FAIL' "Missing $($missingConfigs -join ', ') under $dependencyPrefix. Restore the matching x64-windows manifest packages."
+    }
+    $pkgconf = Join-Path $dependencyPrefix 'tools\pkgconf\pkgconf.exe'
+    if (Test-Path $pkgconf) {
+        Add-Check 'HEIC pkgconf' 'PASS' $pkgconf
+    } else {
+        Add-Check 'HEIC pkgconf' 'FAIL' "Missing host pkgconf.exe under $dependencyPrefix; restore the pinned manifest."
     }
 } else {
     Add-Check 'CMake package discovery' 'WARN' 'No installed prefix yet; CMake manifest mode resolves package configs during the first configure.'
