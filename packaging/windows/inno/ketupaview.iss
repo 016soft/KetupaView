@@ -13,6 +13,10 @@ AppId={{B454A651-783F-4A39-8AF1-043EA3C08721}
 AppName=KetupaView
 AppVersion={#AppVersion}
 AppPublisher=016soft
+; A running KetupaView process holds this Win32 mutex until exit.
+; Inno Setup checks it before both install and uninstall, prompting users
+; to close KetupaView or cancel. It never forcibly terminates the process.
+AppMutex=Local\KetupaView.Running.B454A651-783F-4A39-8AF1-043EA3C08721
 ChangesAssociations=yes
 DefaultDirName={autopf}\KetupaView
 DefaultGroupName=KetupaView

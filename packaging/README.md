@@ -125,6 +125,23 @@ directories.
 
 ### Inno Setup installer source
 
+When running on Windows, KetupaView holds a named mutex until it exits.
+The built-in Inno Setup `AppMutex` directive checks this mutex before
+**installation and uninstallation**. If KetupaView is open, Inno prompts
+the user to close all instances and retry or cancel; it does not forcibly
+terminate the processes. The mutex is *not* a single-instance lock, and
+does not change the behavior of the portable build.
+
+The existing integration metadata check verifies that the app and installer
+use the same mutex name. A **new Windows executable build is required**:
+recompiling the installer from a previously built portable ZIP does not
+add the mutex to that older executable.
+
+VM test: launch KetupaView, start its uninstaller and confirm it asks to
+close the application. Cancel should leave the installation intact. Close
+all KetupaView instances, then rerun uninstall and verify the packaged EXE
+and DLLs are gone. Also test an installer upgrade with KetupaView open.
+
 The installer offers optional **Start Menu** and **Open with** tasks (checked
 by default) and an optional desktop shortcut (unchecked). Open with writes
 the installed ProgIDs from the catalog; it never sets Windows defaults or

@@ -84,6 +84,19 @@ def main() -> int:
             raise ValueError(f"{desktop_path}: advertises ZIP, 7z, RAR, or directories")
     if args.installer:
         installer = args.installer.read_text(encoding="utf-8")
+        # The application and the installer's native running-app guard must
+        # use the same named mutex; catch accidental changes at packaging time.
+        mutexes = re.findall(r"(?m)^AppMutex=([^\\r\\n]+)$", installer)
+        if len(mutexes) != 1:
+            raise ValueError("Inno Setup must declare exactly one AppMutex guard")
+        windows_main = (Path(__file__).resolve().parent.parent / "src/main.cpp").read_text(
+            encoding="utf-8"
+        )
+        mutex_literal = 'L"' + mutexes[0].replace("\\", "\\\\") + '"'
+        if (mutex_literal not in windows_main or
+                "::CreateMutexW(" not in windows_main or
+                "::CloseHandle(" not in windows_main):
+            raise ValueError("Windows app mutex and Inno Setup AppMutex are not in sync")
         association_entries = re.findall(
             r'Subkey: "Software\\KetupaView\\Capabilities\\Installed\\FileAssociations";[^\n]*ValueName: "\.([a-z0-9]+)";[^\n]*ValueData: "KetupaView\.Image\.([a-z0-9]+)"',
             installer,
