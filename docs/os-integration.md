@@ -13,7 +13,9 @@ KetupaView navigation behavior.
 
 ## Windows 10/11
 
-- **Installed build:** the Inno Setup script registers image, CBZ and CBR Open With
+- **Installed build:** the Inno Setup wizard offers a checked-by-default
+  Start Menu shortcut and a separate checked-by-default Open With registration
+  task. When selected, it registers image, CBZ and CBR Open With
   capabilities in the selected current-user or all-users installation scope.
   It adds `OpenWithProgids` records and owned ProgIDs, but never writes an
   extension's default value or protected `UserChoice` data.

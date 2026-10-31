@@ -125,6 +125,17 @@ directories.
 
 ### Inno Setup installer source
 
+The installer offers optional **Start Menu** and **Open with** tasks (checked
+by default) and an optional desktop shortcut (unchecked). Open with writes
+the installed ProgIDs from the catalog; it never sets Windows defaults or
+touches UserChoice. The installation scope remains per-user or all-users.
+It stages `vc_redist.x64.exe` temporarily and installs it only if the system
+lacks an equal/newer x64 v14 runtime. This shared Microsoft component is
+not uninstalled with KetupaView. The portable ZIP retains the redistributable
+for explicit manual installation on a clean machine. The separate installer
+CI pins the Inno Setup 6.7.4 compiler, and code signing remains future work.
+
+
 `packaging/windows/inno/ketupaview.iss` consumes the already deployed directory
 from `package-release.ps1`. It supports Inno Setup 6 current-user and
 all-users modes, registers only the catalog's image/CBZ/CBR Open With types, and
