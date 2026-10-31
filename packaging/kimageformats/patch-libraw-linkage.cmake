@@ -54,4 +54,26 @@ if(runtime_fix_position EQUAL -1)
         contents "${contents}")
 endif()
 
+# The pinned vcpkg x64-linux libheif is a static archive that calls
+# dlopen/dlsym/dlclose. KImageFormats' PkgConfig::LibHeif target does not
+# propagate -ldl, and the executable's link flags cannot fix a Qt plugin.
+# Link the platform loader library AFTER libheif on the actual plugin target.
+set(heif_plugin_anchor [=[target_link_libraries(kimg_heif PRIVATE PkgConfig::LibHeif)]=])
+set(heif_dl_link [=[target_link_libraries(kimg_heif PRIVATE ${CMAKE_DL_LIBS})]=])
+string(FIND "${contents}" "${heif_plugin_anchor}" heif_plugin_position)
+if(heif_plugin_position EQUAL -1)
+    message(FATAL_ERROR "Could not locate KImageFormats HEIF plugin link line")
+endif()
+string(FIND "${contents}" "${heif_dl_link}" heif_dl_position)
+if(heif_dl_position EQUAL -1)
+    set(heif_link_fix [=[
+    # Static libheif needs libdl on the Ubuntu 18.04 / glibc 2.27 toolchain.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_DL_LIBS)
+        target_link_libraries(kimg_heif PRIVATE ${CMAKE_DL_LIBS})
+    endif()
+]=])
+    string(REPLACE "${heif_plugin_anchor}" "${heif_plugin_anchor}\n${heif_link_fix}"
+        contents "${contents}")
+endif()
+
 file(WRITE "${source_file}" "${contents}")
