@@ -96,14 +96,27 @@ selected kit's `bin/qmake -query QT_INSTALL_PLUGINS` contains `libqwayland.so`
 and/or `libqxcb.so`. The build itself locates `libqtiff.so` using the
 selected kit's qmake. A mismatched Qt kit cannot safely share plugins.
 
-## 5. VS Code with CMake Tools
+## 5. VS Code / Code - OSS with CMake Tools
 
-Install **CMake Tools** (ms-vscode.cmake-tools), **C/C++**
-(ms-vscode.cpptools), and GDB (installed above). Open the repository *root*,
-not the `build` directory. In **CMake: Select Configure Preset**, choose
-`linux-system-debug` (or `linux-sdk-debug`). **First** select the configure
-preset, **then** the corresponding **CMake: Select Build Preset** entry.
-The build-preset menu is filtered by the active configure preset.
+On Arch, the packaged editor is typically **Code - OSS** (Open VSX).
+Install these extensions from the Extensions panel:
+
+- **CMake Tools** (`ms-vscode.cmake-tools`) for CMake presets/build targets.
+- **CodeLLDB** (`vadimcn.vscode-lldb`) for C++ debugging. It uses `lldb`,
+  not Microsoft's `cppdbg`, and works with GCC-built Debug executables.
+- Optional: **clangd** (`llvm-vs-code-extensions.vscode-clangd`) for C++
+  language services; this is separate from debugging.
+
+Microsoft's C/C++ debug adapter (`cppdbg`) may not activate in Code - OSS,
+which is not the Microsoft-branded VS Code distribution. If you see
+"Couldn't find a debug adapter descriptor for debug type 'cppdbg'", install
+CodeLLDB and switch `launch.json` to `"type": "lldb"` as shown below. Do not
+change CMake presets or install vcpkg to solve a missing debug adapter.
+
+Open the **repository root**, not the build directory. In **CMake: Select
+Configure Preset**, choose `linux-system-debug` (or `linux-sdk-debug` if
+using an external Qt SDK). Select the corresponding **Build Preset** afterwards;
+the build-preset menu is filtered by the active configure preset.
 
 Optional ignored `.vscode/settings.json`:
 
@@ -112,36 +125,47 @@ Optional ignored `.vscode/settings.json`:
   "cmake.useCMakePresets": "always",
   "cmake.configurePreset": "linux-system-debug",
   "cmake.buildPreset": "linux-system-debug",
-  "cmake.buildBeforeRun": true
+  "cmake.buildBeforeRun": true,
+  "cmake.debugConfig": {
+    "type": "lldb",
+    "request": "launch",
+    "stopOnEntry": false
+  }
 }
 ```
 
-Optional ignored `.vscode/launch.json`:
+The `cmake.debugConfig` setting ensures **CMake: Debug** also uses CodeLLDB;
+otherwise CMake Tools may default to the unavailable `cppdbg` adapter.
+
+Optional ignored `.vscode/launch.json` for **F5**:
 
 ```json
 {
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "KetupaView (Linux GDB)",
-      "type": "cppdbg",
+      "name": "KetupaView (Linux CodeLLDB)",
+      "type": "lldb",
       "request": "launch",
       "program": "${command:cmake.launchTargetPath}",
       "cwd": "${workspaceFolder}",
       "args": [],
-      "MIMode": "gdb",
-      "miDebuggerPath": "/usr/bin/gdb",
-      "stopAtEntry": false
+      "stopOnEntry": false
     }
   ]
 }
 ```
 
-Select the `ketupaview` launch target and run **CMake: Debug** or F5.
-To force native Wayland, optionally set `QT_QPA_PLATFORM=wayland` in the
-debugger's environment; this requires a running Wayland session.
+Select the `ketupaview` launch target, build, and press **F5**. For an
+explicit native Wayland session, add `"env": {"QT_QPA_PLATFORM": "wayland"}`
+to this CodeLLDB configuration. CodeLLDB uses an `env` object rather than the
+Microsoft debugger's `environment` array. Omit this option to let Qt choose
+the session's default platform.
 
-If user presets don't appear in VS Code, first validate them with
+The separate Windows instructions still use `cppvsdbg` with the MSVC debugger
+and are not affected by these Code - OSS recommendations.
+
+If user presets don't appear, first validate them with
 `cmake --list-presets=all`, select the **configure** preset before the build
 preset, and use **Developer: Reload Window**. Don't replace working CMake
 presets with duplicate `cmake.configureSettings`.

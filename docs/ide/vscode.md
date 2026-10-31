@@ -16,6 +16,12 @@ the required Qt **6.12+** and distro codec/archive development packages. Choose
 requires additional environment variables. Its dropdown display name starts
 with **Legacy/CI** to distinguish it.
 
+Code - OSS uses the Open VSX extension registry and may not activate
+Microsoft's C/C++ `cppdbg` adapter. Install **CodeLLDB** (`vadimcn.vscode-lldb`)
+alongside **CMake Tools**. CodeLLDB works with executables compiled with GCC;
+a different compiler is not necessary. A C++ language extension such as
+**clangd** is optional and separate from the debugger.
+
 Optional ignored `.vscode/settings.json`:
 
 ```json
@@ -23,32 +29,36 @@ Optional ignored `.vscode/settings.json`:
   "cmake.useCMakePresets": "always",
   "cmake.configurePreset": "linux-system-debug",
   "cmake.buildPreset": "linux-system-debug",
-  "cmake.buildBeforeRun": true
+  "cmake.buildBeforeRun": true,
+  "cmake.debugConfig": {
+    "type": "lldb",
+    "request": "launch",
+    "stopOnEntry": false
+  }
 }
 ```
 
-Optional ignored `.vscode/launch.json` (Microsoft C/C++ extension and GDB):
+Optional ignored `.vscode/launch.json` for F5:
 
 ```json
 {
   "version": "0.2.0",
   "configurations": [{
-    "name": "KetupaView (Linux GDB)",
-    "type": "cppdbg",
+    "name": "KetupaView (Linux CodeLLDB)",
+    "type": "lldb",
     "request": "launch",
     "program": "${command:cmake.launchTargetPath}",
     "cwd": "${workspaceFolder}",
     "args": [],
-    "MIMode": "gdb",
-    "miDebuggerPath": "/usr/bin/gdb",
-    "stopAtEntry": false
+    "stopOnEntry": false
   }]
 }
 ```
 
-Select the `ketupaview` launch target before F5. To force native Wayland,
-add `{"name":"QT_QPA_PLATFORM","value":"wayland"}` to the launch
-configuration's `environment` array.
+Select the `ketupaview` launch target before F5. If testing native Wayland,
+add `"env": {"QT_QPA_PLATFORM": "wayland"}` to the CodeLLDB configuration.
+Use the default Qt platform otherwise. `cmake.debugConfig` makes
+**CMake: Debug** use LLDB as well; its default is otherwise `cppdbg` on Linux.
 
 ## Windows / MSVC development (unchanged)
 
@@ -82,3 +92,6 @@ Use `cppvsdbg` and `${command:cmake.launchTargetPath}` for Windows debugging.
 - Confirm the CMake Tools configure output uses
   `build/ide/linux-system-debug` and `KETUPAVIEW_DEPENDENCY_PROVIDER=SYSTEM`.
 - Don't reuse an existing CI or legacy build directory for system builds.
+- Code - OSS error `Couldn't find a debug adapter descriptor for cppdbg`:
+  install CodeLLDB from Open VSX and use `"type": "lldb"`. This is a debugger
+  extension issue, not a CMake or Qt failure.

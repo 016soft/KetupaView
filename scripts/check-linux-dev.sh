@@ -29,7 +29,12 @@ check "Ninja" command -v ninja
 check "Git" command -v git
 check "C++ compiler" command -v c++
 check "pkg-config" command -v pkg-config
-check "GDB (VS Code)" command -v gdb
+# CodeLLDB runs with its own LLDB adapter; GDB is optional for Code - OSS.
+if command -v gdb >/dev/null 2>&1; then
+    printf 'PASS %-22s\n' "GDB (optional)"
+else
+    printf 'WARN %-22s\n' "GDB (optional)"
+fi
 for p in libwebp libwebpdemux libwebpmux libraw lcms2 libarchive libzip; do
     check "$p" pkg-config --exists "$p"
 done
