@@ -18,7 +18,9 @@ endif()
 # Keep the vcpkg Debug LibRaw import library paired with a Debug Qt/KIF plugin.
 set(debug_fix "\n    if(WIN32 AND KETUPAVIEW_LIBRAW_DEBUG_LIBRARY AND\n       EXISTS \"\${KETUPAVIEW_LIBRAW_DEBUG_LIBRARY}\")\n        set_target_properties(LibRaw::LibRaw PROPERTIES\n            IMPORTED_CONFIGURATIONS \"DEBUG;RELEASE\"\n            IMPORTED_LOCATION_DEBUG \"\${KETUPAVIEW_LIBRAW_DEBUG_LIBRARY}\"\n            IMPORTED_LOCATION_RELEASE \"\${LibRaw_LIBRARIES}\"\n            MAP_IMPORTED_CONFIG_RELWITHDEBINFO RELEASE\n            MAP_IMPORTED_CONFIG_MINSIZEREL RELEASE)\n    endif()")
 
-if(config_fix_position EQUAL -1)
+# Native Linux uses shared LibRaw and system lcms2; the static vcpkg
+# linkage workaround requires lcms2's CMake config, absent on Arch.
+if(config_fix_position EQUAL -1 AND NOT KETUPAVIEW_SYSTEM_LIBRARIES)
     if(lcms_position EQUAL -1)
         set(codec_fix
             "\n    find_package(lcms2 CONFIG REQUIRED)\n    find_package(ZLIB REQUIRED)\n    ${codec_link}")

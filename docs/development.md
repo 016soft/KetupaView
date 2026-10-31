@@ -4,12 +4,20 @@ KetupaView has one CMake project for development and releases. The checked-in
 presets use Ninja and stable, reusable IDE build directories. They contain no
 machine-specific SDK or dependency paths.
 
+## Recommended native Linux development (Arch)
+
+For a clean Arch + VS Code setup **without vcpkg**, follow the
+[Linux system-library quick start](linux-development.md). Use
+`linux-system-debug` instead of the older `linux-debug` prefix-based preset.
+The existing Windows and AppImage CI instructions below remain supported.
+
 ## Requirements
 
 | Platform | Required tools and dependencies |
 | --- | --- |
 | Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, and OpenJPEG. |
-| Linux x86_64 (validated target) | GCC or Clang with C++20 support, CMake 3.30+, Ninja, Git, Qt **6.12.x** including **Qt DBus**, **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), libarchive development files, and a vcpkg x64-linux prefix with libwebp, LibRaw, and OpenJPEG. libzip may be in that prefix or selected through `LIBZIP_DIR`. Ubuntu 24.04 is the verified AppImage baseline. |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG and lcms2 development packages. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
 | macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
 
 Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
@@ -30,11 +38,14 @@ Before configuring, run the read-only diagnostic from the repository root:
 ./scripts/check-deps.ps1
 ```
 
-```sh
+``sh
+# Native Linux developer build (recommended):
+bash scripts/check-linux-dev.sh
+# Legacy prefix/CI build checks:
 bash scripts/check-deps.sh
 ```
 
-The checks report `PASS`, `WARN`, or `FAIL`; they do not install software,
+The legacy checks report `PASS`, `WARN`, or `FAIL`; they do not install software,
 change global settings, or write user presets. If an image-format test executable
 already exists in the IDE build tree, the check runs it to verify actual Qt and
 KImageFormats decoding. Otherwise it explains how to run the decode test after
@@ -66,11 +77,18 @@ catalogs for Hungarian, Japanese, German, and Italian.
 
 ### Linux
 
-Set `QT_ROOT` to the selected Qt 6.12.x SDK and set
-`KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX` to a vcpkg `x64-linux` installed
-prefix. The package can be prepared with the repository's vcpkg checkout and
-Linux classic/prefix workflow; see [`../packaging/README.md`](../packaging/README.md)
-for the tested dependency versions and commands.
+**Recommended for native Linux development:** Install the system packages and
+select `linux-system-debug`; see [linux-development.md](linux-development.md).
+The system provider uses pkg-config and standard CMake discovery. Do not set
+`QT_ROOT`, `VCPKG_ROOT`, `LIBZIP_DIR` or the dependency-prefix variable unless
+you are intentionally selecting a controlled prefix build. For a nonstandard
+Qt 6.12 SDK location, use an ignored `CMakeUserPresets.json` to set
+`CMAKE_PREFIX_PATH`.
+
+**Legacy/CI prefix mode:** The following variables are still required by
+`linux-debug` and `linux-release`, which remain unchanged for Windows/Linux
+release compatibility. The packages can be prepared using the pinned vcpkg
+workflow described in [`../packaging/README.md`](../packaging/README.md).
 
 ```sh
 export QT_ROOT='<Qt 6.12.x SDK directory>'
@@ -97,9 +115,9 @@ List the presets available on the current host and select the matching one:
 
 ```sh
 cmake --list-presets
-cmake --preset linux-debug       # linux-release, windows-debug, windows-release
-cmake --build --preset linux-debug
-ctest --preset linux-debug
+cmake --preset linux-system-debug   # recommended Linux development
+cmake --build --preset linux-system-debug
+ctest --preset linux-system-debug
 ```
 
 PowerShell uses the same CMake commands:
@@ -124,7 +142,8 @@ build directory for each such combination.
   a distinct build directory; CMake stages both Qt/KDE Debug and Release plugin
   variants for its multi-configuration runtime.
 - **VS Code:** Install CMake Tools and C/C++ extensions, open the repository,
-  and use **CMake: Select Configure Preset**. `.vscode/` is ignored completely;
+  and select **linux-system-debug** for native Linux (not legacy `linux-debug`).
+  Use **CMake: Select Configure Preset** before the Build Preset selector. `.vscode/` is ignored completely;
   keep machine-specific launch/settings files local. No Qt DLL path is needed
   in a checked-in launch configuration. See the optional portable template in
   [`ide/vscode.md`](ide/vscode.md).
@@ -137,7 +156,7 @@ Windows runtime DLLs beside the selected executable. This is necessary for an
 ordinary IDE launch, not just CTest. To validate actual formats after building:
 
 ```sh
-ctest --test-dir build/ide/linux-debug -R ketupaview_image_format_tests --output-on-failure
+ctest --test-dir build/ide/linux-system-debug -R ketupaview_image_format_tests --output-on-failure
 ```
 
 On Windows, use the selected `build/ide/windows-debug` or Release directory and
@@ -150,9 +169,9 @@ Agents must not configure or clean `build/ide/`. Reuse the shared CMake
 definitions while overriding the binary directory for each task:
 
 ```sh
-cmake --preset linux-debug -B build/agents/<task-name>/linux-debug
-cmake --build build/agents/<task-name>/linux-debug
-ctest --test-dir build/agents/<task-name>/linux-debug --output-on-failure
+cmake --preset linux-system-debug -B build/agents/<task-name>/linux-system-debug
+cmake --build build/agents/<task-name>/linux-system-debug
+ctest --test-dir build/agents/<task-name>/linux-system-debug --output-on-failure
 ```
 
 Windows follows the same pattern with `windows-debug`. Use different task paths

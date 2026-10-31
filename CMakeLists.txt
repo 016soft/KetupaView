@@ -14,20 +14,7 @@ find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
 endif()
-set(KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX "" CACHE PATH
-    "Prefix containing LibRaw, OpenJPEG, WebP, and libzip development packages")
-if(NOT KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX AND
-   DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-    set(KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX
-        "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
-endif()
-if(NOT IS_DIRECTORY "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}")
-    message(FATAL_ERROR
-        "Image format support requires LibRaw, OpenJPEG, and WebP. Set "
-        "KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX to their installed package prefix.")
-endif()
-list(PREPEND CMAKE_PREFIX_PATH "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}")
-find_package(WebP CONFIG REQUIRED)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewDependencies.cmake")
 
 option(KETUPAVIEW_ENABLE_ARCHIVES "Enable archive browsing when archive libraries are available" ON)
 option(KETUPAVIEW_REQUIRE_ARCHIVES "Fail unless libarchive and libzip are available" ON)
@@ -257,16 +244,19 @@ target_include_directories(ketupaview_image_format_tests PRIVATE src)
 target_link_libraries(ketupaview_image_format_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_image_format_tests COMMAND ketupaview_image_format_tests)
 add_dependencies(ketupaview_image_format_tests ketupaview_image_format_plugins)
-set_tests_properties(ketupaview_image_format_tests PROPERTIES
-    ENVIRONMENT_MODIFICATION
-        "KETUPAVIEW_TEST_PLUGIN_ROOT=set:${CMAKE_BINARY_DIR}"
-        "QT_PLUGIN_PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
-        "PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
-        "PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/bin"
+set(_ketupaview_image_test_environment
+    "KETUPAVIEW_TEST_PLUGIN_ROOT=set:${CMAKE_BINARY_DIR}"
+    "QT_PLUGIN_PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
+    "PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
+    "PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/bin"
+    "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/lib")
+if(KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "PREFIX")
+    list(APPEND _ketupaview_image_test_environment
         "PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/bin"
-        "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/lib"
-        "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib"
-)
+        "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib")
+endif()
+set_tests_properties(ketupaview_image_format_tests PROPERTIES
+    ENVIRONMENT_MODIFICATION "${_ketupaview_image_test_environment}")
 if(CMAKE_CONFIGURATION_TYPES)
     add_custom_command(TARGET ketupaview_image_format_tests POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different

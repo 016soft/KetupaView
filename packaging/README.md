@@ -18,6 +18,11 @@ packaging workflow must stop if its canonical destination is already present.
 ## Linux display backends
 
 The Linux AppImage includes Qt 6.12 native Wayland and XCB platform plugins.
+The packager normalizes the embedded RPATH of Qt SDK plugins which otherwise
+search the wrong directory after relocation. This ensures Qt's JPEG and SVG
+plugins resolve their required codec/Qt libraries from the bundle instead of
+depending on the host distribution's versions. Packaging requires `patchelf`
+and `readelf`; the plugins and their declared image dependencies are checked.
 `packaging/linux/qt-wayland.sh` checks the Qt SDK for the unified
 `platforms/libqwayland.so` and matching `libQt6WaylandClient.so.6`,
 requests that the Wayland platform plugin be included by linuxdeploy, and
@@ -159,20 +164,27 @@ dialog (the Qt widget dialog on the generic XCB theme). A user-specified
 `QT_QPA_PLATFORMTHEME` is preserved. A present but malfunctioning portal may
 reject requests; verify on the target desktop.
 
-The x86_64 tools are upstream `continuous` release assets and their URLs are
-mutable. KetupaView does not download or replace them during packaging: it
-discovers a local tool directory and verifies each executable against these
-SHA-256 pins before use.
+The x86_64 packaging tools are SHA-256-pinned. linuxdeploy, its Qt plugin,
+and the type2 runtime currently use mutable upstream `continuous` releases;
+**appimagetool uses the versioned 1.9.1 release** to avoid recurring
+checksum failures when its `continuous` asset is replaced. KetupaView does
+not download or replace these tools during packaging: it discovers a local
+tool directory and verifies each executable against the hashes below.
 
 | Tool | Upstream asset and build provenance | SHA-256 |
 | --- | --- | --- |
 | linuxdeploy | [linuxdeploy continuous](https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage), build 369, commit `07333c6e942c7d71782b66be924c5d867f9dfdfc`, built 2026-10-01 | `8aea8da0f7f7039d2a2cecb14657d752a222a5e1d3825caeef186c82f751cdd1` |
 | linuxdeploy-plugin-qt | [Qt plugin continuous](https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage), commit `9b9fca179e7312ae4a433ad6c3183d73c116180b`, published 2026-08-22 | `cfc1055b2b9dbc08412b579f20990b7b41a17b61beaa5847dc9477c96c9e9617` |
-| appimagetool | [appimagetool continuous](https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage), build 313, commit `854e19e951900cf141245b384d45735942521abe`, built 2026-10-04 | `95cbe7cce9717fce90c484e34052ee7c7f1d7635b33c12525b4776826a7d29b6` |
+| appimagetool | [appimagetool 1.9.1](https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage), versioned release (SHA-256 published by upstream GitHub release metadata) | `ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0` |
 | runtime-x86_64 | [type2-runtime continuous](https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64), commit `fedfad51acc2860b2916a1eef32ba4a500ff31ef`, published 2026-10-19 | `617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46` |
 
-If an upstream `continuous` asset changes, the build intentionally stops until
-its provenance and digest are reviewed and updated here and in the script.
+If any upstream asset changes, the build intentionally stops until its provenance
+and digest are verified. Do not disable checksum checks or silently accept a
+replacement. CI retrieves appimagetool 1.9.1 from its versioned release; the
+other tool URLs remain `continuous` and can be pinned to versioned releases
+in a separate, tested packaging modernization. A previously downloaded
+`appimagetool` from the old continuous release will not pass the new hash:
+download the 1.9.1 versioned artifact into the selected tools directory.
 
 The builder automatically searches `$HOME/tools/appimage/ketupaview-pinned-*`
 for a directory containing the four exact, hash-verified tools above, newest

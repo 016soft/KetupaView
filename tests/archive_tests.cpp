@@ -374,9 +374,39 @@ int main(int argc, char *argv[])
             return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberFallback &&
                    event.amount == 2;
         });
-    ok &= check(wroteLzmaFixture && !lzmaListing.images.empty() && lzmaRead.error.isEmpty() &&
-                    lzmaRead.bytes == bzipPng && lzmaFallbackObserved,
-                "ZIP LZMA uses the explicit libarchive compatibility fallback and preserves bytes");
+    const bool lzmaIndexedBackendObserved = std::any_of(
+        lzmaEvents.cbegin(), lzmaEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberBackend &&
+                   event.amount == 1;
+        });
+    const bool lzmaLibarchiveBackendObserved = std::any_of(
+        lzmaEvents.cbegin(), lzmaEvents.cend(), [](const auto &event) {
+            return event.stage == ketupaview::ui::NavigationPerfStage::ZipMemberBackend &&
+                   event.amount == 2;
+        });
+    // Native distro libzip may support LZMA; controlled builds may not.
+    // Both paths must preserve the data. A supported decoder uses libzip
+    // directly, while unsupported methods require the libarchive fallback.
+    const bool lzmaNeedsFallback = zip_compression_method_supported(ZIP_CM_LZMA, 0) == 0;
+    const bool lzmaBackendMatches = lzmaNeedsFallback
+        ? lzmaLibarchiveBackendObserved && !lzmaIndexedBackendObserved
+        : lzmaIndexedBackendObserved && !lzmaLibarchiveBackendObserved;
+    const bool lzmaDecoded = wroteLzmaFixture && !lzmaListing.images.empty() &&
+                             lzmaRead.error.isEmpty() && lzmaRead.bytes == bzipPng;
+    if (!lzmaDecoded || !lzmaBackendMatches ||
+        lzmaFallbackObserved != lzmaNeedsFallback) {
+        std::cerr << "ZIP LZMA diagnostics: libzip decoder available="
+                  << (!lzmaNeedsFallback) << ", listing count=" << lzmaListing.images.size()
+                  << ", decoded bytes=" << lzmaRead.bytes.size()
+                  << ", expected bytes=" << bzipPng.size()
+                  << ", indexed backend=" << lzmaIndexedBackendObserved
+                  << ", libarchive backend=" << lzmaLibarchiveBackendObserved
+                  << ", fallback observed=" << lzmaFallbackObserved
+                  << ", error=" << lzmaRead.error.toUtf8().constData() << '\n';
+    }
+    ok &= check(lzmaDecoded, "ZIP LZMA reads preserve the exact image bytes");
+    ok &= check(lzmaBackendMatches && lzmaFallbackObserved == lzmaNeedsFallback,
+                "ZIP LZMA uses indexed libzip when supported, otherwise the explicit libarchive fallback");
 
     const QString encryptedZipPath =
         temporaryDirectory.filePath(QStringLiteral("encrypted-member.zip"));
