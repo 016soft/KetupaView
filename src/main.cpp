@@ -21,7 +21,42 @@
 #include <memory>
 #include <optional>
 
+#ifdef Q_OS_WIN
+// Windows headers must not redefine std::min/std::max.
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 namespace {
+
+#ifdef Q_OS_WIN
+// Inno Setup's AppMutex looks for this named mutex before setup/uninstall.
+// Each KetupaView process keeps a handle until it exits. This intentionally
+// does NOT prevent multiple independent KetupaView instances from running.
+class InstallerAppMutex final {
+public:
+    InstallerAppMutex()
+        : handle_(::CreateMutexW(nullptr, FALSE, L"Local\\KetupaView.Running.B454A651-783F-4A39-8AF1-043EA3C08721"))
+    {
+    }
+
+    ~InstallerAppMutex()
+    {
+        if (handle_ != nullptr) {
+            ::CloseHandle(handle_);
+        }
+    }
+
+    InstallerAppMutex(const InstallerAppMutex &) = delete;
+    InstallerAppMutex &operator=(const InstallerAppMutex &) = delete;
+
+private:
+    HANDLE handle_ = nullptr;
+};
+#endif
+
 
 bool containsSmokeMode(const QStringList &arguments)
 {
@@ -122,6 +157,10 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+#ifdef Q_OS_WIN
+    // Hold the installer/uninstaller detection mutex until this process exits.
+    const InstallerAppMutex installerAppMutex;
+#endif
     ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
     const QString testSettingsRoot = qEnvironmentVariable("KETUPAVIEW_TEST_SETTINGS_ROOT");
     if (!testSettingsRoot.isEmpty()) {

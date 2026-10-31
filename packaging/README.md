@@ -102,12 +102,56 @@ The CMake target embeds the supplied multi-resolution Windows ICO in
 The app uses KetupaView's Qt settings identity; any settings stored under a
 different application identity are left untouched and are not imported.
 
+The Windows packager now prunes unreferenced root-level DLLs using MSVC
+`dumpbin /DEPENDENTS`, starting from `ketupaview.exe` **and every shipped
+Qt/KDE image, platform, style and icon-engine plugin**. These plugins are
+required dynamic roots, even if the EXE itself does not directly import them.
+Unrelated Qt plugin directories (`generic`, `networkinformation`, `tls`)
+are not copied. This can eliminate unused SDK/vcpkg binaries such as
+`opengl32sw.dll`, `d3dcompiler_47.dll` and unrelated compression codecs
+without removing supported image formats. It writes `RUNTIME-DLLS.txt`
+listing retained runtime DLLs and aborts if `dumpbin` cannot analyze
+imports. Run from a Visual Studio developer environment.
+
+The `imageformats/kimg_*.dll` files are **required** KImageFormats readers.
+The `licenses/KImageFormats` subtree and Qt SPDX inventories are third-party
+legal records, not accidental runtime folders; preserve them for
+redistribution review.
+
 The script refuses to overwrite output and checks for `vc_redist.x64.exe`,
 `archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, Qt's Windows platform plugin, and
 required image plugins. The runtime test must use a `PATH` without Qt or vcpkg
 directories.
 
 ### Inno Setup installer source
+
+When running on Windows, KetupaView holds a named mutex until it exits.
+The built-in Inno Setup `AppMutex` directive checks this mutex before
+**installation and uninstallation**. If KetupaView is open, Inno prompts
+the user to close all instances and retry or cancel; it does not forcibly
+terminate the processes. The mutex is *not* a single-instance lock, and
+does not change the behavior of the portable build.
+
+The existing integration metadata check verifies that the app and installer
+use the same mutex name. A **new Windows executable build is required**:
+recompiling the installer from a previously built portable ZIP does not
+add the mutex to that older executable.
+
+VM test: launch KetupaView, start its uninstaller and confirm it asks to
+close the application. Cancel should leave the installation intact. Close
+all KetupaView instances, then rerun uninstall and verify the packaged EXE
+and DLLs are gone. Also test an installer upgrade with KetupaView open.
+
+The installer offers optional **Start Menu** and **Open with** tasks (checked
+by default) and an optional desktop shortcut (unchecked). Open with writes
+the installed ProgIDs from the catalog; it never sets Windows defaults or
+touches UserChoice. The installation scope remains per-user or all-users.
+It stages `vc_redist.x64.exe` temporarily and installs it only if the system
+lacks an equal/newer x64 v14 runtime. This shared Microsoft component is
+not uninstalled with KetupaView. The portable ZIP retains the redistributable
+for explicit manual installation on a clean machine. The separate installer
+CI pins the Inno Setup 6.7.4 compiler, and code signing remains future work.
+
 
 `packaging/windows/inno/ketupaview.iss` consumes the already deployed directory
 from `package-release.ps1`. It supports Inno Setup 6 current-user and
