@@ -42,19 +42,19 @@ while IFS= read -r -d '' plugin; do
     esac
 done < <(find "$plugins_dir" -type f -name '*.so' -print0)
 
-# Ubuntu 18.04's host libjpeg may mask a broken AppImage, so check the bundle.
-for soname in libjpeg.so.8 libQt6Svg.so.6; do
-    [[ -s "$libraries_dir/$soname" ]] || {
-        echo "Required bundled Qt image dependency missing: $libraries_dir/$soname" >&2
-        exit 1
-    }
-done
+# The normal SDK and conda-forge Qt can link image plugins differently.
+# Require each JPEG/QtSvg SONAME only if the plugin needs it; do not mandate
+# conda-forge's libjpeg.so.8 in a separately built official Qt SDK.
 for plugin_name in libqjpeg.so libqsvg.so; do
     plugin="$plugins_dir/imageformats/$plugin_name"
-    [[ -s "$plugin" ]] || {
-        echo "Required bundled Qt image plugin missing: $plugin" >&2
-        exit 1
-    }
+    if [[ ! -s "$plugin" ]]; then
+        if [[ "$plugin_name" == libqjpeg.so ]]; then
+            echo "Required Qt JPEG image plugin missing: $plugin" >&2
+            exit 1
+        fi
+        echo 'Optional Qt SVG plugin is not present in this SDK.'
+        continue
+    fi
     path=$(plugin_search_path "$plugin")
     case "$path" in
         *'$ORIGIN/../../lib'*) ;;
@@ -63,5 +63,16 @@ for plugin_name in libqjpeg.so libqsvg.so; do
             exit 1
             ;;
     esac
+    while IFS= read -r soname; do
+        case "$soname" in
+            libjpeg.so.*|libQt6Svg.so.*)
+                [[ -s "$libraries_dir/$soname" ]] || {
+                    echo "Bundled image dependency missing for $plugin_name: $soname" >&2
+                    exit 1
+                }
+                ;;
+        esac
+    done < <(readelf -d "$plugin" |
+              sed -n 's/.*Shared library: \[\(.*\)\].*/\1/p')
 done
 echo "PASS: checked $checked bundled image/display plugins; corrected $fixed SDK RPATHs."
