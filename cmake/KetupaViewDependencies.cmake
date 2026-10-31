@@ -64,3 +64,34 @@ else()
     message(STATUS "KetupaView system dependencies: LibRaw ${KV_SYSTEM_LIBRAW_VERSION}, "
         "WebP ${KV_SYSTEM_WEBP_VERSION}, OpenJPEG ${OpenJPEG_VERSION}")
 endif()
+
+# KDE's HEIF Qt plugin requires libheif's pkg-config metadata. The pinned
+# vcpkg libheif port includes the libde265 HEVC decoder as a core dependency;
+# disable its default x265 encoder feature in vcpkg.json (read-only viewer).
+# Native Linux uses distro pkg-config; Windows uses the manifest's host pkgconf.
+if(WIN32)
+    set(_ketupaview_pkgconf_host_triplet "${VCPKG_HOST_TRIPLET}")
+    if(NOT _ketupaview_pkgconf_host_triplet)
+        set(_ketupaview_pkgconf_host_triplet "x64-windows")
+    endif()
+    find_program(KETUPAVIEW_PKGCONF_EXECUTABLE NAMES pkgconf.exe pkgconf
+        HINTS
+            "${VCPKG_INSTALLED_DIR}/${_ketupaview_pkgconf_host_triplet}/tools/pkgconf"
+            "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/tools/pkgconf"
+            "${VCPKG_ROOT}/installed/${_ketupaview_pkgconf_host_triplet}/tools/pkgconf"
+        NO_DEFAULT_PATH)
+    if(NOT KETUPAVIEW_PKGCONF_EXECUTABLE)
+        message(FATAL_ERROR
+            "HEIC requires vcpkg's host pkgconf.exe. Restore the pinned manifest "
+            "(pkgconf host dependency) and use the matching VCPKG_INSTALLED_DIR.")
+    endif()
+    set(PKG_CONFIG_EXECUTABLE "${KETUPAVIEW_PKGCONF_EXECUTABLE}")
+endif()
+find_package(PkgConfig REQUIRED)
+# CMake FindPkgConfig adds CMAKE_PREFIX_PATH to pkg-config's search paths,
+# including the selected vcpkg triplet's lib/pkgconfig directory.
+set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH TRUE)
+pkg_check_modules(KETUPAVIEW_LIBHEIF REQUIRED IMPORTED_TARGET libheif>=1.17.0)
+pkg_check_modules(KETUPAVIEW_LIBDE265 REQUIRED IMPORTED_TARGET libde265)
+message(STATUS "KetupaView HEIC decoder: libheif ${KETUPAVIEW_LIBHEIF_VERSION}, "
+    "libde265 ${KETUPAVIEW_LIBDE265_VERSION} (decoder only)")

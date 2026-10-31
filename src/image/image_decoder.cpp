@@ -200,7 +200,8 @@ QStringList supportedImageExtensions()
         QStringLiteral("psb"), QStringLiteral("pdd"), QStringLiteral("psdt"),
         QStringLiteral("hdr"), QStringLiteral("sct"), QStringLiteral("im1"),
         QStringLiteral("im8"), QStringLiteral("im24"), QStringLiteral("im32"),
-        QStringLiteral("ras"), QStringLiteral("sun")});
+        QStringLiteral("ras"), QStringLiteral("sun"),
+        QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("hif")});
     extensions.removeDuplicates();
     return extensions;
 }

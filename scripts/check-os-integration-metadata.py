@@ -37,6 +37,10 @@ def main() -> int:
         raise ValueError("ZIP, 7z, and RAR must not be ordinary file-handler extensions")
     if "cbr" not in handler_extensions:
         raise ValueError("CBR must be an ordinary Open With file-handler extension")
+    if not {"heic", "heif", "hif"}.issubset(handler_extensions):
+        raise ValueError("HEIC/HEIF/HIF must be offered as ordinary Open With formats")
+    if not {"image/heic", "image/heif"}.issubset(mime_types):
+        raise ValueError("HEIC/HEIF MIME types must be in desktop associations")
     group_exts: dict[str, set[str]] = {}
     for group, data in catalog["contextGroups"].items():
         extensions = data["extensions"]
@@ -49,6 +53,8 @@ def main() -> int:
         raise ValueError("general archive context group must contain .zip, .7z, and .rar")
     if "cbr" not in group_exts["imagesAndCbz"]:
         raise ValueError("CBR must be in the image/comic context group")
+    if not {"heic", "heif", "hif"}.issubset(group_exts["imagesAndCbz"]):
+        raise ValueError("HEIC/HEIF/HIF must be in image context menu group")
     image_mimes = set(catalog["contextGroups"]["imagesAndCbz"]["mimeTypes"])
     archive_mimes = set(catalog["contextGroups"]["zipAnd7z"]["mimeTypes"])
     if "application/vnd.comicbook-rar" not in mime_types or \
