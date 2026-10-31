@@ -86,7 +86,7 @@ def main() -> int:
         installer = args.installer.read_text(encoding="utf-8")
         # The application and the installer's native running-app guard must
         # use the same named mutex; catch accidental changes at packaging time.
-        mutexes = re.findall(r"(?m)^AppMutex=([^\\r\\n]+)$", installer)
+        mutexes = re.findall(r"(?m)^AppMutex=([^\r\n]+)$", installer)
         if len(mutexes) != 1:
             raise ValueError("Inno Setup must declare exactly one AppMutex guard")
         windows_main = (Path(__file__).resolve().parent.parent / "src/main.cpp").read_text(
