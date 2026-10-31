@@ -7,7 +7,29 @@ include(ExternalProject)
 set(KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR "" CACHE PATH
     "Qt imageformats plugin directory containing qtiff")
 if(NOT KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR)
-    if(DEFINED QT6_INSTALL_PREFIX AND DEFINED QT6_INSTALL_PLUGINS)
+    if(KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "SYSTEM")
+        # Distro Qt layouts use e.g. /usr/lib/qt6/plugins rather than /usr/plugins.
+        # Query the qmake belonging to the selected Qt installation, not PATH.
+        get_filename_component(_ketupaview_qt_root "${Qt6Core_DIR}/../../.." ABSOLUTE)
+        find_program(_ketupaview_native_qmake NAMES qmake6 qmake
+            HINTS "${_ketupaview_qt_root}/bin" "${_ketupaview_qt_root}/lib/qt6/bin"
+            NO_DEFAULT_PATH)
+        if(NOT _ketupaview_native_qmake)
+            message(FATAL_ERROR "Qt qmake not found under ${_ketupaview_qt_root}. "
+                "Install matching Qt development tools, or set KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR.")
+        endif()
+        execute_process(COMMAND "${_ketupaview_native_qmake}" -query QT_INSTALL_PLUGINS
+            OUTPUT_VARIABLE _ketupaview_native_qt_plugins
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE _ketupaview_native_qmake_result)
+        if(NOT _ketupaview_native_qmake_result EQUAL 0 OR
+           NOT IS_DIRECTORY "${_ketupaview_native_qt_plugins}")
+            message(FATAL_ERROR "Cannot determine the selected Qt SDK's plugin path from "
+                "${_ketupaview_native_qmake}; set KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR.")
+        endif()
+        set(KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR
+            "${_ketupaview_native_qt_plugins}/imageformats")
+    elseif(DEFINED QT6_INSTALL_PREFIX AND DEFINED QT6_INSTALL_PLUGINS)
         set(KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR
             "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}/imageformats")
     else()
@@ -43,25 +65,35 @@ set(KETUPAVIEW_KDE_BUILD_ROOT "${CMAKE_BINARY_DIR}/kfbuild" CACHE PATH
     "Directory for the ECM, KArchive, and KImageFormats build trees")
 set(KETUPAVIEW_KIF_PLUGIN_SOURCE "${KETUPAVIEW_KF_INSTALL_PREFIX}/plugins/imageformats")
 set(KETUPAVIEW_KIF_PLUGIN_DESTINATION "${CMAKE_BINARY_DIR}/imageformats")
-set(_ketupaview_kif_cmake_prefixes
-    "${KETUPAVIEW_KF_INSTALL_PREFIX}"
-    "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}"
-    ${CMAKE_PREFIX_PATH}
-)
+set(_ketupaview_kif_cmake_prefixes "${KETUPAVIEW_KF_INSTALL_PREFIX}")
+set(_ketupaview_kif_system_cmake_args "")
+set(_ketupaview_uses_system_libraries OFF)
+if(KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "SYSTEM")
+    set(_ketupaview_uses_system_libraries ON)
+    # Do not pass an empty prefix: KDE should use the distro's libraries.
+    set(_ketupaview_libraw_release_library "${KETUPAVIEW_SYSTEM_LIBRAW_LIBRARY}")
+    list(APPEND _ketupaview_kif_system_cmake_args
+        "-DOpenJPEG_DIR:PATH=${OpenJPEG_DIR}"
+        "-DLibRaw_INCLUDE_DIR:PATH=${KETUPAVIEW_SYSTEM_LIBRAW_INCLUDE_DIR}")
+else()
+    list(APPEND _ketupaview_kif_cmake_prefixes
+        "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}")
+    find_library(_ketupaview_libraw_release_library
+        NAMES raw
+        PATHS
+            "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib/manual-link"
+            "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib"
+        NO_DEFAULT_PATH
+    )
+    if(NOT _ketupaview_libraw_release_library)
+        message(FATAL_ERROR
+            "LibRaw's release library was not found under ${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}. "
+            "Restore the vcpkg libraw package for the selected triplet.")
+    endif()
+endif()
+list(APPEND _ketupaview_kif_cmake_prefixes ${CMAKE_PREFIX_PATH})
 string(REPLACE ";" "|" _ketupaview_kif_cmake_prefix
     "${_ketupaview_kif_cmake_prefixes}")
-find_library(_ketupaview_libraw_release_library
-    NAMES raw
-    PATHS
-        "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib/manual-link"
-        "${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib"
-    NO_DEFAULT_PATH
-)
-if(NOT _ketupaview_libraw_release_library)
-    message(FATAL_ERROR
-        "LibRaw's release library was not found under ${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}. "
-        "Restore the vcpkg libraw package for the selected triplet.")
-endif()
 if(WIN32)
     find_library(_ketupaview_libraw_debug_library
         NAMES rawd
@@ -170,6 +202,7 @@ ExternalProject_Add(ketupaview_kimageformats
     LIST_SEPARATOR "|"
     PATCH_COMMAND "${CMAKE_COMMAND}"
         "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
+        "-DKETUPAVIEW_SYSTEM_LIBRARIES:BOOL=${_ketupaview_uses_system_libraries}"
         -P "${_ketupaview_source_root}/packaging/kimageformats/patch-libraw-linkage.cmake"
     CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
@@ -181,6 +214,7 @@ ExternalProject_Add(ketupaview_kimageformats
         -DKDE_INSTALL_LIBDIR:PATH=lib
         -DECM_DIR:PATH=<INSTALL_DIR>/share/ECM/cmake
         -DKF6Archive_DIR:PATH=<INSTALL_DIR>/lib/cmake/KF6Archive
+        ${_ketupaview_kif_system_cmake_args}
         -DLibRaw_LIBRARIES:FILEPATH=${_ketupaview_libraw_release_library}
         -DKETUPAVIEW_LIBRAW_DEBUG_LIBRARY:FILEPATH=${_ketupaview_libraw_debug_library}
         -DQt6Gui_DIR:PATH=${Qt6Gui_DIR}
@@ -209,6 +243,7 @@ add_custom_target(ketupaview_image_format_plugins ALL
     COMMAND "${CMAKE_COMMAND}"
         "-DPLUGIN_PREFIX=${KETUPAVIEW_KF_INSTALL_PREFIX}"
         "-DDEPENDENCY_PREFIX=${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}"
+        "-DKETUPAVIEW_DEPENDENCY_PROVIDER=${KETUPAVIEW_DEPENDENCY_PROVIDER}"
         "-DQT_IMAGEFORMATS_PLUGIN_DIR=${KETUPAVIEW_QT_IMAGEFORMATS_PLUGIN_DIR}"
         "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
         "-DKARCHIVE_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/karchive"
