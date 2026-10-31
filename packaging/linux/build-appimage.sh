@@ -232,14 +232,32 @@ done
 # Fix plugin-local search paths without overriding the host loader globally.
 bash "$source_dir/packaging/linux/normalize-plugin-rpaths.sh" "$appdir"
 
-# A Qt HEIF plugin alone is not sufficient. The pinned libheif builds its
-# libde265 HEVC backend in, so both shared libraries must be inside the AppDir.
-for codec in libheif libde265; do
-    compgen -G "${appdir}/usr/lib/${codec}.so*" >/dev/null || {
-        echo "AppDir is missing HEIC decoder runtime: ${codec}" >&2
-        exit 1
-    }
-done
+# The default pinned vcpkg x64-linux triplet builds libheif and libde265
+# statically. Their code is linked into the KDE HEIF Qt plugin, so no separate
+# libheif.so / libde265.so is needed in that case. Other Linux dependency
+# providers may use shared libraries. Require such dependencies, when used,
+# to resolve from the AppDir rather than falling back to a host codec.
+heif_plugin=$(find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
+    -name '*kimg_heif*.so' -print -quit)
+[[ -s "$heif_plugin" ]] || {
+    echo 'AppDir is missing required KDE HEIF image plugin' >&2
+    exit 1
+}
+heif_linkage=$(LD_LIBRARY_PATH="${appdir}/usr/lib" ldd "$heif_plugin" 2>&1) || {
+    echo "Could not inspect HEIF plugin runtime dependencies: $heif_linkage" >&2
+    exit 1
+}
+while read -r library arrow resolved remaining; do
+    case "$library" in
+        libheif.so*|libde265.so*)
+            [[ "$arrow" == "=>" && "$resolved" == "${appdir}/usr/lib/"* &&
+               -s "$resolved" ]] || {
+                echo "HEIC codec dependency is not bundled inside AppDir: $library $arrow $resolved" >&2
+                exit 1
+            }
+            ;;
+    esac
+done <<< "$heif_linkage"
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

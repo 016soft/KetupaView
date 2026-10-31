@@ -183,8 +183,10 @@ Verified build baseline: WSL Ubuntu 24.04 x86_64, GCC 13.3, Qt 6.12.0, CMake
 the selected Qt SDK for TIFF support. LibRaw 0.22.2, OpenJPEG 2.5.4, and
 libwebp 1.6.0 and libzip 1.11.4 are restored with vcpkg; KImageFormats, KArchive, and ECM 6.31.0
 are built from their pinned KDE releases. A finite 512 MiB Qt decoded-image
-allocation ceiling accommodates the tested 51 MP CR2. HEIC/HEIF remains disabled. The
-artifact targets Ubuntu 24.04 or newer; other distributions have not been
+allocation ceiling accommodates the tested 51 MP CR2. The older audited
+Ubuntu 24.04 artifact had HEIC/HEIF disabled; this feature branch instead
+targets the Ubuntu 18.04 conda-forge AppImage. The older artifact targets
+Ubuntu 24.04 or newer; other distributions had not been
 tested. ZIP/CBZ listing and indexed member reads use statically linked libzip;
 7z/RAR/CBR listing and reads use libarchive. ZIP methods unavailable in the configured libzip build
 use the validated compatibility fallback described above.
@@ -351,10 +353,12 @@ development instead requires distribution-provided libheif >=1.17.0 and
 libde265 development packages.
 
 The Windows packager must ship `heif.dll`, `libde265.dll` and
-`imageformats/kimg_heif.dll`. The Linux AppImage must include
-`libheif.so*`, `libde265.so*` and `kimg_heif.so`. The image-format
-CTest performs **actual HEVC decoding** of a small upstream KDE fixture,
-not just a check for plugin filenames.
+`imageformats/kimg_heif.dll`. The pinned vcpkg `x64-linux` triplet
+builds **static** libheif/libde265 libraries, which the KDE HEIF plugin
+can incorporate without separate codec `.so` files. The AppImage must
+always include `kimg_heif.so` and, **if dynamically linked**, its
+matching codec libraries. The CTest and the Ubuntu 18.04 **finished
+AppImage** Xvfb test perform real HEVC decoding of the KDE sample.
 
 Release acceptance is **pending** Windows and Linux clean-system runs on
 real user HEIC samples, orientation/metadata and corrupt-file tests,
