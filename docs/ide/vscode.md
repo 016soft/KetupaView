@@ -1,5 +1,13 @@
 # Optional VS Code setup
 
+> For a first-time Linux workstation setup, see
+> [Linux system-library development](../linux-development.md). Its
+> `linux-system-debug` preset uses system libraries and needs no vcpkg.
+> The `linux-debug` preset described below is the legacy controlled-prefix
+> path, not the recommended Linux developer experience.
+
+
+
 The repository intentionally ignores `.vscode/`. Keep the selected configure
 preset and debugger settings local to your checkout; do not put Qt DLL locations,
 compiler paths, or generated build paths in tracked files.

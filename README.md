@@ -34,6 +34,13 @@ Image decoding, archive/folder listing, and prefetch run asynchronously through 
 
 ## Quick Start: Development Builds
 
+**New: Arch/Linux developers** can build using distro-provided dependencies
+without vcpkg. Follow the [Linux + VS Code quick start](docs/linux-development.md)
+and choose `linux-system-debug`. The older `linux-debug` preset remains for
+controlled dependency-prefix builds and AppImage CI.
+
+
+
 KetupaView uses CMake on every platform. Install the required tools and run the
 read-only environment check first:
 

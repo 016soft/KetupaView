@@ -4,6 +4,13 @@ KetupaView has one CMake project for development and releases. The checked-in
 presets use Ninja and stable, reusable IDE build directories. They contain no
 machine-specific SDK or dependency paths.
 
+## Recommended native Linux development (Arch)
+
+For a clean Arch + VS Code setup **without vcpkg**, follow the
+[Linux system-library quick start](linux-development.md). Use
+`linux-system-debug` instead of the older `linux-debug` prefix-based preset.
+The existing Windows and AppImage CI instructions below remain supported.
+
 ## Requirements
 
 | Platform | Required tools and dependencies |
