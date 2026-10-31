@@ -10,6 +10,7 @@ build_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")
 source_dir=$(cd "$(dirname "$0")/../.." && pwd)
 source "${source_dir}/packaging/linux/appimage-tools.sh"
+source "${source_dir}/packaging/linux/qt-wayland.sh"
 requested_tools_dir=${3:-${APPIMAGE_TOOLS_DIR:-}}
 if ! tools_dir=$(ketupaview_find_appimage_tools "$requested_tools_dir"); then
     exit 1
@@ -62,6 +63,7 @@ qt_dbus_library="${qt_root}/lib/libQt6DBus.so.6"
     echo "Qt DBus runtime library not found: $qt_dbus_library" >&2
     exit 1
 }
+ketupaview_require_wayland_sdk "${qt_root}/plugins" "${qt_root}/lib"
 
 for plugin in ani ff hdr iff jp2 pfm psd pxr ras sct tim tga xcf raw kra; do
     compgen -G "${plugin_dir}/*kimg_${plugin}*" >/dev/null || {
@@ -178,12 +180,15 @@ deploy_args=(
     --library /usr/lib/x86_64-linux-gnu/libgraphite2.so.3
     --library /usr/lib/x86_64-linux-gnu/libgpg-error.so.0
     --library "$qt_dbus_library"
+    --library "$KETUPAVIEW_WAYLAND_CLIENT_LIBRARY"
 )
 for library in "${runtime_libraries[@]}"; do
     deploy_args+=(--library "$library")
 done
 deploy_args+=(--plugin qt)
 "${tools_dir}/linuxdeploy-x86_64.AppImage" "${deploy_args[@]}"
+ketupaview_stage_wayland_integrations "$appdir"
+ketupaview_verify_wayland_appdir "$appdir"
 
 # linuxdeploy can copy a shared library by its fully resolved filename while
 # omitting the SONAME name required by ELF DT_NEEDED entries (notably KArchive).
