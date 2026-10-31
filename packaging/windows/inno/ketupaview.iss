@@ -19,8 +19,10 @@ DefaultGroupName=KetupaView
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-ArchitecturesAllowed=x64
-ArchitecturesInstallIn64BitMode=x64
+; This installer is tested for native Windows x64 (Windows 10/11).
+; Use the current Inno architecture identifier, not deprecated x64 alias.
+ArchitecturesAllowed=x64os
+ArchitecturesInstallIn64BitMode=x64os
 OutputBaseFilename=KetupaView-Setup
 UninstallDisplayIcon={app}\ketupaview.exe
 SetupIconFile=..\..\..\resources\icons\windows\ketupaview.ico
