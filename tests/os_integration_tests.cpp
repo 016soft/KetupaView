@@ -191,9 +191,11 @@ int main(int argc, char **argv)
     ok &= check(!imageMenuContents.isEmpty() &&
                 imageMenuContents.contains("application/vnd.comicbook+zip") &&
                 imageMenuContents.contains("application/vnd.comicbook-rar") &&
+                imageMenuContents.contains("image/heic") &&
+                imageMenuContents.contains("image/heif") &&
                 !imageMenuContents.contains("application/vnd.rar") &&
                 !imageMenuContents.contains("application/zip"),
-                "image service menu includes CBZ/CBR without general archive MIME types");
+                "image service menu includes HEIC/HEIF and CBZ/CBR without general archive MIME types");
     ok &= check(imageMenuContents.contains("Type=Service") &&
                 imageMenuContents.contains("X-KDE-ServiceTypes=KonqPopupMenu/Plugin") &&
                 imageMenuContents.contains("[Desktop Action ViewWithKetupaView]") &&
@@ -570,6 +572,8 @@ int main(int argc, char **argv)
                             !registry.contains(QStringLiteral("Software/Classes/.zip/__default_value__")) &&
                             !registry.contains(QStringLiteral("Software/Classes/.rar/__default_value__")) &&
                             !registry.contains(QStringLiteral("Software/Classes/.cbr/__default_value__")) &&
+                            !registry.contains(QStringLiteral("Software/Classes/.heic/__default_value__")) &&
+                            !registry.contains(QStringLiteral("Software/Classes/.heif/__default_value__")) &&
                             std::none_of(allRegistryKeys.cbegin(), allRegistryKeys.cend(),
                                 [](const QString &key) { return key.contains(QStringLiteral("UserChoice")); });
     ok &= check(registeredApplications.size() == 1 && noDefaults,
@@ -584,6 +588,19 @@ int main(int argc, char **argv)
         allRegistryKeys.cbegin(), allRegistryKeys.cend(), [&cbrOpenWithPrefix](const QString &key) {
             return key.startsWith(cbrOpenWithPrefix);
         });
+    const QStringList heifExtensions{
+        QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("hif")};
+    const bool registeredHeifOpenWith = std::all_of(
+        heifExtensions.cbegin(), heifExtensions.cend(), [&](const QString &extension) {
+            const QString prefix = QStringLiteral("Software/Classes/.%1/OpenWithProgids/")
+                .arg(extension);
+            return std::any_of(allRegistryKeys.cbegin(), allRegistryKeys.cend(),
+                               [&prefix](const QString &key) {
+                                   return key.startsWith(prefix);
+                               });
+        });
+    ok &= check(registeredHeifOpenWith,
+                "Windows registers HEIC, HEIF and HIF Open With without default handlers");
     const bool noRarOpenWith = std::none_of(
         allRegistryKeys.cbegin(), allRegistryKeys.cend(), [](const QString &key) {
             return key.startsWith(QStringLiteral("Software/Classes/.rar/OpenWithProgids/"));
