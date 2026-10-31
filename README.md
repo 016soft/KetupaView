@@ -34,54 +34,49 @@ Image decoding, archive/folder listing, and prefetch run asynchronously through 
 
 ## Quick Start: Development Builds
 
-**New: Arch/Linux developers** can build using distro-provided dependencies
-without vcpkg. Follow the [Linux + VS Code quick start](docs/linux-development.md)
-and choose `linux-system-debug`. The older `linux-debug` preset remains for
-controlled dependency-prefix builds and AppImage CI.
+### Linux / Arch — recommended native dependency workflow
 
+Install the system development packages and Qt 6.12 as described in the
+[Linux + VS Code quick start](docs/linux-development.md). No vcpkg checkout,
+dependency-prefix environment variables, or `CMakeUserPresets.json` are
+needed when the system Qt SDK is suitable.
 
+```sh
+bash scripts/check-linux-dev.sh
+cmake --preset linux-system-debug
+cmake --build --preset linux-system-debug --parallel 4
+ctest --preset linux-system-debug --output-on-failure
+```
 
-KetupaView uses CMake on every platform. Install the required tools and run the
-read-only environment check first:
+**In VS Code select `linux-system-debug`, NOT `linux-debug`.**
+The former is labelled **Linux system libraries Debug**. The latter is a
+legacy/CI prefix-based preset and fails without its dependency environment.
+
+### Windows — existing MSVC/vcpkg workflow
+
+Install Windows build requirements and set `QT_MSVC_ROOT` and `VCPKG_ROOT`
+as documented in [development.md](docs/development.md).
 
 ```powershell
 ./scripts/check-deps.ps1
-```
-
-```sh
-bash scripts/check-deps.sh
-```
-
-Set the platform-specific SDK variables described in
-[`docs/development.md`](docs/development.md), then choose a shared configure
-preset:
-
-```sh
-cmake --list-presets
-cmake --preset linux-debug
-cmake --build --preset linux-debug
-ctest --preset linux-debug
-```
-
-Windows PowerShell uses the matching Windows preset:
-
-```powershell
 cmake --preset windows-debug
 cmake --build --preset windows-debug
 ctest --preset windows-debug
 ```
 
-The shared presets keep IDE build trees under `build/ide/`, require archive
-support, and use Ninja. Use a separate build directory for each generator or
-configuration. Qt Creator, Visual Studio, and VS Code/CMake Tools can open the
-same CMake project; local IDE settings belong in ignored files, not the
-repository. See [`docs/development.md`](docs/development.md) for Windows/Linux
-setup, IDE usage, isolated agent builds, and the unverified macOS status.
+### Existing controlled Linux/CI workflow
 
-The Qt Image Formats add-on (including its TIFF plugin), Qt LinguistTools/Qt
-Tools and Qt Translations, and KDE KImageFormats 6.31 are separate dependencies:
-CMake builds the pinned KDE sources, while the matching Qt SDK must provide its
-image plugin and translation catalogs.
+The `linux-debug` and `linux-release` presets are intentionally retained
+for vcpkg-prefix developer builds and AppImage CI; they still require
+`QT_ROOT`, `KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX`, and potentially
+`LIBZIP_DIR`. The new system-library presets do not alter those paths.
+
+All presets keep their own build trees under `build/ide/` and require archive
+support; Windows and Linux share the same CMake project. For IDE setup,
+isolated agent builds, and release packaging, see
+[development.md](docs/development.md). Qt Image Formats (including TIFF) is a
+Qt SDK add-on; the pinned KDE KImageFormats/KArchive/ECM 6.31 sources are
+built by CMake separately.
 
 ## Build and Test Notes
 

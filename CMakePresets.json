@@ -48,8 +48,8 @@
     },
     {
       "name": "linux-debug",
-      "displayName": "Linux x86_64 Debug (Ninja)",
-      "description": "Reusable IDE build. Set QT_ROOT and KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX first.",
+      "displayName": "Legacy/CI Linux Debug - prefix dependencies",
+      "description": "Controlled prefix build (AppImage/older developer workflow). Requires QT_ROOT, KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX, and optional LIBZIP_DIR. For native Linux, use linux-system-debug.",
       "inherits": "ketupaview-ninja",
       "condition": {
         "type": "equals",
@@ -65,8 +65,8 @@
     },
     {
       "name": "linux-release",
-      "displayName": "Linux x86_64 Release (Ninja)",
-      "description": "Reusable IDE build. Set QT_ROOT and KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX first.",
+      "displayName": "Legacy/CI Linux Release - prefix dependencies",
+      "description": "Controlled prefix build (AppImage/older developer workflow). Requires QT_ROOT, KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX, and optional LIBZIP_DIR. For native Linux, use linux-system-release.",
       "inherits": "linux-debug",
       "binaryDir": "${sourceDir}/build/ide/${presetName}",
       "cacheVariables": {
