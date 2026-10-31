@@ -102,6 +102,22 @@ The CMake target embeds the supplied multi-resolution Windows ICO in
 The app uses KetupaView's Qt settings identity; any settings stored under a
 different application identity are left untouched and are not imported.
 
+The Windows packager now prunes unreferenced root-level DLLs using MSVC
+`dumpbin /DEPENDENTS`, starting from `ketupaview.exe` **and every shipped
+Qt/KDE image, platform, style and icon-engine plugin**. These plugins are
+required dynamic roots, even if the EXE itself does not directly import them.
+Unrelated Qt plugin directories (`generic`, `networkinformation`, `tls`)
+are not copied. This can eliminate unused SDK/vcpkg binaries such as
+`opengl32sw.dll`, `d3dcompiler_47.dll` and unrelated compression codecs
+without removing supported image formats. It writes `RUNTIME-DLLS.txt`
+listing retained runtime DLLs and aborts if `dumpbin` cannot analyze
+imports. Run from a Visual Studio developer environment.
+
+The `imageformats/kimg_*.dll` files are **required** KImageFormats readers.
+The `licenses/KImageFormats` subtree and Qt SPDX inventories are third-party
+legal records, not accidental runtime folders; preserve them for
+redistribution review.
+
 The script refuses to overwrite output and checks for `vc_redist.x64.exe`,
 `archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, Qt's Windows platform plugin, and
 required image plugins. The runtime test must use a `PATH` without Qt or vcpkg

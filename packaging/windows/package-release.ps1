@@ -46,7 +46,7 @@ Copy-Item $app $OutputDirectory
     ForEach-Object {
         Copy-Item $_.FullName $OutputDirectory
     }
-@('generic', 'iconengines', 'imageformats', 'networkinformation', 'platforms', 'styles', 'tls') |
+@('iconengines', 'imageformats', 'platforms', 'styles') |
     ForEach-Object {
         foreach ($baseDirectory in @($deploymentDirectory, $BuildDirectory) | Select-Object -Unique) {
             $source = Join-Path $baseDirectory $_
@@ -83,6 +83,8 @@ Remove-Item (Join-Path $packagedImageFormats 'qtga.dll') -Force -ErrorAction Sil
 Remove-Item (Join-Path $packagedImageFormats 'qtgad.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebp.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebpd.dll') -Force -ErrorAction SilentlyContinue
+
+& (Join-Path $PSScriptRoot 'prune-runtime.ps1') -PackageDirectory $OutputDirectory
 
 $redist = Join-Path $deploymentDirectory 'vc_redist.x64.exe'
 if (!(Test-Path $redist)) {
