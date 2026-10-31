@@ -228,6 +228,10 @@ for plugin in kimg_ani kimg_jp2 kimg_kra kimg_raw kimg_tga; do
     }
 done
 
+# Qt SDK plugins can retain RPATHs pointing to the wrong AppDir location.
+# Fix plugin-local search paths without overriding the host loader globally.
+bash "$source_dir/packaging/linux/normalize-plugin-rpaths.sh" "$appdir"
+
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \
     --runtime-file "${tools_dir}/runtime-x86_64" "$appdir" "$output_appimage"

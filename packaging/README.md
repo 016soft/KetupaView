@@ -18,6 +18,11 @@ packaging workflow must stop if its canonical destination is already present.
 ## Linux display backends
 
 The Linux AppImage includes Qt 6.12 native Wayland and XCB platform plugins.
+The packager normalizes the embedded RPATH of Qt SDK plugins which otherwise
+search the wrong directory after relocation. This ensures bundled JPEG
+(`libjpeg.so.8`) and Qt SVG (`libQt6Svg.so.6`) load without depending on
+the host distribution's Qt or libjpeg versions. Packaging requires `patchelf`
+and `readelf`; the two plugins and libraries are verified before publishing.
 `packaging/linux/qt-wayland.sh` checks the Qt SDK for the unified
 `platforms/libqwayland.so` and matching `libQt6WaylandClient.so.6`,
 requests that the Wayland platform plugin be included by linuxdeploy, and
