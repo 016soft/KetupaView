@@ -213,27 +213,29 @@ dialog (the Qt widget dialog on the generic XCB theme). A user-specified
 `QT_QPA_PLATFORMTHEME` is preserved. A present but malfunctioning portal may
 reject requests; verify on the target desktop.
 
-The x86_64 packaging tools are SHA-256-pinned. linuxdeploy, its Qt plugin,
-and the type2 runtime currently use mutable upstream `continuous` releases;
-**appimagetool uses the versioned 1.9.1 release** to avoid recurring
-checksum failures when its `continuous` asset is replaced. KetupaView does
-not download or replace these tools during packaging: it discovers a local
-tool directory and verifies each executable against the hashes below.
+The x86_64 AppImage packaging tools are pinned in one authoritative file,
+[`linux/appimage-tools.lock`](linux/appimage-tools.lock). Each entry contains
+the SHA-256 digest, the exact local filename and an upstream **versioned**
+release URL. CI downloads exactly these URLs, verifies each binary, and
+publishes the four tools only after every checksum matches. Local packaging
+uses the same lockfile for verification. No workflow downloads mutable
+`continuous` or `latest` packaging-tool releases.
 
-| Tool | Upstream asset and build provenance | SHA-256 |
-| --- | --- | --- |
-| linuxdeploy | [linuxdeploy continuous](https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage), build 369, commit `07333c6e942c7d71782b66be924c5d867f9dfdfc`, built 2026-10-01 | `8aea8da0f7f7039d2a2cecb14657d752a222a5e1d3825caeef186c82f751cdd1` |
-| linuxdeploy-plugin-qt | [Qt plugin continuous](https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage), commit `9b9fca179e7312ae4a433ad6c3183d73c116180b`, published 2026-08-22 | `cfc1055b2b9dbc08412b579f20990b7b41a17b61beaa5847dc9477c96c9e9617` |
-| appimagetool | [appimagetool 1.9.1](https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage), versioned release (SHA-256 published by upstream GitHub release metadata) | `ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0` |
-| runtime-x86_64 | [type2-runtime continuous](https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64), commit `fedfad51acc2860b2916a1eef32ba4a500ff31ef`, published 2026-10-19 | `617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46` |
+| Tool | Pinned upstream version |
+| --- | --- |
+| linuxdeploy | `1-alpha-20251107-1` |
+| linuxdeploy-plugin-qt | `1-alpha-20250213-1` |
+| appimagetool | `1.9.1` |
+| AppImage type2 runtime | `20251108` |
 
-If any upstream asset changes, the build intentionally stops until its provenance
-and digest are verified. Do not disable checksum checks or silently accept a
-replacement. CI retrieves appimagetool 1.9.1 from its versioned release; the
-other tool URLs remain `continuous` and can be pinned to versioned releases
-in a separate, tested packaging modernization. A previously downloaded
-`appimagetool` from the old continuous release will not pass the new hash:
-download the 1.9.1 versioned artifact into the selected tools directory.
+The Qt-plugin SHA-256 was measured by downloading the tagged release on the
+KetupaView CI runner; the other three digests are published by upstream
+GitHub release metadata. This lockfile is deliberately immutable during a
+normal build. Updating a tool requires reviewing the upstream release,
+changing its URL and digest together, and re-running the complete
+Ubuntu 18.04 AppImage tests. Do not disable checksum checks or accept
+a replacement binary silently. Older local tool directories will be
+rejected if they contain different files; fetch the pinned versions.
 
 The builder automatically searches `$HOME/tools/appimage/ketupaview-pinned-*`
 for a directory containing the four exact, hash-verified tools above, newest
