@@ -66,6 +66,20 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     connect(buttons, &QDialogButtonBox::accepted, this, &PreferencesDialog::acceptIfValid);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
+
+    // The Linux desktop theme may select wider fonts than the AppImage's portal
+    // theme. Fit the tab labels at startup when the available screen permits;
+    // leave Qt's normal scroll buttons for smaller displays.
+    const QMargins margins = layout->contentsMargins();
+    const int frameWidth = style()->pixelMetric(QStyle::PM_DefaultFrameWidth, nullptr, tabs_);
+    const int preferredWidth = tabs_->tabBar()->sizeHint().width() +
+                               margins.left() + margins.right() + 2 * frameWidth;
+    const QScreen *targetScreen = parent ? parent->screen() : screen();
+    const int screenWidth = targetScreen ? targetScreen->availableGeometry().width()
+                                        : preferredWidth;
+    if (preferredWidth > width() && screenWidth > width()) {
+        resize(qMin(preferredWidth, screenWidth), height());
+    }
 }
 
 void PreferencesDialog::createOsIntegrationPage()
