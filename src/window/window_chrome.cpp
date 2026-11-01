@@ -577,14 +577,16 @@ void WindowChrome::hideMenuBarIfPointerAway(const QPoint &globalPosition)
         updateAutoHideChrome();
         return;
     }
-    if (isContextMenuPopupOpen()) {
-        if (menuBar_->isVisible()) {
-            menuBarAutoHideTimer_->start();
-        }
-        return;
-    }
     if (QApplication::activePopupWidget() != nullptr) {
-        menuBarAutoHideTimer_->start();
+        if (!isContextMenuPopupOpen() || menuBar_->isVisible()) {
+            if (menuBarAutoHideTimer_->interval() == 0) {
+                // Zero-delay timers must not spin continuously while a popup stays open.
+                QTimer::singleShot(100, this,
+                                   [this] { hideMenuBarIfPointerAway(QCursor::pos()); });
+            } else {
+                menuBarAutoHideTimer_->start();
+            }
+        }
         return;
     }
     if (pointerOutsideWindow_) {
