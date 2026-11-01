@@ -497,8 +497,8 @@
     <message>
         <location filename="../src/window/viewer_actions.cpp" line="103"/>
         <location filename="../src/window/viewer_actions.cpp" line="321"/>
-        <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
-        <translation>Kikapcsolva vigye a mutatót a felső szélhez a menüsor, valamint az automatikusan elrejtett címsor és állapotsor megjelenítéséhez.</translation>
+        <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
+        <translation>Ha nincs bejelölve, vigye a mutatót a felső cím- vagy menüsor területére a menüsor, valamint az automatikusan elrejtett cím- és állapotsor megjelenítéséhez.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/window/viewer_actions.cpp" line="110"/>
@@ -1714,8 +1714,8 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
-        <source>When unchecked, move the pointer to the top edge to show the menu bar.</source>
-        <translation>Kikapcsolva vigye a mutatót a felső szélhez a menüsor megjelenítéséhez.</translation>
+        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
+        <translation>Ha nincs bejelölve, vigye a mutatót az ablak felső cím- vagy menüsorának területére a menüsor megjelenítéséhez.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="187"/>
@@ -1742,8 +1742,8 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
-        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge.</source>
-        <translation>A menüsor automatikus elrejtésekor rejtse el a címsort is, és a felső szélre mutatva jelenítse meg mindkettőt.</translation>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
+        <translation>A menüsor automatikus elrejtésekor a címsort is elrejti; mindkettő megjeleníthető, ha a mutatót az ablak felső részére viszi.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
@@ -1836,6 +1836,16 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Ablakkeret színe (név vagy #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
+        <source>Delay before hiding the menubar</source>
+        <translation>Késleltetés a menüsor elrejtése előtt</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
+        <translation>A mutató eltávolítása után ennyi másodpercet várjon a menüsor elrejtésével.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
