@@ -7,6 +7,8 @@
 #include <QImageReader>
 #include <QMessageBox>
 #include <QSettings>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QTextStream>
 
 #include "main_window.h"
@@ -162,6 +164,18 @@ int main(int argc, char *argv[])
     const InstallerAppMutex installerAppMutex;
 #endif
     ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
+#ifdef Q_OS_LINUX
+    if (qEnvironmentVariableIsSet("KETUPAVIEW_QT_STYLE_DIAGNOSTICS")) {
+        QTextStream(stderr)
+            << "KetupaView Qt " << qVersion()
+            << " platform=" << QGuiApplication::platformName()
+            << " style=" << app.style()->metaObject()->className()
+            << " availableStyles=" << QStyleFactory::keys().join(QLatin1Char(','))
+            << " font=" << app.font().family() << '/' << app.font().pointSizeF()
+            << " QT_STYLE_OVERRIDE=" << qEnvironmentVariable("QT_STYLE_OVERRIDE")
+            << Qt::endl;
+    }
+#endif
     const QString testSettingsRoot = qEnvironmentVariable("KETUPAVIEW_TEST_SETTINGS_ROOT");
     if (!testSettingsRoot.isEmpty()) {
         QDir().mkpath(testSettingsRoot);
