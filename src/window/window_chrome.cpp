@@ -446,12 +446,20 @@ void WindowChrome::setChromeOverlayMode(bool enabled)
     updateOverlayGeometry();
 }
 
+QRect WindowChrome::centralContentRect() const
+{
+    // QLayout::contentsRect() may be empty during an unactivated/reconfigured
+    // overlay layout even while the central widget has a valid size. The widget
+    // geometry and our explicitly configured border margins remain reliable.
+    return centralContainer_->rect().marginsRemoved(centralLayout_->contentsMargins());
+}
+
 void WindowChrome::updateOverlayGeometry()
 {
     if (!chromeOverlayMode_ || centralLayout_ == nullptr) {
         return;
     }
-    const QRect contentRect = centralLayout_->contentsRect();
+    const QRect contentRect = centralContentRect();
     const int chromeHeight = chromePanel_->sizeHint().height();
     const int statusHeight = overlayStatusBar_->sizeHint().height();
     chromePanel_->setGeometry(contentRect.x(), contentRect.y(), contentRect.width(), chromeHeight);
@@ -521,7 +529,7 @@ bool WindowChrome::isInMenuBarRevealZone(const QPoint &globalPosition) const
     // Reconstruct the original top chrome area so hovering where the menu used to be
     // reveals it without requiring the pointer to reach the narrow window edge.
     const QPoint localPosition = centralContainer_->mapFromGlobal(globalPosition);
-    const QRect contentRect = centralLayout_->contentsRect();
+    const QRect contentRect = centralContentRect();
     const int titleHeight = preferences_.borderlessWindow || window_->isFullScreen()
                                 ? 0
                                 : titleBar_->sizeHint().height();

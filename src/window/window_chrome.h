@@ -56,6 +56,7 @@ public:
 private:
     void createWidgets(QWidget *canvas);
     void setChromeOverlayMode(bool enabled);
+    [[nodiscard]] QRect centralContentRect() const;
     void updateOverlayGeometry();
     void updateChromeBackgrounds();
     void updateTitleBarButtons();
