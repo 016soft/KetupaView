@@ -753,10 +753,36 @@ bool MainWindow::preferencesSmokeTest()
     if (menuTimer == nullptr || menuTimer->interval() != 1000) {
         return fail(77);
     }
+    // Modal Preferences dialogs can leave the main window in the
+    // pointer-outside state. A direct hover update is deliberately ignored
+    // until Qt delivers an Enter event, so establish re-entry before the
+    // Wayland leave/return scenario being tested below.
+    const QPoint reenterGlobal =
+        configuredWindow.windowChrome_->centralContainer()->mapToGlobal(QPoint(20, 2));
+    const QPoint reenterLocal = configuredWindow.mapFromGlobal(reenterGlobal);
+    QEnterEvent initialReenter{QPointF(reenterLocal), QPointF(reenterLocal),
+                               QPointF(reenterGlobal)};
+    QCoreApplication::sendEvent(&configuredWindow, &initialReenter);
+
+    // Obtain the menu center only after it has been revealed; a hidden
+    // widget's geometry is not necessarily a reliable input coordinate.
     const QPoint menuPosition = menuBar->mapToGlobal(menuBar->rect().center());
     configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
     if (!menuBar->isVisible() || menuTimer->isActive()) {
-        return fail(78);
+        QString details;
+        QDebug(&details) << "Wayland auto-hide setup did not leave the menu visible"
+                         << "reenterGlobal=" << reenterGlobal
+                         << "menuPosition=" << menuPosition
+                         << "menuVisible=" << menuBar->isVisible()
+                         << "menuGeometry=" << menuBar->geometry()
+                         << "timerActive=" << menuTimer->isActive()
+                         << "timerInterval=" << menuTimer->interval()
+                         << "windowVisible=" << configuredWindow.isVisible()
+                         << "frameGeometry=" << configuredWindow.frameGeometry()
+                         << "centralGeometry="
+                         << configuredWindow.windowChrome_->centralContainer()->geometry()
+                         << "activePopup=" << (QApplication::activePopupWidget() != nullptr);
+        return fail(78, details);
     }
     QEvent leaveEvent(QEvent::Leave);
     QCoreApplication::sendEvent(&configuredWindow, &leaveEvent);
