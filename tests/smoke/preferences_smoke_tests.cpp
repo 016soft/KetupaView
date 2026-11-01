@@ -530,7 +530,12 @@ bool MainWindow::preferencesSmokeTest()
         !configuredWindow.windowChrome_->titleBar()->isHidden()) {
         return fail(86);
     }
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(originalTitlePosition);
+    // Entering the window clears the outside-pointer state. A direct call to the
+    // hover handler alone cannot represent re-entry after a surface leave.
+    const QPoint localTitlePosition = configuredWindow.mapFromGlobal(originalTitlePosition);
+    QEnterEvent reenterAtTitle{QPointF(localTitlePosition), QPointF(localTitlePosition),
+                               QPointF(originalTitlePosition)};
+    QCoreApplication::sendEvent(&configuredWindow, &reenterAtTitle);
     if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
         configuredWindow.windowChrome_->titleBar()->isHidden()) {
         return fail(87);
@@ -677,7 +682,7 @@ bool MainWindow::preferencesSmokeTest()
     auto *menuBar = configuredWindow.windowChrome_->menuBar();
     auto *menuTimer = configuredWindow.windowChrome_->findChild<QTimer *>(
         QStringLiteral("menuBarAutoHideTimer"));
-    if (menuTimer == nullptr) {
+    if (menuTimer == nullptr || menuTimer->interval() != 1000) {
         return fail(77);
     }
     const QPoint menuPosition = menuBar->mapToGlobal(menuBar->rect().center());
@@ -713,6 +718,16 @@ bool MainWindow::preferencesSmokeTest()
     configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
     if (menuBar->isHidden() || menuTimer->isActive()) {
         return fail(83);
+    }
+    configuredWindow.preferences_.menuBarHideDelaySeconds = 5;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuTimer->interval() != 5000) {
+        return fail(89);
+    }
+    configuredWindow.preferences_.menuBarHideDelaySeconds = 0;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuTimer->interval() != 0) {
+        return fail(90);
     }
     exitAction->trigger();
     return configuredWindow.isHidden();
