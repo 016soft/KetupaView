@@ -241,7 +241,7 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         checkRegularZipEntry(reader.get(), index, stat, indexedPath);
     if (type != ZipEntryTypeCheck::Regular) {
         result.error = type == ZipEntryTypeCheck::Skip
-                           ? QCoreApplication::translate("ArchiveErrors", "Archive entry is encrypted or not a regular file")
+                           ? QCoreApplication::translate("ArchiveErrors", "Archive entry is not a regular file")
                            : zipError(reader.get(),
                                       QCoreApplication::translate("ArchiveErrors", "Cannot read ZIP member attributes"));
         performance.lookupMeasured = performance.tracing;
@@ -378,7 +378,11 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
             }
             if (count < 0) {
                 const int code = zip_error_code_zip(zip_file_get_error(file.get()));
-                if (encrypted && (code == ZIP_ER_WRONGPASSWD || code == ZIP_ER_CRC)) {
+                // Traditional ZIP encryption can pass the weak header check but
+                // produce a decompression error with a wrong password.
+                if (encrypted && (code == ZIP_ER_WRONGPASSWD || code == ZIP_ER_CRC ||
+                                  code == ZIP_ER_ZLIB || code == ZIP_ER_COMPRESSED_DATA ||
+                                  code == ZIP_ER_DATA_LENGTH)) {
                     retryPassword = true;
                     break;
                 }

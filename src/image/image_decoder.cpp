@@ -300,7 +300,7 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         result.error = bytes.error.isEmpty() ? QCoreApplication::translate("ImageDecoder", "Archive image entry is empty")
                                              : bytes.error;
         result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
-                result.archivePasswordRequired = bytes.passwordRequired;
+        result.archivePasswordRequired = bytes.passwordRequired;
         return result;
     }
     QBuffer buffer;

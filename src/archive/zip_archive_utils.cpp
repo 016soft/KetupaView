@@ -216,7 +216,7 @@ QString zipEntrySuffix(const QString &path)
 }
 
 ZipEntryTypeCheck checkRegularZipEntry(zip_t *reader, zip_uint64_t index,
-                                              const zip_stat_t &stat, const QString &path)
+                                       const zip_stat_t &stat, const QString &path)
 {
     if (path.endsWith(QLatin1Char('/')) ||
         (stat.valid & ZIP_STAT_ENCRYPTION_METHOD) == 0) {
