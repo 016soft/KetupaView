@@ -179,8 +179,19 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     keepMenuBarVisible_ = new QCheckBox(tr("Keep menu bar visible"), viewPage);
     keepMenuBarVisible_->setObjectName(QStringLiteral("keepMenuBarVisible"));
     keepMenuBarVisible_->setToolTip(
-        tr("When unchecked, move the pointer to the top edge to show the menu bar."));
+        tr("When unchecked, move the pointer into the top title/menu area to show the menu bar."));
     keepMenuBarVisible_->setChecked(preferences.alwaysShowMenuBar);
+    menuBarHideDelaySeconds_ = new QSpinBox(viewPage);
+    menuBarHideDelaySeconds_->setObjectName(QStringLiteral("menuBarHideDelaySeconds"));
+    menuBarHideDelaySeconds_->setRange(0, ketupaview::MaximumMenuBarHideDelaySeconds);
+    menuBarHideDelaySeconds_->setSpecialValueText(tr("Immediately"));
+    menuBarHideDelaySeconds_->setSuffix(tr(" s"));
+    menuBarHideDelaySeconds_->setValue(preferences.menuBarHideDelaySeconds);
+    menuBarHideDelaySeconds_->setToolTip(
+        tr("Wait this many seconds after moving away before hiding the menu bar."));
+    menuBarHideDelaySeconds_->setEnabled(!preferences.alwaysShowMenuBar);
+    connect(keepMenuBarVisible_, &QCheckBox::toggled, this,
+            [this](bool checked) { menuBarHideDelaySeconds_->setEnabled(!checked); });
     chromeOpacityPercent_ = new QSpinBox(viewPage);
     chromeOpacityPercent_->setObjectName(QStringLiteral("chromeOpacityPercent"));
     chromeOpacityPercent_->setRange(0, 100);
@@ -201,7 +212,7 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
         new QCheckBox(tr("Hide title bar when menu bar is hidden"), viewPage);
     hideTitleBarWithMenuBar_->setObjectName(QStringLiteral("hideTitleBarWithMenuBar"));
     hideTitleBarWithMenuBar_->setToolTip(
-        tr("When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge."));
+        tr("When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window."));
     hideTitleBarWithMenuBar_->setChecked(preferences.hideTitleBarWithMenuBar);
     hideStatusBarWithMenuBar_ =
         new QCheckBox(tr("Hide status bar when menu bar is hidden"), viewPage);
@@ -283,6 +294,7 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     viewForm->addRow(tr("Window border width"), windowBorderWidth_);
     viewForm->addRow(tr("Window border color (name or #RRGGBB)"), windowBorderColor_);
     viewForm->addRow(keepMenuBarVisible_);
+    viewForm->addRow(tr("Delay before hiding the menubar"), menuBarHideDelaySeconds_);
     viewForm->addRow(tr("Chrome background opacity"), chromeOpacityPercent_);
     viewForm->addRow(tr("Image overlay opacity"), imageOverlayOpacityPercent_);
     viewForm->addRow(hideTitleBarWithMenuBar_);
@@ -623,6 +635,7 @@ void PreferencesDialog::restoreDefaults()
     windowBorderWidth_->setValue(result_.windowBorderWidth);
     windowBorderColor_->setText(result_.windowBorderColor);
     keepMenuBarVisible_->setChecked(result_.alwaysShowMenuBar);
+    menuBarHideDelaySeconds_->setValue(result_.menuBarHideDelaySeconds);
     chromeOpacityPercent_->setValue(result_.chromeOpacityPercent);
     imageOverlayOpacityPercent_->setValue(result_.imageOverlayOpacityPercent);
     showNavigationControls_->setChecked(result_.showNavigationControls);
@@ -732,6 +745,7 @@ void PreferencesDialog::acceptIfValid()
     updated.windowBorderWidth = windowBorderWidth_->value();
     updated.windowBorderColor = windowBorderColor_->text();
     updated.alwaysShowMenuBar = keepMenuBarVisible_->isChecked();
+    updated.menuBarHideDelaySeconds = menuBarHideDelaySeconds_->value();
     updated.chromeOpacityPercent = chromeOpacityPercent_->value();
     updated.imageOverlayOpacityPercent = imageOverlayOpacityPercent_->value();
     updated.showNavigationControls = showNavigationControls_->isChecked();
