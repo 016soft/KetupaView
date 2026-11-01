@@ -66,3 +66,10 @@ repeated incorrect entries, Cancel, and keyboard focus on native Windows and
 Linux desktops. The existing KetupaView-CI workflow dispatches accept a
 `source_ref`, so feature branch builds do not require a CI code change.
 For Linux release verification use only the Ubuntu **18.04** AppImage workflow.
+
+## Future RAR/7z password support
+
+A brief evaluation plan for using bit7z and the full 7-Zip engine to support
+RAR/CBR and 7z passwords, potentially replacing libarchive after compatibility,
+licensing, and Ubuntu 18.04 packaging checks, is in
+[bit7z archive backend evaluation](bit7z-archive-backend-evaluation.md).
