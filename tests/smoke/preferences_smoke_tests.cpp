@@ -18,6 +18,8 @@
 #include <QDialogButtonBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDebug>
+#include <QFile>
 #include <QEnterEvent>
 #include <QGuiApplication>
 #include <QHeaderView>
@@ -34,6 +36,7 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QStatusBar>
+#include <QStyle>
 #include <QStyleHints>
 #include <QTableWidget>
 #include <QTabBar>
@@ -69,8 +72,31 @@ struct ApplicationAppearanceRestore final {
 
 bool MainWindow::preferencesSmokeTest()
 {
-    const auto fail = [](int step) {
-        qWarning() << "preferences smoke test failed at step" << step;
+    // The Windows release executable uses the GUI subsystem, so Qt's stderr
+    // messages are not always visible in CTest output. Keep a failure report
+    // in the CTest working directory as well as emitting it through Qt logging.
+    const QString failureReportPath =
+        QDir::current().filePath(QStringLiteral("ketupaview-preferences-smoke-failure.log"));
+    QFile::remove(failureReportPath);
+    const auto fail = [&failureReportPath](int step, const QString &details = QString()) {
+        const QString report =
+            QStringLiteral("ketupaview_preferences_smoke FAILED at step %1\n"
+                           "Qt: %2  platform: %3  style: %4\n"
+                           "Details: %5\n")
+                .arg(step)
+                .arg(QString::fromLatin1(qVersion()))
+                .arg(QGuiApplication::platformName())
+                .arg(QString::fromLatin1(qApp->style()->metaObject()->className()))
+                .arg(details.isEmpty() ? QStringLiteral("(see step in preferences_smoke_tests.cpp)")
+                                       : details);
+        qCritical().noquote() << report;
+        QFile log(failureReportPath);
+        if (log.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+            log.write(report.toUtf8());
+        } else {
+            qWarning() << "Cannot write Preferences smoke failure report:"
+                       << failureReportPath << log.errorString();
+        }
         return false;
     };
     const ApplicationAppearanceRestore restoreAppearance{
@@ -538,19 +564,33 @@ bool MainWindow::preferencesSmokeTest()
     QCoreApplication::sendEvent(&configuredWindow, &reenterAtTitle);
     if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
         configuredWindow.windowChrome_->titleBar()->isHidden()) {
-        qWarning() << "title-area hover reveal diagnostics:"
-                   << "global=" << originalTitlePosition
-                   << "local=" << configuredWindow.windowChrome_->centralContainer()->mapFromGlobal(
-                                      originalTitlePosition)
-                   << "contentRect="
-                   << configuredWindow.windowChrome_->centralContainer()->layout()->contentsRect()
-                   << "titleHeight="
-                   << configuredWindow.windowChrome_->titleBar()->sizeHint().height()
-                   << "menuHeight="
-                   << configuredWindow.windowChrome_->menuBar()->sizeHint().height()
-                   << "menuHidden=" << configuredWindow.windowChrome_->menuBar()->isHidden()
-                   << "titleHidden=" << configuredWindow.windowChrome_->titleBar()->isHidden();
-        return fail(87);
+        // Record enough geometry to distinguish a missing layout, an inactive
+        // window, an open popup and a genuine reveal-zone calculation error.
+        const auto *central = configuredWindow.windowChrome_->centralContainer();
+        QString details;
+        {
+            QDebug diagnostic(&details);
+            diagnostic << "title-area re-entry did not reveal the menu/title bar"
+                       << "eventGlobal=" << originalTitlePosition
+                       << "eventLocalMainWindow=" << localTitlePosition
+                       << "eventLocalCentral=" << central->mapFromGlobal(originalTitlePosition)
+                       << "windowVisible=" << configuredWindow.isVisible()
+                       << "windowGeometry=" << configuredWindow.geometry()
+                       << "frameGeometry=" << configuredWindow.frameGeometry()
+                       << "centralVisible=" << central->isVisible()
+                       << "centralGeometry=" << central->geometry()
+                       << "centralLayoutGeometry=" << central->layout()->geometry()
+                       << "centralContentRect=" << central->layout()->contentsRect()
+                       << "titleHeight="
+                       << configuredWindow.windowChrome_->titleBar()->sizeHint().height()
+                       << "menuHeight="
+                       << configuredWindow.windowChrome_->menuBar()->sizeHint().height()
+                       << "menuHidden=" << configuredWindow.windowChrome_->menuBar()->isHidden()
+                       << "titleHidden=" << configuredWindow.windowChrome_->titleBar()->isHidden()
+                       << "activePopup=" << (QApplication::activePopupWidget() != nullptr)
+                       << "activeModal=" << (QApplication::activeModalWidget() != nullptr);
+        }
+        return fail(87, details);
     }
     configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
@@ -742,5 +782,8 @@ bool MainWindow::preferencesSmokeTest()
         return fail(90);
     }
     exitAction->trigger();
-    return configuredWindow.isHidden();
+    if (!configuredWindow.isHidden()) {
+        return fail(91, QStringLiteral("The Exit action did not hide the configured window"));
+    }
+    return true;
 }
