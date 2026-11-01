@@ -592,6 +592,22 @@ bool MainWindow::preferencesSmokeTest()
         }
         return fail(87, details);
     }
+    // The reveal-zone calculation and overlay positioning must use the same
+    // content bounds, even when Qt has not assigned a geometry to the layout.
+    const QWidget *central = configuredWindow.windowChrome_->centralContainer();
+    const QRect expectedContent =
+        central->rect().marginsRemoved(central->layout()->contentsMargins());
+    const QRect actualChrome = configuredWindow.windowChrome_->chromePanel()->geometry();
+    if (actualChrome.x() != expectedContent.x() ||
+        actualChrome.y() != expectedContent.y() ||
+        actualChrome.width() != expectedContent.width()) {
+        QString details;
+        QDebug(&details) << "overlay chrome does not cover the central content bounds"
+                         << "expectedContent=" << expectedContent
+                         << "actualChrome=" << actualChrome
+                         << "layoutGeometry=" << central->layout()->geometry();
+        return fail(92, details);
+    }
     configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
         return fail(88);
