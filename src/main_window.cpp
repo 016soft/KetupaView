@@ -13,6 +13,7 @@
 #include "preferences/preferences_dialog.h"
 #include "ui/application_theme.h"
 #include "window/viewer_actions.h"
+#include "window/archive_password_dialog.h"
 #include "window/media_control_panel.h"
 #include "window/toast_notification.h"
 #include "window/window_chrome.h"
@@ -22,6 +23,7 @@
 #endif
 
 #include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/archive/archive_password_session.h>
 #include <ketupaview/archive/archive_format.h>
 
 #include <QApplication>
@@ -323,6 +325,7 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
         operationId, ketupaview::ui::NavigationPerfStage::SourceOpen);
     navigationController_->sourceSelectionStarted(operationId);
     const QString absolutePath = QFileInfo(path).absoluteFilePath();
+    attemptedArchivePasswordPaths_.remove(absolutePath);
     const QFileInfo inputInfo(absolutePath);
     ketupaview::ui::NavigationPerformance::instant(
         operationId, ketupaview::ui::NavigationPerfStage::CollectionFormat,
@@ -971,6 +974,23 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
                     operationId, QStringLiteral("cancelled_stale"));
                 return;
             }
+            if (result.image.isNull() && result.archivePasswordRequired &&
+                loadedSource.isArchiveEntry()) {
+                const QString archivePath = fromUtf8Path(loadedSource.containerPath);
+                ArchivePasswordDialog dialog(
+                    QFileInfo(archivePath).fileName(),
+                    attemptedArchivePasswordPaths_.contains(archivePath), this);
+                if (dialog.exec() == QDialog::Accepted) {
+                    ketupaview::archive::submitArchivePassword(
+                        archivePath, dialog.password(), dialog.rememberUntilExit(),
+                        dialog.tryOtherArchives());
+                    attemptedArchivePasswordPaths_.insert(archivePath);
+                    requestImage(loadedSource, resetCurrentSequence, operationId);
+                    return;
+                }
+                attemptedArchivePasswordPaths_.remove(archivePath);
+                result.error = tr("Archive password entry cancelled");
+            }
             if (result.image.isNull()) {
                 // Keep the last committed frame/path visible. Page navigation has
                 // already advanced its sequence cursor, while collection targets
@@ -1005,6 +1025,10 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
                               QByteArray animationData, bool animated, bool resetSequence,
                               QString imageFormat, quint64 operationId)
 {
+    const QString archivePath = source.isArchiveEntry()
+        ? fromUtf8Path(source.containerPath) : QString();
+    attemptedArchivePasswordPaths_.remove(archivePath);
+    ketupaview::archive::forgetUnrememberedArchivePasswordsExcept(archivePath);
     ketupaview::ui::NavigationPerformance::instant(
         operationId, ketupaview::ui::NavigationPerfStage::ImagePixelWidth, image.width());
     ketupaview::ui::NavigationPerformance::instant(
