@@ -9,8 +9,12 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QGuiApplication>
+#include <QLabel>
+#include <QFont>
+#include <QTabWidget>
 #include <QKeySequenceEdit>
 #include <QLineEdit>
+#include <QLayout>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
@@ -69,6 +73,60 @@ int main(int argc, char **argv)
                 "Preferences inherits the centralized Dark palette without a stylesheet");
     dialog.show();
     app.processEvents();
+
+#if defined(Q_OS_LINUX)
+    // Check the four real Preferences forms, regardless of whether the test
+    // machine has Breeze, Fusion, or another Qt widget style installed.
+    bool formLabelsLeftAligned = true;
+    for (const char *fieldName :
+         {"languageCombo", "appearanceMode", "mediaControlOpacityPercent",
+          "imageScalingMode"}) {
+        auto *field = dialog.findChild<QWidget *>(QString::fromLatin1(fieldName));
+        auto *form = field != nullptr
+            ? qobject_cast<QFormLayout *>(field->parentWidget()->layout())
+            : nullptr;
+        formLabelsLeftAligned &= form != nullptr &&
+            (form->labelAlignment() & Qt::AlignHorizontal_Mask) == Qt::AlignLeft &&
+            form->labelForField(field) != nullptr;
+    }
+    ok &= check(formLabelsLeftAligned,
+                "all four Linux Preferences forms explicitly left-align field labels");
+#endif
+
+    // An OS integration error can contain several lines. Verify the actual
+    // label geometry under the selected Qt style, not just its size hint.
+    if (auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"))) {
+        tabs->setCurrentIndex(tabs->count() - 1);
+        app.processEvents();
+        const auto statuses = dialog.findChildren<QLabel *>();
+        bool statusHeightsFit = true;
+        int checked = 0;
+        for (QLabel *status : statuses) {
+            if (!status->objectName().startsWith(QStringLiteral("osIntegration")) ||
+                !status->objectName().endsWith(QStringLiteral("Status"))) {
+                continue;
+            }
+            const QString original = status->text();
+            status->setText(original + QStringLiteral(" — Long diagnostic information repeated")
+                                      + QStringLiteral(" to check font-dependent wrapping."));
+            status->updateGeometry();
+            ++checked;
+        }
+        dialog.layout()->activate();
+        app.processEvents();
+        for (QLabel *status : statuses) {
+            if (!status->objectName().startsWith(QStringLiteral("osIntegration")) ||
+                !status->objectName().endsWith(QStringLiteral("Status"))) {
+                continue;
+            }
+            const int requiredHeight = status->heightForWidth(status->width());
+            statusHeightsFit &= requiredHeight >= 0 && status->height() >= requiredHeight;
+        }
+        ok &= check(checked == 4 && statusHeightsFit,
+                    "OS integration status labels expand to their wrapped text height");
+        tabs->setCurrentIndex(0);
+        app.processEvents();
+    }
 
     auto *nextPage = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("nextPageActionShortcutEditor"));
