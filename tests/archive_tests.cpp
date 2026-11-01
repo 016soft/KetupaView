@@ -1,4 +1,7 @@
 #include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/archive/archive_password_session.h>
+
+#include "window/archive_password_dialog.h"
 
 #include "archive_test_fixtures.h"
 
@@ -10,6 +13,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QCheckBox>
+#include <QLineEdit>
 #include <QTimeZone>
 #include <QTemporaryDir>
 
@@ -410,17 +415,132 @@ int main(int argc, char *argv[])
 
     const QString encryptedZipPath =
         temporaryDirectory.filePath(QStringLiteral("encrypted-member.zip"));
+    const QString encryptedPeerZipPath =
+        temporaryDirectory.filePath(QStringLiteral("encrypted-peer.cbz"));
+    const QByteArray testPassword = QByteArrayLiteral("synthetic-test-only");
     const bool wroteEncryptedZip = writeEncryptedZip(
         encryptedZipPath, QByteArrayLiteral("nested/encrypted.png"), page2);
+    const bool wroteEncryptedPeer = writeEncryptedZip(
+        encryptedPeerZipPath, QByteArrayLiteral("another/page.png"), page10);
     const auto encryptedListing = ketupaview::archive::listImages(
         encryptedZipPath, {QStringLiteral("png")});
-    const auto encryptedRead = ketupaview::archive::readImageEntry(
-        encryptedZipPath, QStringLiteral("nested/encrypted.png"),
-        ketupaview::archive::ZipEntryLocator{
-            0, encryptedListing.archiveSizeBytes, encryptedListing.archiveModifiedTimeMs});
-    ok &= check(wroteEncryptedZip && encryptedListing.images.empty() &&
-                    encryptedRead.bytes.isEmpty() && !encryptedRead.error.isEmpty(),
-                "encrypted ZIP image members remain hidden and cannot be extracted by index");
+    const auto encryptedPeerListing = ketupaview::archive::listImages(
+        encryptedPeerZipPath, {QStringLiteral("png")});
+    const ketupaview::archive::ZipEntryLocator encryptedLocator{
+        0, encryptedListing.archiveSizeBytes, encryptedListing.archiveModifiedTimeMs};
+    const ketupaview::archive::ZipEntryLocator peerLocator{
+        0, encryptedPeerListing.archiveSizeBytes, encryptedPeerListing.archiveModifiedTimeMs};
+    const auto readEncrypted = [&] {
+        return ketupaview::archive::readImageEntry(
+            encryptedZipPath, QStringLiteral("nested/encrypted.png"), encryptedLocator);
+    };
+    const auto readPeer = [&] {
+        return ketupaview::archive::readImageEntry(
+            encryptedPeerZipPath, QStringLiteral("another/page.png"), peerLocator);
+    };
+    ketupaview::archive::clearArchivePasswords();
+    const auto initiallyLocked = readEncrypted();
+    ok &= check(wroteEncryptedZip && wroteEncryptedPeer &&
+                    encryptedListing.error.isEmpty() && encryptedPeerListing.error.isEmpty() &&
+                    encryptedListing.images.size() == 1 &&
+                    encryptedPeerListing.images.size() == 1 &&
+                    initiallyLocked.passwordRequired && initiallyLocked.bytes.isEmpty(),
+                "encrypted ZIP and CBZ members are listed and require a password");
+
+    ketupaview::archive::submitArchivePassword(
+        encryptedZipPath, QByteArrayLiteral("incorrect"), true, true);
+    const auto wrongPassword = readEncrypted();
+    ok &= check(wrongPassword.passwordRequired && wrongPassword.bytes.isEmpty() &&
+                    ketupaview::archive::archivePasswordCandidates(encryptedPeerZipPath).isEmpty(),
+                "incorrect ZIP passwords are rejected and never remembered");
+    ketupaview::archive::submitArchivePassword(
+        encryptedZipPath, testPassword, true, true);
+    const auto unlocked = readEncrypted();
+    const auto reused = readPeer();
+    ok &= check(unlocked.error.isEmpty() && unlocked.bytes == page2 &&
+                    reused.error.isEmpty() && reused.bytes == page10,
+                "verified ZIP password automatically unlocks a different CBZ");
+
+    ketupaview::archive::clearArchivePasswords();
+    ketupaview::archive::submitArchivePassword(encryptedZipPath, testPassword, true, false);
+    const auto notSharedRead = readEncrypted();
+    ok &= check(notSharedRead.error.isEmpty() &&
+                    ketupaview::archive::archivePasswordCandidates(encryptedPeerZipPath).isEmpty() &&
+                    readPeer().passwordRequired,
+                "unchecked automatic reuse keeps the password local to its archive");
+
+    ketupaview::archive::clearArchivePasswords();
+    ketupaview::archive::submitArchivePassword(encryptedZipPath, testPassword, false, true);
+    const auto temporaryRead = readEncrypted();
+    ketupaview::archive::forgetUnrememberedArchivePasswordsExcept(encryptedPeerZipPath);
+    ok &= check(temporaryRead.error.isEmpty() &&
+                    ketupaview::archive::archivePasswordCandidates(encryptedZipPath).isEmpty() &&
+                    readEncrypted().passwordRequired,
+                "unchecked remember discards the password after leaving the archive");
+
+    const QString differentZipPath =
+        temporaryDirectory.filePath(QStringLiteral("different-password.zip"));
+    const bool wroteDifferent = writeEncryptedZip(
+        differentZipPath, QByteArrayLiteral("another/page.png"), page10,
+        ZIP_EM_TRAD_PKWARE, QByteArrayLiteral("different-test-only"));
+    const auto differentListing = ketupaview::archive::listImages(
+        differentZipPath, {QStringLiteral("png")});
+    const ketupaview::archive::ZipEntryLocator differentLocator{
+        0, differentListing.archiveSizeBytes, differentListing.archiveModifiedTimeMs};
+    ketupaview::archive::clearArchivePasswords();
+    ketupaview::archive::submitArchivePassword(encryptedZipPath, testPassword, true, true);
+    const auto firstVerified = readEncrypted();
+    ketupaview::archive::submitArchivePassword(
+        differentZipPath, QByteArrayLiteral("different-test-only"), true, true);
+    const auto secondVerified = ketupaview::archive::readImageEntry(
+        differentZipPath, QStringLiteral("another/page.png"), differentLocator);
+    const auto multiplePasswords = ketupaview::archive::archivePasswordCandidates(
+        encryptedPeerZipPath);
+    ok &= check(wroteDifferent && firstVerified.error.isEmpty() &&
+                    secondVerified.error.isEmpty() && multiplePasswords.size() == 2 &&
+                    readPeer().bytes == page10,
+                "all verified passwords are tried on subsequent encrypted archives");
+
+    const bool aesAvailable = zip_encryption_method_supported(ZIP_EM_AES_256, 0) &&
+                              zip_encryption_method_supported(ZIP_EM_AES_256, 1);
+    if (aesAvailable) {
+        const QString aesPath = temporaryDirectory.filePath(QStringLiteral("encrypted-aes.zip"));
+        const bool wroteAes = writeEncryptedZip(
+            aesPath, QByteArrayLiteral("aes/page.png"), page2, ZIP_EM_AES_256,
+            QByteArrayLiteral("aes-test-only"));
+        const auto aesListing = ketupaview::archive::listImages(
+            aesPath, {QStringLiteral("png")});
+        ketupaview::archive::clearArchivePasswords();
+        ketupaview::archive::submitArchivePassword(
+            aesPath, QByteArrayLiteral("aes-test-only"), true, true);
+        const auto aesRead = ketupaview::archive::readImageEntry(
+            aesPath, QStringLiteral("aes/page.png"),
+            ketupaview::archive::ZipEntryLocator{
+                0, aesListing.archiveSizeBytes, aesListing.archiveModifiedTimeMs});
+        ok &= check(wroteAes && aesListing.images.size() == 1 &&
+                        aesRead.error.isEmpty() && aesRead.bytes == page2,
+                    "AES-256 encrypted ZIP extracts with a verified password");
+    } else {
+        std::cout << "SKIP: libzip lacks AES-256 encryption/decryption" << std::endl;
+    }
+    ketupaview::archive::clearArchivePasswords();
+
+    ArchivePasswordDialog passwordDialog(QStringLiteral("example.zip"), false);
+    const auto passwordFields = passwordDialog.findChildren<QLineEdit *>();
+    const auto checkboxes = passwordDialog.findChildren<QCheckBox *>();
+    ok &= check(passwordFields.size() == 1 && checkboxes.size() == 3 &&
+                    passwordFields.front()->echoMode() == QLineEdit::Password &&
+                    !checkboxes.at(0)->isChecked() &&
+                    checkboxes.at(1)->isChecked() && checkboxes.at(2)->isChecked(),
+                "password dialog hides password and defaults both session options to on");
+    if (passwordFields.size() == 1 && checkboxes.size() == 3) {
+        checkboxes.at(0)->setChecked(true);
+        ok &= check(passwordFields.front()->echoMode() == QLineEdit::Normal,
+                    "show password checkbox reveals the input");
+        checkboxes.at(1)->setChecked(false);
+        ok &= check(!checkboxes.at(2)->isEnabled(),
+                    "turning off remember disables automatic password reuse");
+    }
 
     const QString rarPath = QDir(QCoreApplication::applicationDirPath()).filePath(
         QStringLiteral("test_read_format_rar.rar"));
