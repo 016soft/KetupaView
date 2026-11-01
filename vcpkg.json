@@ -7,6 +7,14 @@
     "libzip",
     "libwebp",
     "libraw",
-    "openjpeg"
+    "openjpeg",
+    {
+      "name": "libheif",
+      "default-features": false
+    },
+    {
+      "name": "pkgconf",
+      "host": true
+    }
   ]
 }

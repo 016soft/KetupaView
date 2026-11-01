@@ -7,4 +7,4 @@ Icon=ketupaview
 Categories=Graphics;Viewer;
 Terminal=false
 StartupWMClass=KetupaView
-MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;image/tiff;application/vnd.comicbook+zip;application/vnd.comicbook-rar;
+MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;image/tiff;image/heic;image/heif;application/vnd.comicbook+zip;application/vnd.comicbook-rar;

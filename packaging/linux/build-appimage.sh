@@ -65,7 +65,7 @@ qt_dbus_library="${qt_root}/lib/libQt6DBus.so.6"
 }
 ketupaview_require_wayland_sdk "${qt_root}/plugins" "${qt_root}/lib"
 
-for plugin in ani ff hdr iff jp2 pfm psd pxr ras sct tim tga xcf raw kra; do
+for plugin in ani ff hdr iff jp2 pfm psd pxr ras sct tim tga xcf raw kra heif; do
     compgen -G "${plugin_dir}/*kimg_${plugin}*" >/dev/null || {
         echo "Required KImageFormats plugin is missing: kimg_${plugin}" >&2
         exit 1
@@ -221,7 +221,7 @@ find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
 find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
     -name 'libqwebp.so*' -delete
 cp -a "${plugin_dir}/." "${appdir}/usr/plugins/imageformats/"
-for plugin in kimg_ani kimg_jp2 kimg_kra kimg_raw kimg_tga; do
+for plugin in kimg_ani kimg_jp2 kimg_kra kimg_raw kimg_tga kimg_heif; do
     compgen -G "${appdir}/usr/plugins/imageformats/*${plugin}*" >/dev/null || {
         echo "AppDir is missing required plugin ${plugin}" >&2
         exit 1
@@ -231,6 +231,33 @@ done
 # Qt SDK plugins can retain RPATHs pointing to the wrong AppDir location.
 # Fix plugin-local search paths without overriding the host loader globally.
 bash "$source_dir/packaging/linux/normalize-plugin-rpaths.sh" "$appdir"
+
+# The default pinned vcpkg x64-linux triplet builds libheif and libde265
+# statically. Their code is linked into the KDE HEIF Qt plugin, so no separate
+# libheif.so / libde265.so is needed in that case. Other Linux dependency
+# providers may use shared libraries. Require such dependencies, when used,
+# to resolve from the AppDir rather than falling back to a host codec.
+heif_plugin=$(find "${appdir}/usr/plugins/imageformats" -maxdepth 1 -type f \
+    -name '*kimg_heif*.so' -print -quit)
+[[ -s "$heif_plugin" ]] || {
+    echo 'AppDir is missing required KDE HEIF image plugin' >&2
+    exit 1
+}
+heif_linkage=$(LD_LIBRARY_PATH="${appdir}/usr/lib" ldd "$heif_plugin" 2>&1) || {
+    echo "Could not inspect HEIF plugin runtime dependencies: $heif_linkage" >&2
+    exit 1
+}
+while read -r library arrow resolved remaining; do
+    case "$library" in
+        libheif.so*|libde265.so*)
+            [[ "$arrow" == "=>" && "$resolved" == "${appdir}/usr/lib/"* &&
+               -s "$resolved" ]] || {
+                echo "HEIC codec dependency is not bundled inside AppDir: $library $arrow $resolved" >&2
+                exit 1
+            }
+            ;;
+    esac
+done <<< "$heif_linkage"
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

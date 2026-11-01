@@ -1,5 +1,6 @@
 #include "image/image_decoder.h"
 
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QFile>
 #include <QImage>
@@ -144,7 +145,7 @@ int main(int argc, char *argv[])
 
     const QList<QByteArray> requiredPluginFormats{
         "ani", "arw", "cr2", "cr3", "dng", "ff", "hdr", "iff", "jp2", "kra", "tiff",
-        "ora", "pfm", "phm", "psd", "psb", "pdd", "psdt", "pxr", "im1", "im8",
+        "ora", "pfm", "phm", "psd", "psb", "pdd", "psdt", "pxr", "heic", "heif", "hif", "im1", "im8",
         "im24", "im32", "ras", "sun", "sct", "tim", "tga", "xcf"};
     for (const QByteArray &format : requiredPluginFormats) {
         if (!readers.contains(format)) {
@@ -159,13 +160,54 @@ int main(int argc, char *argv[])
         "jpe", "jps", "pnm", "picon", "tga", "tiff", "jp2", "ani", "arw", "cr2",
         "cr3", "dcs", "dng", "ff", "xcf", "iff", "ilbm", "lbm", "kra", "ora", "pxr",
         "tim", "pfm", "phm", "psd", "psb", "pdd", "psdt", "hdr", "sct", "im1", "im8",
-        "im24", "im32", "ras", "sun"};
+        "im24", "im32", "ras", "sun", "heic", "heif", "hif"};
     for (const QString &extension : requiredExtensions) {
         if (!advertisedExtensions.contains(extension)) {
             output << "FAIL: image extension is not advertised: " << extension << Qt::endl;
             return 14;
         }
     }
+    // Unlike an extension-only test, decode real HEVC content through both
+    // Qt's file reader and the application's file/memory image paths.
+    const QString heicPath = QCoreApplication::applicationDirPath() +
+        QStringLiteral("/rgb.heic");
+    QImageReader heicReader(heicPath);
+    heicReader.setAutoTransform(true);
+    const QImage heicImage = heicReader.read();
+    if (heicImage.isNull() || heicImage.width() <= 0 || heicImage.height() <= 0) {
+        output << "FAIL: libheif/HEVC could not decode HEIC fixture: "
+               << heicReader.errorString() << Qt::endl;
+        return 25;
+    }
+    const auto ketupaHeic = ketupaview::ui::decodeImage(
+        {heicPath.toUtf8().toStdString(), {}}, true);
+    if (ketupaHeic.image.isNull() || ketupaHeic.image.size() != heicImage.size()) {
+        output << "FAIL: KetupaView HEIC file decode failed: " << ketupaHeic.error
+               << Qt::endl;
+        return 26;
+    }
+    QFile heicFile(heicPath);
+    if (!heicFile.open(QIODevice::ReadOnly)) {
+        output << "FAIL: HEIC fixture file is missing" << Qt::endl;
+        return 27;
+    }
+    QByteArray heicBytes = heicFile.readAll();
+    QBuffer heicBuffer(&heicBytes);
+    if (!heicBuffer.open(QIODevice::ReadOnly)) {
+        output << "FAIL: could not open HEIC memory buffer" << Qt::endl;
+        return 28;
+    }
+    QImageReader heicMemoryReader(&heicBuffer);
+    heicMemoryReader.setAutoTransform(true);
+    const QImage heicMemoryImage = heicMemoryReader.read();
+    if (heicMemoryImage.isNull() || heicMemoryImage.size() != heicImage.size()) {
+        output << "FAIL: HEIC in-memory decoding failed: "
+               << heicMemoryReader.errorString() << Qt::endl;
+        return 29;
+    }
+    output << "DECODED: HEIC/HEVC file and in-memory buffers ("
+           << heicImage.width() << "x" << heicImage.height() << ")" << Qt::endl;
+
     if (!movieFormats.contains("ani") ||
         !ketupaview::ui::mayBeAnimatedSource({"animation.ani", {}})) {
         output << "FAIL: ANI animation is not exposed to the playback path" << Qt::endl;

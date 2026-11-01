@@ -243,6 +243,8 @@ add_executable(ketupaview_image_format_tests tests/image_format_tests.cpp)
 target_include_directories(ketupaview_image_format_tests PRIVATE src)
 target_link_libraries(ketupaview_image_format_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_image_format_tests COMMAND ketupaview_image_format_tests)
+# Small upstream KDE HEIC test image: exercise the decoder, not merely plugin discovery.
+configure_file(tests/fixtures/rgb.heic "${CMAKE_CURRENT_BINARY_DIR}/rgb.heic" COPYONLY)
 add_dependencies(ketupaview_image_format_tests ketupaview_image_format_plugins)
 set(_ketupaview_image_test_environment
     "KETUPAVIEW_TEST_PLUGIN_ROOT=set:${CMAKE_BINARY_DIR}"
@@ -262,6 +264,9 @@ if(CMAKE_CONFIGURATION_TYPES)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/still.webp"
             "$<TARGET_FILE_DIR:ketupaview_image_format_tests>/still.webp"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rgb.heic"
+            "$<TARGET_FILE_DIR:ketupaview_image_format_tests>/rgb.heic"
         VERBATIM
     )
 endif()

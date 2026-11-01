@@ -108,3 +108,16 @@ before publishing binary distributions.
 `still.webp` and `animated.webp` are small lossless WebP fixtures generated with
 libwebp 1.6.0. The animated fixture has two solid-color frames and loops
 indefinitely. They are tested from files, ZIP entries, and RAR-family members.
+
+## HEIC decoder fixture
+
+`rgb.heic` is the unmodified 4,354-byte sample from **KDE KImageFormats
+v6.31.0**, upstream path `autotests/read/heic/rgb.heic` (Git blob
+`811b2d375abaed56134a2a749c2521d7364e7131`).
+Source: https://github.com/KDE/kimageformats/blob/v6.31.0/autotests/read/heic/rgb.heic
+
+It is used **only in automated decoder tests** and is not distributed in
+KetupaView's portable ZIP, Windows installer or AppImage. KDE KImageFormats
+is LGPL-licensed; retain upstream credits and licensing for this test
+artifact. The HEIC is an actual HEVC-compressed sample, allowing the test to
+detect a libheif build that advertises HEIC but has no functional HEVC decoder.

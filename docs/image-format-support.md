@@ -19,6 +19,9 @@ depends on the plugins and libraries included in the selected build.
   supplies the KRA/ORA plugin dependency. The supported
   extensions include TGA, ANI, camera RAW, FF, XCF, IFF/ILBM/LBM, KRA/ORA, PXR,
   TIM, PFM/PHM, PSD-family formats, HDR, SCT, and Sun Raster.
+- HEIC, HEIF and HIF use KDE's HEIF Qt image plugin, libheif (container),
+  and libde265 (HEVC decoder). This is **read-only** support; the presence of
+  the plugin alone is not enough if no HEVC decoder can run.
 - LibRaw provides camera-RAW decoding, and OpenJPEG provides JPEG 2000 (`.jp2`).
   RAW support can vary by camera model and file.
 - WebP files and archive entries use the libwebp decoder. GIF, ANI, and animated
@@ -37,7 +40,9 @@ The application recognizes `.jpe` and `.jps` as JPEG aliases, `.pnm` as PPM,
 image, not stereoscopically. PICON aliasing does not imply support for every
 variant.
 
-HEIC/HEIF is disabled. KetupaView does not play video. GIF and WebP decoding and
+HEIC/HEIF/HIF files can be viewed, including inside supported archives.
+Other HEIF container codecs are not guaranteed to be supported. KetupaView does
+not play video. GIF and WebP decoding and
 animation use the existing decoder pipeline for archive members, including
 RAR/CBR; archive support does not add image codecs.
 
@@ -49,7 +54,8 @@ decoder or memory limits. Qt's decoded-image allocation ceiling is separately
 set to 512 MiB at startup.
 
 `ketupaview_image_format_tests` checks extension discovery and required plugin
-keys, and uses generated fixtures for selected aliases and animation paths.
+keys, and decodes an actual HEVC-compressed HEIC fixture through both filesystem and
+memory readers, alongside generated fixtures for aliases and animations.
 Availability still depends on the Qt/KImageFormats plugins and dependencies
 shipped with the build. After configuring a supported preset, build and run this
 focused test, for example:
