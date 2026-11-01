@@ -492,6 +492,12 @@ bool MainWindow::preferencesSmokeTest()
         !configuredWindow.statusBar()->isHidden()) {
         return fail(56);
     }
+    const QPoint originalMenuPosition = configuredWindow.windowChrome_->menuBar()->mapToGlobal(
+        configuredWindow.windowChrome_->menuBar()->rect().center());
+    const QPoint originalTitlePosition = configuredWindow.windowChrome_->titleBar()->mapToGlobal(
+        configuredWindow.windowChrome_->titleBar()->rect().center());
+    const QPoint belowMenuPosition = originalMenuPosition
+        + QPoint(0, configuredWindow.windowChrome_->menuBar()->height() + 20);
     const QPoint awayPosition = configuredWindow.mapToGlobal(QPoint(200, 100));
     const int exifTopInset = configuredWindow.windowChrome_->imageInformationTopInset();
     if (exifTopInset <= 0) {
