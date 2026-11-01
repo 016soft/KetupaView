@@ -18,6 +18,7 @@
 #include <QDialogButtonBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEnterEvent>
 #include <QGuiApplication>
 #include <QHeaderView>
 #include <QImage>
@@ -636,6 +637,50 @@ bool MainWindow::preferencesSmokeTest()
             ketupaview::AppearanceMode::Dark) {
             return fail(76);
         }
+    }
+    // Simulate the pointer leaving a Wayland surface while the global cursor
+    // position still refers to its last position over the menu bar.
+    configuredWindow.preferences_.alwaysShowMenuBar = false;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    auto *menuBar = configuredWindow.windowChrome_->menuBar();
+    auto *menuTimer = configuredWindow.windowChrome_->findChild<QTimer *>(
+        QStringLiteral("menuBarAutoHideTimer"));
+    if (menuTimer == nullptr) {
+        return fail(77);
+    }
+    const QPoint menuPosition = menuBar->mapToGlobal(menuBar->rect().center());
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    if (!menuBar->isVisible() || menuTimer->isActive()) {
+        return fail(78);
+    }
+    QEvent leaveEvent(QEvent::Leave);
+    QCoreApplication::sendEvent(&configuredWindow, &leaveEvent);
+    if (!menuTimer->isActive()) {
+        return fail(79);
+    }
+    const int countdownRemaining = menuTimer->remainingTime();
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    if (!menuTimer->isActive() || menuTimer->remainingTime() > countdownRemaining) {
+        return fail(80);
+    }
+    // The actual timeout is asynchronous; invoke its handler with the stale
+    // position to verify that leaving the window overrides the cursor query.
+    menuTimer->stop();
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(menuPosition);
+    if (!menuBar->isHidden()) {
+        return fail(81);
+    }
+    const QPoint localMenuPosition = configuredWindow.mapFromGlobal(menuPosition);
+    QEnterEvent enterEvent(QPointF(localMenuPosition), QPointF(localMenuPosition),
+                           QPointF(menuPosition));
+    QCoreApplication::sendEvent(&configuredWindow, &enterEvent);
+    if (menuBar->isHidden() || menuTimer->isActive()) {
+        return fail(82);
+    }
+    configuredWindow.preferences_.alwaysShowMenuBar = true;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuBar->isHidden() || menuTimer->isActive()) {
+        return fail(83);
     }
     exitAction->trigger();
     return configuredWindow.isHidden();
