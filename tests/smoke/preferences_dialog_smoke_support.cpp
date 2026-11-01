@@ -46,6 +46,8 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         dialog.findChild<QCheckBox *>(QStringLiteral("moveWindowByDraggingImage"));
     const auto *keepMenuBarVisible = dialog.findChild<QCheckBox *>(
         QStringLiteral("keepMenuBarVisible"));
+    const auto *menuBarHideDelay = dialog.findChild<QSpinBox *>(
+        QStringLiteral("menuBarHideDelaySeconds"));
     const auto *hideTitleBarWithMenuBar =
         dialog.findChild<QCheckBox *>(QStringLiteral("hideTitleBarWithMenuBar"));
     const auto *hideStatusBarWithMenuBar =
@@ -92,6 +94,9 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
            slideshow15Seconds->isChecked() ==
                preferences.slideshowAdditionalIntervalsSeconds.contains(15) &&
            moveWindow != nullptr && moveWindow->isChecked() && keepMenuBarVisible != nullptr &&
+           menuBarHideDelay != nullptr &&
+           menuBarHideDelay->value() == preferences.menuBarHideDelaySeconds &&
+           menuBarHideDelay->isEnabled() == !preferences.alwaysShowMenuBar &&
            chromeOpacity != nullptr && chromeOpacity->value() == 100 &&
            imageOverlayOpacity != nullptr && imageOverlayOpacity->value() == 70 &&
            showNavigationControls != nullptr && showNavigationControls->isChecked() &&
