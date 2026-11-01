@@ -29,32 +29,30 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     auto *form = new QFormLayout;
 
-    auto *associationBlock = new QWidget(this);
-    auto *associationLayout = new QVBoxLayout(associationBlock);
-    associationLayout->setContentsMargins(0, 0, 0, 0);
-    association_ = new QCheckBox(tr("Make KetupaView available for images, CBZ and CBR"), associationBlock);
+    // Give QFormLayout the child layout directly. A QWidget wrapper hides its
+    // word-wrapped QLabel's height-for-width requirement from the form row.
+    auto *associationLayout = new QVBoxLayout;
+    association_ = new QCheckBox(tr("Make KetupaView available for images, CBZ and CBR"), this);
     association_->setObjectName(QStringLiteral("osIntegrationAssociation"));
-    associationStatus_ = new QLabel(associationBlock);
+    associationStatus_ = new QLabel(this);
     associationStatus_->setObjectName(QStringLiteral("osIntegrationAssociationStatus"));
     associationStatus_->setWordWrap(true);
     associationLayout->addWidget(association_);
     associationLayout->addWidget(associationStatus_);
-    form->addRow(tr("File associations"), associationBlock);
+    form->addRow(tr("File associations"), associationLayout);
 
     const auto addGroup = [this, form](const QString &label, const QString &text,
                                       const QString &name, QCheckBox **checkBox,
                                       QLabel **status) {
-        auto *block = new QWidget(this);
-        auto *row = new QVBoxLayout(block);
-        row->setContentsMargins(0, 0, 0, 0);
-        *checkBox = new QCheckBox(text, block);
+        auto *row = new QVBoxLayout;
+        *checkBox = new QCheckBox(text, this);
         (*checkBox)->setObjectName(name);
-        *status = new QLabel(block);
+        *status = new QLabel(this);
         (*status)->setObjectName(name + QStringLiteral("Status"));
         (*status)->setWordWrap(true);
         row->addWidget(*checkBox);
         row->addWidget(*status);
-        form->addRow(label, block);
+        form->addRow(label, row);
     };
     addGroup(tr("Context menu"), tr("Images, CBZ and CBR"),
              QStringLiteral("osIntegrationImagesCbz"), &imageAndCbz_, &imageAndCbzStatus_);
