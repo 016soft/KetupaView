@@ -538,6 +538,18 @@ bool MainWindow::preferencesSmokeTest()
     QCoreApplication::sendEvent(&configuredWindow, &reenterAtTitle);
     if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
         configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        qWarning() << "title-area hover reveal diagnostics:"
+                   << "global=" << originalTitlePosition
+                   << "local=" << configuredWindow.windowChrome_->centralContainer()->mapFromGlobal(
+                                      originalTitlePosition)
+                   << "contentRect="
+                   << configuredWindow.windowChrome_->centralContainer()->layout()->contentsRect()
+                   << "titleHeight="
+                   << configuredWindow.windowChrome_->titleBar()->sizeHint().height()
+                   << "menuHeight="
+                   << configuredWindow.windowChrome_->menuBar()->sizeHint().height()
+                   << "menuHidden=" << configuredWindow.windowChrome_->menuBar()->isHidden()
+                   << "titleHidden=" << configuredWindow.windowChrome_->titleBar()->isHidden();
         return fail(87);
     }
     configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
