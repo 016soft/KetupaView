@@ -171,52 +171,6 @@ If user presets don't appear, first validate them with
 preset, and use **Developer: Reload Window**. Don't replace working CMake
 presets with duplicate `cmake.configureSettings`.
 
-## Qt platform theme and font diagnostics
-
-Native Arch builds intentionally use the system Qt platform theme and font
-configuration, while the AppImage launcher defaults to the Qt
-`xdgdesktopportal` platform theme. This can select different widget fonts,
-point sizes, and tab widths even on the same desktop. The application does not
-override the desktop's font selection; the Preferences layout is expected to
-accommodate native Qt font metrics.
-
-To compare the native debug build with AppImage behavior, first run the native
-executable normally from a terminal, outside the debugger:
-
-```sh
-./build/ide/linux-system-debug/ketupaview
-```
-
-Then try explicitly selecting the AppImage's platform theme for the native
-binary (this is a **diagnostic**, not a required developer environment setting):
-
-```sh
-QT_QPA_PLATFORMTHEME=xdgdesktopportal ./build/ide/linux-system-debug/ketupaview
-```
-
-The Qt SDK must actually provide that platform theme plugin for the comparison
-to be useful. To inspect the platform theme and font configuration of the running
-Qt application, the following may also be helpful:
-
-```sh
-echo "QT_QPA_PLATFORMTHEME=${QT_QPA_PLATFORMTHEME-}"
-echo "QT_SCALE_FACTOR=${QT_SCALE_FACTOR-}"
-echo "QT_FONT_DPI=${QT_FONT_DPI-}"
-fc-match sans-serif
-QT_DEBUG_PLUGINS=1 ./build/ide/linux-system-debug/ketupaview
-```
-
-Qt's debug plugin output can be verbose. Check the effective platform theme and
-font family/size in a debugger if the two configurations still look different.
-Compare the same Wayland/X11 backend, DPI and desktop font settings. Do not
-force a hard-coded font or global DPI scale just to mask a Preferences layout
-bug; larger user-selected desktop fonts must remain usable.
-
-If a narrow Preferences window still produces truncated tabs, Qt's tab bar may
-use its normal scroll buttons. If a status message wraps, its row must grow
-vertically rather than hiding the rest of the message. Report the affected tab,
-window size, Qt version, platform theme and screenshots if either fails.
-
 ## Compatibility and troubleshooting
 
 * `linux-debug` / `linux-release` are unchanged controlled-prefix presets;
