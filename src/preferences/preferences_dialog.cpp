@@ -36,11 +36,7 @@ QList<MouseInput> mouseInputs()
 QFormLayout *createPreferencesForm(QWidget *page)
 {
     auto *form = new QFormLayout(page);
-#if defined(Q_OS_LINUX)
-    // Some Linux widget styles right-align QFormLayout labels by default.
-    // Keep Preferences labels left-aligned without overriding the user's style.
     form->setLabelAlignment(Qt::AlignLeft);
-#endif
     return form;
 }
 
