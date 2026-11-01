@@ -514,6 +514,32 @@ bool MainWindow::preferencesSmokeTest()
         configuredWindow.winId() != initialWindowId) {
         return fail(9);
     }
+    // The hidden menu should be reachable across its original on-screen area,
+    // while hovering over the image below that area should leave it hidden.
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(belowMenuPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
+        return fail(84);
+    }
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(originalMenuPosition);
+    if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        return fail(85);
+    }
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        !configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        return fail(86);
+    }
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(originalTitlePosition);
+    if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        return fail(87);
+    }
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
+        return fail(88);
+    }
+
     const QPoint expectedCounterPosition(
         12, std::max(12, configuredWindow.canvas_->height() -
                              configuredWindow.compactImageCounter_->height() - 12));
