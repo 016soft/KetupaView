@@ -33,6 +33,17 @@ QList<MouseInput> mouseInputs()
             MouseInput::RightSideClick};
 }
 
+QFormLayout *createPreferencesForm(QWidget *page)
+{
+    auto *form = new QFormLayout(page);
+#if defined(Q_OS_LINUX)
+    // Some Linux widget styles right-align QFormLayout labels by default.
+    // Keep Preferences labels left-aligned without overriding the user's style.
+    form->setLabelAlignment(Qt::AlignLeft);
+#endif
+    return form;
+}
+
 } // namespace
 
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
@@ -74,7 +85,7 @@ void PreferencesDialog::createOsIntegrationPage()
 void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &preferences)
 {
     auto *generalPage = new QWidget(tabs_);
-    auto *generalForm = new QFormLayout(generalPage);
+    auto *generalForm = createPreferencesForm(generalPage);
     rememberDirectory_ = new QCheckBox(tr("Remember the last opened directory"), generalPage);
     rememberDirectory_->setChecked(preferences.rememberLastDirectory);
     rememberCollectionPosition_ = new QCheckBox(
@@ -136,7 +147,7 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
 void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &preferences)
 {
     auto *viewPage = new QWidget(tabs_);
-    auto *viewForm = new QFormLayout(viewPage);
+    auto *viewForm = createPreferencesForm(viewPage);
     appearanceMode_ = new QComboBox(viewPage);
     appearanceMode_->setObjectName(QStringLiteral("appearanceMode"));
     appearanceMode_->addItem(tr("Dark"), static_cast<int>(ketupaview::AppearanceMode::Dark));
@@ -317,7 +328,7 @@ void PreferencesDialog::createMediaControlsPage(
     const ketupaview::ViewerPreferences &preferences)
 {
     auto *controlsPage = new QWidget(tabs_);
-    auto *controlsForm = new QFormLayout(controlsPage);
+    auto *controlsForm = createPreferencesForm(controlsPage);
 
     showNavigationControls_ =
         new QCheckBox(tr("Show navigation controls"), controlsPage);
@@ -423,7 +434,7 @@ void PreferencesDialog::createMousePage()
 void PreferencesDialog::createImageProcessingPage(const ketupaview::ViewerPreferences &preferences)
 {
     auto *imagePage = new QWidget(tabs_);
-    auto *imageForm = new QFormLayout(imagePage);
+    auto *imageForm = createPreferencesForm(imagePage);
     autoOrientation_ = new QCheckBox(tr("Apply EXIF orientation automatically"), imagePage);
     autoOrientation_->setChecked(preferences.autoOrientation);
     imageScalingMode_ = new QComboBox(imagePage);
