@@ -7,6 +7,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QFormLayout>
 #include <QGuiApplication>
 #include <QKeySequenceEdit>
 #include <QLineEdit>
@@ -145,6 +146,8 @@ int main(int argc, char **argv)
     auto *showTooltips = dialog.findChild<QCheckBox *>(QStringLiteral("showTooltips"));
     auto *keepMenuBarVisible =
         dialog.findChild<QCheckBox *>(QStringLiteral("keepMenuBarVisible"));
+    auto *menuBarDelay =
+        dialog.findChild<QSpinBox *>(QStringLiteral("menuBarHideDelaySeconds"));
     auto *hideTitleBarWithMenuBar =
         dialog.findChild<QCheckBox *>(QStringLiteral("hideTitleBarWithMenuBar"));
     auto *hideStatusBarWithMenuBar =
@@ -182,7 +185,7 @@ int main(int argc, char **argv)
                     mediaControlOpacity && enableNotifications && notificationOpacity && scalingMode &&
                     archiveImageLimit && overallCacheBudget && advancedCacheControls &&
                     decodedCacheBudget && scaledCacheBudget && listingCacheBudget && showTooltips &&
-                    keepMenuBarVisible && hideTitleBarWithMenuBar && hideStatusBarWithMenuBar &&
+                    keepMenuBarVisible && menuBarDelay && hideTitleBarWithMenuBar && hideStatusBarWithMenuBar &&
                     showCompactImageCounter && compactCounterPosition &&
                     imageInformationPosition && appearanceMode && languageCombo &&
                      useCustomCanvasBackground && canvasBackgroundColor && buttonBox &&
@@ -190,6 +193,9 @@ int main(int argc, char **argv)
                     defaults.moveWindowByDraggingImage && !defaults.rememberCollectionPosition &&
                     !rememberPosition->isChecked() && !defaults.showWindowBorder &&
                     !showWindowBorder->isChecked() && borderWidth->value() == 5 &&
+                    defaults.menuBarHideDelaySeconds == 1 && menuBarDelay->value() == 1 &&
+                    menuBarDelay->minimum() == 0 && menuBarDelay->maximum() == 60 &&
+                    !menuBarDelay->isEnabled() &&
                     defaults.chromeOpacityPercent == 100 && chromeOpacity->value() == 100 &&
                     defaults.imageOverlayOpacityPercent == 70 &&
                     imageOverlayOpacity->value() == 70 &&
@@ -360,6 +366,9 @@ int main(int argc, char **argv)
                     listingCacheBudget->value() == 16,
                 "manual cache limits survive switching between modes");
     keepMenuBarVisible->setChecked(false);
+    ok &= check(menuBarDelay->isEnabled(),
+                "menu hide delay is enabled only when auto-hide is enabled");
+    menuBarDelay->setValue(5);
     hideTitleBarWithMenuBar->setChecked(false);
     compactCounterPosition->setCurrentIndex(compactCounterPosition->findData(
         static_cast<int>(ketupaview::CompactCounterPosition::TopRight)));
@@ -422,8 +431,8 @@ int main(int argc, char **argv)
                      edited.scaledImageCacheMiB == 32 &&
                      edited.collectionListingCacheMiB == 16,
                 "collection, window, scaling, archive, and cache settings are configurable");
-    ok &= check(!edited.alwaysShowMenuBar,
-                "menu bar preference enables auto-hide when unchecked");
+    ok &= check(!edited.alwaysShowMenuBar && edited.menuBarHideDelaySeconds == 5,
+                "menu bar auto-hide delay is configurable in whole seconds");
     ok &= check(!edited.hideTitleBarWithMenuBar,
                 "title-bar auto-hide preference is independently configurable");
     ok &= check(!edited.hideStatusBarWithMenuBar && !edited.showCompactImageCounter &&
@@ -443,8 +452,33 @@ int main(int argc, char **argv)
                         ketupaview::MouseAction::PreviousCollection,
                 "mouse editor applies independent X/Y actions");
 
+    if (keepMenuBarVisible != nullptr && menuBarDelay != nullptr &&
+        chromeOpacity != nullptr) {
+        auto *viewForm = qobject_cast<QFormLayout *>(menuBarDelay->parentWidget()->layout());
+        int menuRow = -1;
+        int delayRow = -1;
+        int chromeRow = -1;
+        if (viewForm != nullptr) {
+            QFormLayout::ItemRole role;
+            viewForm->getWidgetPosition(keepMenuBarVisible, &menuRow, &role);
+            viewForm->getWidgetPosition(menuBarDelay, &delayRow, &role);
+            viewForm->getWidgetPosition(chromeOpacity, &chromeRow, &role);
+        }
+        ok &= check(viewForm != nullptr && delayRow == menuRow + 1 &&
+                        chromeRow == delayRow + 1,
+                    "View places menu hide delay between visibility and chrome opacity");
+    }
+
     PreferencesDialog resetDialog(defaults);
     auto *resetLanguage = resetDialog.findChild<QComboBox *>(QStringLiteral("languageCombo"));
+    auto *resetMenuDelay = resetDialog.findChild<QSpinBox *>(
+        QStringLiteral("menuBarHideDelaySeconds"));
+    auto *resetKeepMenu = resetDialog.findChild<QCheckBox *>(
+        QStringLiteral("keepMenuBarVisible"));
+    if (resetKeepMenu != nullptr && resetMenuDelay != nullptr) {
+        resetKeepMenu->setChecked(false);
+        resetMenuDelay->setValue(12);
+    }
     auto *resetButtons = resetDialog.findChild<QDialogButtonBox *>();
     auto *resetFolders = resetDialog.findChild<QCheckBox *>(QStringLiteral("osIntegrationFolders"));
     resetLanguage->setCurrentIndex(resetLanguage->findData(QStringLiteral("de")));
@@ -465,7 +499,8 @@ int main(int argc, char **argv)
     }
     ok &= check(restoreDefaultsButton != nullptr &&
                     resetLanguage->currentData().toString() == QStringLiteral("system") &&
-                    resetDialog.result() == 0,
+                    resetMenuDelay != nullptr && resetMenuDelay->value() == 1 &&
+                    !resetMenuDelay->isEnabled() && resetDialog.result() == 0,
                 "Restore defaults selects system language without accepting the dialog");
     resetButtons->button(QDialogButtonBox::Cancel)->click();
     ok &= check(resetDialog.result() == QDialog::Rejected,
