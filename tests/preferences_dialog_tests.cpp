@@ -14,6 +14,7 @@
 #include <QTabWidget>
 #include <QKeySequenceEdit>
 #include <QLineEdit>
+#include <QLayout>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
