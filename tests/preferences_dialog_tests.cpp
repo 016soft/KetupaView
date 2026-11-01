@@ -453,20 +453,23 @@ int main(int argc, char **argv)
                 "mouse editor applies independent X/Y actions");
 
     if (keepMenuBarVisible != nullptr && menuBarDelay != nullptr &&
-        chromeOpacity != nullptr) {
+        imageOverlayOpacity != nullptr && chromeOpacity != nullptr) {
         auto *viewForm = qobject_cast<QFormLayout *>(menuBarDelay->parentWidget()->layout());
         int menuRow = -1;
         int delayRow = -1;
+        int imageOverlayRow = -1;
         int chromeRow = -1;
         if (viewForm != nullptr) {
             QFormLayout::ItemRole role;
             viewForm->getWidgetPosition(keepMenuBarVisible, &menuRow, &role);
             viewForm->getWidgetPosition(menuBarDelay, &delayRow, &role);
+            viewForm->getWidgetPosition(imageOverlayOpacity, &imageOverlayRow, &role);
             viewForm->getWidgetPosition(chromeOpacity, &chromeRow, &role);
         }
         ok &= check(viewForm != nullptr && delayRow == menuRow + 1 &&
-                        chromeRow == delayRow + 1,
-                    "View places menu hide delay between visibility and chrome opacity");
+                        imageOverlayRow == delayRow + 1 &&
+                        chromeRow == imageOverlayRow + 1,
+                    "View places image overlay opacity before chrome background opacity");
     }
 
     PreferencesDialog resetDialog(defaults);
