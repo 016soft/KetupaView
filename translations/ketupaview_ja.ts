@@ -497,8 +497,8 @@
     <message>
         <location filename="../src/window/viewer_actions.cpp" line="103"/>
         <location filename="../src/window/viewer_actions.cpp" line="321"/>
-        <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
-        <translation>オフの場合、ポインターを上端に移動するとメニューバーと自動非表示のタイトルバー／ステータスバーを表示します。</translation>
+        <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
+        <translation>オフの場合、ウィンドウ上部のタイトルバーまたはメニューバーの位置にポインターを移動すると、メニューバーと自動的に隠されたタイトルバーやステータスバーが表示されます。</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/window/viewer_actions.cpp" line="110"/>
@@ -1714,8 +1714,8 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
-        <source>When unchecked, move the pointer to the top edge to show the menu bar.</source>
-        <translation>オフの場合、ポインターを上端に移動するとメニューバーを表示します。</translation>
+        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
+        <translation>オフの場合、ウィンドウ上部のタイトルバーまたはメニューバーの位置にポインターを移動すると、メニューバーが表示されます。</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="187"/>
@@ -1742,8 +1742,8 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
-        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge.</source>
-        <translation>メニューバーの自動非表示時にタイトルバーも隠し、上端にポインターを移動すると両方を表示します。</translation>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
+        <translation>メニューバーの自動非表示が有効な場合はタイトルバーも隠し、ウィンドウ上部にポインターを移動すると両方を表示します。</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
@@ -1836,6 +1836,16 @@ Increase the archive image limit in Preferences to open it.</source>
         <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>ウィンドウ枠の色（名前または #RRGGBB）</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
+        <source>Delay before hiding the menubar</source>
+        <translation>メニューバーを隠すまでの待機時間</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
+        <translation>ポインターを離してからメニューバーを隠すまでの待機時間を秒単位で設定します。</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>

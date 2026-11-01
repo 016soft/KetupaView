@@ -18,6 +18,7 @@
 #include <QDialogButtonBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEnterEvent>
 #include <QGuiApplication>
 #include <QHeaderView>
 #include <QImage>
@@ -491,6 +492,12 @@ bool MainWindow::preferencesSmokeTest()
         !configuredWindow.statusBar()->isHidden()) {
         return fail(56);
     }
+    const QPoint originalMenuPosition = configuredWindow.windowChrome_->menuBar()->mapToGlobal(
+        configuredWindow.windowChrome_->menuBar()->rect().center());
+    const QPoint originalTitlePosition = configuredWindow.windowChrome_->titleBar()->mapToGlobal(
+        configuredWindow.windowChrome_->titleBar()->rect().center());
+    const QPoint belowMenuPosition = originalMenuPosition
+        + QPoint(0, configuredWindow.windowChrome_->menuBar()->height() + 20);
     const QPoint awayPosition = configuredWindow.mapToGlobal(QPoint(200, 100));
     const int exifTopInset = configuredWindow.windowChrome_->imageInformationTopInset();
     if (exifTopInset <= 0) {
@@ -507,6 +514,49 @@ bool MainWindow::preferencesSmokeTest()
         configuredWindow.winId() != initialWindowId) {
         return fail(9);
     }
+    // The hidden menu should be reachable across its original on-screen area,
+    // while hovering over the image below that area should leave it hidden.
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(belowMenuPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
+        return fail(84);
+    }
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(originalMenuPosition);
+    if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        return fail(85);
+    }
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        !configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        return fail(86);
+    }
+    // Entering the window clears the outside-pointer state. A direct call to the
+    // hover handler alone cannot represent re-entry after a surface leave.
+    const QPoint localTitlePosition = configuredWindow.mapFromGlobal(originalTitlePosition);
+    QEnterEvent reenterAtTitle{QPointF(localTitlePosition), QPointF(localTitlePosition),
+                               QPointF(originalTitlePosition)};
+    QCoreApplication::sendEvent(&configuredWindow, &reenterAtTitle);
+    if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
+        configuredWindow.windowChrome_->titleBar()->isHidden()) {
+        qWarning() << "title-area hover reveal diagnostics:"
+                   << "global=" << originalTitlePosition
+                   << "local=" << configuredWindow.windowChrome_->centralContainer()->mapFromGlobal(
+                                      originalTitlePosition)
+                   << "contentRect="
+                   << configuredWindow.windowChrome_->centralContainer()->layout()->contentsRect()
+                   << "titleHeight="
+                   << configuredWindow.windowChrome_->titleBar()->sizeHint().height()
+                   << "menuHeight="
+                   << configuredWindow.windowChrome_->menuBar()->sizeHint().height()
+                   << "menuHidden=" << configuredWindow.windowChrome_->menuBar()->isHidden()
+                   << "titleHidden=" << configuredWindow.windowChrome_->titleBar()->isHidden();
+        return fail(87);
+    }
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
+        return fail(88);
+    }
+
     const QPoint expectedCounterPosition(
         12, std::max(12, configuredWindow.canvas_->height() -
                              configuredWindow.compactImageCounter_->height() - 12));
@@ -636,6 +686,60 @@ bool MainWindow::preferencesSmokeTest()
             ketupaview::AppearanceMode::Dark) {
             return fail(76);
         }
+    }
+    // Simulate the pointer leaving a Wayland surface while the global cursor
+    // position still refers to its last position over the menu bar.
+    configuredWindow.preferences_.alwaysShowMenuBar = false;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    auto *menuBar = configuredWindow.windowChrome_->menuBar();
+    auto *menuTimer = configuredWindow.windowChrome_->findChild<QTimer *>(
+        QStringLiteral("menuBarAutoHideTimer"));
+    if (menuTimer == nullptr || menuTimer->interval() != 1000) {
+        return fail(77);
+    }
+    const QPoint menuPosition = menuBar->mapToGlobal(menuBar->rect().center());
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    if (!menuBar->isVisible() || menuTimer->isActive()) {
+        return fail(78);
+    }
+    QEvent leaveEvent(QEvent::Leave);
+    QCoreApplication::sendEvent(&configuredWindow, &leaveEvent);
+    if (!menuTimer->isActive()) {
+        return fail(79);
+    }
+    const int countdownRemaining = menuTimer->remainingTime();
+    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    if (!menuTimer->isActive() || menuTimer->remainingTime() > countdownRemaining) {
+        return fail(80);
+    }
+    // The actual timeout is asynchronous; invoke its handler with the stale
+    // position to verify that leaving the window overrides the cursor query.
+    menuTimer->stop();
+    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(menuPosition);
+    if (!menuBar->isHidden()) {
+        return fail(81);
+    }
+    const QPoint localMenuPosition = configuredWindow.mapFromGlobal(menuPosition);
+    QEnterEvent enterEvent{QPointF(localMenuPosition), QPointF(localMenuPosition),
+                           QPointF(menuPosition)};
+    QCoreApplication::sendEvent(&configuredWindow, &enterEvent);
+    if (menuBar->isHidden() || menuTimer->isActive()) {
+        return fail(82);
+    }
+    configuredWindow.preferences_.alwaysShowMenuBar = true;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuBar->isHidden() || menuTimer->isActive()) {
+        return fail(83);
+    }
+    configuredWindow.preferences_.menuBarHideDelaySeconds = 5;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuTimer->interval() != 5000) {
+        return fail(89);
+    }
+    configuredWindow.preferences_.menuBarHideDelaySeconds = 0;
+    configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
+    if (menuTimer->interval() != 0) {
+        return fail(90);
     }
     exitAction->trigger();
     return configuredWindow.isHidden();

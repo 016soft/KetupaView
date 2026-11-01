@@ -30,6 +30,7 @@ int main()
                     defaults.blendBorderIntoWindowWhenUnfocused &&
                      defaults.windowBorderWidth == 5 &&
                      defaults.windowBorderColor == QStringLiteral("#00FFFF") &&
+                    defaults.menuBarHideDelaySeconds == 1 &&
                     defaults.chromeOpacityPercent == 100 &&
                     defaults.imageOverlayOpacityPercent == 70 &&
                      defaults.showNavigationControls &&
@@ -125,6 +126,7 @@ int main()
                         fresh.slideshowAdditionalIntervalsSeconds.isEmpty() &&
                          fresh.blendBorderIntoWindowWhenUnfocused &&
                          fresh.windowBorderWidth == 5 &&
+                          fresh.menuBarHideDelaySeconds == 1 &&
                           fresh.chromeOpacityPercent == 100 &&
                            fresh.imageOverlayOpacityPercent == 70 &&
                             fresh.showNavigationControls &&
@@ -170,6 +172,7 @@ int main()
         edited.blendBorderIntoWindowWhenUnfocused = false;
         edited.windowBorderWidth = 8;
         edited.windowBorderColor = QStringLiteral("#12ABEF");
+        edited.menuBarHideDelaySeconds = 7;
         edited.chromeOpacityPercent = 63;
         edited.imageOverlayOpacityPercent = 42;
         edited.showNavigationControls = false;
@@ -230,6 +233,7 @@ int main()
                     !restored.blendBorderIntoWindowWhenUnfocused &&
                     restored.windowBorderWidth == 8 &&
                     restored.windowBorderColor == QStringLiteral("#12ABEF") &&
+                      restored.menuBarHideDelaySeconds == 7 &&
                       restored.chromeOpacityPercent == 63 &&
                       restored.imageOverlayOpacityPercent == 42 &&
                       !restored.showNavigationControls &&
@@ -301,6 +305,26 @@ int main()
     ok &= check(migratedCustomBackground.useCustomCanvasBackgroundColor &&
                     migratedCustomBackground.backgroundColor == QStringLiteral("#ABCDEF"),
                 "legacy non-default background migrates as a custom canvas override");
+
+    QSettings invalidMenuDelaySettings(
+        directory.filePath(QStringLiteral("invalid-menu-delay.ini")), QSettings::IniFormat);
+    invalidMenuDelaySettings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"), -3);
+    ok &= check(ketupaview::ViewerPreferences::load(invalidMenuDelaySettings)
+                        .menuBarHideDelaySeconds == 1,
+                "invalid negative menu delay falls back to one second");
+    invalidMenuDelaySettings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"), 999);
+    ok &= check(ketupaview::ViewerPreferences::load(invalidMenuDelaySettings)
+                        .menuBarHideDelaySeconds == 60,
+                "menu delay is limited to sixty seconds");
+    invalidMenuDelaySettings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"), 0);
+    ok &= check(ketupaview::ViewerPreferences::load(invalidMenuDelaySettings)
+                        .menuBarHideDelaySeconds == 0,
+                "zero seconds allows immediate menu auto-hide");
+    invalidMenuDelaySettings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"),
+                                      QStringLiteral("invalid"));
+    ok &= check(ketupaview::ViewerPreferences::load(invalidMenuDelaySettings)
+                        .menuBarHideDelaySeconds == 1,
+                "non-numeric menu delay uses the default");
 
     QSettings invalidArchiveLimitSettings(
         directory.filePath(QStringLiteral("invalid-archive-limit.ini")), QSettings::IniFormat);

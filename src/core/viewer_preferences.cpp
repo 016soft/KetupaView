@@ -180,6 +180,15 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
                                  : preferences.mediaControlOpacityPercent;
     preferences.alwaysShowMenuBar =
         settings.value(QStringLiteral("view/showMenuBar"), true).toBool();
+    bool menuBarDelayValid = false;
+    const int menuBarHideDelaySeconds =
+        settings.value(QStringLiteral("view/menuBarHideDelaySeconds"),
+                       DefaultMenuBarHideDelaySeconds)
+            .toInt(&menuBarDelayValid);
+    preferences.menuBarHideDelaySeconds =
+        menuBarDelayValid && menuBarHideDelaySeconds >= 0
+            ? std::clamp(menuBarHideDelaySeconds, 0, MaximumMenuBarHideDelaySeconds)
+            : DefaultMenuBarHideDelaySeconds;
     preferences.hideTitleBarWithMenuBar =
         settings.value(QStringLiteral("view/hideTitleBarWithMenuBar"), true).toBool();
     preferences.hideStatusBarWithMenuBar =
@@ -380,6 +389,8 @@ void ViewerPreferences::save(QSettings &settings) const
     settings.setValue(QStringLiteral("view/notificationOpacityPercent"),
                       std::clamp(notificationOpacityPercent, 0, 100));
     settings.setValue(QStringLiteral("view/showMenuBar"), alwaysShowMenuBar);
+    settings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"),
+                      std::clamp(menuBarHideDelaySeconds, 0, MaximumMenuBarHideDelaySeconds));
     settings.setValue(QStringLiteral("view/hideTitleBarWithMenuBar"), hideTitleBarWithMenuBar);
     settings.setValue(QStringLiteral("view/hideStatusBarWithMenuBar"), hideStatusBarWithMenuBar);
     settings.setValue(QStringLiteral("view/showCompactImageCounter"), showCompactImageCounter);

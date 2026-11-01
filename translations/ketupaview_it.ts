@@ -497,8 +497,8 @@
     <message>
         <location filename="../src/window/viewer_actions.cpp" line="103"/>
         <location filename="../src/window/viewer_actions.cpp" line="321"/>
-        <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
-        <translation>Se disattivato, sposta il puntatore sul bordo superiore per mostrare la barra dei menu e le barre del titolo o di stato nascoste automaticamente.</translation>
+        <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
+        <translation>Se disattivato, sposta il puntatore sull'area superiore del titolo o della barra dei menu per mostrare la barra dei menu e le barre del titolo o di stato nascoste automaticamente.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/window/viewer_actions.cpp" line="110"/>
@@ -1715,8 +1715,8 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
-        <source>When unchecked, move the pointer to the top edge to show the menu bar.</source>
-        <translation>Se disattivato, sposta il puntatore sul bordo superiore per mostrare la barra dei menu.</translation>
+        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
+        <translation>Se disattivato, sposta il puntatore nell'area superiore del titolo o della barra dei menu per mostrare la barra dei menu.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="187"/>
@@ -1743,8 +1743,8 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
-        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge.</source>
-        <translation>Quando la barra dei menu si nasconde automaticamente, nascondi anche quella del titolo e mostrale entrambe dal bordo superiore.</translation>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
+        <translation>Quando è attivo il nascondimento automatico della barra dei menu, nascondi anche la barra del titolo e mostra entrambe nella parte superiore della finestra.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
@@ -1837,6 +1837,16 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Colore del bordo della finestra (nome o #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
+        <source>Delay before hiding the menubar</source>
+        <translation>Ritardo prima di nascondere la barra dei menu</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
+        <translation>Attendi questo numero di secondi dopo che il puntatore si è allontanato prima di nascondere la barra dei menu.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>

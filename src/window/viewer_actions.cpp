@@ -102,7 +102,7 @@ void ViewerActions::retranslate()
     if (alwaysShowMenuBarAction_ != nullptr) {
         alwaysShowMenuBarAction_->setToolTip(QCoreApplication::translate(
             "MainWindow",
-            "When unchecked, move the pointer to the top edge to reveal the menu bar and any "
+            "When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any "
             "auto-hidden title or status bars."));
     }
     for (auto it = slideshowIntervalActions_.cbegin();
@@ -319,7 +319,7 @@ void ViewerActions::createViewMenu(const ketupaview::ViewerPreferences &preferen
     alwaysShowMenuBarAction_->setChecked(preferences.alwaysShowMenuBar);
     alwaysShowMenuBarAction_->setToolTip(
         QCoreApplication::translate(
-            "MainWindow", "When unchecked, move the pointer to the top edge to reveal the menu bar and any "
+            "MainWindow", "When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any "
                            "auto-hidden title or status bars."));
     connect(alwaysShowMenuBarAction_, &QAction::toggled, this, [this](bool alwaysShow) {
         callbacks_.alwaysShowMenuBarChanged(alwaysShow);

@@ -497,8 +497,8 @@
     <message>
         <location filename="../src/window/viewer_actions.cpp" line="103"/>
         <location filename="../src/window/viewer_actions.cpp" line="321"/>
-        <source>When unchecked, move the pointer to the top edge to reveal the menu bar and any auto-hidden title or status bars.</source>
-        <translation>Wenn deaktiviert, den Zeiger an den oberen Rand bewegen, um Menüleiste sowie automatisch ausgeblendete Titel- und Statusleisten einzublenden.</translation>
+        <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
+        <translation>Wenn deaktiviert, den Zeiger über den oberen Titel- oder Menüleistenbereich bewegen, um die Menüleiste und automatisch ausgeblendete Titel- oder Statusleisten einzublenden.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/window/viewer_actions.cpp" line="110"/>
@@ -1715,8 +1715,8 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
-        <source>When unchecked, move the pointer to the top edge to show the menu bar.</source>
-        <translation>Wenn deaktiviert, den Zeiger an den oberen Rand bewegen, um die Menüleiste einzublenden.</translation>
+        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
+        <translation>Wenn deaktiviert, den Mauszeiger in den oberen Titel- oder Menüleistenbereich bewegen, um die Menüleiste einzublenden.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="187"/>
@@ -1743,8 +1743,8 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
-        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both at the top edge.</source>
-        <translation>Bei automatischem Ausblenden der Menüleiste auch die Titelleiste verbergen und beide am oberen Rand einblenden.</translation>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
+        <translation>Bei aktivierter automatischer Ausblendung der Menüleiste auch die Titelleiste ausblenden und beide im oberen Fensterbereich wieder einblenden.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
@@ -1837,6 +1837,16 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Fensterrahmenfarbe (Name oder #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
+        <source>Delay before hiding the menubar</source>
+        <translation>Verzögerung vor dem Ausblenden der Menüleiste</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
+        <translation>So viele Sekunden nach dem Wegbewegen des Mauszeigers warten, bevor die Menüleiste ausgeblendet wird.</translation>
     </message>
     <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
