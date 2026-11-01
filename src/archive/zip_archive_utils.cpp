@@ -215,12 +215,11 @@ QString zipEntrySuffix(const QString &path)
     return dot > slash ? path.mid(dot + 1).toLower() : QString();
 }
 
-ZipEntryTypeCheck checkRegularUnencryptedEntry(zip_t *reader, zip_uint64_t index,
+ZipEntryTypeCheck checkRegularZipEntry(zip_t *reader, zip_uint64_t index,
                                               const zip_stat_t &stat, const QString &path)
 {
     if (path.endsWith(QLatin1Char('/')) ||
-        (stat.valid & ZIP_STAT_ENCRYPTION_METHOD) == 0 ||
-        stat.encryption_method != ZIP_EM_NONE) {
+        (stat.valid & ZIP_STAT_ENCRYPTION_METHOD) == 0) {
         return ZipEntryTypeCheck::Skip;
     }
 
