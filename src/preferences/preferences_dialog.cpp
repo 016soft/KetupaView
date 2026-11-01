@@ -295,8 +295,8 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     viewForm->addRow(tr("Window border color (name or #RRGGBB)"), windowBorderColor_);
     viewForm->addRow(keepMenuBarVisible_);
     viewForm->addRow(tr("Delay before hiding the menubar"), menuBarHideDelaySeconds_);
-    viewForm->addRow(tr("Chrome background opacity"), chromeOpacityPercent_);
     viewForm->addRow(tr("Image overlay opacity"), imageOverlayOpacityPercent_);
+    viewForm->addRow(tr("Chrome background opacity"), chromeOpacityPercent_);
     viewForm->addRow(hideTitleBarWithMenuBar_);
     viewForm->addRow(hideStatusBarWithMenuBar_);
     viewForm->addRow(showCompactImageCounter_);
