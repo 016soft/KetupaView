@@ -507,10 +507,18 @@ bool WindowChrome::isInMenuBarRevealZone(const QPoint &globalPosition) const
     const QRect frame = window_->frameGeometry();
     const bool inFrameTopEdge = frame.contains(globalPosition) &&
                                 globalPosition.y() <= frame.top() + menuBarRevealHeight;
-    const QPoint localPosition = window_->mapFromGlobal(globalPosition);
-    const bool inClientTopEdge = window_->rect().contains(localPosition) &&
-                                 localPosition.y() <= menuBarRevealHeight;
-    return inFrameTopEdge || inClientTopEdge;
+
+    // Hidden chrome widgets cannot receive hover events, and their geometry can collapse.
+    // Reconstruct the original top chrome area so hovering where the menu used to be
+    // reveals it without requiring the pointer to reach the narrow window edge.
+    const QPoint localPosition = centralContainer_->mapFromGlobal(globalPosition);
+    const QRect contentRect = centralLayout_->contentsRect();
+    const int titleHeight = preferences_.borderlessWindow || window_->isFullScreen()
+                                ? 0
+                                : titleBar_->sizeHint().height();
+    const QRect chromeRevealRect(contentRect.left(), contentRect.top(), contentRect.width(),
+                                 titleHeight + menuBar_->sizeHint().height());
+    return inFrameTopEdge || chromeRevealRect.contains(localPosition);
 }
 
 bool WindowChrome::isOverTitleBar(const QPoint &globalPosition) const
