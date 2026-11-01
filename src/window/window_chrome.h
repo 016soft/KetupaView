@@ -84,6 +84,7 @@ private:
     QStatusBar *overlayStatusBar_ = nullptr;
     QVBoxLayout *centralLayout_ = nullptr;
     QTimer *menuBarAutoHideTimer_ = nullptr;
+    bool pointerOutsideWindow_ = false;
     bool chromeOverlayMode_ = false;
     bool titleBarWindowStateInitialized_ = false;
     bool titleBarWasMaximized_ = false;
