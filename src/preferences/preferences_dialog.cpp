@@ -9,6 +9,9 @@
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QHeaderView>
+#include <QScreen>
+#include <QStyle>
+#include <QTabBar>
 #include <QKeySequenceEdit>
 #include <QLabel>
 #include <QLineEdit>
