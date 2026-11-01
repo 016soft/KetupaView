@@ -671,8 +671,8 @@ bool MainWindow::preferencesSmokeTest()
         return fail(81);
     }
     const QPoint localMenuPosition = configuredWindow.mapFromGlobal(menuPosition);
-    QEnterEvent enterEvent(QPointF(localMenuPosition), QPointF(localMenuPosition),
-                           QPointF(menuPosition));
+    QEnterEvent enterEvent{QPointF(localMenuPosition), QPointF(localMenuPosition),
+                           QPointF(menuPosition)};
     QCoreApplication::sendEvent(&configuredWindow, &enterEvent);
     if (menuBar->isHidden() || menuTimer->isActive()) {
         return fail(82);
