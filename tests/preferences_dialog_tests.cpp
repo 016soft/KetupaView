@@ -9,7 +9,11 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QGuiApplication>
+#include <QFontMetrics>
 #include <QKeySequenceEdit>
+#include <QLabel>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
