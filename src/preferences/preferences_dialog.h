@@ -62,6 +62,7 @@ private:
     QLineEdit *windowBorderColor_ = nullptr;
     QComboBox *appearanceMode_ = nullptr;
     QCheckBox *keepMenuBarVisible_ = nullptr;
+    QSpinBox *menuBarHideDelaySeconds_ = nullptr;
     QCheckBox *hideTitleBarWithMenuBar_ = nullptr;
     QCheckBox *hideStatusBarWithMenuBar_ = nullptr;
     QCheckBox *showCompactImageCounter_ = nullptr;
