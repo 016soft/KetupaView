@@ -74,6 +74,38 @@ int main(int argc, char **argv)
     dialog.show();
     app.processEvents();
 
+    auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"));
+    auto *associationStatus = dialog.findChild<QLabel *>(
+        QStringLiteral("osIntegrationAssociationStatus"));
+    auto *archiveStatus = dialog.findChild<QLabel *>(
+        QStringLiteral("osIntegrationZip7zStatus"));
+    ok &= check(tabs != nullptr && associationStatus != nullptr && archiveStatus != nullptr,
+                "OS integration status labels and Preferences tabs are accessible");
+    if (tabs && associationStatus && archiveStatus) {
+        tabs->setCurrentIndex(tabs->count() - 1);
+        app.processEvents();
+        const auto checkWrappedLabel = [&](QLabel *status) {
+            if (status->text().isEmpty()) {
+                return false;
+            }
+            const int usableWidth = status->contentsRect().width();
+            if (usableWidth <= 0) {
+                return false;
+            }
+            const QRect needed = QFontMetrics(status->font()).boundingRect(
+                QRect(0, 0, usableWidth, 10000),
+                Qt::TextWordWrap | status->alignment(), status->text());
+            return status->contentsRect().height() >= needed.height();
+        };
+        ok &= check(checkWrappedLabel(associationStatus) && checkWrappedLabel(archiveStatus),
+                    "OS integration status rows allocate enough height for wrapped text");
+        tabs->setCurrentIndex(0);
+        app.processEvents();
+        ok &= check(tabs->tabBar()->sizeHint().width() <= dialog.width() ||
+                        dialog.width() >= dialog.screen()->availableGeometry().width(),
+                    "Preferences tabs fit their font metrics or use screen-limited scrolling");
+    }
+
     auto *nextPage = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("nextPageActionShortcutEditor"));
     auto *previousPage = dialog.findChild<QKeySequenceEdit *>(
