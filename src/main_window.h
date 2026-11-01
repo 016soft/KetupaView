@@ -11,6 +11,7 @@
 #include <QPointF>
 #include <QString>
 #include <QStringList>
+#include <QSet>
 
 #include <cstddef>
 #include <optional>
@@ -140,6 +141,7 @@ private:
     QString settingsFilePath_;
     ketupaview::i18n::ApplicationLanguageManager *languageManager_ = nullptr;
     QString currentImageError_;
+    QSet<QString> attemptedArchivePasswordPaths_;
     bool currentImageErrorIsSizeLimit_ = false;
     std::optional<quint64> collectionNavigationNotificationOperation_;
     quint64 sourceSelectionGeneration_ = 0;

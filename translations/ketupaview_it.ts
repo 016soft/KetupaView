@@ -27,6 +27,31 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required</source>
+        <translation>Password dell'archivio richiesta</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required or incorrect</source>
+        <translation>Password dell'archivio richiesta o errata</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported ZIP encryption method</source>
+        <translation>Metodo di crittografia ZIP non supportato</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported compression for encrypted ZIP member</source>
+        <translation>Compressione non supportata per un elemento ZIP crittografato</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive entry is not a regular file</source>
+        <translation>L'elemento dell'archivio non è un file normale</translation>
+    </message>
+    <message>
         <location filename="../src/archive/libarchive_file_reader.cpp" line="205"/>
         <source>Cannot initialize archive reader</source>
         <translation>Impossibile inizializzare il lettore di archivi</translation>
@@ -421,6 +446,11 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <location filename="../src/main_window.cpp"/>
+        <source>Archive password entry cancelled</source>
+        <translation>Immissione della password dell'archivio annullata</translation>
+    </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="112"/>
         <location filename="../src/window/window_chrome.cpp" line="314"/>
@@ -2286,6 +2316,49 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <location filename="../src/core/viewer_preferences.cpp" line="522"/>
         <source>Close</source>
         <translation>Chiudi</translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Archive password</source>
+        <translation>Password dell'archivio</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>La password precedente non ha sbloccato questo archivio. Prova un'altra password.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Enter the password for %1.</source>
+        <translation>Inserisci la password per %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password:</source>
+        <translation>Password:</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Show password</source>
+        <translation>Mostra password</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Remember password until the application closes</source>
+        <translation>Ricorda la password fino alla chiusura dell'applicazione</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Try this password for following archives</source>
+        <translation>Prova questa password per gli archivi successivi</translation>
     </message>
 </context>
 </TS>

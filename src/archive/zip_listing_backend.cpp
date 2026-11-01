@@ -150,7 +150,7 @@ ListingResult listZipImages(const QString &archivePath,
             continue;
         }
         const ZipEntryTypeCheck type =
-            checkRegularUnencryptedEntry(reader.get(), index, stat, path);
+            checkRegularZipEntry(reader.get(), index, stat, path);
         if (type == ZipEntryTypeCheck::Error) {
             result.error = zipError(reader.get(), QCoreApplication::translate("ArchiveErrors", "Cannot read ZIP entry attributes"));
             result.images.clear();

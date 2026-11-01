@@ -1,6 +1,8 @@
 #include "zip_listing_backend.h"
 #include "zip_archive_utils.h"
 
+#include <ketupaview/archive/archive_password_session.h>
+
 #include "../performance/navigation_performance.h"
 
 #include <QCoreApplication>
@@ -236,10 +238,10 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
     }
 
     const ZipEntryTypeCheck type =
-        checkRegularUnencryptedEntry(reader.get(), index, stat, indexedPath);
+        checkRegularZipEntry(reader.get(), index, stat, indexedPath);
     if (type != ZipEntryTypeCheck::Regular) {
         result.error = type == ZipEntryTypeCheck::Skip
-                           ? QCoreApplication::translate("ArchiveErrors", "Archive entry is encrypted or not a regular file")
+                           ? QCoreApplication::translate("ArchiveErrors", "Archive entry is not a regular file")
                            : zipError(reader.get(),
                                       QCoreApplication::translate("ArchiveErrors", "Cannot read ZIP member attributes"));
         performance.lookupMeasured = performance.tracing;
@@ -250,6 +252,12 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
     if ((stat.valid & ZIP_STAT_SIZE) != 0 &&
         stat.size <= static_cast<zip_uint64_t>(std::numeric_limits<std::int64_t>::max())) {
         performance.declaredBytes = static_cast<std::int64_t>(stat.size);
+    }
+    const bool encrypted = stat.encryption_method != ZIP_EM_NONE;
+    if (encrypted && !zip_encryption_method_supported(stat.encryption_method, 1)) {
+        result.error = QCoreApplication::translate(
+            "ArchiveErrors", "Unsupported ZIP encryption method");
+        return outcome;
     }
     if ((stat.valid & ZIP_STAT_COMP_METHOD) == 0) {
         result.error = QCoreApplication::translate("ArchiveErrors", "Cannot determine ZIP member compression method");
@@ -285,10 +293,13 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         performance.lookupMeasured = performance.tracing;
         performance.lookupSucceeded = false;
         performance.lookupNs = elapsedSince(lookupStarted, performance.tracing);
-        if (uniquePath) {
+        if (uniquePath && !encrypted) {
             outcome.fallbackReason =
                 ZipMemberFallbackReason::UnsupportedCompressionMethod;
             performance.recordMemberRead = false;
+        } else if (encrypted) {
+            result.error = QCoreApplication::translate(
+                "ArchiveErrors", "Unsupported compression for encrypted ZIP member");
         } else {
             result.error = legacyMethod
                                ? QCoreApplication::translate("ArchiveErrors", "Unsupported ZIP compression with ambiguous member identity")
@@ -317,14 +328,6 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
                                        ? ketupaview::ui::NavigationPerformance::nowNs()
                                        : 0;
     performance.dataReadMeasured = performance.tracing;
-    std::unique_ptr<zip_file_t, decltype(&zip_fclose)> file(
-        zip_fopen_index(reader.get(), index, ZIP_FL_UNCHANGED), zip_fclose);
-    if (!file) {
-        result.error = zipError(reader.get(), QCoreApplication::translate("ArchiveErrors", "Cannot open ZIP image member"));
-        performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
-        return outcome;
-    }
-
 #if defined(Q_OS_WIN)
     constexpr std::size_t MaxReadBlockBytes = 1024 * 1024;
 #else
@@ -337,49 +340,105 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
             std::min<zip_uint64_t>(stat.size, MaxReadBlockBytes));
     }
     std::vector<char> block(readBlockBytes);
-    for (;;) {
-        ++performance.readCalls;
-        const zip_int64_t count = zip_fread(file.get(), block.data(), block.size());
-        if (count == 0) {
-            break;
-        }
-        if (count < 0) {
-            result.error = QString::fromUtf8(zip_file_strerror(file.get()));
-            result.bytes.clear();
-            performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
-            return outcome;
-        }
-        if ((maxBytes > 0 && count > maxBytes - result.bytes.size()) ||
-            count > std::numeric_limits<qsizetype>::max() - result.bytes.size()) {
-            result.error = maxBytes > 0
-                               ? QCoreApplication::translate("ArchiveErrors", "Decompressed archive image exceeds the size limit")
-                               : QCoreApplication::translate("ArchiveErrors", "Archive image exceeds the supported buffer size");
-            result.sizeLimitExceeded = maxBytes > 0;
-            result.bytes.clear();
-            performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
-            return outcome;
-        }
-        result.bytes.append(block.data(), static_cast<qsizetype>(count));
-        performance.bytesRead += count;
-    }
-    zip_file_t *rawFile = file.release();
-    if (zip_fclose(rawFile) != 0) {
-        result.error = zipError(reader.get(), QCoreApplication::translate("ArchiveErrors", "ZIP member integrity check failed"));
-        result.bytes.clear();
-        performance.bytesRead = 0;
-        performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
+
+    const QList<QByteArray> passwords = encrypted
+        ? archivePasswordCandidates(archivePath) : QList<QByteArray>{QByteArray()};
+    if (encrypted && passwords.isEmpty()) {
+        result.passwordRequired = true;
+        result.error = QCoreApplication::translate("ArchiveErrors", "Archive password required");
         return outcome;
     }
-    if ((stat.valid & ZIP_STAT_SIZE) != 0 &&
-        static_cast<zip_uint64_t>(result.bytes.size()) != stat.size) {
-        result.error = QCoreApplication::translate("ArchiveErrors", "ZIP member size does not match its declared length");
+
+    for (const QByteArray &password : passwords) {
         result.bytes.clear();
         performance.bytesRead = 0;
+        zip_file_t *rawFile = encrypted
+            ? zip_fopen_index_encrypted(reader.get(), index, ZIP_FL_UNCHANGED,
+                                        password.constData())
+            : zip_fopen_index(reader.get(), index, ZIP_FL_UNCHANGED);
+        if (rawFile == nullptr) {
+            const int code = zip_error_code_zip(zip_get_error(reader.get()));
+            if (encrypted && (code == ZIP_ER_WRONGPASSWD || code == ZIP_ER_NOPASSWD)) {
+                archivePasswordRejected(archivePath, password);
+                continue;
+            }
+            result.error = zipError(reader.get(),
+                                    QCoreApplication::translate("ArchiveErrors",
+                                                                "Cannot open ZIP image member"));
+            return outcome;
+        }
+
+        std::unique_ptr<zip_file_t, decltype(&zip_fclose)> file(rawFile, zip_fclose);
+        bool retryPassword = false;
+        for (;;) {
+            ++performance.readCalls;
+            const zip_int64_t count = zip_fread(file.get(), block.data(), block.size());
+            if (count == 0) {
+                break;
+            }
+            if (count < 0) {
+                const int code = zip_error_code_zip(zip_file_get_error(file.get()));
+                // Traditional ZIP encryption can pass the weak header check but
+                // produce a decompression error with a wrong password.
+                if (encrypted && (code == ZIP_ER_WRONGPASSWD || code == ZIP_ER_CRC ||
+                                  code == ZIP_ER_ZLIB || code == ZIP_ER_COMPRESSED_DATA ||
+                                  code == ZIP_ER_DATA_LENGTH)) {
+                    retryPassword = true;
+                    break;
+                }
+                result.error = QString::fromUtf8(zip_file_strerror(file.get()));
+                result.bytes.clear();
+                return outcome;
+            }
+            if ((maxBytes > 0 && count > maxBytes - result.bytes.size()) ||
+                count > std::numeric_limits<qsizetype>::max() - result.bytes.size()) {
+                result.error = maxBytes > 0
+                    ? QCoreApplication::translate("ArchiveErrors",
+                                                   "Decompressed archive image exceeds the size limit")
+                    : QCoreApplication::translate("ArchiveErrors",
+                                                   "Archive image exceeds the supported buffer size");
+                result.sizeLimitExceeded = maxBytes > 0;
+                result.bytes.clear();
+                return outcome;
+            }
+            result.bytes.append(block.data(), static_cast<qsizetype>(count));
+            performance.bytesRead += count;
+        }
+        if (retryPassword) {
+            result.bytes.clear();
+            file.reset();
+            archivePasswordRejected(archivePath, password);
+            continue;
+        }
+        // Read to EOF before considering a password valid: ZIP checksums and
+        // AES authentication must be checked, not only the first image bytes.
+        rawFile = file.release();
+        if (zip_fclose(rawFile) != 0) {
+            result.error = QCoreApplication::translate(
+                "ArchiveErrors", "ZIP member integrity check failed");
+            result.bytes.clear();
+            return outcome;
+        }
+        if ((stat.valid & ZIP_STAT_SIZE) != 0 &&
+            static_cast<zip_uint64_t>(result.bytes.size()) != stat.size) {
+            result.error = QCoreApplication::translate(
+                "ArchiveErrors", "ZIP member size does not match its declared length");
+            result.bytes.clear();
+            return outcome;
+        }
+        if (encrypted) {
+            archivePasswordVerified(archivePath, password);
+        }
         performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
+        performance.success = true;
         return outcome;
     }
+
+    result.bytes.clear();
+    result.passwordRequired = encrypted;
+    result.error = QCoreApplication::translate(
+        "ArchiveErrors", "Archive password required or incorrect");
     performance.dataReadNs = elapsedSince(dataReadStarted, performance.tracing);
-    performance.success = true;
     return outcome;
 }
 

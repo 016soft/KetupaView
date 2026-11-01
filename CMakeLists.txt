@@ -85,7 +85,8 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
 else()
     set(KETUPAVIEW_ARCHIVE_BACKEND src/archive/archive_backend_stub.cpp)
 endif()
-add_library(ketupaview_archive ${KETUPAVIEW_ARCHIVE_BACKEND})
+add_library(ketupaview_archive ${KETUPAVIEW_ARCHIVE_BACKEND}
+    src/archive/archive_password_session.cpp)
 target_include_directories(ketupaview_archive PUBLIC include)
 target_link_libraries(ketupaview_archive PUBLIC Qt6::Core ketupaview_core)
 if(KETUPAVIEW_ARCHIVES_FOUND)
@@ -101,6 +102,7 @@ add_library(ketupaview_ui
     src/window/viewer_actions.cpp
     src/window/viewer_context_menu.cpp
     src/window/about_dialog.cpp
+    src/window/archive_password_dialog.h
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
     src/window/toast_notification.cpp

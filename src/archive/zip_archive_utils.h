@@ -21,7 +21,7 @@ enum class ZipEntryTypeCheck {
                                                    zip_error_t *error);
 [[nodiscard]] QString normalizedZipEntryPath(const char *entryName);
 [[nodiscard]] QString zipEntrySuffix(const QString &path);
-[[nodiscard]] ZipEntryTypeCheck checkRegularUnencryptedEntry(
+[[nodiscard]] ZipEntryTypeCheck checkRegularZipEntry(
     zip_t *reader, zip_uint64_t index, const zip_stat_t &stat, const QString &path);
 
 } // namespace ketupaview::archive::detail

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <zip.h>
 #include <QColor>
 #include <QString>
 
@@ -18,8 +19,10 @@ struct ZipItem final {
 [[nodiscard]] bool writeZip(const QString &path, const std::vector<ZipItem> &items,
                             bool stored = false);
 [[nodiscard]] bool write7Zip(const QString &path, const std::vector<ZipItem> &items);
-[[nodiscard]] bool writeEncryptedZip(const QString &path, const QByteArray &memberPath,
-                                     const QByteArray &memberBytes);
+[[nodiscard]] bool writeEncryptedZip(
+    const QString &path, const QByteArray &memberPath, const QByteArray &memberBytes,
+    zip_uint16_t encryptionMethod = ZIP_EM_TRAD_PKWARE,
+    const QByteArray &password = QByteArrayLiteral("synthetic-test-only"));
 [[nodiscard]] bool corruptStoredMemberPayload(const QString &path,
                                               const QByteArray &memberBytes);
 [[nodiscard]] QByteArray pngBytes(const QColor &color);

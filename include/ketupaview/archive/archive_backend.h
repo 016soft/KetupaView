@@ -36,6 +36,7 @@ struct ReadResult final {
     QString error;
     bool backendAvailable = false;
     bool sizeLimitExceeded = false;
+    bool passwordRequired = false;
 };
 
 struct ZipEntryLocator final {

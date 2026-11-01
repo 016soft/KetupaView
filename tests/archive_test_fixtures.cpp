@@ -138,7 +138,8 @@ bool write7Zip(const QString &path, const std::vector<ZipItem> &items)
 }
 
 bool writeEncryptedZip(const QString &path, const QByteArray &memberPath,
-                       const QByteArray &memberBytes)
+                       const QByteArray &memberBytes, zip_uint16_t encryptionMethod,
+                       const QByteArray &password)
 {
     const QByteArray nativePath = QFile::encodeName(path);
     int errorCode = 0;
@@ -160,7 +161,7 @@ bool writeEncryptedZip(const QString &path, const QByteArray &memberPath,
         return false;
     }
     if (zip_file_set_encryption(writer, static_cast<zip_uint64_t>(index),
-                                ZIP_EM_TRAD_PKWARE, "synthetic-test-only") != 0) {
+                                encryptionMethod, password.constData()) != 0) {
         zip_discard(writer);
         return false;
     }

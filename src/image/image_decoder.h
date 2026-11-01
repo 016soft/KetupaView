@@ -16,6 +16,7 @@ struct ImageDecodeResult final {
     QString format;
     bool animated = false;
     bool archiveSizeLimitExceeded = false;
+    bool archivePasswordRequired = false;
     QString error;
     qint64 workerCompletedAtNs = 0;
 };

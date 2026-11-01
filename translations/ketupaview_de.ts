@@ -27,6 +27,31 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required</source>
+        <translation>Archivpasswort erforderlich</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required or incorrect</source>
+        <translation>Archivpasswort erforderlich oder falsch</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported ZIP encryption method</source>
+        <translation>Nicht unterstütztes ZIP-Verschlüsselungsverfahren</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported compression for encrypted ZIP member</source>
+        <translation>Nicht unterstützte Komprimierung für verschlüsselten ZIP-Eintrag</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive entry is not a regular file</source>
+        <translation>Archiveintrag ist keine reguläre Datei</translation>
+    </message>
+    <message>
         <location filename="../src/archive/libarchive_file_reader.cpp" line="205"/>
         <source>Cannot initialize archive reader</source>
         <translation>Archivleser kann nicht initialisiert werden</translation>
@@ -421,6 +446,11 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <location filename="../src/main_window.cpp"/>
+        <source>Archive password entry cancelled</source>
+        <translation>Eingabe des Archivpassworts abgebrochen</translation>
+    </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="112"/>
         <location filename="../src/window/window_chrome.cpp" line="314"/>
@@ -2286,6 +2316,49 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <location filename="../src/core/viewer_preferences.cpp" line="522"/>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Archive password</source>
+        <translation>Archivpasswort</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>Das vorherige Passwort hat dieses Archiv nicht entsperrt. Versuchen Sie ein anderes.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Enter the password for %1.</source>
+        <translation>Passwort für %1 eingeben.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password:</source>
+        <translation>Passwort:</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Show password</source>
+        <translation>Passwort anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Remember password until the application closes</source>
+        <translation>Passwort bis zum Schließen der Anwendung merken</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Try this password for following archives</source>
+        <translation>Dieses Passwort für nachfolgende Archive ausprobieren</translation>
     </message>
 </context>
 </TS>

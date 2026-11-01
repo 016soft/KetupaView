@@ -27,6 +27,31 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required</source>
+        <translation>アーカイブのパスワードが必要です</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required or incorrect</source>
+        <translation>アーカイブのパスワードが必要か、入力されたパスワードが正しくありません</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported ZIP encryption method</source>
+        <translation>サポートされていない ZIP 暗号化方式</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported compression for encrypted ZIP member</source>
+        <translation>暗号化された ZIP エントリの圧縮方式はサポートされていません</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive entry is not a regular file</source>
+        <translation>アーカイブエントリが通常のファイルではありません</translation>
+    </message>
+    <message>
         <location filename="../src/archive/libarchive_file_reader.cpp" line="205"/>
         <source>Cannot initialize archive reader</source>
         <translation>アーカイブリーダーを初期化できません</translation>
@@ -421,6 +446,11 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <location filename="../src/main_window.cpp"/>
+        <source>Archive password entry cancelled</source>
+        <translation>アーカイブのパスワード入力をキャンセルしました</translation>
+    </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="112"/>
         <location filename="../src/window/window_chrome.cpp" line="314"/>
@@ -2284,6 +2314,49 @@ Increase the archive image limit in Preferences to open it.</source>
         <location filename="../src/core/viewer_preferences.cpp" line="522"/>
         <source>Close</source>
         <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Archive password</source>
+        <translation>アーカイブのパスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>前のパスワードではアーカイブを開けませんでした。別のパスワードを試してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Enter the password for %1.</source>
+        <translation>%1 のパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password:</source>
+        <translation>パスワード:</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Show password</source>
+        <translation>パスワードを表示</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Remember password until the application closes</source>
+        <translation>アプリを終了するまでパスワードを記憶する</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Try this password for following archives</source>
+        <translation>以降のアーカイブでもこのパスワードを試す</translation>
     </message>
 </context>
 </TS>
