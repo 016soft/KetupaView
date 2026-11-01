@@ -27,6 +27,31 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required</source>
+        <translation>Az archívumhoz jelszó szükséges</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive password required or incorrect</source>
+        <translation>Az archívumhoz jelszó szükséges, vagy a megadott jelszó hibás</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported ZIP encryption method</source>
+        <translation>Nem támogatott ZIP-titkosítási mód</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Unsupported compression for encrypted ZIP member</source>
+        <translation>Nem támogatott tömörítési mód a titkosított ZIP-bejegyzéshez</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/zip_member_reader.cpp"/>
+        <source>Archive entry is not a regular file</source>
+        <translation>Az archívumbejegyzés nem normál fájl</translation>
+    </message>
+    <message>
         <location filename="../src/archive/libarchive_file_reader.cpp" line="205"/>
         <source>Cannot initialize archive reader</source>
         <translation>Nem inicializálható az archívumolvasó</translation>
@@ -421,6 +446,11 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <location filename="../src/main_window.cpp"/>
+        <source>Archive password entry cancelled</source>
+        <translation>Az archívumjelszó megadását megszakították</translation>
+    </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="112"/>
         <location filename="../src/window/window_chrome.cpp" line="314"/>
@@ -2284,6 +2314,49 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/core/viewer_preferences.cpp" line="522"/>
         <source>Close</source>
         <translation>Bezárás</translation>
+    </message>
+</context>
+<context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Archive password</source>
+        <translation>Archívum jelszava</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>Az előző jelszóval nem sikerült megnyitni az archívumot. Próbáljon másikat.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Enter the password for %1.</source>
+        <translation>Adja meg a(z) %1 archívum jelszavát.</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password</source>
+        <translation>Jelszó</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Password:</source>
+        <translation>Jelszó:</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Show password</source>
+        <translation>Jelszó megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Remember password until the application closes</source>
+        <translation>Jelszó megjegyzése az alkalmazás bezárásáig</translation>
+    </message>
+    <message>
+        <location filename="../src/window/archive_password_dialog.h"/>
+        <source>Try this password for following archives</source>
+        <translation>A jelszó kipróbálása a következő archívumoknál</translation>
     </message>
 </context>
 </TS>
