@@ -13,6 +13,8 @@ namespace ketupaview {
 
 inline constexpr int DefaultArchiveImageEntryLimitMiB = 256;
 inline constexpr int MaximumArchiveImageEntryLimitMiB = 1024 * 1024;
+inline constexpr int DefaultMenuBarHideDelaySeconds = 1;
+inline constexpr int MaximumMenuBarHideDelaySeconds = 60;
 inline constexpr int DefaultNavigationControlHideDelaySeconds = 3;
 inline constexpr int MaximumNavigationControlHideDelaySeconds = 60;
 inline constexpr int DefaultMediaControlOpacityPercent = 90;
@@ -110,6 +112,7 @@ struct ViewerPreferences final {
     bool enableNotifications = true;
     int notificationOpacityPercent = DefaultNotificationOpacityPercent;
     bool alwaysShowMenuBar = true;
+    int menuBarHideDelaySeconds = DefaultMenuBarHideDelaySeconds;
     bool hideTitleBarWithMenuBar = true;
     bool hideStatusBarWithMenuBar = true;
     bool showCompactImageCounter = true;
