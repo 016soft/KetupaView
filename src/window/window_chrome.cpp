@@ -7,6 +7,7 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QCursor>
+#include <QEnterEvent>
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -50,10 +51,12 @@ WindowChrome::WindowChrome(QMainWindow *window, QWidget *canvas, QStatusBar *sta
     , compactCounterUpdater_(std::move(compactCounterUpdater))
 {
     createWidgets(canvas);
+    window_->installEventFilter(this);
     interactions_ = new FramelessWindowController(
         window_, titleBar_, titleLabel_, titleIcon_,
         [this](const QPoint &position) { updateMenuBarAutoHide(position); }, this);
     menuBarAutoHideTimer_ = new QTimer(this);
+    menuBarAutoHideTimer_->setObjectName(QStringLiteral("menuBarAutoHideTimer"));
     menuBarAutoHideTimer_->setSingleShot(true);
     menuBarAutoHideTimer_->setInterval(menuBarHideDelayMilliseconds);
     connect(menuBarAutoHideTimer_, &QTimer::timeout, this,
@@ -483,6 +486,18 @@ bool WindowChrome::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == centralContainer_ && event->type() == QEvent::Resize) {
         updateOverlayGeometry();
+    } else if (watched == window_) {
+        if (event->type() == QEvent::Leave) {
+            // On Wayland the global cursor position can be stale outside our surface.
+            pointerOutsideWindow_ = true;
+            if (!preferences_.alwaysShowMenuBar && menuBar_->isVisible()) {
+                menuBarAutoHideTimer_->start(menuBarHideDelayMilliseconds);
+            }
+        } else if (event->type() == QEvent::Enter) {
+            pointerOutsideWindow_ = false;
+            const auto *enterEvent = static_cast<QEnterEvent *>(event);
+            updateMenuBarAutoHide(enterEvent->globalPosition().toPoint());
+        }
     }
     return QObject::eventFilter(watched, event);
 }
@@ -515,6 +530,13 @@ void WindowChrome::updateMenuBarAutoHide(const QPoint &globalPosition)
     if (isContextMenuPopupOpen()) {
         return;
     }
+    if (pointerOutsideWindow_) {
+        // Child leave events may still report the last position inside this window.
+        if (menuBar_->isVisible() && !menuBarAutoHideTimer_->isActive()) {
+            menuBarAutoHideTimer_->start(menuBarHideDelayMilliseconds);
+        }
+        return;
+    }
 
     const bool inRevealZone = isInMenuBarRevealZone(globalPosition);
     const bool overMenuBar = menuBar_->isVisible() &&
@@ -525,7 +547,8 @@ void WindowChrome::updateMenuBarAutoHide(const QPoint &globalPosition)
         menuBarAutoHideTimer_->stop();
         menuBar_->show();
         updateAutoHideChrome();
-    } else if (menuBar_->isVisible()) {
+    } else if (menuBar_->isVisible() && !menuBarAutoHideTimer_->isActive()) {
+        // Keep one delay from leaving the menu instead of restarting on each move.
         menuBarAutoHideTimer_->start();
     }
 }
@@ -545,6 +568,11 @@ void WindowChrome::hideMenuBarIfPointerAway(const QPoint &globalPosition)
     }
     if (QApplication::activePopupWidget() != nullptr) {
         menuBarAutoHideTimer_->start(menuBarHideDelayMilliseconds);
+        return;
+    }
+    if (pointerOutsideWindow_) {
+        menuBar_->hide();
+        updateAutoHideChrome();
         return;
     }
 
