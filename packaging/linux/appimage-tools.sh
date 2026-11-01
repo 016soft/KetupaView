@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 _ketupaview_appimage_tools_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-_ketupaview_appimage_tools_manifest="${_ketupaview_appimage_tools_dir}/appimage-tools.sha256"
+_ketupaview_appimage_tools_manifest="${_ketupaview_appimage_tools_dir}/appimage-tools.lock"
+_ketupaview_appimage_tools_lock_script="${_ketupaview_appimage_tools_dir}/appimage-tools-lock.sh"
 _ketupaview_appimage_tool_names=(
     linuxdeploy-x86_64.AppImage
     linuxdeploy-plugin-qt-x86_64.AppImage
@@ -16,7 +17,7 @@ _ketupaview_appimage_tools_valid() {
     for tool in "${_ketupaview_appimage_tool_names[@]}"; do
         [[ -x "${candidate}/${tool}" ]] || return 1
     done
-    (cd "$candidate" && sha256sum --check --status "$_ketupaview_appimage_tools_manifest")
+    (cd "$candidate" && bash "$_ketupaview_appimage_tools_lock_script" "$_ketupaview_appimage_tools_manifest" checksums | sha256sum --check --status)
 }
 
 ketupaview_find_appimage_tools() {
