@@ -1,6 +1,7 @@
 #include "i18n/application_language_manager.h"
 #include "main_window.h"
 #include "preferences/preferences_dialog.h"
+#include <ketupaview/version.h>
 
 #include <QAction>
 #include <QApplication>
@@ -100,6 +101,7 @@ bool reopenPreferencesAndCancel(MainWindow &window, const QString &expectedTitle
 int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
+    QCoreApplication::setApplicationVersion(QStringLiteral(KETUPAVIEW_VERSION_STRING));
     bool ok = true;
     const std::array<QString, 4> languages{QStringLiteral("hu"), QStringLiteral("ja"),
                                            QStringLiteral("de"), QStringLiteral("it")};
@@ -121,6 +123,9 @@ int main(int argc, char **argv)
     const std::array<QString, 4> integrationGroupTexts{
         QStringLiteral("Képek, CBZ és CBR"), QStringLiteral("画像、CBZ、CBR"),
         QStringLiteral("Bilder, CBZ und CBR"), QStringLiteral("Immagini, CBZ e CBR")};
+    const std::array<QString, 4> versionTexts{
+        QStringLiteral("Verzió: %1"), QStringLiteral("バージョン: %1"),
+        QStringLiteral("Version: %1"), QStringLiteral("Versione: %1")};
 
     {
         ketupaview::i18n::ApplicationLanguageManager manager(&application);
@@ -131,6 +136,10 @@ int main(int argc, char **argv)
             ok &= check(QCoreApplication::translate("MainWindow", "&File") ==
                             fileMenuTexts[index],
                         "embedded menu translation is applied");
+            ok &= check(QCoreApplication::translate("AboutDialog", "Version: %1")
+                            .arg(QCoreApplication::applicationVersion()) ==
+                            versionTexts[index].arg(QStringLiteral(KETUPAVIEW_VERSION_STRING)),
+                        "About version label translates while preserving the project version");
             ok &= check(QCoreApplication::translate("ViewerPreferences", "Left button") ==
                             mouseInputTexts[index],
                         "preferences action and mouse-input strings are translated");
@@ -273,7 +282,9 @@ int main(int argc, char **argv)
             dialog->findChild<QLabel *>(QStringLiteral("aboutWarrantyLabel"));
         aboutDialogContentCorrect =
             logo != nullptr && !logo->pixmap(Qt::ReturnByValue).isNull() &&
-            version != nullptr && version->text() == QStringLiteral("Version: To be determined") &&
+            version != nullptr &&
+            version->text() ==
+                QStringLiteral("Version: %1").arg(QStringLiteral(KETUPAVIEW_VERSION_STRING)) &&
             buildTime != nullptr && buildTime->text().startsWith(QStringLiteral("Build time: ")) &&
             homepage != nullptr && homepage->text().contains(QStringLiteral("https://ketupaview.com")) &&
             license != nullptr && license->text().contains(QStringLiteral("GPL-3.0-only")) &&
@@ -288,7 +299,7 @@ int main(int argc, char **argv)
     });
     aboutAction->trigger();
     ok &= check(aboutDialogContentCorrect,
-                "About dialog shows the logo, homepage, GPL model, warranty, placeholder, and build time");
+                "About dialog shows the logo, homepage, GPL model, warranty, project version, and build time");
     const QKeySequence originalShortcut = openAction->shortcut();
     const QList<QAction *> originalActions = fileMenu->actions();
     (void)manager.activate(QStringLiteral("de"));

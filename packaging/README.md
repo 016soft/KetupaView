@@ -1,11 +1,14 @@
 # Release build and package notes
 
-These are unsigned portable test distributions, not signed installers. Local
-packages live under the ignored project `release/` directory. The GitHub release
-workflow is manually dispatched from `main` with an existing Release tag; it
-uploads the Windows portable ZIP and Linux AppImage only after both builds and
-test suites pass. Run local commands from the project root. Build trees live under the
-ignored project `build/` directory; local packages use these platform folders:
+The current packages are an unsigned Windows portable ZIP, an unsigned Inno
+Setup installer, and a standalone Linux AppImage. Local packages live under the
+ignored project `release/` directory. KetupaView-CI builds these formats; its
+separate manual **Prepare KetupaView release** workflow prepares one draft in
+the application repository from three explicitly selected successful runs.
+See [`../docs/releasing.md`](../docs/releasing.md) for versioning, source tags,
+and the release preparation procedure. Run local commands from the project
+root. Build trees live under the ignored project `build/` directory; local
+packages use these platform folders:
 
 - Windows x64: `release/windows-x64_<name_and_version>`
 - Linux x86_64: `release/linux-x86_64_<name_and_version>`
@@ -99,8 +102,11 @@ destination must not exist:
   -Configuration Release
 ```
 
-The CMake target embeds the supplied multi-resolution Windows ICO in
-`ketupaview.exe`; the Qt window icon is embedded as a PNG resource.
+The CMake target embeds the supplied multi-resolution Windows ICO and version
+resource in `ketupaview.exe`; the Qt window icon is embedded as a PNG resource.
+`CMakeLists.txt` supplies the version for the executable, About dialog, and
+generated `ketupaview-version.json`. The packager checks the executable's
+ProductVersion against this metadata and copies it to the deployment root.
 The app uses KetupaView's Qt settings identity; any settings stored under a
 different application identity are left untouched and are not imported.
 
@@ -126,7 +132,7 @@ Qt's Windows platform plugin, and
 required image plugins. The runtime test must use a `PATH` without Qt or vcpkg
 directories.
 
-### Inno Setup installer source
+### Inno Setup installer
 
 When running on Windows, KetupaView holds a named mutex until it exits.
 The built-in Inno Setup `AppMutex` directive checks this mutex before
@@ -171,10 +177,14 @@ if (Test-Path $installerOutput) { throw "Refusing existing installer output: $in
   -OutputDirectory $installerOutput
 ```
 
-Inno Setup is not part of the application build dependencies. The script has
-not been compiled or installed in this environment; treat the installer as
-prepared, not verified, until both scopes, upgrades, handler choices, and
-uninstall are exercised on disposable Windows VMs.
+Inno Setup is not part of the application build dependencies. The CI installer
+workflow compiles it from an existing portable package. The builder reads
+`ketupaview-version.json` from that package, checks it against the packaged
+executable, and passes the version to Inno; there is no independent installer
+version to edit. A ZIP built before version metadata was added must be rebuilt
+before it can be used with this builder. Both scopes, custom paths, upgrade
+behavior, and clean uninstall still need native testing on disposable Windows
+VMs as part of release acceptance.
 
 ## Linux x86_64 AppImage
 

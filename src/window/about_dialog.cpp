@@ -50,7 +50,8 @@ void showAboutDialog(QWidget *parent)
     productName->setFont(productFont);
     identityTextLayout->addWidget(productName);
     identityTextLayout->addWidget(makeTextLabel(
-        QCoreApplication::translate("AboutDialog", "Version: To be determined"),
+        QCoreApplication::translate("AboutDialog", "Version: %1")
+            .arg(QCoreApplication::applicationVersion()),
         QStringLiteral("aboutVersionLabel"), &dialog));
     identityTextLayout->addWidget(makeTextLabel(
         QCoreApplication::translate("AboutDialog", "Build time: %1")

@@ -15,11 +15,11 @@
     </message>
     <message>
         <location filename="../src/window/about_dialog.cpp" line="53"/>
-        <source>Version: To be determined</source>
-        <translation>バージョン: 未定</translation>
+        <source>Version: %1</source>
+        <translation>バージョン: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="56"/>
+        <location filename="../src/window/about_dialog.cpp" line="57"/>
         <source>Build time: %1</source>
         <translation>ビルド日時: %1</translation>
     </message>

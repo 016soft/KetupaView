@@ -1,0 +1,4 @@
+#pragma once
+
+// Generated from the single project version in CMakeLists.txt.
+#define KETUPAVIEW_VERSION_STRING "@PROJECT_VERSION@"

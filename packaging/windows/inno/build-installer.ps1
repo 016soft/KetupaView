@@ -19,11 +19,16 @@ if (!$compilerCommand) {
 if (!(Test-Path (Join-Path $PackageDirectory 'ketupaview.exe'))) {
     throw 'The input is not a KetupaView package-release.ps1 deployment directory.'
 }
+. (Join-Path $PSScriptRoot '..\version-metadata.ps1')
+$versionMetadata = Read-KetupaViewVersionMetadata `
+    -MetadataFile (Join-Path $PackageDirectory 'ketupaview-version.json') `
+    -Executable (Join-Path $PackageDirectory 'ketupaview.exe')
 
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 $script = Join-Path $PSScriptRoot 'ketupaview.iss'
 $arguments = @(
     "/DKETUPAVIEW_PACKAGE_DIR=$PackageDirectory",
+    "/DKETUPAVIEW_VERSION=$($versionMetadata.version)",
     "/O$OutputDirectory",
     $script
 )

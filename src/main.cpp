@@ -17,6 +17,7 @@
 #include "ui/application_theme.h"
 #include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/version.h>
 
 #include <algorithm>
 #include <limits>
@@ -186,6 +187,7 @@ int main(int argc, char *argv[])
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath());
     QCoreApplication::setOrganizationName(QStringLiteral("KetupaView"));
     QApplication::setApplicationName(QStringLiteral("KetupaView"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(KETUPAVIEW_VERSION_STRING));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/ketupaview.png")));
 
     QSettings languageSettings(QSettings::IniFormat, QSettings::UserScope,
@@ -230,6 +232,7 @@ int main(int argc, char *argv[])
             QCoreApplication::translate(
                 "CommandLine", "KetupaView image viewer with optional private navigation timing logs."));
         parser.addHelpOption();
+        parser.addVersionOption();
         parser.addOption({QStringLiteral("perf-log"),
                           QCoreApplication::translate(
                               "CommandLine",
