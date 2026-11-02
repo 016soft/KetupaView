@@ -6,12 +6,16 @@
 #endif
 #define PackageDirectory KETUPAVIEW_PACKAGE_DIR
 
-#define AppVersion "0.1.0"
+#ifndef KETUPAVIEW_VERSION
+  #error Build with build-installer.ps1 to read the packaged application version
+#endif
+#define AppVersion KETUPAVIEW_VERSION
 
 [Setup]
 AppId={{B454A651-783F-4A39-8AF1-043EA3C08721}
 AppName=KetupaView
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}.0
 AppPublisher=016soft
 ; A running KetupaView process holds this Win32 mutex until exit.
 ; Inno Setup checks it before both install and uninstall, prompting users

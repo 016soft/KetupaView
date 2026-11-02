@@ -26,6 +26,9 @@ if (!(Test-Path $app)) {
 if (!(Test-Path $app)) {
     throw "Release executable not found: $app"
 }
+. (Join-Path $PSScriptRoot 'version-metadata.ps1')
+$versionMetadataPath = Join-Path $BuildDirectory 'ketupaview-version.json'
+$versionMetadata = Read-KetupaViewVersionMetadata -MetadataFile $versionMetadataPath -Executable $app
 $deploymentDirectory = Split-Path -Parent $app
 if (!(Test-Path (Join-Path $deploymentDirectory 'archive.dll')) -and
     !(Test-Path (Join-Path $BuildDirectory 'archive.dll'))) {
@@ -34,6 +37,7 @@ if (!(Test-Path (Join-Path $deploymentDirectory 'archive.dll')) -and
 
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 Copy-Item $app $OutputDirectory
+Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
 
 # windeployqt populated this fresh build tree with Qt runtime and plugin files.
 @($deploymentDirectory, $BuildDirectory) | Select-Object -Unique | ForEach-Object {
@@ -138,6 +142,9 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
 }
 
 @(
+    "Version: $($versionMetadata.version)",
+    "Source commit: $($versionMetadata.source_commit)",
+    "Source dirty: $($versionMetadata.source_dirty)",
     "Architecture: x64 / Visual Studio 2026 / $Configuration",
     'Qt: 6.12.0 msvc2022_64',
     'Qt Image Formats: 6.12.0 (TIFF plugin only; TGA/WebP use other handlers)',
@@ -158,6 +165,7 @@ $readme = Join-Path $PSScriptRoot 'README.txt'
 Copy-Item $readme $OutputDirectory
 
 $requiredFiles = @(
+    'ketupaview-version.json',
     'ketupaview.exe', 'vc_redist.x64.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll',
     'archive.dll', 'zip.dll', 'KF6Archive.dll', 'openjp2.dll', 'raw.dll', 'heif.dll', 'libde265.dll',
     'platforms/qwindows.dll', 'imageformats/qjpeg.dll', 'imageformats/qgif.dll',

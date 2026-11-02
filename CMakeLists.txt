@@ -2,6 +2,21 @@ cmake_minimum_required(VERSION 3.30)
 
 project(KetupaView VERSION 0.1.0 LANGUAGES CXX)
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake")
+set(KETUPAVIEW_VERSION_METADATA "${CMAKE_CURRENT_BINARY_DIR}/ketupaview-version.json")
+ketupaview_write_version_metadata("${CMAKE_CURRENT_SOURCE_DIR}"
+    "${KETUPAVIEW_VERSION_METADATA}" "${PROJECT_VERSION}")
+configure_file(include/ketupaview/version.h.in
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/ketupaview/version.h" @ONLY)
+add_custom_target(ketupaview_version_metadata ALL
+    COMMAND "${CMAKE_COMMAND}"
+        "-DKETUPAVIEW_VERSION_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DKETUPAVIEW_VERSION_OUTPUT=${KETUPAVIEW_VERSION_METADATA}"
+        "-DKETUPAVIEW_VERSION_VALUE=${PROJECT_VERSION}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake"
+    COMMENT "Refreshing KetupaView version metadata"
+    VERBATIM)
+
 if(WIN32)
     enable_language(RC)
 endif()
@@ -64,7 +79,7 @@ add_library(ketupaview_core
     src/core/view_transform.cpp
     src/core/viewer_preferences.cpp
 )
-target_include_directories(ketupaview_core PUBLIC include)
+target_include_directories(ketupaview_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set_target_properties(ketupaview_core PROPERTIES AUTORCC ON)
 target_compile_features(ketupaview_core PUBLIC cxx_std_20)
 target_link_libraries(ketupaview_core PUBLIC Qt6::Core)
@@ -155,6 +170,7 @@ qt_add_executable(ketupaview WIN32
 )
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview PRIVATE ketupaview_ui)
+add_dependencies(ketupaview ketupaview_version_metadata)
 
 if(WIN32)
     set(KETUPAVIEW_ICON_FILE "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/windows/ketupaview.ico")
@@ -209,6 +225,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     configure_file(packaging/linux/ketupaview.desktop.in
         "${KETUPAVIEW_GENERATED_DESKTOP}" @ONLY)
     install(TARGETS ketupaview RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(FILES "${KETUPAVIEW_VERSION_METADATA}"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/ketupaview")
     install(FILES "${KETUPAVIEW_GENERATED_DESKTOP}"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
     install(DIRECTORY packaging/linux/hicolor/
@@ -302,6 +320,12 @@ target_include_directories(ketupaview_navigation_trace_overhead_benchmark PRIVAT
 target_link_libraries(ketupaview_navigation_trace_overhead_benchmark PRIVATE ketupaview_ui)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME ketupaview_version_metadata_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_metadata_tests.py"
+            --cmake "${CMAKE_COMMAND}"
+            --module "${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake"
+            --work-dir "${CMAKE_CURRENT_BINARY_DIR}/version-metadata-tests")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_test(NAME ketupaview_os_integration_metadata_tests
             COMMAND "${Python3_EXECUTABLE}"

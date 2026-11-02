@@ -1,14 +1,18 @@
 # KetupaView release and update plan
 
-**Status:** Planned. This document describes the intended distribution strategy; it does not claim that these update mechanisms are implemented.
+**Status:** Windows ZIP, Inno Setup, and Linux AppImage packaging are available
+in KetupaView-CI. Manual draft-release preparation and shared application
+versioning are described in [`docs/releasing.md`](docs/releasing.md). The
+automatic update mechanisms and Flatpak distribution below remain planned.
 
 ## Current OS-integration implementation status
 
 The application now has an opt-in per-user Windows portable registration
-backend, a prepared Inno Setup source for package-managed image/CBZ Open With
+backend, an Inno Setup installer for package-managed image/CBZ Open With
 metadata, native Linux CMake install metadata, and optional per-user Dolphin,
-Nautilus, and AppImage Open With files. The Inno installer is not compiled or
-verified. There is no Flatpak manifest until the stable application ID is
+Nautilus, and AppImage Open With files. CI builds the Inno installer from the
+tested portable package; native installation and upgrade acceptance remain
+separate checks. There is no Flatpak manifest until the stable application ID is
 approved, and no Snap package is shipped. See
 [`docs/os-integration-test-matrix.md`](docs/os-integration-test-matrix.md) for
 the exact verification limits. This does not change the planned update/release

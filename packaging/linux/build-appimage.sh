@@ -22,6 +22,10 @@ output_appimage="${output_dir}/KetupaView-x86_64.AppImage"
     echo "CMake cache not found in requested build tree: ${build_dir}" >&2
     exit 1
 }
+[[ -s "${build_dir}/ketupaview-version.json" ]] || {
+    echo "Version metadata not found; reconfigure and build KetupaView first: ${build_dir}" >&2
+    exit 1
+}
 
 # Hashes are shared with the read-only preflight in appimage-tools.sha256.
 build_type=$(sed -n 's/^CMAKE_BUILD_TYPE:STRING=//p' "${build_dir}/CMakeCache.txt" | tail -n 1)
@@ -82,10 +86,12 @@ if [[ -e "$output_appimage" ]]; then
     exit 1
 fi
 mkdir -p "${appdir}/usr/bin" \
+         "${appdir}/usr/share/ketupaview" \
          "${appdir}/usr/share/applications" \
          "${appdir}/usr/share/icons/hicolor" \
          "${appdir}/usr/share/doc/ketupaview/licenses"
 cp "$app_executable" "${appdir}/usr/bin/ketupaview"
+cp "${build_dir}/ketupaview-version.json" "${appdir}/usr/share/ketupaview/"
 cp "${source_dir}/packaging/linux/ketupaview.desktop" "${appdir}/usr/share/applications/"
 cp -R "${source_dir}/packaging/linux/hicolor/." "${appdir}/usr/share/icons/hicolor/"
 cp "${source_dir}/README.md" "${appdir}/usr/share/doc/ketupaview/"
