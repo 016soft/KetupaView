@@ -118,7 +118,8 @@ class VersionMetadataTests(unittest.TestCase):
     def test_worktree_git_file_is_supported(self):
         commit = self.initialize_checkout()
         worktree = self.root / "worktree"
-        self.git("worktree", "add", "--quiet", "--detach", str(worktree), "HEAD")
+        # Ubuntu 18.04 Git does not support --quiet for worktree add.
+        self.git("worktree", "add", "--detach", str(worktree), "HEAD")
         self.assertTrue((worktree / ".git").is_file())
         metadata = self.generate(source=worktree)
         self.assertEqual(metadata["source_commit"], commit)
