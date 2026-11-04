@@ -71,7 +71,11 @@ remote() {
 }
 sync_source() {
   echo 'Creating tar snapshot: tracked and nonignored untracked files...'
-  git ls-files -co --exclude-standard -z > "$work/files"
+  # Skip tracked files deleted in this working tree; /MIR removes them in the guest.
+  : > "$work/files"
+  while IFS= read -r -d '' file; do
+    if [[ -e "$file" || -L "$file" ]]; then printf '%s\0' "$file" >> "$work/files"; fi
+  done < <(git ls-files -co --exclude-standard -z)
   tar -cf "$work/source.tar" --null -T "$work/files"
   scp -q "$work/source.tar" "$ssh_target:$guest_archive"
   scp -q "$repo/scripts/vm/windows/invoke.ps1" "$ssh_target:$guest_script"
