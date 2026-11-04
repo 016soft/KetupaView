@@ -30,8 +30,8 @@ function Assert-Exit([string]$What) {
 function Import-MsvcEnvironment {
     $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
     if (-not (Test-Path $vswhere)) { throw "vswhere.exe missing: $vswhere" }
-    $vs = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
-    if (-not $vs) { throw 'MSVC x64 workload not found; install Visual Studio C++ build tools.' }
+    $vs = (& $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1)
+    if (-not $vs) { throw 'MSVC 2022 x64 workload not found; run bootstrap-windows-vm.ps1 in the Windows guest.' }
     $devcmd = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
     if (-not (Test-Path $devcmd)) { throw "Missing $devcmd" }
     $lines = & cmd.exe /d /s /c ('call "' + $devcmd + '" -no_logo -arch=amd64 -host_arch=amd64 >nul && set')
@@ -44,7 +44,7 @@ function Import-MsvcEnvironment {
     $qt = [Environment]::GetEnvironmentVariable('QT_MSVC_ROOT', 'User')
     $vcpkg = [Environment]::GetEnvironmentVariable('VCPKG_ROOT', 'User')
     if (-not $qt -or -not (Test-Path (Join-Path $qt 'bin\windeployqt.exe'))) {
-        throw 'QT_MSVC_ROOT must be a Qt 6.12 msvc2022_64 kit with windeployqt; run setup-windows-vm.ps1.'
+        throw 'QT_MSVC_ROOT must be a Qt 6.12 msvc2022_64 kit with windeployqt; run bootstrap-windows-vm.ps1.'
     }
     if (-not $vcpkg -or -not (Test-Path (Join-Path $vcpkg 'scripts\buildsystems\vcpkg.cmake'))) {
         throw 'VCPKG_ROOT must point to a populated vcpkg checkout; run setup-windows-vm.ps1.'
