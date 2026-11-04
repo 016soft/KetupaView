@@ -36,11 +36,9 @@ while (($#)); do
   shift
 done
 
-vm_name=$(printf '%s' "$KV_VM_NAME" 2>/dev/null || printf '%s' ketupaview-win)
-vm_uri=qemu:///system
-if [[ -n "$(printenv KV_VM_URI || true)" ]]; then vm_uri=$KV_VM_URI; fi
-if [[ -z "$(printenv KV_VM_NAME || true)" ]]; then vm_name=ketupaview-win; fi
-ssh_target=$(printenv KV_VM_SSH || true)
+vm_name=${KV_VM_NAME:-ketupaview-win}
+vm_uri=${KV_VM_URI:-qemu:///system}
+ssh_target=${KV_VM_SSH:-}
 [[ -n "$ssh_target" ]] || { echo 'Set KV_VM_SSH (e.g. kv-win)' >&2; exit 2; }
 [[ "$vm_name" =~ ^[A-Za-z0-9_.-]+$ && "$ssh_target" =~ ^[A-Za-z0-9_.@-]+$ ]] || { echo 'Unsafe VM or SSH name' >&2; exit 2; }
 for tool in virsh ssh scp git tar mktemp; do command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 2; }; done
