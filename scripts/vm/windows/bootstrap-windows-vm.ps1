@@ -99,8 +99,12 @@ function Ensure-Tool([string]$Id,[string]$Command) {
 function Find-Python313 {
     $launcher = Find-Command 'py.exe'
     if ($launcher) {
-        $path = & $launcher -3.13 -c 'import sys; print(sys.executable)' 2>$null
-        if ($LASTEXITCODE -eq 0 -and $path -and (Test-Path $path)) { return [string]$path }
+        try {
+            $path = & $launcher -3.13 -c 'import sys; print(sys.executable)' 2>$null
+            if ($LASTEXITCODE -eq 0 -and $path -and (Test-Path $path)) { return [string]$path }
+        } catch {
+            # The launcher may exist without Python 3.13. Install it below.
+        }
     }
     foreach ($path in @(
         (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
