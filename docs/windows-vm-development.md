@@ -104,15 +104,32 @@ paths as Windows user environment variables; it does not silently install
 the full SDK. If SSH provisioning uses a different administrator account,
 rerun without -InstallSshServer as the regular VM build user.
 
-Use a dedicated nonadministrator Windows build account with SSH public-key
-authentication. Restrict port 22 to the private host/VM network.
+Run the bootstrap with UAC elevation under the **same Windows developer
+account** that will run the later SSH builds, so that its per-user SDK remains
+accessible to that account. You may reduce its privileges after provisioning.
+Keep guest SSH port 22 limited to the private host/VM network.
+
+For host-triggered builds, create a **VM-only SSH key** on Arch. Never copy
+your normal GitHub private key into the guest:
+
+~~~sh
+ssh-keygen -t ed25519 -f "$HOME/.ssh/ketupaview_vm" -C ketupaview-vm
+~~~
+
+Copy **only the .pub file** into Windows. If the Windows SSH account belongs
+to Administrators (common with a fresh Windows 11 installation), Windows
+OpenSSH expects keys in `C:\ProgramData\ssh\administrators_authorized_keys`
+with ACLs limited to Administrators and SYSTEM. Standard users use
+`%USERPROFILE%\.ssh\authorized_keys`. See Microsoft's OpenSSH
+key-management guidance for the exact ACL commands. The private VM-only
+key remains on Linux.
 Example Linux ~/.ssh/config:
 
 ~~~sshconfig
 Host kv-win
   HostName 192.168.122.100
   User kvdev
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/ketupaview_vm
   IdentitiesOnly yes
   StrictHostKeyChecking yes
 ~~~
