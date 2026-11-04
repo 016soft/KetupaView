@@ -29,6 +29,58 @@ Ensure your Linux user can operate libvirt without invoking the helper as root.
 
 ## 2. Windows VM prerequisites
 
+### Recommended: standalone automated bootstrap
+
+**No GitHub account or private repository SSH key is required inside Windows.**
+From your Arch clone, copy the single file
+`scripts/vm/windows/bootstrap-windows-vm.ps1` into the Windows VM using a
+USB drive, shared folder, or SPICE clipboard/file transfer after installing
+the VirtIO guest tools. No GitHub clone is required in the guest.
+
+On the Windows desktop, run **PowerShell as Administrator**, elevated as the
+**same Windows user** that will later run SSH builds. From the folder holding
+the copied script:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap-windows-vm.ps1
+~~~
+
+This downloads or verifies **Git, CMake >=3.30, Ninja, Python 3.13, Visual
+Studio 2022 Build Tools with the C++ x64 workload, Qt 6.12.0
+`msvc2022_64` with Qt Image Formats and its debug TIFF plugin, and vcpkg**
+at the `builtin-baseline` commit pinned in `vcpkg.json`. It uses winget
+and the open-source aqtinstall tool to download public Windows/Qt packages.
+It also enables OpenSSH Server and limits its firewall rule to the local
+subnet, but installs **no host keys** or GitHub credentials. No private
+KetupaView source code is downloaded. Use `-SkipOpenSSH` if you want to
+defer SSH provisioning.
+
+The SDK goes under
+`%USERPROFILE%\KetupaViewSDK`, and `QT_MSVC_ROOT` and
+`VCPKG_ROOT` are saved as **per-user** environment variables.
+No manual VS/Qt/vcpkg download is needed when installation succeeds.
+The first install needs Internet access, administrator privileges, disk
+space, and a functioning Windows App Installer/winget. If an installer
+requires a reboot, reboot and **rerun the same bootstrap script**; it skips
+installed dependencies where possible. Then verify from PowerShell:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap-windows-vm.ps1 -CheckOnly
+~~~
+
+If winget is missing, install or update Microsoft's **App Installer** and
+rerun. If Qt's debug TIFF plugin or translations cannot be found,
+the bootstrap will stop with an explicit error instead of claiming success.
+
+**SSH separation:** The VM does *not* need your GitHub private key. You can
+create a dedicated host-to-VM SSH key on Arch and install **only its public
+key** in Windows later. This preserves unattended host-driven testing
+without giving the Windows VM credentials to access private repositories.
+
+### Manual installation (alternative)
+
+
+
 Install Visual Studio 2022 Build Tools / Desktop development with C++ (x64
 MSVC and Windows SDK), CMake 3.30+, Ninja, Git for Windows and the official
 Qt 6.12.x msvc2022_64 kit. Include Qt Image Formats/TIFF, Qt Tools/
