@@ -17,7 +17,10 @@ namespace ketupaview::ui {
 namespace {
 
 constexpr double MaximumExactJsonInteger = 9007199254740991.0;
-constexpr qint64 MaximumStateFileBytes = 4096;
+// The file holds the full collection path (to detect digest collisions), so
+// it must fit long non-ASCII paths. write() enforces the same bound, so a
+// written position can always be read back.
+constexpr qint64 MaximumStateFileBytes = 64 * 1024;
 
 QString fullCollectionPath(const QString &path)
 {
@@ -140,11 +143,14 @@ bool CollectionPositionStore::write(const QString &collectionPath,
     state.insert(QStringLiteral("lastPageIndex"), static_cast<double>(lastPageIndex));
     state.insert(QStringLiteral("totalPages"), static_cast<double>(totalPages));
 
+    const QByteArray json = QJsonDocument(state).toJson(QJsonDocument::Compact);
+    if (json.size() > MaximumStateFileBytes) {
+        return false;
+    }
     QSaveFile file(statePath);
     if (!file.open(QIODevice::WriteOnly)) {
         return false;
     }
-    const QByteArray json = QJsonDocument(state).toJson(QJsonDocument::Compact);
     return file.write(json) == json.size() && file.commit();
 }
 
