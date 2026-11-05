@@ -50,6 +50,13 @@ Studio 2022 Build Tools with the C++ x64 workload, Qt 6.12.0
 `msvc2022_64` with Qt Image Formats and its debug TIFF plugin, and vcpkg**
 at the `builtin-baseline` commit pinned in `vcpkg.json`. It uses winget
 and the open-source aqtinstall tool to download public Windows/Qt packages.
+For Qt 6.12 on Windows, aqtinstall **3.3.0 from PyPI is insufficient**:
+Qt 6.11+ uses per-architecture repository directories, fixed upstream in
+miurahr/aqtinstall PR #1000. The bootstrap pins a verified post-fix upstream
+Git commit (076e1659807d0b362a3ed684d54c2e9c775eb9c7), not the
+moving default branch. If you previously hit `Failed to locate XML data
+for Qt version '6.12.0'`, use the updated bootstrap and rerun without
+removing Python or Visual Studio.
 It also enables OpenSSH Server and limits its firewall rule to the local
 subnet, but installs **no host keys** or GitHub credentials. No private
 KetupaView source code is downloaded. Use `-SkipOpenSSH` if you want to
