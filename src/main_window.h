@@ -4,6 +4,8 @@
 #include <ketupaview/core/viewer_command.h>
 #include <ketupaview/core/viewer_preferences.h>
 
+#include "window/viewer_settings_store.h"
+
 #include <QByteArray>
 #include <QImage>
 #include <QMainWindow>
@@ -138,7 +140,7 @@ private:
     QString currentEntryPath_;
     QString currentImageFormat_;
     QString lastDirectory_;
-    QString settingsFilePath_;
+    ketupaview::ui::ViewerSettingsStore settingsStore_;
     ketupaview::i18n::ApplicationLanguageManager *languageManager_ = nullptr;
     QString currentImageError_;
     QSet<QString> attemptedArchivePasswordPaths_;

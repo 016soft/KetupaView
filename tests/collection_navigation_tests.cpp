@@ -1,8 +1,11 @@
 #include "image/image_loading_controller.h"
 #include "image/collection_listing_cache.h"
+#include "image/collection_position_store.h"
 #include "image/image_source_catalog.h"
 #include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
+
+#include <ketupaview/core/cancellation.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -781,6 +784,51 @@ bool folderListingMatchesCurrentFileCase()
     return ok;
 }
 
+// Remembered positions store the full collection path in a small JSON file.
+// A position that write() accepts must be readable again, also for long
+// non-ASCII paths; one that could never be read back must not be written.
+bool collectionPositionsForLongPaths()
+{
+    QTemporaryDir directory;
+    ketupaview::ui::CollectionPositionStore store;
+    store.setDirectory(directory.filePath(QStringLiteral("positions")));
+
+    // About 5 KB of UTF-8: 1,500 three-byte characters under the temp root.
+    QString longPath = directory.path();
+    for (int segment = 0; segment < 10; ++segment) {
+        longPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
+    }
+    const bool written = store.write(longPath, 7, 20);
+    const auto restored = store.read(longPath, 20);
+    bool ok = check(directory.isValid() && written && restored && *restored == 7,
+                    "a remembered position for a long non-ASCII path is restored");
+
+    QString oversizedPath = directory.path();
+    for (int segment = 0; segment < 200; ++segment) {
+        oversizedPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
+    }
+    ok &= check(!store.write(oversizedPath, 1, 2) && !store.read(oversizedPath, 2),
+                "a position too large to read back is not written");
+    return ok;
+}
+
+// Folder listings run on pool workers; on a slow or network folder a
+// cancelled listing must stop instead of examining every remaining file.
+bool cancelledFolderListing()
+{
+    QTemporaryDir directory;
+    QString imagePath;
+    const bool created = directory.isValid() &&
+                         createImageFolder(directory.path(), QStringLiteral("pages"), &imagePath);
+    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
+    cancelled->store(true);
+    const ketupaview::CancellationScope scope(cancelled);
+    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    return check(created && uncancelled.size() == 1 && pages.empty(),
+                 "a cancelled folder listing stops without results");
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -795,5 +843,7 @@ int main(int argc, char **argv)
     ok &= listingCacheBudgetAndDecodedIdentity();
     ok &= folderListingMatchesCurrentFileCase();
     ok &= archiveOpenTargetRules();
+    ok &= collectionPositionsForLongPaths();
+    ok &= cancelledFolderListing();
     return ok ? 0 : 1;
 }

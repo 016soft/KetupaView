@@ -39,7 +39,7 @@ ViewerActions::ViewerActions(QMainWindow *window, QMenuBar *menuBar, Callbacks c
 void ViewerActions::create(const ketupaview::ViewerPreferences &preferences)
 {
     contextMenu_->setAppearanceMode(preferences.appearanceMode);
-    createFileMenu(preferences);
+    createFileMenu();
     createSlideshowMenu(preferences);
     createNavigationMenu();
     createViewMenu(preferences);
@@ -184,7 +184,7 @@ void ViewerActions::bindCommand(QAction *action, ketupaview::ViewerCommand comma
             [this, command] { callbacks_.dispatchCommand(command, QStringLiteral("unknown")); });
 }
 
-void ViewerActions::createFileMenu(const ketupaview::ViewerPreferences &preferences)
+void ViewerActions::createFileMenu()
 {
     QMenu *fileMenu = menuBar_->addMenu(QCoreApplication::translate("MainWindow", "&File"));
     fileMenu->setObjectName(QStringLiteral("fileMenu"));

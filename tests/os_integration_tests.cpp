@@ -1,6 +1,7 @@
 #include "platform/os_integration/integration_catalog.h"
 #include "platform/os_integration/integration_manager.h"
 #include "platform/os_integration/linux_desktop_entries.h"
+#include "platform/os_integration/windows_registry.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -138,10 +139,37 @@ bool validateShellFile(const QString &path)
 
 } // namespace
 
+// Registry string data is not guaranteed to be NUL-terminated (a value can
+// be written with any byte length), so it must be read by its length.
+bool registryStringsUseTheDataLength()
+{
+    using ketupaview::platform::windows_detail::registryStringFromData;
+    const auto utf16 = [](const QString &text) {
+        return QByteArray(reinterpret_cast<const char *>(text.utf16()), text.size() * 2);
+    };
+    // Heap copies, so reading past the data is visible to AddressSanitizer.
+    const QByteArray unterminated = utf16(QStringLiteral("abc"));
+    const QByteArray terminated = utf16(QStringLiteral("abc")) + QByteArray(2, '\0');
+    const QByteArray oddLength = utf16(QStringLiteral("ab")) + QByteArray(1, 'x');
+    const QByteArray doubleTerminated = utf16(QStringLiteral("abc")) + QByteArray(4, '\0');
+    bool ok = check(registryStringFromData(unterminated) == QStringLiteral("abc"),
+                    "an unterminated registry string is read by its length");
+    ok &= check(registryStringFromData(terminated) == QStringLiteral("abc") &&
+                    registryStringFromData(doubleTerminated) == QStringLiteral("abc"),
+                "registry string terminators are not part of the text");
+    ok &= check(registryStringFromData(oddLength) == QStringLiteral("ab") &&
+                    registryStringFromData({}).isEmpty(),
+                "odd-length and empty registry data are read safely");
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication application(argc, argv);
     Q_INIT_RESOURCE(ketupaview);
+    if (!registryStringsUseTheDataLength()) {
+        return 1;
+    }
     QTemporaryDir temporary;
     if (!temporary.isValid()) {
         return 2;

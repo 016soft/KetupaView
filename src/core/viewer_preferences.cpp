@@ -300,16 +300,17 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     return preferences;
 }
 
-void ViewerPreferences::save(QSettings &settings) const
+QVariantMap ViewerPreferences::settingsValues() const
 {
+    QVariantMap values;
     const QString savedLanguage =
         isSupportedLanguage(language) ? language : SystemLanguageCode.toString();
-    settings.setValue(QStringLiteral("general/language"), savedLanguage);
-    settings.setValue(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
-    settings.setValue(QStringLiteral("general/rememberCollectionPosition"),
+    values.insert(QStringLiteral("general/language"), savedLanguage);
+    values.insert(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
+    values.insert(QStringLiteral("general/rememberCollectionPosition"),
                       rememberCollectionPosition);
-    settings.setValue(QStringLiteral("slideshow/repeat"), slideshowRepeat);
-    settings.setValue(QStringLiteral("slideshow/random"), slideshowRandom);
+    values.insert(QStringLiteral("slideshow/repeat"), slideshowRepeat);
+    values.insert(QStringLiteral("slideshow/random"), slideshowRandom);
     QVariantList additionalSlideshowIntervals;
     for (const int interval : slideshowAdditionalIntervalsSeconds) {
         if (std::find(AdditionalSlideshowIntervalsSeconds.begin(),
@@ -319,99 +320,106 @@ void ViewerPreferences::save(QSettings &settings) const
             additionalSlideshowIntervals.push_back(interval);
         }
     }
-    settings.setValue(QStringLiteral("slideshow/additionalIntervalsSeconds"),
+    values.insert(QStringLiteral("slideshow/additionalIntervalsSeconds"),
                       additionalSlideshowIntervals);
-    settings.setValue(QStringLiteral("general/alwaysOnTop"), alwaysOnTop);
-    settings.setValue(QStringLiteral("general/escapeBehavior"), escapeBehaviorName(escapeBehavior));
-    settings.setValue(QStringLiteral("general/folderPageBoundary"),
+    values.insert(QStringLiteral("general/alwaysOnTop"), alwaysOnTop);
+    values.insert(QStringLiteral("general/escapeBehavior"), escapeBehaviorName(escapeBehavior));
+    values.insert(QStringLiteral("general/folderPageBoundary"),
                       boundaryName(folderPageBoundary));
-    settings.setValue(QStringLiteral("general/archivePageBoundary"),
+    values.insert(QStringLiteral("general/archivePageBoundary"),
                       boundaryName(archivePageBoundary));
-    settings.remove(QStringLiteral("general/pageBoundary"));
-    settings.setValue(QStringLiteral("general/collectionBoundary"),
+    values.insert(QStringLiteral("general/collectionBoundary"),
                       boundaryName(collectionBoundary));
-    settings.setValue(QStringLiteral("view/appearanceMode"),
+    values.insert(QStringLiteral("view/appearanceMode"),
                       static_cast<int>(appearanceMode));
-    settings.setValue(QStringLiteral("view/borderlessWindow"), borderlessWindow);
-    settings.setValue(QStringLiteral("view/showWindowBorder"), showWindowBorder);
-    settings.setValue(QStringLiteral("view/showBorderWhenUnfocused"), showBorderWhenUnfocused);
-    settings.setValue(QStringLiteral("view/blendBorderIntoWindowWhenUnfocused"),
+    values.insert(QStringLiteral("view/borderlessWindow"), borderlessWindow);
+    values.insert(QStringLiteral("view/showWindowBorder"), showWindowBorder);
+    values.insert(QStringLiteral("view/showBorderWhenUnfocused"), showBorderWhenUnfocused);
+    values.insert(QStringLiteral("view/blendBorderIntoWindowWhenUnfocused"),
                       blendBorderIntoWindowWhenUnfocused);
-    settings.setValue(QStringLiteral("view/windowBorderWidth"), windowBorderWidth);
-    settings.setValue(QStringLiteral("view/windowBorderColor"), windowBorderColor);
-    settings.setValue(QStringLiteral("view/chromeOpacityPercent"),
+    values.insert(QStringLiteral("view/windowBorderWidth"), windowBorderWidth);
+    values.insert(QStringLiteral("view/windowBorderColor"), windowBorderColor);
+    values.insert(QStringLiteral("view/chromeOpacityPercent"),
                       std::clamp(chromeOpacityPercent, 0, 100));
-    settings.setValue(QStringLiteral("view/imageOverlayOpacityPercent"),
+    values.insert(QStringLiteral("view/imageOverlayOpacityPercent"),
                       std::clamp(imageOverlayOpacityPercent, 0, 100));
-    settings.setValue(QStringLiteral("view/showNavigationControls"), showNavigationControls);
-    settings.setValue(
+    values.insert(QStringLiteral("view/showNavigationControls"), showNavigationControls);
+    values.insert(
         QStringLiteral("view/navigationControlHideDelaySeconds"),
         std::clamp(navigationControlHideDelaySeconds, 0,
                    MaximumNavigationControlHideDelaySeconds));
-    settings.setValue(QStringLiteral("view/mediaControlOpacityPercent"),
+    values.insert(QStringLiteral("view/mediaControlOpacityPercent"),
                       std::clamp(mediaControlOpacityPercent, 0, 100));
-    settings.setValue(QStringLiteral("view/enableNotifications"), enableNotifications);
-    settings.setValue(QStringLiteral("view/notificationOpacityPercent"),
+    values.insert(QStringLiteral("view/enableNotifications"), enableNotifications);
+    values.insert(QStringLiteral("view/notificationOpacityPercent"),
                       std::clamp(notificationOpacityPercent, 0, 100));
-    settings.setValue(QStringLiteral("view/showMenuBar"), alwaysShowMenuBar);
-    settings.setValue(QStringLiteral("view/menuBarHideDelaySeconds"),
+    values.insert(QStringLiteral("view/showMenuBar"), alwaysShowMenuBar);
+    values.insert(QStringLiteral("view/menuBarHideDelaySeconds"),
                       std::clamp(menuBarHideDelaySeconds, 0, MaximumMenuBarHideDelaySeconds));
-    settings.setValue(QStringLiteral("view/hideTitleBarWithMenuBar"), hideTitleBarWithMenuBar);
-    settings.setValue(QStringLiteral("view/hideStatusBarWithMenuBar"), hideStatusBarWithMenuBar);
-    settings.setValue(QStringLiteral("view/showCompactImageCounter"), showCompactImageCounter);
-    settings.setValue(QStringLiteral("view/compactCounterPosition"),
+    values.insert(QStringLiteral("view/hideTitleBarWithMenuBar"), hideTitleBarWithMenuBar);
+    values.insert(QStringLiteral("view/hideStatusBarWithMenuBar"), hideStatusBarWithMenuBar);
+    values.insert(QStringLiteral("view/showCompactImageCounter"), showCompactImageCounter);
+    values.insert(QStringLiteral("view/compactCounterPosition"),
                       static_cast<int>(compactCounterPosition));
-    settings.setValue(QStringLiteral("view/showExifInformation"), showExifInformation);
-    settings.setValue(QStringLiteral("view/imageInformationPosition"),
+    values.insert(QStringLiteral("view/showExifInformation"), showExifInformation);
+    values.insert(QStringLiteral("view/imageInformationPosition"),
                       static_cast<int>(imageInformationPosition));
-    settings.setValue(QStringLiteral("view/showStatusBar"), showStatusBar);
-    settings.setValue(QStringLiteral("view/showImageInformation"), showImageInformation);
-    settings.setValue(QStringLiteral("view/showZoomInformation"), showZoomInformation);
-    settings.setValue(QStringLiteral("view/showTooltips"), showTooltips);
-    settings.setValue(QStringLiteral("view/moveWindowByDraggingImage"),
+    values.insert(QStringLiteral("view/showStatusBar"), showStatusBar);
+    values.insert(QStringLiteral("view/showImageInformation"), showImageInformation);
+    values.insert(QStringLiteral("view/showZoomInformation"), showZoomInformation);
+    values.insert(QStringLiteral("view/showTooltips"), showTooltips);
+    values.insert(QStringLiteral("view/moveWindowByDraggingImage"),
                       moveWindowByDraggingImage);
-    settings.setValue(QStringLiteral("view/enableImagePanningAfterZoom"),
+    values.insert(QStringLiteral("view/enableImagePanningAfterZoom"),
                       enableImagePanningAfterZoom);
-    settings.setValue(QStringLiteral("view/backgroundColor"), backgroundColor);
-    settings.setValue(QStringLiteral("view/useCustomCanvasBackgroundColor"),
+    values.insert(QStringLiteral("view/backgroundColor"), backgroundColor);
+    values.insert(QStringLiteral("view/useCustomCanvasBackgroundColor"),
                       useCustomCanvasBackgroundColor);
-    settings.setValue(QStringLiteral("image/autoOrientation"), autoOrientation);
-    settings.setValue(
+    values.insert(QStringLiteral("image/autoOrientation"), autoOrientation);
+    values.insert(
         QStringLiteral("image/archiveImageEntryLimitMiB"),
         archiveImageEntryLimitMiB < 0
             ? DefaultArchiveImageEntryLimitMiB
             : std::min(archiveImageEntryLimitMiB, MaximumArchiveImageEntryLimitMiB));
-    settings.setValue(
+    values.insert(
         QStringLiteral("image/overallCacheBudgetMiB"),
         std::clamp(overallCacheBudgetMiB, 0, MaximumOverallCacheBudgetMiB));
-    settings.setValue(QStringLiteral("image/advancedCacheSizeControls"),
+    values.insert(QStringLiteral("image/advancedCacheSizeControls"),
                       advancedCacheSizeControls);
-    settings.setValue(
+    values.insert(
         QStringLiteral("image/decodedImageCacheMiB"),
         std::clamp(decodedImageCacheMiB, 0, MaximumOverallCacheBudgetMiB));
-    settings.setValue(
+    values.insert(
         QStringLiteral("image/scaledImageCacheMiB"),
         std::clamp(scaledImageCacheMiB, 0, MaximumOverallCacheBudgetMiB));
-    settings.setValue(
+    values.insert(
         QStringLiteral("image/collectionListingCacheMiB"),
         std::clamp(collectionListingCacheMiB, 0, MaximumOverallCacheBudgetMiB));
-    settings.setValue(QStringLiteral("image/scalingMode"), static_cast<int>(imageScalingMode));
+    values.insert(QStringLiteral("image/scalingMode"), static_cast<int>(imageScalingMode));
     // Keep the old setting in sync for older KetupaView versions.
-    settings.setValue(QStringLiteral("image/smoothScaling"),
+    values.insert(QStringLiteral("image/smoothScaling"),
                       imageScalingMode != ImageScalingMode::Fast);
 
-    settings.beginGroup(QStringLiteral("keyboard"));
     for (auto it = keyboardShortcuts.cbegin(); it != keyboardShortcuts.cend(); ++it) {
+        values.insert(QStringLiteral("keyboard/") + it.key(), it.value());
+    }
+    for (auto it = mouseActions.cbegin(); it != mouseActions.cend(); ++it) {
+        values.insert(QStringLiteral("mouse/") + QString::number(it.key()),
+                      static_cast<int>(it.value()));
+    }
+    return values;
+}
+
+void ViewerPreferences::save(QSettings &settings) const
+{
+    const QVariantMap values = settingsValues();
+    for (auto it = values.cbegin(); it != values.cend(); ++it) {
         settings.setValue(it.key(), it.value());
     }
-    settings.endGroup();
-
-    settings.beginGroup(QStringLiteral("mouse"));
-    for (auto it = mouseActions.cbegin(); it != mouseActions.cend(); ++it) {
-        settings.setValue(QString::number(it.key()), static_cast<int>(it.value()));
-    }
-    settings.endGroup();
+    // Legacy key, migrated to general/folderPageBoundary by load().
+    settings.remove(QStringLiteral("general/pageBoundary"));
 }
+
 
 MouseAction mouseAction(const ViewerPreferences &preferences, MouseInput input) noexcept
 {

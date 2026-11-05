@@ -4,6 +4,7 @@
 #include <QList>
 #include <QSettings>
 #include <QString>
+#include <QVariantMap>
 
 #include <ketupaview/core/image_cache_budget.h>
 // Keyboard command IDs, defaults and names; kept here for existing includers.
@@ -148,6 +149,10 @@ struct ViewerPreferences final {
 
     [[nodiscard]] static ViewerPreferences defaults();
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);
+    // Every persisted preference as settings key -> stored value (keys use
+    // the "group/name" form). save() writes all of them; callers comparing two
+    // snapshots can write only the keys whose values differ.
+    [[nodiscard]] QVariantMap settingsValues() const;
     void save(QSettings &settings) const;
 };
 

@@ -1,5 +1,7 @@
 #include "image/image_loading_controller.h"
 
+#include <ketupaview/core/cancellation.h>
+
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -227,6 +229,93 @@ int main(int argc, char **argv)
     ok &= check(queueLoader.waitForPendingLoads(5000) && stalePendingWasRejected &&
                     slowAWasStale && slowBWasStale,
                 "superseded queued/active decodes are rejected and the queue remains bounded");
+
+    // A newer request served from the decoded-image cache supersedes a queued
+    // foreground request. The queued request's owner must still be told that
+    // it is no longer current; dropping its callback leaves the owner (and its
+    // trace operation) waiting forever.
+    {
+        QSemaphore busyStarted;
+        QSemaphore releaseBusy;
+        ketupaview::ui::ImageLoadingFileOperations busyOperations;
+        busyOperations.decode = [&busyStarted, &releaseBusy](
+                                    const ketupaview::ImageReference &, bool, std::int64_t) {
+            busyStarted.release();
+            releaseBusy.acquire();
+            ketupaview::ui::ImageDecodeResult result;
+            result.image = QImage(3, 3, QImage::Format_ARGB32);
+            result.image.fill(Qt::gray);
+            return result;
+        };
+        ketupaview::ui::ImageLoadingController busyLoader(nullptr, std::move(busyOperations));
+        const ketupaview::ImageReference pageC{ketupaview::ui::toUtf8Path(sourceC), {}};
+        QImage cachedC(5, 5, QImage::Format_ARGB32);
+        cachedC.fill(Qt::yellow);
+        busyLoader.cacheImage(pageC, cachedC);
+        const auto ignore = [](const auto &, auto, bool, bool) {};
+        busyLoader.requestImage(pageA, false, false, ignore);
+        busyLoader.requestImage(pageB, false, false, ignore);
+        // Both requests occupy a foreground slot until their completions run on
+        // this (not yet spinning) event loop. Requesting B makes A stale, so A's
+        // worker may skip its decode; B's decode is the one that must start.
+        ok &= check(busyStarted.tryAcquire(1, 5000) && busyLoader.currentImageRequestPending(),
+                    "both foreground request slots are occupied");
+        int queuedCallbacks = 0;
+        bool queuedWasCurrent = true;
+        busyLoader.requestImage(pageA, false, false,
+                                [&](const auto &, auto, bool, bool current) {
+                                    ++queuedCallbacks;
+                                    queuedWasCurrent = current;
+                                });
+        bool cachedDisplayed = false;
+        busyLoader.requestImage(pageC, false, false,
+                                [&](const auto &, ketupaview::ui::ImageDecodeResult result,
+                                    bool, bool current) {
+                                    cachedDisplayed = current && !result.image.isNull();
+                                });
+        ok &= check(cachedDisplayed && queuedCallbacks == 1 && !queuedWasCurrent,
+                    "a cache hit reports the superseded queued request as not current");
+        releaseBusy.release(2);
+        ok &= check(busyLoader.waitForPendingLoads(5000) && queuedCallbacks == 1,
+                    "a superseded queued request is reported exactly once");
+    }
+
+    // Cancelling reports the queued request through its owner's callback,
+    // which may throw (for example std::bad_alloc while building a message).
+    // The exception must reach the caller instead of hitting a noexcept
+    // boundary, which would terminate the application.
+    {
+        ketupaview::ui::ImageLoadingController cancellingLoader;
+        ok &= check(!noexcept(cancellingLoader.cancelCurrentImageRequest()),
+                    "cancelling the current request may propagate callback exceptions");
+    }
+
+    // Closing the viewer destroys the controller, whose thread pools wait for
+    // their running tasks. A long listing (a network folder, a huge archive)
+    // must be cancelled so the process can exit instead of lingering.
+    {
+        QSemaphore listingStarted;
+        ketupaview::ui::ImageLoadingFileOperations slowOperations;
+        slowOperations.listFolder = [&listingStarted](const QString &) {
+            listingStarted.release();
+            QElapsedTimer slow;
+            slow.start();
+            while (!ketupaview::cancellationRequested() && slow.elapsed() < 3000) {
+                QThread::msleep(5);
+            }
+            return std::vector<ketupaview::ImageReference>{};
+        };
+        QElapsedTimer shutdown;
+        {
+            ketupaview::ui::ImageLoadingController slowLoader(nullptr, std::move(slowOperations));
+            slowLoader.requestFolderListing(QStringLiteral("/slow"),
+                                            [](ketupaview::ui::FolderListingResult) {});
+            ok &= check(listingStarted.tryAcquire(1, 5000), "the slow folder listing started");
+            shutdown.start();
+        }
+        ok &= check(shutdown.elapsed() < 1000,
+                    "destroying the loader cancels a running listing instead of waiting for it");
+    }
 
     // A worker that throws (for example std::bad_alloc from an oversized
     // archive member) must surface as an error result. Rethrowing it from the

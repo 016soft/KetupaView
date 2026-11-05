@@ -4,6 +4,7 @@
 
 #include <ketupaview/core/natural_order.h>
 #include <ketupaview/archive/archive_format.h>
+#include "archive_cancellation.h"
 #include "libarchive_file_reader.h"
 #include "rar5_metadata_scanner.h"
 #include "zip_listing_backend.h"
@@ -262,6 +263,11 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
     operation.headerScanStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
     while ((status = archive_read_next_header(reader.get(), &entry)) == ARCHIVE_OK) {
         ++operation.headersScanned;
+        if (cancellationRequested()) {
+            result.error = detail::cancelledArchiveError();
+            result.images.clear();
+            return result;
+        }
         if (++totalEntries > MaxArchiveEntries) {
             result.error = QCoreApplication::translate("ArchiveErrors", "Archive has too many entries");
             result.images.clear();
@@ -358,6 +364,10 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
     operation.headerScanStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
     while ((status = archive_read_next_header(reader.get(), &entry)) == ARCHIVE_OK) {
         ++operation.headersScanned;
+        if (cancellationRequested()) {
+            result.error = detail::cancelledArchiveError();
+            return result;
+        }
         if (++totalEntries > MaxArchiveEntries) {
             result.error = QCoreApplication::translate("ArchiveErrors", "Archive has too many entries");
             return result;
@@ -402,6 +412,11 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
             : 0;
         char block[ReadBlockBytes];
         for (;;) {
+            if (cancellationRequested()) {
+                result.error = detail::cancelledArchiveError();
+                result.bytes.clear();
+                return result;
+            }
             ++operation.dataReadCalls;
             const la_ssize_t bytesRead = archive_read_data(reader.get(), block, sizeof(block));
             if (bytesRead == 0) {

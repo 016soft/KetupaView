@@ -52,11 +52,21 @@ ImageLoadingController::ImageLoadingController(QObject *parent,
     folderThreadPool_.setMaxThreadCount(ListingWorkerCount);
 }
 
+ImageLoadingController::~ImageLoadingController()
+{
+    cancellation_->store(true, std::memory_order_release);
+}
+
 template <typename Result, typename Worker, typename Completion>
 void ImageLoadingController::runAsync(QThreadPool &pool, Worker worker, Completion completion)
 {
     ++pendingLoads_;
-    startBackgroundTask<Result>(this, pool, std::move(worker),
+    startBackgroundTask<Result>(this, pool,
+                                [cancellation = cancellation_,
+                                 worker = std::move(worker)]() mutable {
+                                    const ketupaview::CancellationScope scope(cancellation);
+                                    return worker();
+                                },
                                 [this, completion = std::move(completion)](Result result) mutable {
                                     --pendingLoads_;
                                     completion(std::move(result));
@@ -89,8 +99,24 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                                                     maxArchiveImageEntryBytes_, revision);
     const qint64 cacheLookupStarted = trace ? NavigationPerformance::nowNs() : 0;
     if (!mayBeAnimatedSource(imageSource)) {
-        if (QImage *image = cache_.object(cacheKey)) {
+        if (pendingImageRequest_ && cache_.object(cacheKey) != nullptr) {
+            // A cache hit supersedes the queued request. As on the queue
+            // replacement path below, its owner must learn that it is no
+            // longer current instead of waiting for a result forever.
+            PendingImageRequest superseded = std::move(*pendingImageRequest_);
             pendingImageRequest_.reset();
+            {
+                NavigationPerformance::OperationScope supersededScope(superseded.operationId);
+                superseded.callback(superseded.source, {}, superseded.resetSequence, false);
+            }
+            if (generation != imageGeneration_) {
+                // That callback started a newer request, so this hit is stale.
+                callback(imageSource, {}, resetSequence, false);
+                return;
+            }
+        }
+        // Looked up again: the superseded owner's callback may change the cache.
+        if (QImage *image = cache_.object(cacheKey)) {
             if (trace) {
                 NavigationPerformance::record(operationId,
                                               NavigationPerfStage::ImageCacheLookup,
@@ -550,7 +576,7 @@ quint64 ImageLoadingController::beginImageLoad()
     return generation;
 }
 
-void ImageLoadingController::cancelCurrentImageRequest() noexcept
+void ImageLoadingController::cancelCurrentImageRequest()
 {
     (void)beginImageLoad();
     if (pendingImageRequest_) {

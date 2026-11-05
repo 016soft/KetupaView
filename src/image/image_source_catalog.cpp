@@ -5,6 +5,7 @@
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/core/cancellation.h>
 #include <ketupaview/core/collection_path.h>
 #include <ketupaview/core/file_name_case.h>
 #include <ketupaview/core/natural_order.h>
@@ -138,6 +139,9 @@ CollectionRevision collectionRevision(const QString &path, CollectionKind kind)
                                                                QDir::NoSort);
         children.reserve(static_cast<std::size_t>(entries.size()));
         for (const QFileInfo &entry : entries) {
+            if (cancellationRequested()) {
+                return {};
+            }
             if (!supported.contains(entry.suffix().toLower())) {
                 continue;
             }
@@ -178,6 +182,9 @@ std::vector<ImageReference> folderImages(const QString &path)
     const QFileInfoList entries = directory.entryInfoList(QDir::Files | QDir::Readable,
                                                            QDir::NoSort);
     for (const QFileInfo &entry : entries) {
+        if (cancellationRequested()) {
+            return {};
+        }
         if (supported.contains(entry.suffix().toLower())) {
             paths.append(entry.absoluteFilePath());
         }
@@ -197,6 +204,10 @@ std::vector<ImageReference> folderImages(const QString &path)
     std::vector<ImageReference> result;
     result.reserve(static_cast<std::size_t>(paths.size()));
     for (const QString &entry : paths) {
+        // Each entry is a stat call, which is slow on network folders.
+        if (cancellationRequested()) {
+            return {};
+        }
         const QFileInfo info(entry);
         const QDateTime modified = info.lastModified();
         const qint64 modifiedSeconds = modified.isValid() ? modified.toSecsSinceEpoch() : -1;

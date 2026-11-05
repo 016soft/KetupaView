@@ -39,7 +39,9 @@ bool settingsStoreRoundTrip()
     auto preferences = ketupaview::ViewerPreferences::defaults();
     preferences.rememberLastDirectory = true;
     preferences.alwaysOnTop = true;
-    store.saveOnClose(QByteArray("geometry"), directory.path(), preferences);
+    store.savePreferences(preferences);
+    store.saveOnClose(QByteArray("geometry"), directory.path(),
+                      preferences.rememberLastDirectory);
     const auto startup = store.loadStartupState();
     bool ok = check(startup.geometry == QByteArray("geometry") &&
                         startup.lastDirectory == directory.path() &&
@@ -51,14 +53,48 @@ bool settingsStoreRoundTrip()
                      .contains(QStringLiteral("files/rememberedPages")),
                 "settings store removes the obsolete remembered-pages key");
     preferences.rememberLastDirectory = false;
-    store.saveOnClose(QByteArray("geometry"), directory.path(), preferences);
+    store.saveOnClose(QByteArray("geometry"), directory.path(),
+                      preferences.rememberLastDirectory);
     ok &= check(store.loadStartupState().lastDirectory == QDir::homePath(),
                 "an unremembered last directory falls back to home");
     preferences.rememberLastDirectory = true;
     store.saveOnClose(QByteArray("geometry"), directory.filePath(QStringLiteral("missing")),
-                      preferences);
+                      preferences.rememberLastDirectory);
     ok &= check(store.loadStartupState().lastDirectory == QDir::homePath(),
                 "a vanished last directory falls back to home");
+    return ok;
+}
+
+// Two KetupaView windows ("Open as new instance") share one settings file and
+// each holds the preferences it loaded at startup. A save from one window must
+// not write back stale values for preferences the other window changed.
+bool settingsStoreKeepsOtherInstanceChanges()
+{
+    QTemporaryDir directory;
+    const QString file = directory.filePath(QStringLiteral("settings.ini"));
+    ketupaview::ui::ViewerSettingsStore firstWindow(file);
+    ketupaview::ui::ViewerSettingsStore secondWindow(file);
+    auto firstPreferences = firstWindow.loadStartupState().preferences;
+    auto secondPreferences = secondWindow.loadStartupState().preferences;
+
+    firstPreferences.alwaysOnTop = true;
+    firstWindow.savePreferences(firstPreferences);
+    secondPreferences.slideshowRepeat = true;
+    secondWindow.savePreferences(secondPreferences);
+    bool ok = check(ketupaview::ui::ViewerSettingsStore(file)
+                            .loadStartupState()
+                            .preferences.alwaysOnTop &&
+                        ketupaview::ui::ViewerSettingsStore(file)
+                            .loadStartupState()
+                            .preferences.slideshowRepeat,
+                    "a preference save keeps another window's newer preference changes");
+
+    secondWindow.saveOnClose(QByteArray("geometry"), directory.path(),
+                             secondPreferences.rememberLastDirectory);
+    ok &= check(ketupaview::ui::ViewerSettingsStore(file)
+                    .loadStartupState()
+                    .preferences.alwaysOnTop,
+                "closing a window keeps another window's newer preference changes");
     return ok;
 }
 
@@ -190,6 +226,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication application(argc, argv);
     bool ok = settingsStoreRoundTrip();
+    ok &= settingsStoreKeepsOtherInstanceChanges();
     ok &= openDialogFilters();
     ok &= traceVocabulary();
     ok &= newInstanceArguments();

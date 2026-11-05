@@ -15,6 +15,17 @@
 #include <algorithm>
 #include <utility>
 
+int animationFrameDelayMilliseconds(int frameDurationMilliseconds) noexcept
+{
+    // Like web browsers, treat 0-10 ms frames (a common encoder artifact) as
+    // 100 ms instead of decoding a full frame every millisecond.
+    constexpr int MinimumHonouredDurationMilliseconds = 11;
+    constexpr int ShortFrameDelayMilliseconds = 100;
+    return frameDurationMilliseconds < MinimumHonouredDurationMilliseconds
+               ? ShortFrameDelayMilliseconds
+               : frameDurationMilliseconds;
+}
+
 ImageAnimationPlayer::ImageAnimationPlayer(QObject *parent)
     : QObject(parent)
 {
@@ -159,12 +170,23 @@ bool ImageAnimationPlayer::advanceWebPFrame()
         frameHandler_(frame.copy());
     }
     // WebP timestamps are cumulative; each timer interval is the delta from the last frame.
-    const int delay = std::max(1, timestamp - webpAnimationPreviousTimestamp_);
+    const int delay =
+        animationFrameDelayMilliseconds(timestamp - webpAnimationPreviousTimestamp_);
     webpAnimationPreviousTimestamp_ = timestamp;
     webpAnimationTimer_->start(delay);
     return true;
 }
 #endif
+
+bool ImageAnimationPlayer::isPlaying() const noexcept
+{
+#ifdef KETUPAVIEW_HAS_WEBP
+    if (webpAnimationDecoder_ != nullptr) {
+        return true;
+    }
+#endif
+    return movie_ != nullptr && movie_->state() == QMovie::Running;
+}
 
 void ImageAnimationPlayer::stop()
 {

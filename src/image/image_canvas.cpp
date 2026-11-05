@@ -324,7 +324,11 @@ void ImageCanvas::setScaledImageCacheMaximumCostKiB(int costKiB)
 
 QSize ImageCanvas::highQualityTargetSize() const
 {
-    if (image_.isNull() || scalingMode_ != ketupaview::ImageScalingMode::HighQuality) {
+    // Animation frames replace the pixels many times per second; an exact
+    // full-resolution smooth downscale per frame would block the GUI thread,
+    // so playback uses painter smoothing instead.
+    if (image_.isNull() || scalingMode_ != ketupaview::ImageScalingMode::HighQuality ||
+        animationPlayer_->isPlaying()) {
         return {};
     }
     const double deviceScale = transform_.scale() * devicePixelRatioF();
