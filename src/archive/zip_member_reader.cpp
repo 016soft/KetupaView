@@ -391,7 +391,7 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
                 return outcome;
             }
             if ((maxBytes > 0 && count > maxBytes - result.bytes.size()) ||
-                count > std::numeric_limits<qsizetype>::max() - result.bytes.size()) {
+                count > ketupaview::archive::AbsoluteMaxImageEntryBytes - result.bytes.size()) {
                 result.error = maxBytes > 0
                     ? QCoreApplication::translate("ArchiveErrors",
                                                    "Decompressed archive image exceeds the size limit")

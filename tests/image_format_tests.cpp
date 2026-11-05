@@ -281,6 +281,41 @@ int main(int argc, char *argv[])
         return 21;
     }
 
+    // A lossless WebP header can declare 16384x16384 (1 GiB of RGBA) in a few
+    // bytes. libwebp bypasses QImageReader's allocation limit, so the decoder
+    // must enforce the same budget before allocating any pixels.
+    {
+        QTemporaryDir oversizedDirectory;
+        const QString oversizedPath = oversizedDirectory.filePath(QStringLiteral("huge.webp"));
+        // VP8L: signature 0x2f, then 14-bit (width-1), 14-bit (height-1), alpha, version.
+        const QByteArray vp8l = QByteArray::fromHex("2fffffff0f") + QByteArray(11, '\0');
+        QByteArray webp("RIFF");
+        const quint32 riffSize = static_cast<quint32>(4 + 8 + vp8l.size());
+        const quint32 chunkSize = static_cast<quint32>(vp8l.size());
+        for (int index = 0; index < 4; ++index) {
+            webp.append(static_cast<char>((riffSize >> (index * 8)) & 0xff));
+        }
+        webp.append("WEBPVP8L");
+        for (int index = 0; index < 4; ++index) {
+            webp.append(static_cast<char>((chunkSize >> (index * 8)) & 0xff));
+        }
+        webp.append(vp8l);
+        QFile oversizedFile(oversizedPath);
+        const bool written = oversizedDirectory.isValid() &&
+                             oversizedFile.open(QIODevice::WriteOnly) &&
+                             oversizedFile.write(webp) == webp.size();
+        oversizedFile.close();
+        const auto oversized = ketupaview::ui::decodeImage(
+            {oversizedPath.toUtf8().toStdString(), {}}, true);
+        if (!written || !oversized.image.isNull() ||
+            !oversized.error.contains(QStringLiteral("allocation limit"))) {
+            output << "FAIL: oversized WebP was not rejected by the allocation limit: "
+                   << oversized.error << Qt::endl;
+            return 24;
+        }
+        output << "PASS: oversized WebP is rejected before allocation" << Qt::endl;
+    }
+
     QSet<QByteArray> writers;
     for (const QByteArray &format : QImageWriter::supportedImageFormats()) {
         writers.insert(format.toLower());

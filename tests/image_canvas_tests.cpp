@@ -2,6 +2,8 @@
 #include "performance/navigation_performance.h"
 
 #include <QApplication>
+#include <QEventLoop>
+#include <QElapsedTimer>
 #include <QCoreApplication>
 #include <QImage>
 #include <QMouseEvent>
@@ -42,10 +44,77 @@ void drag(ImageCanvas &canvas, const QPointF &start, const QPointF &delta)
 
 } // namespace
 
+// Run under QT_SCALE_FACTOR=2 by CTest: the high-quality downscale must target
+// device pixels, otherwise Qt upscales a logical-size result and blurs it.
+bool highDpiDownscaleTargetsDevicePixels()
+{
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    window.show();
+    QCoreApplication::processEvents();
+    const qreal ratio = canvas.devicePixelRatioF();
+    QImage source(1600, 1200, QImage::Format_RGB32);
+    source.fill(Qt::darkGreen);
+    canvas.setImage(std::move(source), 0, QStringLiteral("hidpi-source"));
+    canvas.fitToWindow();
+    canvas.grab();
+    const QSize expected(qRound(1600 * canvas.zoomScale() * ratio),
+                         qRound(1200 * canvas.zoomScale() * ratio));
+    bool ok = check(ratio >= 2.0, "HiDPI test runs with a device pixel ratio of at least 2");
+    ok &= check(canvas.lastHighQualityRescaleSize() == expected,
+                "high-quality downscale renders at device-pixel resolution");
+    return ok;
+}
+
+// Interactive zoom must not run a full-resolution smooth rescale on every
+// wheel step; the exact rescale is deferred until the zoom settles.
+bool interactiveZoomDefersHighQualityRescale()
+{
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    window.show();
+    QCoreApplication::processEvents();
+    QImage source(4000, 3000, QImage::Format_RGB32);
+    source.fill(Qt::darkCyan);
+    canvas.setImage(std::move(source), 0, QStringLiteral("interactive-source"));
+    canvas.fitToWindow();
+    canvas.grab();
+    const int afterFirstPaint = canvas.highQualityRescaleCount();
+    for (int step = 0; step < 5; ++step) {
+        canvas.zoomAt(QPointF(200, 150), 1.2);
+        canvas.grab();
+    }
+    const int duringInteraction = canvas.highQualityRescaleCount();
+    QElapsedTimer settle;
+    settle.start();
+    while (canvas.highQualityRescaleCount() == duringInteraction && settle.elapsed() < 2000) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        canvas.grab();
+    }
+    const QSize expected(qRound(4000 * canvas.zoomScale() * canvas.devicePixelRatioF()),
+                         qRound(3000 * canvas.zoomScale() * canvas.devicePixelRatioF()));
+    bool ok = check(afterFirstPaint == 1,
+                    "the first paint of a new image renders high quality immediately");
+    ok &= check(duringInteraction == afterFirstPaint,
+                "zoom steps reuse the previous scaled image instead of rescaling synchronously");
+    ok &= check(canvas.highQualityRescaleCount() == afterFirstPaint + 1 &&
+                    canvas.lastHighQualityRescaleSize() == expected,
+                "one exact high-quality rescale runs after the zoom settles");
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+    if (app.arguments().contains(QStringLiteral("--hidpi"))) {
+        return highDpiDownscaleTargetsDevicePixels() ? 0 : 1;
+    }
     bool ok = true;
+    ok &= interactiveZoomDefersHighQualityRescale();
     QWidget window;
     window.resize(400, 300);
     ImageCanvas canvas(&window);

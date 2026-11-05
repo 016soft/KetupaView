@@ -7,6 +7,7 @@
 #include <QFontMetrics>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QTimer>
 #include <QResizeEvent>
 #include <QWheelEvent>
 #include <QWindow>
@@ -27,6 +28,11 @@ ImageCanvas::ImageCanvas(QWidget *parent)
     mouseActions_ = ketupaview::ViewerPreferences::defaults().mouseActions;
     scaledImageCacheEnabled_ = qEnvironmentVariableIntValue(
                                    "KETUPAVIEW_PERF_DISABLE_SCALED_IMAGE_CACHE") != 1;
+    highQualityRescaleTimer_ = new QTimer(this);
+    highQualityRescaleTimer_->setSingleShot(true);
+    highQualityRescaleTimer_->setInterval(HighQualityRescaleSettleMs);
+    connect(highQualityRescaleTimer_, &QTimer::timeout, this,
+            &ImageCanvas::refineHighQualityImage);
     animationPlayer_ = new ImageAnimationPlayer(this);
     // The parented player emits frames on the canvas thread and cannot outlive this widget.
     animationPlayer_->setFrameHandler([this](QImage frame) { setImageFrame(std::move(frame)); });
@@ -57,6 +63,7 @@ void ImageCanvas::setImage(QImage image,
     }
     scaledImageCache_ = {};
     scaledImageCacheSize_ = {};
+    highQualityRescaleTimer_->stop();
     rotationDegrees_ = 0;
     flippedHorizontal_ = false;
     flippedVertical_ = false;
@@ -112,6 +119,7 @@ void ImageCanvas::setImageFrame(QImage image)
     }
     scaledImageCache_ = {};
     scaledImageCacheSize_ = {};
+    highQualityRescaleTimer_->stop();
     update();
 }
 
@@ -232,6 +240,7 @@ void ImageCanvas::setScalingMode(ketupaview::ImageScalingMode mode) noexcept
     scalingMode_ = mode;
     scaledImageCache_ = {};
     scaledImageCacheSize_ = {};
+    highQualityRescaleTimer_->stop();
     update();
 }
 
@@ -308,9 +317,106 @@ int ImageCanvas::scaledImageCacheCostKiB() const noexcept
     return scaledImagesBySource_.totalCost();
 }
 
+int ImageCanvas::highQualityRescaleCount() const noexcept
+{
+    return highQualityRescaleCount_;
+}
+
+QSize ImageCanvas::lastHighQualityRescaleSize() const noexcept
+{
+    return lastHighQualityRescaleSize_;
+}
+
 void ImageCanvas::setScaledImageCacheMaximumCostKiB(int costKiB)
 {
     scaledImagesBySource_.setMaxCost(std::max(0, costKiB));
+}
+
+QSize ImageCanvas::highQualityTargetSize() const
+{
+    if (image_.isNull() || scalingMode_ != ketupaview::ImageScalingMode::HighQuality) {
+        return {};
+    }
+    const double deviceScale = transform_.scale() * devicePixelRatioF();
+    if (deviceScale >= 1.0) {
+        return {};
+    }
+    return {std::max(1, qRound(image_.width() * deviceScale)),
+            std::max(1, qRound(image_.height() * deviceScale))};
+}
+
+QString ImageCanvas::scaledImageCacheKey(const QSize &targetSize) const
+{
+    if (!scaledImageCacheEnabled_ || scaledCacheIdentity_.isEmpty()) {
+        return {};
+    }
+    QString cacheKey = scaledCacheIdentity_;
+    cacheKey.append(QChar(0));
+    cacheKey.append(QString::number(targetSize.width()));
+    cacheKey.append(QLatin1Char('x'));
+    cacheKey.append(QString::number(targetSize.height()));
+    cacheKey.append(QChar(0));
+    cacheKey.append(QString::number(static_cast<int>(scalingMode_)));
+    return cacheKey;
+}
+
+bool ImageCanvas::takeCachedScaledImage(const QSize &targetSize)
+{
+    const QString cacheKey = scaledImageCacheKey(targetSize);
+    if (cacheKey.isEmpty()) {
+        return false;
+    }
+    QImage *cached = scaledImagesBySource_.object(cacheKey);
+    if (cached == nullptr) {
+        return false;
+    }
+    if (ketupaview::ui::NavigationPerformance::enabled()) {
+        ketupaview::ui::NavigationPerformance::instant(
+            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageCacheHit,
+            cached->sizeInBytes());
+    }
+    scaledImageCache_ = *cached;
+    scaledImageCacheSize_ = targetSize;
+    return true;
+}
+
+void ImageCanvas::renderHighQualityImage(const QSize &targetSize)
+{
+    const QString cacheKey = scaledImageCacheKey(targetSize);
+    const bool trace = ketupaview::ui::NavigationPerformance::enabled();
+    const qint64 scaleStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
+    if (trace && !cacheKey.isEmpty()) {
+        ketupaview::ui::NavigationPerformance::instant(
+            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageCacheMiss);
+    }
+    scaledImageCache_ = image_.scaled(targetSize, Qt::IgnoreAspectRatio,
+                                      Qt::SmoothTransformation);
+    scaledImageCacheSize_ = targetSize;
+    ++highQualityRescaleCount_;
+    lastHighQualityRescaleSize_ = targetSize;
+    if (trace) {
+        ketupaview::ui::NavigationPerformance::record(
+            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageScale,
+            scaleStarted, scaledImageCache_.sizeInBytes());
+    }
+    if (cacheKey.isEmpty()) {
+        return;
+    }
+    const qint64 costKiB = (scaledImageCache_.sizeInBytes() + 1023) / 1024;
+    if (costKiB > 0 && costKiB <= scaledImagesBySource_.maxCost()) {
+        scaledImagesBySource_.insert(cacheKey, new QImage(scaledImageCache_),
+                                     static_cast<int>(costKiB));
+    }
+}
+
+void ImageCanvas::refineHighQualityImage()
+{
+    const QSize targetSize = highQualityTargetSize();
+    if (targetSize.isValid() && scaledImageCacheSize_ != targetSize &&
+        !takeCachedScaledImage(targetSize)) {
+        renderHighQualityImage(targetSize);
+    }
+    update();
 }
 
 void ImageCanvas::paintEvent(QPaintEvent *event)
@@ -329,82 +435,49 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
         const ketupaview::Point origin = transform_.origin();
         const double scale = transform_.scale();
         const QSize displayed = displaySize();
-        const bool highQualityDownscale =
-            scalingMode_ == ketupaview::ImageScalingMode::HighQuality && scale < 1.0;
+        // Work in device pixels: at 150% or 200% display scaling a logical-size
+        // result would be upscaled again by Qt and look soft.
+        const double deviceScale = scale * devicePixelRatioF();
+        const QSize targetSize = highQualityTargetSize();
+        const bool highQualityDownscale = targetSize.isValid();
         const QImage *drawImage = &image_;
         if (highQualityDownscale) {
-            const QSize targetSize(std::max(1, qRound(image_.width() * scale)),
-                                   std::max(1, qRound(image_.height() * scale)));
             if (scaledImageCache_.isNull() || scaledImageCacheSize_ != targetSize) {
-                QString cacheKey;
-                if (scaledImageCacheEnabled_ && !scaledCacheIdentity_.isEmpty()) {
-                    cacheKey = scaledCacheIdentity_;
-                    cacheKey.append(QChar(0));
-                    cacheKey.append(QString::number(targetSize.width()));
-                    cacheKey.append(QLatin1Char('x'));
-                    cacheKey.append(QString::number(targetSize.height()));
-                    cacheKey.append(QChar(0));
-                    cacheKey.append(QString::number(static_cast<int>(scalingMode_)));
-                    if (QImage *cached = scaledImagesBySource_.object(cacheKey)) {
-                        if (ketupaview::ui::NavigationPerformance::enabled()) {
-                            ketupaview::ui::NavigationPerformance::instant(
-                                firstPaintOperationId_,
-                                ketupaview::ui::NavigationPerfStage::ScaledImageCacheHit,
-                                cached->sizeInBytes());
-                        }
-                        scaledImageCache_ = *cached;
+                if (!takeCachedScaledImage(targetSize)) {
+                    if (scaledImageCache_.isNull()) {
+                        // A newly shown image renders at full quality immediately.
+                        renderHighQualityImage(targetSize);
                     } else {
-                        const bool trace = ketupaview::ui::NavigationPerformance::enabled();
-                        const qint64 scaleStarted = trace
-                            ? ketupaview::ui::NavigationPerformance::nowNs()
-                            : 0;
-                        if (trace) {
-                            ketupaview::ui::NavigationPerformance::instant(
-                                firstPaintOperationId_,
-                                ketupaview::ui::NavigationPerfStage::ScaledImageCacheMiss);
+                        // During zoom or resize, keep drawing the previous scaled
+                        // image and refine once the size has settled. Only a new
+                        // size restarts the quiet period; plain repaints do not.
+                        if (pendingHighQualitySize_ != targetSize ||
+                            !highQualityRescaleTimer_->isActive()) {
+                            pendingHighQualitySize_ = targetSize;
+                            highQualityRescaleTimer_->start();
                         }
-                        scaledImageCache_ = image_.scaled(targetSize, Qt::IgnoreAspectRatio,
-                                                          Qt::SmoothTransformation);
-                        if (trace) {
-                            ketupaview::ui::NavigationPerformance::record(
-                                firstPaintOperationId_,
-                                ketupaview::ui::NavigationPerfStage::ScaledImageScale,
-                                scaleStarted, scaledImageCache_.sizeInBytes());
-                        }
-                        const qint64 costKiB = (scaledImageCache_.sizeInBytes() + 1023) / 1024;
-                        if (costKiB > 0 && costKiB <= scaledImagesBySource_.maxCost()) {
-                            scaledImagesBySource_.insert(cacheKey,
-                                new QImage(scaledImageCache_), static_cast<int>(costKiB));
-                        }
-                    }
-                } else {
-                    const bool trace = ketupaview::ui::NavigationPerformance::enabled();
-                    const qint64 scaleStarted = trace
-                        ? ketupaview::ui::NavigationPerformance::nowNs()
-                        : 0;
-                    scaledImageCache_ = image_.scaled(targetSize, Qt::IgnoreAspectRatio,
-                                                      Qt::SmoothTransformation);
-                    if (trace) {
-                        ketupaview::ui::NavigationPerformance::record(
-                            firstPaintOperationId_,
-                            ketupaview::ui::NavigationPerfStage::ScaledImageScale,
-                            scaleStarted, scaledImageCache_.sizeInBytes());
                     }
                 }
-                scaledImageCacheSize_ = targetSize;
             }
             drawImage = &scaledImageCache_;
         }
+        // Scale from the drawn image's pixels to logical widget pixels. For an
+        // exact high-quality image this maps one image pixel to one device pixel.
+        const double drawScale = highQualityDownscale
+            ? scale * static_cast<double>(image_.width()) / drawImage->width()
+            : scale;
+        const bool exactDevicePixels =
+            std::abs(drawScale * devicePixelRatioF() - 1.0) < 1e-6;
         painter.setRenderHint(
             QPainter::SmoothPixmapTransform,
-            !highQualityDownscale && scalingMode_ != ketupaview::ImageScalingMode::Fast &&
-                scale != 1.0);
+            highQualityDownscale ? !exactDevicePixels
+                                 : scalingMode_ != ketupaview::ImageScalingMode::Fast &&
+                                       std::abs(deviceScale - 1.0) > 1e-6);
         painter.save();
         // Transform around the displayed image center so quarter turns keep the same origin geometry.
         painter.translate(origin.x + displayed.width() * scale / 2.0,
                           origin.y + displayed.height() * scale / 2.0);
         painter.rotate(rotationDegrees_);
-        const double drawScale = highQualityDownscale ? 1.0 : scale;
         painter.scale(drawScale * (flippedHorizontal_ ? -1.0 : 1.0),
                       drawScale * (flippedVertical_ ? -1.0 : 1.0));
         painter.drawImage(QPointF(-drawImage->width() / 2.0, -drawImage->height() / 2.0),

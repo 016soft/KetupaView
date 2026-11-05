@@ -18,6 +18,8 @@
 #include <QTimeZone>
 #include <QTemporaryDir>
 
+#include <archive.h>
+#include <archive_entry.h>
 #include <zip.h>
 
 #include <algorithm>
@@ -37,6 +39,40 @@ bool check(bool condition, const char *message)
     }
     std::cout << "PASS: " << message << std::endl;
     return true;
+}
+
+// Writes a gzip-filtered tar (plain tar if gzip is unavailable). KetupaView
+// must not decode either: tar is not a browsed format and stream filters are
+// not registered, so external decompressor programs can never be selected.
+bool writeFilteredTar(const QString &path, const QByteArray &memberBytes)
+{
+    struct archive *writer = archive_write_new();
+    if (writer == nullptr) {
+        return false;
+    }
+    bool success = archive_write_set_format_pax_restricted(writer) == ARCHIVE_OK;
+    if (success) {
+        archive_write_add_filter_gzip(writer);
+    }
+    const QByteArray nativePath = QFile::encodeName(path);
+    success = success && archive_write_open_filename(writer, nativePath.constData()) == ARCHIVE_OK;
+    struct archive_entry *entry = archive_entry_new();
+    if (success && entry != nullptr) {
+        archive_entry_set_pathname_utf8(entry, "page.png");
+        archive_entry_set_filetype(entry, AE_IFREG);
+        archive_entry_set_perm(entry, 0644);
+        archive_entry_set_size(entry, memberBytes.size());
+        success = archive_write_header(writer, entry) == ARCHIVE_OK &&
+                  archive_write_data(writer, memberBytes.constData(),
+                                     static_cast<std::size_t>(memberBytes.size())) ==
+                      memberBytes.size();
+    } else {
+        success = false;
+    }
+    archive_entry_free(entry);
+    success = archive_write_close(writer) == ARCHIVE_OK && success;
+    success = archive_write_free(writer) == ARCHIVE_OK && success;
+    return success;
 }
 
 } // namespace
@@ -553,6 +589,18 @@ int main(int argc, char *argv[])
         ok &= check(rarBytes.error.isEmpty() && rarBytes.bytes == QByteArray("test text document\r\n"),
                     "libarchive reads a selected RAR member without extraction");
     }
+
+    const QString disguisedTarPath =
+        temporaryDirectory.filePath(QStringLiteral("disguised-tar.cbr"));
+    ok &= check(writeFilteredTar(disguisedTarPath, page2),
+                "filtered tar fixture is created through libarchive's writer");
+    const auto disguisedTarListing =
+        ketupaview::archive::listImages(disguisedTarPath, {QStringLiteral("png")});
+    const auto disguisedTarRead =
+        ketupaview::archive::readImageEntry(disguisedTarPath, QStringLiteral("page.png"));
+    ok &= check(disguisedTarListing.images.empty() && !disguisedTarListing.error.isEmpty() &&
+                    disguisedTarRead.bytes.isEmpty() && !disguisedTarRead.error.isEmpty(),
+                "libarchive rejects formats and stream filters KetupaView does not browse");
 
     const QString sevenZipPath = temporaryDirectory.filePath(QStringLiteral("sample.7z"));
     ok &= check(write7Zip(sevenZipPath, {{"nested/page10.png", page10},

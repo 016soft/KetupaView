@@ -1,6 +1,22 @@
 #include <ketupaview/core/natural_order.h>
 
 namespace ketupaview {
+namespace {
+
+// QChar::isDigit() accepts every Unicode decimal digit (Arabic-Indic,
+// fullwidth, ...). Digit runs compare by value, so a lone digit facing a
+// non-digit must also sort as its ASCII equivalent; comparing its raw code
+// unit would place U+0661 after 'z' while '1' sorts before it, breaking the
+// transitivity std::sort relies on.
+ushort comparisonUnit(QChar character)
+{
+    if (character.isDigit()) {
+        return static_cast<ushort>(u'0' + character.digitValue());
+    }
+    return character.toCaseFolded().unicode();
+}
+
+} // namespace
 
 int compareNaturalNames(const QString &left, const QString &right)
 {
@@ -51,8 +67,8 @@ int compareNaturalNames(const QString &left, const QString &right)
             continue;
         }
 
-        const ushort leftFolded = leftChar.toCaseFolded().unicode();
-        const ushort rightFolded = rightChar.toCaseFolded().unicode();
+        const ushort leftFolded = comparisonUnit(leftChar);
+        const ushort rightFolded = comparisonUnit(rightChar);
         if (leftFolded != rightFolded) {
             return leftFolded < rightFolded ? -1 : 1;
         }

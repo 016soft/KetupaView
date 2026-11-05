@@ -418,6 +418,11 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
                 result.bytes.clear();
                 return result;
             }
+            if (bytesRead > AbsoluteMaxImageEntryBytes - result.bytes.size()) {
+                result.error = QCoreApplication::translate("ArchiveErrors", "Archive image exceeds the supported buffer size");
+                result.bytes.clear();
+                return result;
+            }
             result.bytes.append(block, static_cast<qsizetype>(bytesRead));
             operation.bytesRead += bytesRead;
         }

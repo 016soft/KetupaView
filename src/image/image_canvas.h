@@ -17,6 +17,7 @@
 #include <optional>
 
 class QPainter;
+class QTimer;
 
 class QMouseEvent;
 class QResizeEvent;
@@ -70,6 +71,10 @@ public:
     [[nodiscard]] double zoomScale() const noexcept;
     [[nodiscard]] QImage currentImage() const;
     [[nodiscard]] int scaledImageCacheCostKiB() const noexcept;
+    // Diagnostics for the high-quality downscale path: the number of full
+    // smooth rescales performed and the device-pixel size of the last one.
+    [[nodiscard]] int highQualityRescaleCount() const noexcept;
+    [[nodiscard]] QSize lastHighQualityRescaleSize() const noexcept;
     void setScaledImageCacheMaximumCostKiB(int costKiB);
 
 protected:
@@ -87,12 +92,24 @@ private:
     [[nodiscard]] bool startSystemWindowMove();
     void setImageFrame(QImage image);
     void paintWarningOverlay(QPainter &painter) const;
+    [[nodiscard]] QSize highQualityTargetSize() const;
+    [[nodiscard]] QString scaledImageCacheKey(const QSize &targetSize) const;
+    [[nodiscard]] bool takeCachedScaledImage(const QSize &targetSize);
+    void renderHighQualityImage(const QSize &targetSize);
+    void refineHighQualityImage();
+
+    // Quiet period after the last zoom/resize step before the exact rescale.
+    static constexpr int HighQualityRescaleSettleMs = 120;
     QImage image_;
     QImage scaledImageCache_;
     QSize scaledImageCacheSize_;
     QCache<QString, QImage> scaledImagesBySource_{ketupaview::DefaultScaledImageCacheBudgetKiB};
     QString scaledCacheIdentity_;
     bool scaledImageCacheEnabled_ = true;
+    QTimer *highQualityRescaleTimer_ = nullptr;
+    QSize pendingHighQualitySize_;
+    int highQualityRescaleCount_ = 0;
+    QSize lastHighQualityRescaleSize_;
     ketupaview::ui::NavigationOperationId firstPaintOperationId_ = 0;
     qint64 imageSetTimestampNs_ = 0;
     ImageAnimationPlayer *animationPlayer_ = nullptr;

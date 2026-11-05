@@ -504,11 +504,13 @@ bool refreshUserApplicationCache(const IntegrationOptions &options, QString *err
 
 QString launcherFromDesktopBody(const QByteArray &body)
 {
-    constexpr auto prefix = "X-KetupaView-Launcher=";
+    // An array, not a pointer: sizeof must measure the key, not a char*.
+    static constexpr char prefix[] = "X-KetupaView-Launcher=";
     for (const QByteArray &line : body.split('\n')) {
         if (line.startsWith(prefix)) {
             return QString::fromUtf8(QByteArray::fromBase64(
-                line.mid(sizeof(prefix) - 1), QByteArray::Base64UrlEncoding));
+                line.mid(sizeof(prefix) - 1),
+                QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors));
         }
     }
     return {};

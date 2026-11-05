@@ -1,11 +1,14 @@
 #include "image_animation.h"
 
+#include "image_decoder.h"
+
 #include <QBuffer>
 #include <QImage>
 #include <QMovie>
 #include <QTimer>
 
 #ifdef KETUPAVIEW_HAS_WEBP
+#include <webp/decode.h>
 #include <webp/demux.h>
 #endif
 
@@ -91,6 +94,14 @@ bool ImageAnimationPlayer::startWebP(QByteArray imageData)
         return false;
     }
     options.color_mode = MODE_RGBA;
+    // WebPAnimDecoderNew allocates canvas-sized buffers immediately, so check
+    // the declared canvas against the image allocation budget first.
+    WebPBitstreamFeatures features{};
+    if (WebPGetFeatures(data.bytes, data.size, &features) != VP8_STATUS_OK ||
+        ketupaview::ui::exceedsImageAllocationLimit(features.width, features.height)) {
+        stop();
+        return false;
+    }
     webpAnimationDecoder_ = WebPAnimDecoderNew(&data, &options);
     if (webpAnimationDecoder_ == nullptr) {
         stop();

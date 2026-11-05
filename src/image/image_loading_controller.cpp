@@ -16,9 +16,50 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
+#include <exception>
+#include <new>
 #include <utility>
 
 namespace ketupaview::ui {
+namespace {
+
+// Builds the result delivered when a background task throws, so every
+// completion still runs (and the request counters still drain) instead of
+// rethrowing from QFutureWatcher::result() inside a GUI-thread slot.
+template <typename Result>
+Result failedTaskResult(const QString &message)
+{
+    Result result{};
+    if constexpr (requires { result.error = message; }) {
+        result.error = message;
+    }
+    if constexpr (requires { result.status = CollectionDiscoveryResult::Status::CannotEnumerate; }) {
+        result.status = CollectionDiscoveryResult::Status::CannotEnumerate;
+    }
+    if constexpr (requires { result.stable = false; }) {
+        result.stable = false;
+    }
+    return result;
+}
+
+template <typename Result, typename Worker>
+Result runGuarded(Worker &worker)
+{
+    try {
+        return worker();
+    } catch (const std::bad_alloc &) {
+        return failedTaskResult<Result>(QCoreApplication::translate(
+            "ImageLoading", "Not enough memory to load this item"));
+    } catch (const std::exception &error) {
+        return failedTaskResult<Result>(QCoreApplication::translate(
+            "ImageLoading", "Background task failed: %1").arg(QString::fromLocal8Bit(error.what())));
+    } catch (...) {
+        return failedTaskResult<Result>(QCoreApplication::translate(
+            "ImageLoading", "Background task failed"));
+    }
+}
+
+} // namespace
 
 ImageLoadingController::ImageLoadingController(QObject *parent,
                                                ImageLoadingFileOperations operations)
@@ -56,7 +97,9 @@ void ImageLoadingController::runAsync(QThreadPool &pool, Worker worker, Completi
                 --pendingLoads_;
                 completion(std::move(result));
             });
-    watcher->setFuture(QtConcurrent::run(&pool, std::move(worker)));
+    watcher->setFuture(QtConcurrent::run(&pool, [worker = std::move(worker)]() mutable {
+        return runGuarded<Result>(worker);
+    }));
 }
 
 void ImageLoadingController::requestImage(const ImageReference &source, bool resetSequence,
@@ -255,19 +298,36 @@ void ImageLoadingController::requestArchiveListing(const QString &path,
                                                    CollectionRevision expectedRevision)
 {
     const bool trace = NavigationPerformance::enabled();
-    PendingArchiveListing request{path, extensions, std::move(callback), operationId,
-                                  expectedRevision,
+    PendingArchiveListing request{path, extensions, {}, operationId, expectedRevision,
                                   trace ? NavigationPerformance::nowNs() : 0, trace};
+    request.callbacks.push_back(std::move(callback));
     if (activeArchiveListingCount_ < archiveThreadPool_.maxThreadCount()) {
         startArchiveListing(std::move(request));
-    } else {
-        // Keep a single newest queued listing. Superseded owners invalidate their
-        // callback epochs before requesting replacement work.
-        if (pendingArchiveListing_) {
-            NavigationTraceSession::completeOperation(
-                pendingArchiveListing_->operationId, QStringLiteral("coalesced"));
+        return;
+    }
+    for (PendingArchiveListing &queued : queuedArchiveListings_) {
+        if (queued.path == path && queued.extensions == extensions &&
+            queued.expectedRevision == expectedRevision) {
+            queued.callbacks.push_back(std::move(request.callbacks.front()));
+            NavigationTraceSession::completeOperation(operationId, QStringLiteral("coalesced"));
+            return;
         }
-        pendingArchiveListing_ = std::move(request);
+    }
+    queuedArchiveListings_.push_back(std::move(request));
+    if (queuedArchiveListings_.size() > MaxQueuedListings) {
+        // Bound the queue without losing a callback: the oldest owner learns
+        // that its listing was dropped and can reset its own pending state.
+        PendingArchiveListing evicted = std::move(queuedArchiveListings_.front());
+        queuedArchiveListings_.pop_front();
+        NavigationTraceSession::completeOperation(evicted.operationId,
+                                                  QStringLiteral("cancelled_stale"));
+        ketupaview::archive::ListingResult dropped;
+        dropped.backendAvailable = true;
+        dropped.error = QCoreApplication::translate(
+            "ImageLoading", "Too many listing requests are queued");
+        for (ArchiveReadyCallback &evictedCallback : evicted.callbacks) {
+            evictedCallback(dropped);
+        }
     }
 }
 
@@ -305,15 +365,21 @@ void ImageLoadingController::startArchiveListing(PendingArchiveListing request)
             }
             return result;
         },
-        [this, operationId = request.operationId, callback = std::move(request.callback)](
+        [this, operationId = request.operationId, callbacks = std::move(request.callbacks)](
             ketupaview::archive::ListingResult result) mutable {
             --activeArchiveListingCount_;
             NavigationPerformance::OperationScope operationScope(operationId);
-            callback(std::move(result));
-            if (pendingArchiveListing_ &&
-                activeArchiveListingCount_ < archiveThreadPool_.maxThreadCount()) {
-                PendingArchiveListing pending = std::move(*pendingArchiveListing_);
-                pendingArchiveListing_.reset();
+            for (std::size_t index = 0; index < callbacks.size(); ++index) {
+                if (index + 1 == callbacks.size()) {
+                    callbacks[index](std::move(result));
+                } else {
+                    callbacks[index](result);
+                }
+            }
+            while (!queuedArchiveListings_.empty() &&
+                   activeArchiveListingCount_ < archiveThreadPool_.maxThreadCount()) {
+                PendingArchiveListing pending = std::move(queuedArchiveListings_.front());
+                queuedArchiveListings_.pop_front();
                 startArchiveListing(std::move(pending));
             }
         });
@@ -325,16 +391,29 @@ void ImageLoadingController::requestFolderListing(const QString &path,
                                                   CollectionRevision expectedRevision)
 {
     const bool trace = NavigationPerformance::enabled();
-    PendingFolderListing request{path, std::move(callback), operationId, expectedRevision,
+    PendingFolderListing request{path, {}, operationId, expectedRevision,
                                  trace ? NavigationPerformance::nowNs() : 0, trace};
+    request.callbacks.push_back(std::move(callback));
     if (activeFolderListingCount_ < folderThreadPool_.maxThreadCount()) {
         startFolderListing(std::move(request));
-    } else {
-        if (pendingFolderListing_) {
-            NavigationTraceSession::completeOperation(
-                pendingFolderListing_->operationId, QStringLiteral("coalesced"));
+        return;
+    }
+    for (PendingFolderListing &queued : queuedFolderListings_) {
+        if (queued.path == path && queued.expectedRevision == expectedRevision) {
+            queued.callbacks.push_back(std::move(request.callbacks.front()));
+            NavigationTraceSession::completeOperation(operationId, QStringLiteral("coalesced"));
+            return;
         }
-        pendingFolderListing_ = std::move(request);
+    }
+    queuedFolderListings_.push_back(std::move(request));
+    if (queuedFolderListings_.size() > MaxQueuedListings) {
+        PendingFolderListing evicted = std::move(queuedFolderListings_.front());
+        queuedFolderListings_.pop_front();
+        NavigationTraceSession::completeOperation(evicted.operationId,
+                                                  QStringLiteral("cancelled_stale"));
+        for (FolderReadyCallback &evictedCallback : evicted.callbacks) {
+            evictedCallback(FolderListingResult{{}, {}, false});
+        }
     }
 }
 
@@ -371,15 +450,21 @@ void ImageLoadingController::startFolderListing(PendingFolderListing request)
             }
             return FolderListingResult{std::move(pages), before.valid ? before : after, stable};
         },
-        [this, operationId = request.operationId, callback = std::move(request.callback)](
+        [this, operationId = request.operationId, callbacks = std::move(request.callbacks)](
             FolderListingResult result) mutable {
             --activeFolderListingCount_;
             NavigationPerformance::OperationScope operationScope(operationId);
-            callback(std::move(result));
-            if (pendingFolderListing_ &&
-                activeFolderListingCount_ < folderThreadPool_.maxThreadCount()) {
-                PendingFolderListing pending = std::move(*pendingFolderListing_);
-                pendingFolderListing_.reset();
+            for (std::size_t index = 0; index < callbacks.size(); ++index) {
+                if (index + 1 == callbacks.size()) {
+                    callbacks[index](std::move(result));
+                } else {
+                    callbacks[index](result);
+                }
+            }
+            while (!queuedFolderListings_.empty() &&
+                   activeFolderListingCount_ < folderThreadPool_.maxThreadCount()) {
+                PendingFolderListing pending = std::move(queuedFolderListings_.front());
+                queuedFolderListings_.pop_front();
                 startFolderListing(std::move(pending));
             }
         });
@@ -592,20 +677,22 @@ void ImageLoadingController::cancelCurrentImageRequest() noexcept
 
 void ImageLoadingController::cancelQueuedArchiveListings() noexcept
 {
-    if (pendingArchiveListing_) {
-        NavigationTraceSession::completeOperation(
-            pendingArchiveListing_->operationId, QStringLiteral("cancelled_stale"));
+    // Called when a new source is selected; every owner resets its own
+    // listing state then, so queued callbacks are intentionally discarded.
+    for (const PendingArchiveListing &queued : queuedArchiveListings_) {
+        NavigationTraceSession::completeOperation(queued.operationId,
+                                                  QStringLiteral("cancelled_stale"));
     }
-    pendingArchiveListing_.reset();
+    queuedArchiveListings_.clear();
 }
 
 void ImageLoadingController::cancelQueuedFolderListings() noexcept
 {
-    if (pendingFolderListing_) {
-        NavigationTraceSession::completeOperation(
-            pendingFolderListing_->operationId, QStringLiteral("cancelled_stale"));
+    for (const PendingFolderListing &queued : queuedFolderListings_) {
+        NavigationTraceSession::completeOperation(queued.operationId,
+                                                  QStringLiteral("cancelled_stale"));
     }
-    pendingFolderListing_.reset();
+    queuedFolderListings_.clear();
 }
 
 CollectionRevision ImageLoadingController::sourceRevision(const ImageReference &source) const

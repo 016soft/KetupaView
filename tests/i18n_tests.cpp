@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QKeySequence>
 #include <QLabel>
+#include <QLayout>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -262,11 +263,25 @@ int main(int argc, char **argv)
                 "Help contains a disabled update placeholder and the About action");
 
     bool aboutDialogContentCorrect = false;
-    QTimer::singleShot(0, [&window, &aboutDialogContentCorrect] {
+    bool aboutDialogSizeBounded = false;
+    QTimer::singleShot(0, [&window, &aboutDialogContentCorrect, &aboutDialogSizeBounded] {
         QDialog *dialog = window.findChild<QDialog *>(QStringLiteral("ketupaviewAboutDialog"));
         if (dialog == nullptr) {
             return;
         }
+        // The minimum must fit all wrapped text; the maximum stays close to it
+        // and the dialog offers no maximize button.
+        const QSize minimum = dialog->minimumSize();
+        const QSize maximum = dialog->maximumSize();
+        aboutDialogSizeBounded =
+            dialog->layout() != nullptr && minimum.width() >= 480 &&
+            minimum.height() >= dialog->layout()->totalHeightForWidth(minimum.width()) &&
+            maximum.width() >= minimum.width() && maximum.width() <= 640 &&
+            maximum.height() >= minimum.height() &&
+            maximum.height() <= minimum.height() + 120 &&
+            dialog->width() >= minimum.width() && dialog->width() <= maximum.width() &&
+            dialog->height() >= minimum.height() && dialog->height() <= maximum.height() &&
+            !dialog->windowFlags().testFlag(Qt::WindowMaximizeButtonHint);
         const QLabel *logo = dialog->findChild<QLabel *>(QStringLiteral("aboutLogoLabel"));
         const QLabel *version =
             dialog->findChild<QLabel *>(QStringLiteral("aboutVersionLabel"));
@@ -300,6 +315,8 @@ int main(int argc, char **argv)
     aboutAction->trigger();
     ok &= check(aboutDialogContentCorrect,
                 "About dialog shows the logo, homepage, GPL model, warranty, project version, and build time");
+    ok &= check(aboutDialogSizeBounded,
+                "About dialog has a content-fitting minimum, a small maximum, and no maximize button");
     const QKeySequence originalShortcut = openAction->shortcut();
     const QList<QAction *> originalActions = fileMenu->actions();
     (void)manager.activate(QStringLiteral("de"));

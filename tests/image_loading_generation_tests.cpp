@@ -5,6 +5,8 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QImage>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QSemaphore>
 #include <QTemporaryDir>
 #include <QThread>
@@ -13,6 +15,8 @@
 #include <functional>
 #include <iostream>
 #include <memory>
+#include <new>
+#include <stdexcept>
 #include <utility>
 
 namespace {
@@ -223,5 +227,155 @@ int main(int argc, char **argv)
     ok &= check(queueLoader.waitForPendingLoads(5000) && stalePendingWasRejected &&
                     slowAWasStale && slowBWasStale,
                 "superseded queued/active decodes are rejected and the queue remains bounded");
+
+    // A worker that throws (for example std::bad_alloc from an oversized
+    // archive member) must surface as an error result. Rethrowing it from the
+    // GUI-thread completion would escape through the event loop.
+    ketupaview::ui::ImageLoadingFileOperations throwingOperations;
+    throwingOperations.decode = [sourceB](const ketupaview::ImageReference &source, bool,
+                                          std::int64_t) -> ketupaview::ui::ImageDecodeResult {
+        if (ketupaview::ui::fromUtf8Path(source.containerPath) != sourceB) {
+            throw std::bad_alloc();
+        }
+        ketupaview::ui::ImageDecodeResult result;
+        result.image = QImage(4, 4, QImage::Format_ARGB32);
+        result.image.fill(Qt::magenta);
+        return result;
+    };
+    throwingOperations.listArchive = [](const QString &, const QStringList &)
+        -> ketupaview::archive::ListingResult { throw std::runtime_error("listing failed"); };
+    ketupaview::ui::ImageLoadingController throwingLoader(nullptr,
+                                                          std::move(throwingOperations));
+    bool throwingDecodeReported = false;
+    bool recoveredAfterThrow = false;
+    bool throwingListingReported = false;
+    bool escaped = false;
+    try {
+        throwingLoader.requestImage(pageA, false, false,
+                                    [&throwingDecodeReported](
+                                        const auto &, ketupaview::ui::ImageDecodeResult result,
+                                        bool, bool current) {
+                                        throwingDecodeReported = current &&
+                                            result.image.isNull() && !result.error.isEmpty();
+                                    });
+        waitUntil([&] { return throwingDecodeReported; });
+        throwingLoader.requestImage(pageB, false, false,
+                                    [&recoveredAfterThrow](
+                                        const auto &, ketupaview::ui::ImageDecodeResult result,
+                                        bool, bool current) {
+                                        recoveredAfterThrow = current && !result.image.isNull();
+                                    });
+        waitUntil([&] { return recoveredAfterThrow; });
+        throwingLoader.requestArchiveListing(
+            sourceA, {QStringLiteral("png")},
+            [&throwingListingReported](ketupaview::archive::ListingResult result) {
+                throwingListingReported = result.images.empty() && !result.error.isEmpty();
+            });
+        waitUntil([&] { return throwingListingReported; });
+    } catch (...) {
+        escaped = true;
+    }
+    ok &= check(!escaped && throwingDecodeReported,
+                "a throwing decode worker is reported as an error instead of escaping");
+    ok &= check(!escaped && recoveredAfterThrow,
+                "the image queue keeps working after a worker exception");
+    ok &= check(!escaped && throwingListingReported,
+                "a throwing archive listing worker is reported as an error");
+
+    // Listing workers are capped at two per pool. Requests queued behind them
+    // come from independent owners (page sequence, candidate probing, folder
+    // open), so a newer request must never silently drop an older owner's
+    // callback; same-listing requests share one listing.
+    {
+        QSemaphore listingsStarted;
+        QSemaphore releaseListings;
+        auto listedPaths = std::make_shared<QStringList>();
+        auto listedMutex = std::make_shared<QMutex>();
+        ketupaview::ui::ImageLoadingFileOperations listingOperations;
+        listingOperations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+            return ketupaview::ui::CollectionRevision{};
+        };
+        listingOperations.listArchive = [&listingsStarted, &releaseListings, listedPaths,
+                                         listedMutex](const QString &path, const QStringList &) {
+            {
+                QMutexLocker locker(listedMutex.get());
+                listedPaths->append(path);
+            }
+            if (path.startsWith(QStringLiteral("busy"))) {
+                listingsStarted.release();
+                releaseListings.acquire();
+            }
+            ketupaview::archive::ListingResult result;
+            result.backendAvailable = true;
+            result.images.push_back({path + QStringLiteral("/page.png")});
+            return result;
+        };
+        listingOperations.listFolder = [&listingsStarted, &releaseListings](const QString &path) {
+            if (path.startsWith(QStringLiteral("busy"))) {
+                listingsStarted.release();
+                releaseListings.acquire();
+            }
+            return std::vector<ketupaview::ImageReference>{
+                {ketupaview::ui::toUtf8Path(path + QStringLiteral("/page.png")), {}}};
+        };
+        ketupaview::ui::ImageLoadingController listingLoader(nullptr,
+                                                             std::move(listingOperations));
+        QStringList archiveResults;
+        const auto archiveCallback = [&archiveResults](const QString &expected) {
+            return [&archiveResults, expected](ketupaview::archive::ListingResult result) {
+                if (result.error.isEmpty() && result.images.size() == 1 &&
+                    result.images.front().path == expected + QStringLiteral("/page.png")) {
+                    archiveResults.append(expected);
+                }
+            };
+        };
+        for (const QString &busy : {QStringLiteral("busy-1"), QStringLiteral("busy-2")}) {
+            listingLoader.requestArchiveListing(busy, {QStringLiteral("png")},
+                                                archiveCallback(busy));
+        }
+        ok &= check(listingsStarted.tryAcquire(2, 5000),
+                    "both archive listing workers are occupied");
+        listingLoader.requestArchiveListing(QStringLiteral("owner-a"), {QStringLiteral("png")},
+                                            archiveCallback(QStringLiteral("owner-a")));
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+                                            archiveCallback(QStringLiteral("owner-b")));
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+                                            archiveCallback(QStringLiteral("owner-b")));
+        releaseListings.release(2);
+        ok &= check(waitUntil([&] { return archiveResults.size() == 5; }) &&
+                        archiveResults.count(QStringLiteral("owner-a")) == 1 &&
+                        archiveResults.count(QStringLiteral("owner-b")) == 2,
+                    "queued archive listings from different owners all complete");
+        {
+            QMutexLocker locker(listedMutex.get());
+            ok &= check(listedPaths->count(QStringLiteral("owner-b")) == 1,
+                        "identical queued archive listings share one worker run");
+        }
+
+        QStringList folderResults;
+        const auto folderCallback = [&folderResults](const QString &expected) {
+            return [&folderResults, expected](ketupaview::ui::FolderListingResult result) {
+                if (result.stable && result.pages.size() == 1) {
+                    folderResults.append(expected);
+                }
+            };
+        };
+        for (const QString &busy : {QStringLiteral("busy-1"), QStringLiteral("busy-2")}) {
+            listingLoader.requestFolderListing(busy, folderCallback(busy));
+        }
+        ok &= check(listingsStarted.tryAcquire(2, 5000),
+                    "both folder listing workers are occupied");
+        listingLoader.requestFolderListing(QStringLiteral("owner-a"),
+                                           folderCallback(QStringLiteral("owner-a")));
+        listingLoader.requestFolderListing(QStringLiteral("owner-b"),
+                                           folderCallback(QStringLiteral("owner-b")));
+        releaseListings.release(2);
+        ok &= check(waitUntil([&] { return folderResults.size() == 4; }) &&
+                        folderResults.contains(QStringLiteral("owner-a")) &&
+                        folderResults.contains(QStringLiteral("owner-b")),
+                    "queued folder listings from different owners all complete");
+        ok &= check(listingLoader.waitForPendingLoads(5000),
+                    "listing queues drain after independent owners complete");
+    }
     return ok ? 0 : 1;
 }

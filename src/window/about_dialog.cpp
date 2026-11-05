@@ -12,6 +12,10 @@
 
 namespace {
 
+constexpr int AboutDialogMinimumWidth = 480;
+constexpr int AboutDialogMaximumWidth = 640;
+constexpr int AboutDialogExtraHeight = 80;
+
 QLabel *makeTextLabel(const QString &text, const QString &objectName, QWidget *parent)
 {
     auto *label = new QLabel(text, parent);
@@ -94,7 +98,14 @@ void showAboutDialog(QWidget *parent)
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     layout->addWidget(buttons);
 
-    dialog.setMinimumWidth(440);
+    // The text wraps, so the height a width needs comes from the layout. The
+    // minimum always fits every label; the maximum allows only modest growth,
+    // and the dialog cannot be maximized.
+    const int minimumHeight = layout->totalHeightForWidth(AboutDialogMinimumWidth);
+    dialog.setMinimumSize(AboutDialogMinimumWidth, minimumHeight);
+    dialog.setMaximumSize(AboutDialogMaximumWidth, minimumHeight + AboutDialogExtraHeight);
+    dialog.setWindowFlag(Qt::WindowMaximizeButtonHint, false);
+    dialog.resize(dialog.minimumSize());
     dialog.exec();
 }
 

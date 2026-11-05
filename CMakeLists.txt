@@ -407,6 +407,10 @@ add_executable(ketupaview_image_canvas_tests
 target_include_directories(ketupaview_image_canvas_tests PRIVATE src)
 target_link_libraries(ketupaview_image_canvas_tests PRIVATE Qt6::Widgets ketupaview_core)
 add_test(NAME ketupaview_image_canvas_tests COMMAND ketupaview_image_canvas_tests)
+add_test(NAME ketupaview_image_canvas_hidpi_tests
+    COMMAND ketupaview_image_canvas_tests --hidpi)
+set_tests_properties(ketupaview_image_canvas_hidpi_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT};QT_SCALE_FACTOR=2")
 if(KETUPAVIEW_ARCHIVES_FOUND)
     add_executable(ketupaview_archive_tests
         tests/archive_tests.cpp

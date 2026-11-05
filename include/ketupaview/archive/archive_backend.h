@@ -10,6 +10,10 @@
 namespace ketupaview::archive {
 
 inline constexpr std::int64_t MaxImageEntryBytes = 256LL * 1024LL * 1024LL;
+// Hard ceiling for one decompressed member, applied even when the user limit
+// is 0 ("unlimited"), so a decompression bomb ends with an error instead of
+// growing a buffer until allocation fails.
+inline constexpr std::int64_t AbsoluteMaxImageEntryBytes = 2LL * 1024LL * 1024LL * 1024LL;
 inline constexpr std::size_t MaxImageEntries = 50000;
 inline constexpr std::size_t MaxArchiveEntries = 100000;
 

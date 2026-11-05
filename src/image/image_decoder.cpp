@@ -113,6 +113,13 @@ ImageDecodeResult decodeWebP(const QByteArray &bytes)
         result.error = QCoreApplication::translate("ImageDecoder", "Invalid WebP image");
         return result;
     }
+    // libwebp is called directly, so QImageReader's allocation limit does not
+    // apply. For animations these are the canvas dimensions, which the
+    // animation decoder allocates up front.
+    if (exceedsImageAllocationLimit(features.width, features.height)) {
+        result.error = imageAllocationLimitError();
+        return result;
+    }
 
     if (features.has_animation) {
         WebPData webpData;
@@ -174,6 +181,26 @@ ImageDecodeResult decodeWebP(const QByteArray &bytes)
 #endif
 
 } // namespace
+
+bool exceedsImageAllocationLimit(qint64 width, qint64 height)
+{
+    if (width <= 0 || height <= 0) {
+        return false;
+    }
+    const qint64 limitMiB = QImageReader::allocationLimit();
+    if (limitMiB <= 0) {
+        return false;
+    }
+    constexpr qint64 BytesPerPixel = 4;
+    const qint64 limitBytes = limitMiB * 1024 * 1024;
+    return width > limitBytes / BytesPerPixel / height;
+}
+
+QString imageAllocationLimitError()
+{
+    return QCoreApplication::translate(
+        "ImageDecoder", "Image dimensions exceed the image allocation limit");
+}
 
 QStringList supportedImageExtensions()
 {

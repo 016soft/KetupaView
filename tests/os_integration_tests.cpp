@@ -431,6 +431,36 @@ int main(int argc, char **argv)
                 noIconSizesRemain(dataHome, registeredIconName),
                 "removal deletes the owned Open With entry and all 11 icon sizes");
 
+    // A second AppImage that still exists is a live registration, not a stale
+    // one: enabling this copy must leave the other copy's entry in place.
+    const QString otherAppImage =
+        temporary.filePath(QStringLiteral("KetupaView other AppImage.exe"));
+    const bool otherImageCopied = QFile::copy(executable, otherAppImage);
+    QFile::setPermissions(otherAppImage,
+                          QFile::permissions(otherAppImage) | QFileDevice::ExeOwner);
+    IntegrationOptions secondOptions = options;
+    secondOptions.executablePath = otherAppImage;
+    IntegrationManager secondManager(secondOptions);
+    const bool otherAssociationAdded = otherImageCopied && allSucceeded(apply(secondManager, {
+        {IntegrationFeature::ImageAndCbzAssociation, true}}));
+    const bool currentAssociationAdded = allSucceeded(apply(manager, {
+        {IntegrationFeature::ImageAndCbzAssociation, true}}));
+    const QStringList coexistingEntries = QDir(applications).entryList(
+        {QStringLiteral("ketupaview-user-*.desktop")}, QDir::Files);
+    ok &= check(otherAssociationAdded && currentAssociationAdded &&
+                    coexistingEntries.size() == 2 &&
+                    state(secondManager, IntegrationFeature::ImageAndCbzAssociation).status ==
+                        IntegrationStatus::Enabled,
+                "enabling one AppImage keeps another existing AppImage's registration");
+    ok &= check(allSucceeded(apply(manager, {
+                    {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                    allSucceeded(apply(secondManager, {
+                        {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                    QDir(applications).entryList({QStringLiteral("ketupaview-user-*.desktop")},
+                                                 QDir::Files).isEmpty(),
+                "coexisting AppImage registrations remain independently removable");
+    QFile::remove(otherAppImage);
+
     const QString oldAppImage = temporary.filePath(QStringLiteral("KetupaView old AppImage.exe"));
     const bool oldImageCopied = QFile::copy(executable, oldAppImage);
     QFile::setPermissions(oldAppImage, QFile::permissions(oldAppImage) | QFileDevice::ExeOwner);

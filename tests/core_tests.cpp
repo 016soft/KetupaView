@@ -4,6 +4,8 @@
 #include <ketupaview/core/slideshow_sequence.h>
 #include <ketupaview/core/view_transform.h>
 
+#include <QStringList>
+
 #include <cmath>
 #include <algorithm>
 #include <iostream>
@@ -36,6 +38,74 @@ int main()
     ok &= check(ketupaview::compareNaturalNames(QStringLiteral("page2"),
                                                QStringLiteral("page10")) < 0,
                 "shared natural ordering compares numeric runs by value");
+
+    // std::sort requires a strict weak ordering. Mix ASCII, Arabic-Indic
+    // (U+0660..) and fullwidth (U+FF10..) digits with letters and separators,
+    // then check antisymmetry and transitivity over every triple.
+    {
+        const QStringList pieces = {
+            QStringLiteral("1"), QStringLiteral("01"), QStringLiteral("10"),
+            QString(QChar(0x0661)), QString(QChar(0x0662)), QString(QChar(0xFF11)),
+            QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("Z"), QStringLiteral("z"),
+            QStringLiteral("-"), QStringLiteral("/"), QStringLiteral(" "),
+        };
+        QStringList corpus = pieces;
+        for (const QString &first : pieces) {
+            for (const QString &second : pieces) {
+                corpus.append(first + second);
+            }
+        }
+        const auto sign = [](int value) { return (value > 0) - (value < 0); };
+        bool antisymmetric = true;
+        bool transitive = true;
+        for (const QString &a : corpus) {
+            for (const QString &b : corpus) {
+                const int ab = ketupaview::compareNaturalNames(a, b);
+                if (sign(ab) != -sign(ketupaview::compareNaturalNames(b, a))) {
+                    antisymmetric = false;
+                }
+                if (ab >= 0) {
+                    continue;
+                }
+                for (const QString &c : corpus) {
+                    if (ketupaview::compareNaturalNames(b, c) < 0 &&
+                        ketupaview::compareNaturalNames(a, c) >= 0) {
+                        transitive = false;
+                    }
+                }
+            }
+        }
+        ok &= check(antisymmetric, "natural ordering is antisymmetric for mixed-script digits");
+        ok &= check(transitive,
+                    "natural ordering is transitive for mixed-script digits (std::sort safe)");
+        ok &= check(ketupaview::compareNaturalNames(QString(QChar(0xFF12)),
+                                                   QStringLiteral("10")) < 0,
+                    "fullwidth digit runs compare by numeric value");
+    }
+
+    // Windows paths typed, dropped or passed on the command line may differ in
+    // case from the directory listing; the current page must still be found.
+    {
+        const std::vector<ketupaview::ImageReference> pages{
+            {"C:/Pictures/a.png", {}}, {"C:/Pictures/b.png", {}}, {"C:/Pictures/c.png", {}}};
+        ketupaview::ImageSequence insensitive;
+        insensitive.setPages(pages, {"c:/pictures/B.PNG", {}},
+                             ketupaview::FileNameCase::Insensitive);
+        ok &= check(insensitive.currentIndex() == 1 && insensitive.count() == 3 &&
+                        insensitive.currentFile() == "C:/Pictures/b.png",
+                    "case-insensitive platforms match the current page despite path case");
+        ketupaview::ImageSequence sensitive;
+        sensitive.setPages(pages, {"c:/pictures/B.PNG", {}},
+                           ketupaview::FileNameCase::Sensitive);
+        ok &= check(sensitive.currentIndex() == 0,
+                    "case-sensitive platforms keep exact path matching");
+        ketupaview::ImageSequence archivePages;
+        archivePages.setPages({{"C:/Books/v.cbz", "Page.png"}, {"C:/Books/v.cbz", "page.png"}},
+                              {"c:/books/V.CBZ", "page.png"},
+                              ketupaview::FileNameCase::Insensitive);
+        ok &= check(archivePages.currentIndex() == 1,
+                    "archive member names stay case-sensitive when the archive path is not");
+    }
 
     ketupaview::CollectionNavigator collections;
     collections.setCollections({

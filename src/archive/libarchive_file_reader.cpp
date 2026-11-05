@@ -199,8 +199,16 @@ LibarchiveFileReader::~LibarchiveFileReader() = default;
 
 bool LibarchiveFileReader::open(struct archive *reader, QString *error)
 {
-    if (archive_read_support_filter_all(reader) < ARCHIVE_WARN ||
-        archive_read_support_format_all(reader) < ARCHIVE_WARN) {
+    // Register only the containers KetupaView browses. Deliberately register
+    // no stream filters: 7z, RAR and ZIP decompress their members themselves,
+    // and filter_all would let untrusted bytes select external decompressor
+    // programs (lrzip, grzip, lzop, ...) or unrelated parsers such as mtree.
+    // ZIP stays registered for libzip's unsupported-method fallback and for
+    // .cbr files that are really ZIP archives.
+    if (archive_read_support_format_7zip(reader) != ARCHIVE_OK ||
+        archive_read_support_format_rar(reader) != ARCHIVE_OK ||
+        archive_read_support_format_rar5(reader) != ARCHIVE_OK ||
+        archive_read_support_format_zip(reader) != ARCHIVE_OK) {
         *error = archiveError(
             reader, QCoreApplication::translate("ArchiveErrors", "Cannot initialize archive reader"));
         return false;

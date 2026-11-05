@@ -736,6 +736,23 @@ bool staleCatalogAndDestruction()
     return ok;
 }
 
+bool folderListingMatchesCurrentFileCase()
+{
+    bool ok = true;
+#if defined(Q_OS_WIN)
+    // NTFS is case-insensitive: a path typed or dropped as B.PNG names the
+    // listed b.png, which must not be appended a second time.
+    QTemporaryDir directory;
+    const bool created = directory.isValid() &&
+        QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("a.png"))) &&
+        QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("b.png")));
+    const auto pages = ketupaview::ui::folderImages(directory.filePath(QStringLiteral("B.PNG")));
+    ok &= check(created && pages.size() == 2,
+                "Windows folder listing does not duplicate a differently-cased current file");
+#endif
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -748,5 +765,6 @@ int main(int argc, char **argv)
     ok &= stableFailureAndStaleTarget();
     ok &= staleCatalogAndDestruction();
     ok &= listingCacheBudgetAndDecodedIdentity();
+    ok &= folderListingMatchesCurrentFileCase();
     return ok ? 0 : 1;
 }

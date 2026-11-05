@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ketupaview/core/file_name_case.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -38,9 +40,13 @@ struct ImageReference final {
 class ImageSequence final {
 public:
     void setFiles(std::vector<std::string> files, const std::string &currentFile);
-    void setPages(std::vector<ImageReference> pages, const ImageReference &currentPage);
+    // The current page is matched exactly first; with FileNameCase::Insensitive a
+    // filesystem path differing only in case (e.g. typed on Windows) also matches.
+    void setPages(std::vector<ImageReference> pages, const ImageReference &currentPage,
+                  FileNameCase fileNameCase = PlatformFileNameCase);
     void setPages(std::shared_ptr<const std::vector<ImageReference>> pages,
-                  const ImageReference &currentPage);
+                  const ImageReference &currentPage,
+                  FileNameCase fileNameCase = PlatformFileNameCase);
 
     [[nodiscard]] bool hasCurrent() const noexcept;
     [[nodiscard]] bool select(std::size_t index) noexcept;

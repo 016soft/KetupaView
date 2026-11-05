@@ -30,6 +30,11 @@ struct ImageDecodeResult final {
 [[nodiscard]] bool isWebPSource(const ImageReference &source);
 [[nodiscard]] bool mayBeAnimatedSource(const ImageReference &source);
 
+// True when a width x height RGBA buffer would exceed QImageReader's
+// process-wide allocation limit. Used for codecs called outside QImageReader.
+[[nodiscard]] bool exceedsImageAllocationLimit(qint64 width, qint64 height);
+[[nodiscard]] QString imageAllocationLimitError();
+
 // Decode a source on the caller's worker thread. All readers and archive buffers are local to
 // the call so concurrent decodes do not share mutable Qt or codec state.
 [[nodiscard]] ImageDecodeResult decodeImage(const ImageReference &source,

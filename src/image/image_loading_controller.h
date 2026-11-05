@@ -16,6 +16,7 @@
 #include <QThreadPool>
 
 #include <atomic>
+#include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -86,10 +87,15 @@ public:
     [[nodiscard]] int cacheCostKiB() const noexcept;
 
 private:
+    // Queued listings come from independent owners (page sequence, candidate
+    // probing, folder open). Identical requests share one worker run, and
+    // every callback is invoked exactly once unless the queue is cancelled.
+    static constexpr std::size_t MaxQueuedListings = 8;
+
     struct PendingArchiveListing final {
         QString path;
         QStringList extensions;
-        ArchiveReadyCallback callback;
+        std::vector<ArchiveReadyCallback> callbacks;
         NavigationOperationId operationId = 0;
         CollectionRevision expectedRevision;
         qint64 queuedAt = 0;
@@ -98,7 +104,7 @@ private:
 
     struct PendingFolderListing final {
         QString path;
-        FolderReadyCallback callback;
+        std::vector<FolderReadyCallback> callbacks;
         NavigationOperationId operationId = 0;
         CollectionRevision expectedRevision;
         qint64 queuedAt = 0;
@@ -141,9 +147,9 @@ private:
     int pendingLoads_ = 0;
     bool collectionNavigationBusy_ = false;
     int activeArchiveListingCount_ = 0;
-    std::optional<PendingArchiveListing> pendingArchiveListing_;
+    std::deque<PendingArchiveListing> queuedArchiveListings_;
     int activeFolderListingCount_ = 0;
-    std::optional<PendingFolderListing> pendingFolderListing_;
+    std::deque<PendingFolderListing> queuedFolderListings_;
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
     std::optional<PendingImageRequest> pendingImageRequest_;

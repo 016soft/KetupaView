@@ -5,6 +5,7 @@
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/core/file_name_case.h>
 #include <ketupaview/core/natural_order.h>
 
 #include <QDateTime>
@@ -151,7 +152,11 @@ std::vector<ImageReference> folderImages(const QString &path)
         }
     }
     const QString absoluteCurrent = current.absoluteFilePath();
-    if (!directoryInput && !paths.contains(absoluteCurrent)) {
+    // On case-insensitive platforms the requested spelling may differ from
+    // the directory entry; appending it would list the same file twice.
+    const Qt::CaseSensitivity pathCase = PlatformFileNameCase == FileNameCase::Insensitive
+        ? Qt::CaseInsensitive : Qt::CaseSensitive;
+    if (!directoryInput && !paths.contains(absoluteCurrent, pathCase)) {
         paths.append(absoluteCurrent);
     }
     std::sort(paths.begin(), paths.end(), [](const QString &left, const QString &right) {

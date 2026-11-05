@@ -1,5 +1,7 @@
 #include <ketupaview/core/image_sequence.h>
 
+#include <QString>
+
 #include <algorithm>
 #include <utility>
 
@@ -29,19 +31,33 @@ void ImageSequence::setFiles(std::vector<std::string> files, const std::string &
     setPages(std::move(pages), ImageReference{currentFile, {}});
 }
 
-void ImageSequence::setPages(std::vector<ImageReference> pages, const ImageReference &currentPage)
+void ImageSequence::setPages(std::vector<ImageReference> pages, const ImageReference &currentPage,
+                             FileNameCase fileNameCase)
 {
-    setPages(std::make_shared<const std::vector<ImageReference>>(std::move(pages)), currentPage);
+    setPages(std::make_shared<const std::vector<ImageReference>>(std::move(pages)), currentPage,
+             fileNameCase);
 }
 
 void ImageSequence::setPages(std::shared_ptr<const std::vector<ImageReference>> pages,
-                             const ImageReference &currentPage)
+                             const ImageReference &currentPage, FileNameCase fileNameCase)
 {
     pages_ = pages ? std::move(pages)
                    : std::make_shared<const std::vector<ImageReference>>();
     currentIndex_ = 0;
 
-    const auto current = std::find(pages_->begin(), pages_->end(), currentPage);
+    auto current = std::find(pages_->begin(), pages_->end(), currentPage);
+    if (current == pages_->end() && fileNameCase == FileNameCase::Insensitive) {
+        // Archive member names stay case-sensitive; only the filesystem part
+        // of the reference follows the platform's file-name rules.
+        const QString wanted = QString::fromUtf8(currentPage.containerPath.data(),
+            static_cast<qsizetype>(currentPage.containerPath.size()));
+        current = std::find_if(pages_->begin(), pages_->end(), [&](const ImageReference &page) {
+            return page.entryPath == currentPage.entryPath &&
+                   QString::fromUtf8(page.containerPath.data(),
+                                     static_cast<qsizetype>(page.containerPath.size()))
+                           .compare(wanted, Qt::CaseInsensitive) == 0;
+        });
+    }
     if (current != pages_->end()) {
         currentIndex_ = static_cast<std::size_t>(std::distance(pages_->begin(), current));
     }
