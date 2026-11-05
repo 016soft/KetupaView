@@ -1,5 +1,6 @@
 // Fast navigation through large images: work for images the user has already
 // moved past must stop, and work that is still wanted must not be repeated.
+#include "image/cancelled_decode_log_filter.h"
 #include "image/image_decoder.h"
 #include "image/image_loading_controller.h"
 #include "image/loading_activity.h"
@@ -7,6 +8,7 @@
 #include <ketupaview/core/cancellation.h>
 
 #include <QElapsedTimer>
+#include <QFile>
 #include <QEventLoop>
 #include <QGuiApplication>
 #include <QHash>
@@ -24,6 +26,7 @@
 #include <functional>
 #include <iostream>
 #include <thread>
+#include <utility>
 
 namespace {
 
@@ -325,6 +328,25 @@ QString writeLargeJpeg(const QTemporaryDir &directory)
     return image.save(path, "JPEG", 92) ? path : QString();
 }
 
+// Warnings from Qt's JPEG plugin, captured behind the cancelled-decode filter.
+QMutex jpegWarningsMutex;
+int jpegWarnings = 0;
+
+void captureJpegWarnings(QtMsgType type, const QMessageLogContext &context, const QString &)
+{
+    if (type == QtWarningMsg && context.category != nullptr &&
+        qstrcmp(context.category, "qt.gui.imageio.jpeg") == 0) {
+        QMutexLocker locker(&jpegWarningsMutex);
+        ++jpegWarnings;
+    }
+}
+
+int takeJpegWarnings()
+{
+    QMutexLocker locker(&jpegWarningsMutex);
+    return std::exchange(jpegWarnings, 0);
+}
+
 bool decoderStopsWhenCancelled(const QTemporaryDir &directory)
 {
     const QString path = writeLargeJpeg(directory);
@@ -360,6 +382,24 @@ bool decoderStopsWhenCancelled(const QTemporaryDir &directory)
                 "a decode cancelled while reading returns an error, never a partial image");
     ok &= check(fullMs >= 40 && cancelledMs * 2 < fullMs,
                 "cancellation stops a large JPEG decode early");
+    ok &= check(takeJpegWarnings() == 0,
+                "a cancelled decode does not log a corrupt-JPEG warning");
+
+    // A genuinely truncated file must still be reported.
+    QFile complete(path);
+    const QString truncatedPath = directory.filePath(QStringLiteral("truncated.jpg"));
+    QFile truncated(truncatedPath);
+    ok &= check(complete.open(QIODevice::ReadOnly) && truncated.open(QIODevice::WriteOnly) &&
+                    truncated.write(complete.read(complete.size() / 2)) > 0,
+                "precondition: truncated JPEG fixture written");
+    truncated.close();
+    const ImageReference truncatedSource{ketupaview::ui::toUtf8Path(truncatedPath), {}, -1, -1};
+    {
+        const ketupaview::CancellationScope scope(ketupaview::makeCancellationFlag());
+        (void)ketupaview::ui::decodeImage(truncatedSource, false, 0);
+    }
+    ok &= check(takeJpegWarnings() > 0,
+                "a truncated JPEG that was not cancelled still logs its warning");
     return ok;
 }
 
@@ -368,6 +408,8 @@ bool decoderStopsWhenCancelled(const QTemporaryDir &directory)
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
+    qInstallMessageHandler(captureJpegWarnings);
+    ketupaview::ui::installCancelledDecodeLogFilter();
     QTemporaryDir temporary;
     if (!temporary.isValid()) {
         return 2;

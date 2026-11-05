@@ -154,6 +154,7 @@ add_library(ketupaview_ui
     src/image/image_collection_state.cpp
     src/image/image_decoder.cpp
     src/image/cancellable_read_device.cpp
+    src/image/cancelled_decode_log_filter.cpp
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
     src/main_window.cpp
