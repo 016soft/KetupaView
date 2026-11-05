@@ -128,25 +128,25 @@ int main(int argc, char **argv)
             successOperation, ketupaview::ui::NavigationPerfStage::FirstPaint,
             2'000'000, 0, true);
         ketupaview::ui::NavigationTraceSession::completeOperation(
-            successOperation, QStringLiteral("success"));
+            successOperation, ketupaview::ui::TraceOutcome::Success);
 
         rarFormatOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             QStringLiteral("open_source"), QStringLiteral("programmatic"));
         ketupaview::ui::NavigationPerformance::instant(
             rarFormatOperation, ketupaview::ui::NavigationPerfStage::CollectionFormat, 6);
         ketupaview::ui::NavigationTraceSession::completeOperation(
-            rarFormatOperation, QStringLiteral("success"));
+            rarFormatOperation, ketupaview::ui::TraceOutcome::Success);
         cbrFormatOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             QStringLiteral("open_source"), QStringLiteral("programmatic"));
         ketupaview::ui::NavigationPerformance::instant(
             cbrFormatOperation, ketupaview::ui::NavigationPerfStage::CollectionFormat, 7);
         ketupaview::ui::NavigationTraceSession::completeOperation(
-            cbrFormatOperation, QStringLiteral("success"));
+            cbrFormatOperation, ketupaview::ui::TraceOutcome::Success);
 
         ignoredOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             QStringLiteral("next_collection"), QStringLiteral("context_menu"));
         ketupaview::ui::NavigationTraceSession::completeOperation(
-            ignoredOperation, QStringLiteral("ignored_busy"));
+            ignoredOperation, ketupaview::ui::TraceOutcome::IgnoredBusy);
 
         incompleteOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             QStringLiteral("next_page"), QStringLiteral("mouse"));
@@ -347,5 +347,28 @@ int main(int argc, char **argv)
         ok = false;
     }
 
+    // Outcome names are part of the trace file schema read by
+    // tools/summarize_navigation_trace.py; pin every one.
+    {
+        using ketupaview::ui::TraceOutcome;
+        using ketupaview::ui::traceOutcomeName;
+        ok &= check(traceOutcomeName(TraceOutcome::Success) == QStringLiteral("success") &&
+                        traceOutcomeName(TraceOutcome::Error) == QStringLiteral("error") &&
+                        traceOutcomeName(TraceOutcome::Cancelled) == QStringLiteral("cancelled") &&
+                        traceOutcomeName(TraceOutcome::CancelledStale) ==
+                            QStringLiteral("cancelled_stale") &&
+                        traceOutcomeName(TraceOutcome::ReplacedByNewer) ==
+                            QStringLiteral("replaced_by_newer") &&
+                        traceOutcomeName(TraceOutcome::Unavailable) ==
+                            QStringLiteral("unavailable") &&
+                        traceOutcomeName(TraceOutcome::IgnoredBusy) ==
+                            QStringLiteral("ignored_busy") &&
+                        traceOutcomeName(TraceOutcome::Boundary) == QStringLiteral("boundary") &&
+                        traceOutcomeName(TraceOutcome::Unchanged) == QStringLiteral("unchanged") &&
+                        traceOutcomeName(TraceOutcome::Coalesced) == QStringLiteral("coalesced") &&
+                        traceOutcomeName(TraceOutcome::SkippedOrFailedCandidate) ==
+                            QStringLiteral("skipped_or_failed_candidate"),
+                    "trace outcome names keep the trace schema spelling");
+    }
     return ok ? 0 : 1;
 }

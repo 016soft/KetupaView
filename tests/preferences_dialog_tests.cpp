@@ -571,5 +571,35 @@ int main(int argc, char **argv)
         QStringLiteral("/kio/servicemenus/ketupaview-folders.desktop");
     ok &= check(!QFileInfo::exists(folderServiceMenu),
                 "Cancel and Restore defaults do not write or remove OS integration files");
+    // ImageProcessingPage keeps manual per-cache values while advanced cache
+    // controls are off: the fields show the derived split, the saved values
+    // stay the user's, and re-enabling shows them again.
+    {
+        auto stashed = ketupaview::ViewerPreferences::defaults();
+        PreferencesDialog stashDialog(stashed);
+        auto *advanced =
+            stashDialog.findChild<QCheckBox *>(QStringLiteral("advancedCacheSizeControls"));
+        auto *decoded = stashDialog.findChild<QSpinBox *>(QStringLiteral("decodedImageCacheMiB"));
+        auto *overall = stashDialog.findChild<QSpinBox *>(QStringLiteral("overallCacheBudgetMiB"));
+        auto *stashButtons = stashDialog.findChild<QDialogButtonBox *>();
+        bool stashOk = advanced != nullptr && decoded != nullptr && overall != nullptr &&
+                       stashButtons != nullptr;
+        if (stashOk) {
+            advanced->setChecked(true);
+            decoded->setValue(77);
+            advanced->setChecked(false);
+            const bool showsDerived = decoded->value() != 77 && !decoded->isEnabled() &&
+                                      overall->isEnabled();
+            advanced->setChecked(true);
+            const bool restoresManual = decoded->value() == 77 && decoded->isEnabled();
+            advanced->setChecked(false);
+            stashButtons->button(QDialogButtonBox::Ok)->click();
+            const auto saved = stashDialog.preferences();
+            stashOk = showsDerived && restoresManual && !saved.advancedCacheSizeControls &&
+                      saved.decodedImageCacheMiB == 77;
+        }
+        ok &= check(stashOk,
+                    "manual cache sizes survive toggling advanced cache controls off and on");
+    }
     return ok ? 0 : 2;
 }

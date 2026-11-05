@@ -3,6 +3,7 @@
 
 #include <QCoreApplication>
 
+#include <ketupaview/archive/archive_format.h>
 #include <ketupaview/core/natural_order.h>
 #include "../performance/navigation_performance.h"
 
@@ -66,9 +67,7 @@ struct ZipListingPerformance final {
 
 bool isZipArchivePath(const QString &archivePath)
 {
-    const QString suffix = QFileInfo(archivePath).suffix();
-    return suffix.compare(QStringLiteral("zip"), Qt::CaseInsensitive) == 0 ||
-           suffix.compare(QStringLiteral("cbz"), Qt::CaseInsensitive) == 0;
+    return isZipFamily(archiveFormatForPath(archivePath));
 }
 
 ListingResult listZipImages(const QString &archivePath,

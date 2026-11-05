@@ -2,6 +2,7 @@
 
 #include "../image/image_loading_controller.h"
 #include "../image/image_source_catalog.h"
+#include "archive_open_target.h"
 #include "image_page_sequence_controller.h"
 #include "../performance/navigation_trace_session.h"
 
@@ -12,6 +13,7 @@
 #include <QTimer>
 
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/core/collection_path.h>
 
 #include <algorithm>
 #include <utility>
@@ -19,28 +21,9 @@
 namespace ketupaview::ui {
 namespace {
 
-std::vector<ImageReference> referencesFromListing(
-    const QString &archivePath, const ketupaview::archive::ListingResult &listing)
+QString normalizedLocation(const QString &location)
 {
-    std::vector<ImageReference> pages;
-    pages.reserve(listing.images.size());
-    for (const auto &image : listing.images) {
-        pages.push_back({toUtf8Path(archivePath), toUtf8Path(image.path),
-                         image.uncompressedSize, image.modifiedTimeSeconds,
-                         listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
-                         image.zipCentralDirectoryIndex, listing.archiveSizeBytes,
-                         listing.archiveModifiedTimeMs, image.zipCrc32});
-    }
-    return pages;
-}
-
-QString normalizedLocation(QString location)
-{
-    location = QDir::cleanPath(QDir::fromNativeSeparators(location));
-#if defined(Q_OS_WIN)
-    location = location.toCaseFolded();
-#endif
-    return location;
+    return normalizedCollectionPath(location);
 }
 
 } // namespace
@@ -53,6 +36,9 @@ ImageNavigationController::ImageNavigationController(ImageLoadingController *ima
     , imageLoader_(imageLoader)
     , imageRequest_(std::move(imageRequest))
     , statusMessage_(std::move(statusMessage))
+    , catalog_(imageLoader, this)
+    , attempt_(imageLoader, catalog_, collectionState_, imageRequest_, statusMessage_,
+               [this](bool pending) { sourceChangePending_ = pending; }, this)
 {
     pageSequenceController_ = new ImagePageSequenceController(
         imageLoader_, &collectionState_, imageRequest_, statusMessage_, this);
@@ -70,24 +56,24 @@ const ImageSequence &ImageNavigationController::sequence() const noexcept
 
 std::size_t ImageNavigationController::collectionCount() const noexcept
 {
-    return collectionNavigator_.count();
+    return catalog_.navigator().count();
 }
 
 QString ImageNavigationController::currentCollectionLocation() const
 {
-    const ImageCollection *current = collectionNavigator_.current();
+    const ImageCollection *current = catalog_.navigator().current();
     return current == nullptr ? QString()
                               : fromUtf8Path(current->location);
 }
 
 std::optional<QString> ImageNavigationController::adjacentCollectionLocation(bool forward) const
 {
-    if (!collectionNavigator_.hasCurrent()) {
+    if (!catalog_.navigator().hasCurrent()) {
         return std::nullopt;
     }
-    const auto index = collectionNavigator_.adjacentIndex(
-        collectionNavigator_.currentIndex(), forward);
-    const ImageCollection *collection = index ? collectionNavigator_.at(*index) : nullptr;
+    const auto index = catalog_.navigator().adjacentIndex(
+        catalog_.navigator().currentIndex(), forward);
+    const ImageCollection *collection = index ? catalog_.navigator().at(*index) : nullptr;
     if (collection == nullptr) {
         return std::nullopt;
     }
@@ -100,7 +86,7 @@ std::optional<QString> ImageNavigationController::adjacentCollectionLocation(boo
 
 bool ImageNavigationController::collectionDiscoveryLoading() const noexcept
 {
-    return catalogState_ == CatalogState::Loading;
+    return catalog_.state() == CollectionCatalog::State::Loading;
 }
 
 bool ImageNavigationController::pageListingPending() const noexcept
@@ -110,7 +96,7 @@ bool ImageNavigationController::pageListingPending() const noexcept
 
 bool ImageNavigationController::navigationBusy() const noexcept
 {
-    return sourceChangePending_ || navigationAttempt_.has_value();
+    return sourceChangePending_ || attempt_.active();
 }
 
 void ImageNavigationController::setSequenceChangedCallback(SequenceChanged callback)
@@ -143,10 +129,11 @@ std::shared_ptr<const std::vector<ImageReference>> ImageNavigationController::ca
 bool ImageNavigationController::imageLoadFailed(const ImageReference &source,
                                                 NavigationOperationId operationId)
 {
-    if (pendingImageTarget_ && pendingImageTarget_->operationId == operationId &&
+    const CollectionNavigationAttempt::PendingTarget *target = attempt_.pendingTarget();
+    if (target != nullptr && target->operationId == operationId &&
         normalizedLocation(collectionLocationForSource(source)) ==
-            normalizedLocation(pendingImageTarget_->location)) {
-        candidateImageFailed(source, operationId);
+            normalizedLocation(target->location)) {
+        attempt_.candidateImageFailed(source, operationId);
         return true;
     }
     if (sourceChangePending_ && operationId == sourceSelectionOperationId_) {
@@ -207,7 +194,7 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
                 return;
             }
 
-            std::vector<ImageReference> pages = referencesFromListing(path, listing);
+            std::vector<ImageReference> pages = archiveListingPages(path, listing);
             const auto cachedPages = guard->collectionState_.storeArchivePages(
                 path, {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
                        listing.archiveSizeBytes >= 0 && listing.archiveModifiedTimeMs >= 0},
@@ -217,43 +204,19 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
                 return;
             }
 
-            ImageReference target;
-            if (!requestedEntryPath.isEmpty()) {
-                QString normalizedEntry = QDir::cleanPath(
-                    QDir::fromNativeSeparators(requestedEntryPath));
-                const auto found = std::find_if(
-                    cachedPages->cbegin(), cachedPages->cend(),
-                    [&normalizedEntry](const ImageReference &candidate) {
-                        return fromUtf8Path(candidate.entryPath) == normalizedEntry;
-                    });
-                if (found == cachedPages->cend()) {
-                    guard->statusMessage_(
-                        QCoreApplication::translate("MainWindow",
-                                                    "Could not find the requested image in archive: %1")
-                            .arg(requestedEntryPath),
-                        8000);
-                    guard->sourceSelectionFailed();
-                    return;
-                }
-                target = *found;
-            } else if (requestedIndex) {
-                if (*requestedIndex >= cachedPages->size()) {
-                    guard->statusMessage_(
-                        QCoreApplication::translate("MainWindow",
-                                                    "Archive image index is out of range: %1")
-                            .arg(static_cast<qulonglong>(*requestedIndex)),
-                        8000);
-                    guard->sourceSelectionFailed();
-                    return;
-                }
-                target = cachedPages->at(*requestedIndex);
-            } else {
-                target = guard->collectionState_.preferredPage(
-                    *cachedPages, path, restoreRememberedPosition &&
-                                           guard->rememberCollectionPosition_);
+            const ArchiveOpenTarget target = selectArchiveOpenTarget(
+                *cachedPages, requestedEntryPath, requestedIndex, [&] {
+                    return guard->collectionState_.preferredPage(
+                        *cachedPages, path, restoreRememberedPosition &&
+                                               guard->rememberCollectionPosition_);
+                });
+            if (!target.error.isEmpty()) {
+                guard->statusMessage_(target.error, 8000);
+                guard->sourceSelectionFailed();
+                return;
             }
-            if (!target.containerPath.empty()) {
-                guard->imageRequest_(target, true, operationId);
+            if (!target.page.containerPath.empty()) {
+                guard->imageRequest_(target.page, true, operationId);
             }
         }, operationId);
 }
@@ -262,86 +225,71 @@ void ImageNavigationController::sourceSelectionStarted(NavigationOperationId ope
 {
     if (sourceSelectionOperationId_ != 0 && sourceSelectionOperationId_ != operationId) {
         NavigationTraceSession::completeOperation(sourceSelectionOperationId_,
-                                                  QStringLiteral("replaced_by_newer"));
+                                                  TraceOutcome::ReplacedByNewer);
     }
-    if (navigationAttempt_) {
-        NavigationTraceSession::completeOperation(navigationAttempt_->operationId,
-                                                  QStringLiteral("replaced_by_newer"));
-    }
+    attempt_.completeTrace(TraceOutcome::ReplacedByNewer);
     if (pendingIntent_) {
         NavigationTraceSession::completeOperation(pendingIntent_->operationId,
-                                                  QStringLiteral("replaced_by_newer"));
+                                                  TraceOutcome::ReplacedByNewer);
     }
     sourceSelectionOperationId_ = operationId != 0 ? operationId
                                                    : NavigationPerformance::beginOperation();
-    ++catalogGeneration_;
-    ++attemptGeneration_;
+    catalog_.invalidate();
+    attempt_.invalidate();
     ++sourceSelectionGeneration_;
     imageLoader_->cancelCurrentImageRequest();
     imageLoader_->cancelQueuedArchiveListings();
     imageLoader_->cancelQueuedFolderListings();
     pageSequenceController_->cancelPendingListing();
     pendingIntent_.reset();
-    navigationAttempt_.reset();
-    pendingImageTarget_.reset();
-    catalogState_ = CatalogState::Loading;
-    catalogLocation_.clear();
-    catalogParentDirectory_.clear();
+    attempt_.clear();
+    catalog_.beginSourceSelection();
     sourceChangePending_ = true;
-    collectionNavigator_.setCollections({}, {});
     imageLoader_->setCollectionNavigationBusy(true);
 }
 
 void ImageNavigationController::sourceSelectionFailed()
 {
-    ++catalogGeneration_;
-    ++attemptGeneration_;
+    catalog_.invalidate();
+    attempt_.invalidate();
     if (pendingIntent_) {
         NavigationTraceSession::completeOperation(pendingIntent_->operationId,
-                                                  QStringLiteral("unavailable"));
+                                                  TraceOutcome::Unavailable);
         pendingIntent_.reset();
     }
-    navigationAttempt_.reset();
-    pendingImageTarget_.reset();
+    attempt_.clear();
     pageSequenceController_->cancelPendingListing();
     sourceChangePending_ = false;
     NavigationTraceSession::completeOperation(sourceSelectionOperationId_,
-                                              QStringLiteral("error"));
+                                              TraceOutcome::Error);
     if (!lastCurrentSource_.containerPath.empty()) {
         updateCollectionNavigator(lastCurrentSource_, sourceSelectionOperationId_);
         return;
     }
-    catalogState_ = CatalogState::Error;
+    catalog_.markError();
     imageLoader_->setCollectionNavigationBusy(false);
 }
 
 void ImageNavigationController::clearCurrentSource()
 {
-    ++catalogGeneration_;
-    ++attemptGeneration_;
+    catalog_.invalidate();
+    attempt_.invalidate();
     ++sourceSelectionGeneration_;
     if (pendingIntent_) {
         NavigationTraceSession::completeOperation(pendingIntent_->operationId,
-                                                  QStringLiteral("cancelled"));
+                                                  TraceOutcome::Cancelled);
         pendingIntent_.reset();
     }
-    if (navigationAttempt_) {
-        NavigationTraceSession::completeOperation(navigationAttempt_->operationId,
-                                                  QStringLiteral("cancelled"));
-        navigationAttempt_.reset();
-    }
-    pendingImageTarget_.reset();
+    attempt_.completeTrace(TraceOutcome::Cancelled);
+    attempt_.clear();
     if (sourceSelectionOperationId_ != 0) {
         NavigationTraceSession::completeOperation(sourceSelectionOperationId_,
-                                                  QStringLiteral("cancelled"));
+                                                  TraceOutcome::Cancelled);
     }
     sourceSelectionOperationId_ = 0;
     sourceChangePending_ = false;
-    catalogState_ = CatalogState::Uninitialized;
-    catalogLocation_.clear();
-    catalogParentDirectory_.clear();
+    catalog_.reset();
     lastCurrentSource_ = {};
-    collectionNavigator_.setCollections({}, {});
     imageLoader_->cancelCurrentImageRequest();
     imageLoader_->cancelQueuedArchiveListings();
     imageLoader_->cancelQueuedFolderListings();
@@ -359,28 +307,25 @@ void ImageNavigationController::setCurrentSource(const ImageReference &source,
         operationId = sourceSelectionOperationId_;
     }
     const QString sourceLocation = collectionLocationForSource(source);
-    if (pendingImageTarget_ && pendingImageTarget_->operationId == operationId &&
-        normalizedLocation(sourceLocation) ==
-            normalizedLocation(pendingImageTarget_->location) &&
-        normalizedLocation(QFileInfo(pendingImageTarget_->location).absolutePath()) ==
-            normalizedLocation(catalogParentDirectory_)) {
+    const CollectionNavigationAttempt::PendingTarget *target = attempt_.pendingTarget();
+    if (target != nullptr && target->operationId == operationId &&
+        normalizedLocation(sourceLocation) == normalizedLocation(target->location) &&
+        normalizedLocation(QFileInfo(target->location).absolutePath()) ==
+            normalizedLocation(catalog_.parentDirectory())) {
         lastCurrentSource_ = source;
-        pageSequenceController_->setCurrentSourceFromListing(source, pendingImageTarget_->pages);
-        (void)collectionNavigator_.select(pendingImageTarget_->candidateIndex);
-        catalogLocation_ = sourceLocation;
+        pageSequenceController_->setCurrentSourceFromListing(source, target->pages);
+        catalog_.commitCollection(target->candidateIndex, sourceLocation);
         sourceChangePending_ = false;
-        pendingImageTarget_.reset();
-        navigationAttempt_.reset();
-        ++attemptGeneration_;
-        catalogState_ = CatalogState::Ready;
+        attempt_.clear();
+        attempt_.invalidate();
         imageLoader_->setCollectionNavigationBusy(true);
-        const quint64 committedAttemptGeneration = attemptGeneration_;
+        const quint64 committedAttemptGeneration = attempt_.generation();
         const quint64 sourceGeneration = sourceSelectionGeneration_;
         QPointer<ImageNavigationController> guard(this);
         QTimer::singleShot(0, this, [guard, committedAttemptGeneration, sourceGeneration] {
-            if (!guard || guard->attemptGeneration_ != committedAttemptGeneration ||
+            if (!guard || guard->attempt_.generation() != committedAttemptGeneration ||
                 guard->sourceSelectionGeneration_ != sourceGeneration ||
-                guard->navigationAttempt_ || guard->pendingImageTarget_) {
+                guard->attempt_.active() || guard->attempt_.pendingTarget() != nullptr) {
                 return;
             }
             guard->imageLoader_->setCollectionNavigationBusy(false);
@@ -430,12 +375,7 @@ void ImageNavigationController::restoreCurrentSequence(const ImageReference &sou
 
 void ImageNavigationController::setCollectionBoundary(NavigationBoundary boundary)
 {
-    collectionBoundary_ = boundary;
-    if (collectionNavigator_.count() > 0) {
-        collectionNavigator_.setBoundaryBehavior(
-            boundary == NavigationBoundary::Wrap ? CollectionBoundaryBehavior::Wrap
-                                                 : CollectionBoundaryBehavior::Stop);
-    }
+    catalog_.setBoundary(boundary);
 }
 
 void ImageNavigationController::setRememberCollectionPosition(bool rememberCollectionPosition)
@@ -446,10 +386,10 @@ void ImageNavigationController::setRememberCollectionPosition(bool rememberColle
 void ImageNavigationController::navigatePage(bool forward, NavigationBoundary boundary,
                                              NavigationOperationId operationId)
 {
-    if (sourceChangePending_ || navigationAttempt_) {
+    if (sourceChangePending_ || attempt_.active()) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 2);
         showStatus(QCoreApplication::translate("MainWindow", "Opening collection…"), 3000);
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("ignored_busy"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::IgnoredBusy);
         return;
     }
     pageSequenceController_->navigatePage(forward, boundary, operationId);
@@ -458,10 +398,10 @@ void ImageNavigationController::navigatePage(bool forward, NavigationBoundary bo
 void ImageNavigationController::navigateToBoundary(bool lastImage,
                                                    NavigationOperationId operationId)
 {
-    if (sourceChangePending_ || navigationAttempt_) {
+    if (sourceChangePending_ || attempt_.active()) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 2);
         showStatus(QCoreApplication::translate("MainWindow", "Opening collection…"), 3000);
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("ignored_busy"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::IgnoredBusy);
         return;
     }
     pageSequenceController_->navigateToBoundary(lastImage, operationId);
@@ -470,8 +410,8 @@ void ImageNavigationController::navigateToBoundary(bool lastImage,
 bool ImageNavigationController::navigateToIndex(std::size_t index,
                                                 NavigationOperationId operationId)
 {
-    if (sourceChangePending_ || navigationAttempt_) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("ignored_busy"));
+    if (sourceChangePending_ || attempt_.active()) {
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::IgnoredBusy);
         return false;
     }
     return pageSequenceController_->navigateToIndex(index, operationId);
@@ -487,368 +427,78 @@ void ImageNavigationController::navigateCollection(bool forward,
     NavigationPerformance::instant(operationId, NavigationPerfStage::CollectionIntent,
                                    forward ? 1 : -1);
     NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState,
-                                   static_cast<qint64>(catalogState_));
+                                   static_cast<qint64>(catalog_.state()));
     const ImageSequence &currentSequence = pageSequenceController_->sequence();
     rememberCurrentPosition(currentSequence.hasCurrent() ? currentSequence.currentPage()
                                                          : ImageReference{},
                             rememberCollectionPosition);
-    if (catalogState_ == CatalogState::Loading) {
+    if (catalog_.state() == CollectionCatalog::State::Loading) {
         // Coalesce rapid input to the most recent direction and preference.
         if (pendingIntent_) {
             NavigationTraceSession::completeOperation(pendingIntent_->operationId,
-                                                      QStringLiteral("replaced_by_newer"));
+                                                      TraceOutcome::ReplacedByNewer);
         }
         pendingIntent_ = NavigationIntent{forward, rememberCollectionPosition, operationId};
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 1);
         showStatus(QCoreApplication::translate("MainWindow", "Finding neighboring collections…"), 0);
         return;
     }
-    if (navigationAttempt_) {
+    if (attempt_.active()) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 2);
         showStatus(QCoreApplication::translate("MainWindow", "Opening collection…"), 3000);
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("ignored_busy"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::IgnoredBusy);
         return;
     }
-    if (catalogState_ == CatalogState::Error ||
-        catalogState_ == CatalogState::Uninitialized) {
+    if (catalog_.state() == CollectionCatalog::State::Error ||
+        catalog_.state() == CollectionCatalog::State::Uninitialized) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 3);
         showStatus(QCoreApplication::translate(
                        "MainWindow",
                        "Cannot find neighboring collections; the parent folder is unavailable."),
                    5000);
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unavailable"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unavailable);
         return;
     }
-    if (!collectionNavigator_.hasCurrent()) {
+    if (!catalog_.navigator().hasCurrent()) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 4);
         showStatus(QCoreApplication::translate(
                        "MainWindow",
                        "Cannot find neighboring collections; the current location is not in the catalog."),
                    5000);
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unavailable"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unavailable);
         return;
     }
 
-    navigationAttempt_ = NavigationAttempt{++attemptGeneration_, forward,
-                                           rememberCollectionPosition,
-                                           operationId,
-                                            collectionNavigator_.currentIndex(), 0};
-    NavigationPerformance::instant(operationId, NavigationPerfStage::NavigationState, 5);
-    imageLoader_->setCollectionNavigationBusy(true);
-    tryNextCollectionCandidate(attemptGeneration_);
+    attempt_.start(forward, rememberCollectionPosition, operationId);
 }
 
 void ImageNavigationController::updateCollectionNavigator(const ImageReference &source,
                                                            NavigationOperationId operationId)
 {
-    catalogLocation_ = collectionLocationForSource(source);
-    catalogState_ = CatalogState::Loading;
-    collectionNavigator_.setCollections({}, {});
     imageLoader_->setCollectionNavigationBusy(true);
-    const quint64 generation = ++catalogGeneration_;
-    QPointer<ImageNavigationController> guard(this);
-    imageLoader_->requestCollections(
-        source, [guard, generation, operationId](CollectionDiscoveryResult result) mutable {
-            if (!guard || generation != guard->catalogGeneration_) {
-                return;
+    catalog_.load(source, operationId,
+                  [this, operationId](const CollectionCatalog::LoadOutcome &outcome) {
+        if (!outcome.ready) {
+            if (pendingIntent_) {
+                NavigationTraceSession::completeOperation(pendingIntent_->operationId,
+                                                          TraceOutcome::Unavailable);
             }
-            if (result.currentLocation != guard->catalogLocation_) {
-                guard->catalogState_ = CatalogState::Error;
-                if (guard->pendingIntent_) {
-                    NavigationTraceSession::completeOperation(guard->pendingIntent_->operationId,
-                                                              QStringLiteral("unavailable"));
-                }
-                guard->pendingIntent_.reset();
-                guard->imageLoader_->setCollectionNavigationBusy(false);
-                guard->showStatus(QCoreApplication::translate(
-                    "MainWindow", "Collection discovery returned a different source location"),
-                    8000);
+            pendingIntent_.reset();
+            imageLoader_->setCollectionNavigationBusy(false);
+            statusMessage_(outcome.message, outcome.timeoutMilliseconds);
+            if (outcome.completesOperation) {
                 NavigationTraceSession::completeOperation(operationId,
-                                                          QStringLiteral("unavailable"));
-                return;
+                                                          TraceOutcome::Unavailable);
             }
-            if (result.status != CollectionDiscoveryResult::Status::Ready) {
-                guard->catalogState_ = CatalogState::Error;
-                if (guard->pendingIntent_) {
-                    NavigationTraceSession::completeOperation(guard->pendingIntent_->operationId,
-                                                              QStringLiteral("unavailable"));
-                }
-                guard->pendingIntent_.reset();
-                guard->collectionNavigator_.setCollections({}, {});
-                guard->imageLoader_->setCollectionNavigationBusy(false);
-                const QString explanation = result.diagnostic.isEmpty()
-                                                ? QCoreApplication::translate(
-                                                      "MainWindow",
-                                                      "The parent folder cannot be accessed to find neighboring collections. "
-                                                      "The selected file may be available without permission to its "
-                                                      "containing folder.")
-                                                : result.diagnostic;
-                guard->statusMessage_(explanation, 8000);
-                NavigationTraceSession::completeOperation(operationId,
-                                                          QStringLiteral("unavailable"));
-                return;
-            }
-
-            guard->collectionNavigator_.setCollections(std::move(result.candidates),
-                                                       toUtf8Path(result.currentLocation));
-            guard->setCollectionBoundary(guard->collectionBoundary_);
-            if (!guard->collectionNavigator_.hasCurrent()) {
-                guard->catalogState_ = CatalogState::Error;
-                if (guard->pendingIntent_) {
-                    NavigationTraceSession::completeOperation(guard->pendingIntent_->operationId,
-                                                              QStringLiteral("unavailable"));
-                }
-                guard->pendingIntent_.reset();
-                guard->imageLoader_->setCollectionNavigationBusy(false);
-                guard->showStatus(QCoreApplication::translate(
-                    "MainWindow", "Cannot find the current collection in its parent folder"),
-                    8000);
-                return;
-            }
-            guard->catalogState_ = CatalogState::Ready;
-            guard->catalogLocation_ = result.currentLocation;
-            guard->catalogParentDirectory_ = result.parentDirectory;
-            guard->imageLoader_->setCollectionNavigationBusy(false);
-            if (guard->pendingIntent_) {
-                const NavigationIntent intent = *guard->pendingIntent_;
-                guard->pendingIntent_.reset();
-                guard->navigateCollection(intent.forward, intent.rememberPosition,
-                                          intent.operationId);
-            }
-        }, operationId);
-}
-
-void ImageNavigationController::tryNextCollectionCandidate(quint64 attemptGeneration)
-{
-    if (!navigationAttempt_ || navigationAttempt_->generation != attemptGeneration ||
-        attemptGeneration != attemptGeneration_) {
-        return;
-    }
-    NavigationAttempt &attempt = *navigationAttempt_;
-    const std::size_t candidateCount = collectionNavigator_.count();
-    if (candidateCount <= 1 || attempt.inspectedCandidates >= candidateCount - 1) {
-        const QString message = attempt.inspectedCandidates == 0
-                                    ? (attempt.forward
-                                           ? QCoreApplication::translate(
-                                                 "MainWindow", "Last image collection")
-                                           : QCoreApplication::translate(
-                                                 "MainWindow", "First image collection"))
-                                    : QCoreApplication::translate(
-                                          "MainWindow",
-                                          "No readable collection in that direction");
-        finishCollectionAttempt(message, 4000);
-        return;
-    }
-
-    const std::size_t distance = attempt.inspectedCandidates + 1;
-    const auto candidateIndex = collectionNavigator_.adjacentIndex(
-        attempt.originIndex, attempt.forward, distance);
-    if (!candidateIndex) {
-        const QString message = attempt.inspectedCandidates == 0
-                                    ? (attempt.forward
-                                           ? QCoreApplication::translate(
-                                                 "MainWindow", "Last image collection")
-                                           : QCoreApplication::translate(
-                                                 "MainWindow", "First image collection"))
-                                    : QCoreApplication::translate(
-                                          "MainWindow",
-                                          "No readable collection in that direction");
-        finishCollectionAttempt(message, 4000);
-        return;
-    }
-
-    const ImageCollection *candidate = collectionNavigator_.at(*candidateIndex);
-    ++attempt.inspectedCandidates;
-    NavigationPerformance::instant(attempt.operationId, NavigationPerfStage::CandidateSelected,
-                                   static_cast<qint64>(*candidateIndex));
-    if (candidate == nullptr) {
-        tryNextCollectionCandidate(attemptGeneration);
-        return;
-    }
-    const QString location = fromUtf8Path(candidate->location);
-    const CollectionKind kind = candidate->kind;
-    const NavigationOperationId operationId = attempt.operationId;
-    qint64 formatCode = 0;
-    if (kind == CollectionKind::Archive) {
-        formatCode = ketupaview::archive::collectionFormatTraceCode(
-            ketupaview::archive::archiveFormatForPath(location));
-    }
-    NavigationPerformance::instant(operationId, NavigationPerfStage::CollectionFormat,
-                                   formatCode, kind == CollectionKind::Archive);
-    const auto cachedSnapshot = collectionState_.listingSnapshot(location, kind);
-    if (!cachedSnapshot) {
-        if (NavigationPerformance::enabled()) {
-            NavigationPerformance::instant(operationId, NavigationPerfStage::ListingCacheMiss);
+            return;
         }
-        requestCandidateListing(attemptGeneration, *candidateIndex, location, kind,
-                                operationId);
-        return;
-    }
-
-    QPointer<ImageNavigationController> guard(this);
-    imageLoader_->requestCollectionRevision(
-        location, kind,
-        [guard, attemptGeneration, index = *candidateIndex, location, kind,
-         operationId](CollectionRevision revision) mutable {
-            if (!guard || !guard->navigationAttempt_ ||
-                guard->navigationAttempt_->generation != attemptGeneration) {
-                return;
-            }
-            const qint64 cacheLookupStarted = NavigationPerformance::enabled()
-                                                  ? NavigationPerformance::nowNs()
-                                                  : 0;
-            auto cached = guard->collectionState_.cachedListing(location, kind, revision);
-            if (NavigationPerformance::enabled()) {
-                const bool hit = cached.status == CollectionListingCache::LookupStatus::Hit;
-                NavigationPerformance::record(
-                    operationId, NavigationPerfStage::ListingCacheLookup, cacheLookupStarted,
-                    static_cast<qint64>(cached.status), hit);
-                NavigationPerformance::instant(
-                    operationId, hit ? NavigationPerfStage::ListingCacheHit
-                                     : NavigationPerfStage::ListingCacheMiss,
-                    cached.pages ? static_cast<qint64>(cached.pages->size()) : 0, hit);
-            }
-            if (cached.status == CollectionListingCache::LookupStatus::Hit) {
-                guard->candidateListed(attemptGeneration, index, std::move(cached.pages),
-                                       revision);
-                return;
-            }
-            guard->requestCandidateListing(attemptGeneration, index, location, kind,
-                                           operationId, revision);
-        }, operationId);
-}
-
-void ImageNavigationController::requestCandidateListing(
-    quint64 attemptGeneration, std::size_t candidateIndex, const QString &location,
-    CollectionKind kind, NavigationOperationId operationId,
-    CollectionRevision expectedRevision)
-{
-    QPointer<ImageNavigationController> guard(this);
-    if (kind == CollectionKind::Archive) {
-        imageLoader_->requestArchiveListing(
-            location, supportedImageExtensions(),
-            [guard, attemptGeneration, candidateIndex, location, expectedRevision](
-                ketupaview::archive::ListingResult listing) mutable {
-                if (!guard || !guard->navigationAttempt_ ||
-                    guard->navigationAttempt_->generation != attemptGeneration) {
-                    return;
-                }
-                if (!listing.error.isEmpty() || listing.images.empty()) {
-                    guard->candidateListed(attemptGeneration, candidateIndex, {},
-                                           expectedRevision);
-                    return;
-                }
-                CollectionRevision revision{listing.archiveSizeBytes,
-                                            listing.archiveModifiedTimeMs,
-                                            listing.archiveSizeBytes >= 0 &&
-                                                listing.archiveModifiedTimeMs >= 0};
-                if (!revision.valid) {
-                    revision = expectedRevision;
-                }
-                auto pages = referencesFromListing(location, listing);
-                auto sharedPages = guard->collectionState_.storeArchivePages(
-                    location, revision, std::move(pages));
-                guard->candidateListed(attemptGeneration, candidateIndex,
-                                       std::move(sharedPages), revision);
-            }, operationId, expectedRevision);
-        return;
-    }
-
-    imageLoader_->requestFolderListing(
-        location, [guard, attemptGeneration, candidateIndex, location](
-                      FolderListingResult listing) mutable {
-            if (!guard || !guard->navigationAttempt_ ||
-                guard->navigationAttempt_->generation != attemptGeneration) {
-                return;
-            }
-            if (!listing.stable || listing.pages.empty()) {
-                guard->candidateListed(attemptGeneration, candidateIndex, {}, listing.revision);
-                return;
-            }
-            auto pages = guard->collectionState_.storeFolderPages(
-                location, listing.revision, std::move(listing.pages));
-            guard->candidateListed(attemptGeneration, candidateIndex, std::move(pages),
-                                   listing.revision);
-        }, operationId, expectedRevision);
-}
-
-void ImageNavigationController::candidateListed(quint64 attemptGeneration,
-                                                std::size_t candidateIndex,
-                                                std::shared_ptr<const std::vector<ImageReference>> pages,
-                                                const CollectionRevision &revision)
-{
-    if (!navigationAttempt_ || navigationAttempt_->generation != attemptGeneration ||
-        attemptGeneration != attemptGeneration_) {
-        return;
-    }
-    if (!pages || pages->empty()) {
-        NavigationPerformance::instant(navigationAttempt_->operationId,
-                                       NavigationPerfStage::CandidateSkipped,
-                                       static_cast<qint64>(candidateIndex));
-        tryNextCollectionCandidate(attemptGeneration);
-        return;
-    }
-
-    const ImageCollection *candidate = collectionNavigator_.at(candidateIndex);
-    if (candidate == nullptr) {
-        finishCollectionAttempt(QCoreApplication::translate(
-                                    "MainWindow", "No readable collection in that direction"),
-                                4000);
-        return;
-    }
-    const QString location = fromUtf8Path(candidate->location);
-    const bool rememberPosition = navigationAttempt_->rememberPosition;
-    const ImageReference preferred = collectionState_.preferredPage(
-        *pages, location, rememberPosition);
-    const NavigationOperationId operationId = navigationAttempt_->operationId;
-    if (preferred.containerPath.empty()) {
-        finishCollectionAttempt(QCoreApplication::translate(
-                                    "MainWindow", "No readable collection in that direction"),
-                                4000);
-        return;
-    }
-
-    pendingImageTarget_ = PendingImageTarget{attemptGeneration, candidateIndex, operationId,
-                                             location, revision, std::move(pages)};
-    sourceChangePending_ = true;
-    imageLoader_->setCollectionNavigationBusy(true);
-    imageRequest_(preferred, true, operationId);
-}
-
-void ImageNavigationController::candidateImageFailed(const ImageReference &source,
-                                                     NavigationOperationId operationId)
-{
-    if (!pendingImageTarget_ || pendingImageTarget_->operationId != operationId ||
-        normalizedLocation(collectionLocationForSource(source)) !=
-            normalizedLocation(pendingImageTarget_->location) ||
-        !navigationAttempt_ ||
-        navigationAttempt_->generation != pendingImageTarget_->attemptGeneration) {
-        return;
-    }
-    pendingImageTarget_.reset();
-    sourceChangePending_ = false;
-    NavigationPerformance::instant(operationId, NavigationPerfStage::CandidateSkipped);
-    showStatus(QCoreApplication::translate(
-                   "MainWindow", "Skipping a collection with unreadable images…"),
-               2500);
-    tryNextCollectionCandidate(navigationAttempt_->generation);
-}
-
-void ImageNavigationController::finishCollectionAttempt(const QString &message,
-                                                        int timeoutMilliseconds)
-{
-    const NavigationOperationId operationId = navigationAttempt_
-                                                   ? navigationAttempt_->operationId
-                                                   : 0;
-    const bool failedCandidate = navigationAttempt_ &&
-                                 navigationAttempt_->inspectedCandidates > 0;
-    navigationAttempt_.reset();
-    ++attemptGeneration_;
-    imageLoader_->setCollectionNavigationBusy(false);
-    statusMessage_(message, timeoutMilliseconds);
-    NavigationTraceSession::completeOperation(
-        operationId, failedCandidate ? QStringLiteral("skipped_or_failed_candidate")
-                                     : QStringLiteral("boundary"));
+        imageLoader_->setCollectionNavigationBusy(false);
+        if (pendingIntent_) {
+            const NavigationIntent intent = *pendingIntent_;
+            pendingIntent_.reset();
+            navigateCollection(intent.forward, intent.rememberPosition, intent.operationId);
+        }
+    });
 }
 
 void ImageNavigationController::showStatus(const QString &message, int timeoutMilliseconds)

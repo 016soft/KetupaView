@@ -10,24 +10,6 @@
 #include <utility>
 
 namespace ketupaview::ui {
-namespace {
-
-std::vector<ImageReference> referencesFromListing(
-    const QString &archivePath, const ketupaview::archive::ListingResult &listing)
-{
-    std::vector<ImageReference> pages;
-    pages.reserve(listing.images.size());
-    for (const auto &image : listing.images) {
-        pages.push_back({toUtf8Path(archivePath), toUtf8Path(image.path),
-                         image.uncompressedSize, image.modifiedTimeSeconds,
-                         listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
-                         image.zipCentralDirectoryIndex, listing.archiveSizeBytes,
-                         listing.archiveModifiedTimeMs, image.zipCrc32});
-    }
-    return pages;
-}
-
-} // namespace
 
 ImagePageSequenceController::ImagePageSequenceController(
     ImageLoadingController *imageLoader, ImageCollectionState *collectionState,
@@ -85,7 +67,7 @@ void ImagePageSequenceController::setCurrentSourceFromListing(
     listingPending_ = false;
     if (pendingPageIntent_) {
         NavigationTraceSession::completeOperation(pendingPageIntent_->operationId,
-                                                  QStringLiteral("cancelled_stale"));
+                                                  TraceOutcome::CancelledStale);
     }
     pendingPageIntent_.reset();
     if (!pages || pages->empty()) {
@@ -113,7 +95,7 @@ void ImagePageSequenceController::cancelPendingListing() noexcept
     listingPending_ = false;
     if (pendingPageIntent_) {
         NavigationTraceSession::completeOperation(pendingPageIntent_->operationId,
-                                                  QStringLiteral("cancelled_stale"));
+                                                  TraceOutcome::CancelledStale);
     }
     pendingPageIntent_.reset();
 }
@@ -141,7 +123,7 @@ void ImagePageSequenceController::navigatePage(bool forward, NavigationBoundary 
     if (listingPending_) {
         if (pendingPageIntent_) {
             NavigationTraceSession::completeOperation(pendingPageIntent_->operationId,
-                                                      QStringLiteral("replaced_by_newer"));
+                                                      TraceOutcome::ReplacedByNewer);
         }
         pendingPageIntent_ = PageIntent{PageIntent::Kind::Step, forward,
                                         boundary == NavigationBoundary::Wrap, operationId};
@@ -159,7 +141,7 @@ void ImagePageSequenceController::navigatePage(bool forward, NavigationBoundary 
             boundaryReached_) {
             boundaryReached_(forward);
         }
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("boundary"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Boundary);
         return;
     }
     if (sequenceChanged_) {
@@ -174,7 +156,7 @@ void ImagePageSequenceController::navigateToBoundary(bool lastImage,
     if (listingPending_) {
         if (pendingPageIntent_) {
             NavigationTraceSession::completeOperation(pendingPageIntent_->operationId,
-                                                      QStringLiteral("replaced_by_newer"));
+                                                      TraceOutcome::ReplacedByNewer);
         }
         pendingPageIntent_ = PageIntent{PageIntent::Kind::Boundary, lastImage, false,
                                         operationId};
@@ -182,14 +164,14 @@ void ImagePageSequenceController::navigateToBoundary(bool lastImage,
         return;
     }
     if (!sequence_.hasCurrent()) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unavailable"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unavailable);
         return;
     }
     ImageSequence target = sequence_;
     while (lastImage ? target.next() : target.previous()) {
     }
     if (target.currentPage() == sequence_.currentPage()) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("boundary"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Boundary);
         return;
     }
     sequence_ = std::move(target);
@@ -205,7 +187,7 @@ bool ImagePageSequenceController::navigateToIndex(std::size_t index,
     if (listingPending_) {
         if (pendingPageIntent_) {
             NavigationTraceSession::completeOperation(pendingPageIntent_->operationId,
-                                                      QStringLiteral("replaced_by_newer"));
+                                                      TraceOutcome::ReplacedByNewer);
         }
         PageIntent intent;
         intent.kind = PageIntent::Kind::Index;
@@ -216,15 +198,15 @@ bool ImagePageSequenceController::navigateToIndex(std::size_t index,
         return true;
     }
     if (!sequence_.hasCurrent() || index >= sequence_.count()) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unavailable"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unavailable);
         return false;
     }
     if (index == sequence_.currentIndex()) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unchanged"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unchanged);
         return false;
     }
     if (!sequence_.select(index)) {
-        NavigationTraceSession::completeOperation(operationId, QStringLiteral("unavailable"));
+        NavigationTraceSession::completeOperation(operationId, TraceOutcome::Unavailable);
         return false;
     }
     if (sequenceChanged_) {
@@ -284,7 +266,7 @@ void ImagePageSequenceController::loadPagesForSource(const ImageReference &sourc
                             guard->pageListingReady(source, generation, {});
                             return;
                         }
-                        auto pages = referencesFromListing(location, listing);
+                        auto pages = archiveListingPages(location, listing);
                         auto sharedPages = guard->collectionState_->storeArchivePages(
                             location,
                             {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,

@@ -1,4 +1,5 @@
 #include "window_chrome.h"
+#include "chrome_style_sheets.h"
 #include "frameless_window_controller.h"
 #include "title_bar_button.h"
 #include "ui/application_theme.h"
@@ -334,97 +335,31 @@ void WindowChrome::updateWindowBorder()
     if (centralContainer_ == nullptr || centralContainer_->layout() == nullptr) {
         return;
     }
-    if (!preferences_.showWindowBorder) {
-        centralContainer_->setStyleSheet(QString());
-        centralContainer_->layout()->setContentsMargins(0, 0, 0, 0);
-        updateOverlayGeometry();
-        return;
+    const ketupaview::ui::WindowBorderStyle border = ketupaview::ui::windowBorderStyle(
+        preferences_, window_->isActiveWindow(), window_->palette().color(QPalette::Window));
+    // Re-applying an identical sheet still repolishes the whole canvas
+    // subtree, and activation changes call this repeatedly.
+    if (centralContainer_->styleSheet() != border.styleSheet) {
+        centralContainer_->setStyleSheet(border.styleSheet);
     }
-
-    const int width = std::clamp(preferences_.windowBorderWidth, 1, 30);
-    const bool focused = window_->isActiveWindow();
-    const QColor configuredColor(preferences_.windowBorderColor);
-    QString borderColor;
-    if (focused || preferences_.showBorderWhenUnfocused) {
-        borderColor = (configuredColor.isValid() ? configuredColor
-                                                 : QColor(QStringLiteral("#00FFFF")))
-                          .name();
-    } else if (preferences_.blendBorderIntoWindowWhenUnfocused) {
-        borderColor = window_->palette().color(QPalette::Window).name();
-    } else {
-        borderColor = QStringLiteral("transparent");
-    }
-    centralContainer_->setStyleSheet(
-        QStringLiteral("QWidget#ketupaviewCentralContainer { border: %1px solid %2; }")
-            .arg(width)
-            .arg(borderColor));
-    centralContainer_->layout()->setContentsMargins(width, width, width, width);
+    centralContainer_->layout()->setContentsMargins(border.width, border.width, border.width,
+                                                    border.width);
     updateOverlayGeometry();
 }
 
 void WindowChrome::updateChromeBackgrounds()
 {
-    const ketupaview::ui::ThemeColors colors =
-        ketupaview::ui::themeColors(preferences_.appearanceMode);
-    const QColor background = colors.surface;
-    const int alpha = qRound(std::clamp(preferences_.chromeOpacityPercent, 0, 100) * 255.0 /
-                             100.0);
-    const QString rgba = QStringLiteral("rgba(%1, %2, %3, %4)")
-                             .arg(background.red())
-                             .arg(background.green())
-                             .arg(background.blue())
-                             .arg(alpha);
-    const QString foreground = colors.text.name();
-    const auto rgbaColor = [](const QColor &color) {
-        return QStringLiteral("rgba(%1, %2, %3, %4)")
-            .arg(color.red())
-            .arg(color.green())
-            .arg(color.blue())
-            .arg(color.alpha());
-    };
-#if !defined(Q_OS_WIN)
-    const QString border = colors.border.name();
-    const QString selection = colors.selection.name();
-    const QString selectionText = colors.selectionText.name();
-#endif
-    const QString titleBarStyle =
-        QStringLiteral(
-            "QWidget#ketupaviewTitleBar { background-color: %1; color: %2; }"
-            "QWidget#ketupaviewTitleBar QToolButton { border: none; border-radius: 0px; "
-            "padding: 0px; }")
-            .arg(rgba, foreground);
-    titleBar_->setStyleSheet(titleBarStyle);
+    const ketupaview::ui::ChromeStyleSheets sheets = ketupaview::ui::chromeStyleSheets(
+        preferences_.appearanceMode, preferences_.chromeOpacityPercent);
+    titleBar_->setStyleSheet(sheets.titleBar);
 #if defined(Q_OS_WIN)
-    const QString menuBarStyle =
-        QStringLiteral(
-            "QMenuBar { background-color: %1; color: %2; }"
-            "QMenuBar::item { background-color: transparent; color: %2; padding: 4px 8px; }"
-            "QMenuBar::item:selected { background-color: %3; color: %2; }")
-            .arg(rgba, foreground, rgbaColor(colors.hoverOverlay));
-    const QString menuStyle =
-        ketupaview::ui::menuWidgetStyleSheet(preferences_.appearanceMode);
     for (QMenu *menu : menuBar_->findChildren<QMenu *>()) {
-        menu->setStyleSheet(menuStyle);
+        menu->setStyleSheet(sheets.menu);
     }
-#else
-    const QString menuBarStyle =
-        QStringLiteral(
-            "QMenuBar { background-color: %1; color: %2; }"
-            "QMenuBar::item { background-color: transparent; color: %2; padding: 4px 8px; }"
-            "QMenuBar::item:selected { background-color: %3; color: %2; }"
-            "QMenu { background-color: %1; color: %2; border: 1px solid %4; }"
-            "QMenu::item { padding: 5px 24px 5px 24px; }"
-            "QMenu::item:selected { background-color: %5; color: %6; }"
-            "QMenu::separator { height: 1px; background-color: %4; margin: 4px 8px; }")
-            .arg(rgba, foreground, rgbaColor(colors.hoverOverlay), border, selection,
-                 selectionText);
 #endif
-    menuBar_->setStyleSheet(menuBarStyle);
-    const QString statusBarStyle =
-        QStringLiteral("QStatusBar { background-color: %1; color: %2; }")
-            .arg(rgba, foreground);
-    statusBar_->setStyleSheet(statusBarStyle);
-    overlayStatusBar_->setStyleSheet(statusBarStyle);
+    menuBar_->setStyleSheet(sheets.menuBar);
+    statusBar_->setStyleSheet(sheets.statusBar);
+    overlayStatusBar_->setStyleSheet(sheets.statusBar);
 }
 
 void WindowChrome::setChromeOverlayMode(bool enabled)

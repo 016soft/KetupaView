@@ -1,4 +1,6 @@
+#include <ketupaview/archive/archive_format.h>
 #include <ketupaview/core/collection_navigator.h>
+#include <ketupaview/core/collection_path.h>
 #include <ketupaview/core/image_sequence.h>
 #include <ketupaview/core/natural_order.h>
 #include <ketupaview/core/slideshow_sequence.h>
@@ -105,6 +107,52 @@ int main()
                               ketupaview::FileNameCase::Insensitive);
         ok &= check(archivePages.currentIndex() == 1,
                     "archive member names stay case-sensitive when the archive path is not");
+    }
+
+    // Every collection key (listing cache, navigator, position store,
+    // navigation) uses this one normalizer, so its rules are pinned here.
+    // The normalizer case-folds collection keys on Windows, so the expected
+    // canonical spelling differs from case-sensitive platforms.
+#if defined(Q_OS_WIN)
+    const QString expectedNormalizedPath = QStringLiteral("/library/vol 1");
+#else
+    const QString expectedNormalizedPath = QStringLiteral("/library/Vol 1");
+#endif
+    ok &= check(ketupaview::normalizedCollectionPath(QStringLiteral("/library/./a/../Vol 1/")) ==
+                    expectedNormalizedPath,
+                "collection paths resolve '.', '..' and trailing separators");
+#if defined(Q_OS_WIN)
+    ok &= check(ketupaview::normalizedCollectionPath(QStringLiteral("C:\\Library\\Vol 1")) ==
+                    ketupaview::normalizedCollectionPath(QStringLiteral("c:/library/vol 1")),
+                "Windows collection paths ignore separator style and case");
+#else
+    ok &= check(ketupaview::normalizedCollectionPath(QStringLiteral("/Library/Vol")) !=
+                    ketupaview::normalizedCollectionPath(QStringLiteral("/library/vol")),
+                "collection paths stay case-sensitive outside Windows");
+#endif
+
+    // The archive extension table drives format detection, the ZIP backend
+    // choice and the Open dialog filter; pin its mapping and order.
+    {
+        using ketupaview::archive::ArchiveFormat;
+        using ketupaview::archive::archiveFormatForPath;
+        ok &= check(archiveFormatForPath(QStringLiteral("/a/b.ZIP")) == ArchiveFormat::Zip &&
+                        archiveFormatForPath(QStringLiteral("b.cbz")) == ArchiveFormat::Cbz &&
+                        archiveFormatForPath(QStringLiteral("b.7Z")) == ArchiveFormat::SevenZip &&
+                        archiveFormatForPath(QStringLiteral("b.rar")) == ArchiveFormat::Rar &&
+                        archiveFormatForPath(QStringLiteral("b.CBR")) == ArchiveFormat::Cbr &&
+                        archiveFormatForPath(QStringLiteral("b.tar")) == ArchiveFormat::None &&
+                        archiveFormatForPath(QStringLiteral("zip")) == ArchiveFormat::None,
+                    "archive formats are detected case-insensitively from the suffix");
+        ok &= check(ketupaview::archive::isZipFamily(ArchiveFormat::Zip) &&
+                        ketupaview::archive::isZipFamily(ArchiveFormat::Cbz) &&
+                        !ketupaview::archive::isZipFamily(ArchiveFormat::Cbr),
+                    "only ZIP and CBZ use the indexed ZIP backend");
+        ok &= check(ketupaview::archive::archiveNamePatterns() ==
+                        QStringList({QStringLiteral("*.zip"), QStringLiteral("*.cbz"),
+                                     QStringLiteral("*.7z"), QStringLiteral("*.rar"),
+                                     QStringLiteral("*.cbr")}),
+                    "archive dialog patterns match the extension table");
     }
 
     ketupaview::CollectionNavigator collections;

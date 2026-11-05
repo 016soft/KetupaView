@@ -1,5 +1,7 @@
 #pragma once
 
+#include "collection_catalog.h"
+#include "collection_navigation_attempt.h"
 #include "image/image_collection_state.h"
 #include "../performance/navigation_performance.h"
 
@@ -83,25 +85,7 @@ public:
 private:
     void updateCollectionNavigator(const ImageReference &source,
                                    NavigationOperationId operationId);
-    void tryNextCollectionCandidate(quint64 attemptGeneration);
-    void requestCandidateListing(quint64 attemptGeneration, std::size_t candidateIndex,
-                                 const QString &location, CollectionKind kind,
-                                 NavigationOperationId operationId,
-                                 CollectionRevision expectedRevision = {});
-    void candidateListed(quint64 attemptGeneration, std::size_t candidateIndex,
-                         std::shared_ptr<const std::vector<ImageReference>> pages,
-                         const CollectionRevision &revision);
-    void candidateImageFailed(const ImageReference &source,
-                              NavigationOperationId operationId);
-    void finishCollectionAttempt(const QString &message, int timeoutMilliseconds);
     void showStatus(const QString &message, int timeoutMilliseconds);
-
-    enum class CatalogState {
-        Uninitialized,
-        Loading,
-        Ready,
-        Error,
-    };
 
     struct NavigationIntent final {
         bool forward = true;
@@ -109,44 +93,20 @@ private:
         NavigationOperationId operationId = 0;
     };
 
-    struct NavigationAttempt final {
-        quint64 generation = 0;
-        bool forward = true;
-        bool rememberPosition = false;
-        NavigationOperationId operationId = 0;
-        std::size_t originIndex = 0;
-        std::size_t inspectedCandidates = 0;
-    };
-
-    struct PendingImageTarget final {
-        quint64 attemptGeneration = 0;
-        std::size_t candidateIndex = 0;
-        NavigationOperationId operationId = 0;
-        QString location;
-        CollectionRevision revision;
-        std::shared_ptr<const std::vector<ImageReference>> pages;
-    };
-
     ImageLoadingController *imageLoader_ = nullptr;
     ImageRequest imageRequest_;
     StatusMessage statusMessage_;
-    CollectionNavigator collectionNavigator_;
     ImageCollectionState collectionState_;
     ImagePageSequenceController *pageSequenceController_ = nullptr;
-    NavigationBoundary collectionBoundary_ = NavigationBoundary::Stop;
     bool rememberCollectionPosition_ = false;
-    CatalogState catalogState_ = CatalogState::Uninitialized;
-    QString catalogLocation_;
     ImageReference lastCurrentSource_;
     std::optional<NavigationIntent> pendingIntent_;
-    std::optional<NavigationAttempt> navigationAttempt_;
-    std::optional<PendingImageTarget> pendingImageTarget_;
     bool sourceChangePending_ = false;
     NavigationOperationId sourceSelectionOperationId_ = 0;
-    quint64 catalogGeneration_ = 0;
-    quint64 attemptGeneration_ = 0;
     quint64 sourceSelectionGeneration_ = 0;
-    QString catalogParentDirectory_;
+    // Declared last: its discovery callbacks are guarded by this controller.
+    CollectionCatalog catalog_;
+    CollectionNavigationAttempt attempt_;
 };
 
 } // namespace ketupaview::ui

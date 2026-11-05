@@ -154,7 +154,7 @@ struct NavigationTraceSession::Core final {
             }
             if (completed.contains(operationId)) {
                 duplicateCompletions.fetch_add(1, std::memory_order_relaxed);
-                if (outcome == QStringLiteral("cancelled_stale") && writer) {
+                if (outcome == traceOutcomeName(TraceOutcome::CancelledStale) && writer) {
                     NavigationTraceRecord late;
                     late.type = NavigationTraceRecord::Type::Event;
                     late.operationId = operationId;
@@ -443,14 +443,14 @@ NavigationOperationId NavigationTraceSession::beginCommand(const QString &kind,
 }
 
 void NavigationTraceSession::completeOperation(NavigationOperationId operationId,
-                                               const QString &outcome) noexcept
+                                               TraceOutcome outcome) noexcept
 {
     if (operationId == 0) {
         return;
     }
     NavigationTraceSession *session = activeSession.load(std::memory_order_acquire);
     if (session != nullptr && session->core_) {
-        session->core_->finish(operationId, outcome);
+        session->core_->finish(operationId, traceOutcomeName(outcome));
     }
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/core/collection_navigator.h>
 #include <ketupaview/core/image_sequence.h>
 
@@ -28,8 +29,20 @@ struct CollectionRevision final {
 [[nodiscard]] QString collectionLocationForSource(const ImageReference &source);
 [[nodiscard]] CollectionRevision collectionRevision(const QString &path,
                                                     CollectionKind kind);
+// Size + modification time of a plain image file; invalid if it is not a
+// readable regular file.
+[[nodiscard]] CollectionRevision imageFileRevision(const QString &path);
+// Revision that decoded pixels depend on: the outer archive for an archive
+// entry (via archiveRevision, normally collectionRevision) or the file itself.
+[[nodiscard]] CollectionRevision imageSourceRevision(
+    const ImageReference &source,
+    const std::function<CollectionRevision(const QString &, CollectionKind)> &archiveRevision);
 [[nodiscard]] std::vector<ImageReference> folderImages(const QString &path);
 [[nodiscard]] std::vector<ImageReference> archivePages(const QString &archivePath);
+// Page references for an archive listing, carrying the archive revision and
+// the ZIP locator data of each entry.
+[[nodiscard]] std::vector<ImageReference> archiveListingPages(
+    const QString &archivePath, const ketupaview::archive::ListingResult &listing);
 
 struct CollectionDirectoryListing final {
     enum class Status {

@@ -5,6 +5,7 @@
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/core/collection_path.h>
 #include <ketupaview/core/file_name_case.h>
 #include <ketupaview/core/natural_order.h>
 
@@ -36,13 +37,9 @@ QString fromUtf8Path(const std::string &path)
 
 namespace {
 
-QString normalizedLocation(QString path)
+QString normalizedLocation(const QString &path)
 {
-    path = QDir::cleanPath(QDir::fromNativeSeparators(path));
-#if defined(Q_OS_WIN)
-    path = path.toCaseFolded();
-#endif
-    return path;
+    return normalizedCollectionPath(path);
 }
 
 CollectionDirectoryListing enumerateCollectionDirectory(const QString &path)
@@ -72,6 +69,40 @@ QString collectionLocationForSource(const ImageReference &source)
         source.isArchiveEntry() ? sourceInfo.absoluteFilePath()
                                 : (sourceInfo.isDir() ? sourceInfo.absoluteFilePath()
                                                       : sourceInfo.absolutePath()));
+}
+
+std::vector<ImageReference> archiveListingPages(
+    const QString &archivePath, const ketupaview::archive::ListingResult &listing)
+{
+    std::vector<ImageReference> pages;
+    pages.reserve(listing.images.size());
+    for (const auto &image : listing.images) {
+        pages.push_back({toUtf8Path(archivePath), toUtf8Path(image.path),
+                         image.uncompressedSize, image.modifiedTimeSeconds,
+                         listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
+                         image.zipCentralDirectoryIndex, listing.archiveSizeBytes,
+                         listing.archiveModifiedTimeMs, image.zipCrc32});
+    }
+    return pages;
+}
+
+CollectionRevision imageFileRevision(const QString &path)
+{
+    const QFileInfo info(path);
+    const QDateTime modified = info.lastModified();
+    if (!info.isFile() || !modified.isValid()) {
+        return {};
+    }
+    return {info.size(), modified.toMSecsSinceEpoch(), true};
+}
+
+CollectionRevision imageSourceRevision(
+    const ImageReference &source,
+    const std::function<CollectionRevision(const QString &, CollectionKind)> &archiveRevision)
+{
+    const QString path = fromUtf8Path(source.containerPath);
+    return source.isArchiveEntry() ? archiveRevision(path, CollectionKind::Archive)
+                                   : imageFileRevision(path);
 }
 
 CollectionRevision collectionRevision(const QString &path, CollectionKind kind)

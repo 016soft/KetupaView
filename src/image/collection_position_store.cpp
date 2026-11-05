@@ -1,5 +1,7 @@
 #include "collection_position_store.h"
 
+#include <ketupaview/core/collection_path.h>
+
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -22,13 +24,9 @@ QString fullCollectionPath(const QString &path)
     return QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(path).absoluteFilePath()));
 }
 
-QString normalizedCollectionPath(const QString &path)
+QString normalizedAbsoluteCollectionPath(const QString &path)
 {
-    QString normalized = fullCollectionPath(path);
-#if defined(Q_OS_WIN)
-    normalized = normalized.toCaseFolded();
-#endif
-    return normalized;
+    return ketupaview::normalizedCollectionPath(fullCollectionPath(path));
 }
 
 std::optional<QJsonObject> readStateObject(const QString &path)
@@ -75,7 +73,7 @@ QString CollectionPositionStore::stateFilePath(const QString &collectionPath) co
     if (directory_.isEmpty()) {
         return {};
     }
-    const QByteArray pathBytes = normalizedCollectionPath(collectionPath).toUtf8();
+    const QByteArray pathBytes = normalizedAbsoluteCollectionPath(collectionPath).toUtf8();
     const QByteArray digest = QCryptographicHash::hash(pathBytes, QCryptographicHash::Sha256)
                                   .toHex();
     return QDir(directory_).filePath(QString::fromLatin1(digest) + QStringLiteral(".json"));
@@ -93,8 +91,9 @@ std::optional<std::size_t> CollectionPositionStore::read(
     }
     const auto state = readStateObject(statePath);
     if (!state || !state->value(QStringLiteral("collectionPath")).isString() ||
-        normalizedCollectionPath(state->value(QStringLiteral("collectionPath")).toString()) !=
-            normalizedCollectionPath(collectionPath)) {
+        normalizedAbsoluteCollectionPath(
+            state->value(QStringLiteral("collectionPath")).toString()) !=
+            normalizedAbsoluteCollectionPath(collectionPath)) {
         return std::nullopt;
     }
 
@@ -125,8 +124,9 @@ bool CollectionPositionStore::write(const QString &collectionPath,
     if (QFileInfo::exists(statePath)) {
         const auto previous = readStateObject(statePath);
         if (previous && previous->value(QStringLiteral("collectionPath")).isString() &&
-            normalizedCollectionPath(previous->value(QStringLiteral("collectionPath")).toString()) !=
-                normalizedCollectionPath(fullPath)) {
+            normalizedAbsoluteCollectionPath(
+                previous->value(QStringLiteral("collectionPath")).toString()) !=
+                normalizedAbsoluteCollectionPath(fullPath)) {
             // A digest collision must never replace another collection's state.
             return false;
         }

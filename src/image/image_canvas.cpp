@@ -1,13 +1,14 @@
 #include "image_canvas.h"
 
+#include "canvas_mouse_mapping.h"
 #include "image_animation.h"
 #include "image_information_overlay.h"
-#include "ui/application_theme.h"
+#include "image_warning_overlay.h"
+#include "scaled_image_provider.h"
 
 #include <QFontMetrics>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QTimer>
 #include <QResizeEvent>
 #include <QWheelEvent>
 #include <QWindow>
@@ -26,13 +27,8 @@ ImageCanvas::ImageCanvas(QWidget *parent)
     backgroundColor_ = palette().color(QPalette::Window);
     placeholderMessage_ = tr("Open an image to begin");
     mouseActions_ = ketupaview::ViewerPreferences::defaults().mouseActions;
-    scaledImageCacheEnabled_ = qEnvironmentVariableIntValue(
-                                   "KETUPAVIEW_PERF_DISABLE_SCALED_IMAGE_CACHE") != 1;
-    highQualityRescaleTimer_ = new QTimer(this);
-    highQualityRescaleTimer_->setSingleShot(true);
-    highQualityRescaleTimer_->setInterval(HighQualityRescaleSettleMs);
-    connect(highQualityRescaleTimer_, &QTimer::timeout, this,
-            &ImageCanvas::refineHighQualityImage);
+    scaledImages_ = new ketupaview::ui::ScaledImageProvider(
+        [this] { return highQualityTargetSize(); }, [this] { update(); }, this);
     animationPlayer_ = new ImageAnimationPlayer(this);
     // The parented player emits frames on the canvas thread and cannot outlive this widget.
     animationPlayer_->setFrameHandler([this](QImage frame) { setImageFrame(std::move(frame)); });
@@ -50,7 +46,7 @@ void ImageCanvas::setImage(QImage image,
     animationPlayer_->stop();
     zoomUsed_ = false;
     image_ = std::move(image);
-    scaledCacheIdentity_ = std::move(scaledCacheIdentity);
+    scaledImages_->setCacheIdentity(std::move(scaledCacheIdentity));
     firstPaintOperationId_ = !image_.isNull() ? operationId : 0;
     imageSetTimestampNs_ = firstPaintOperationId_ != 0 &&
                                    ketupaview::ui::NavigationPerformance::enabled()
@@ -61,9 +57,7 @@ void ImageCanvas::setImage(QImage image,
             operationId, ketupaview::ui::NavigationPerfStage::CanvasImageSet,
             image_.sizeInBytes(), !image_.isNull());
     }
-    scaledImageCache_ = {};
-    scaledImageCacheSize_ = {};
-    highQualityRescaleTimer_->stop();
+    scaledImages_->setSource(image_);
     rotationDegrees_ = 0;
     flippedHorizontal_ = false;
     flippedVertical_ = false;
@@ -84,14 +78,14 @@ void ImageCanvas::stopAnimation()
 bool ImageCanvas::startAnimation(const QString &filePath, const QByteArray &format)
 {
     zoomUsed_ = false;
-    scaledCacheIdentity_.clear();
+    scaledImages_->setCacheIdentity({});
     return animationPlayer_->startFromFile(filePath, format);
 }
 
 bool ImageCanvas::startAnimation(QByteArray imageData, const QByteArray &format)
 {
     zoomUsed_ = false;
-    scaledCacheIdentity_.clear();
+    scaledImages_->setCacheIdentity({});
     return animationPlayer_->startFromData(std::move(imageData), format);
 }
 
@@ -99,7 +93,7 @@ bool ImageCanvas::startAnimation(QByteArray imageData, const QByteArray &format)
 bool ImageCanvas::startWebPAnimation(QByteArray imageData)
 {
     zoomUsed_ = false;
-    scaledCacheIdentity_.clear();
+    scaledImages_->setCacheIdentity({});
     return animationPlayer_->startWebP(std::move(imageData));
 }
 #endif
@@ -117,9 +111,7 @@ void ImageCanvas::setImageFrame(QImage image)
     } else {
         image_ = std::move(image);
     }
-    scaledImageCache_ = {};
-    scaledImageCacheSize_ = {};
-    highQualityRescaleTimer_->stop();
+    scaledImages_->setSource(image_);
     update();
 }
 
@@ -238,9 +230,7 @@ void ImageCanvas::setImageInformationOverlay(
 void ImageCanvas::setScalingMode(ketupaview::ImageScalingMode mode) noexcept
 {
     scalingMode_ = mode;
-    scaledImageCache_ = {};
-    scaledImageCacheSize_ = {};
-    highQualityRescaleTimer_->stop();
+    scaledImages_->invalidate();
     update();
 }
 
@@ -314,22 +304,22 @@ QImage ImageCanvas::currentImage() const
 
 int ImageCanvas::scaledImageCacheCostKiB() const noexcept
 {
-    return scaledImagesBySource_.totalCost();
+    return scaledImages_->cacheCostKiB();
 }
 
 int ImageCanvas::highQualityRescaleCount() const noexcept
 {
-    return highQualityRescaleCount_;
+    return scaledImages_->rescaleCount();
 }
 
 QSize ImageCanvas::lastHighQualityRescaleSize() const noexcept
 {
-    return lastHighQualityRescaleSize_;
+    return scaledImages_->lastRescaleSize();
 }
 
 void ImageCanvas::setScaledImageCacheMaximumCostKiB(int costKiB)
 {
-    scaledImagesBySource_.setMaxCost(std::max(0, costKiB));
+    scaledImages_->setMaximumCostKiB(costKiB);
 }
 
 QSize ImageCanvas::highQualityTargetSize() const
@@ -343,80 +333,6 @@ QSize ImageCanvas::highQualityTargetSize() const
     }
     return {std::max(1, qRound(image_.width() * deviceScale)),
             std::max(1, qRound(image_.height() * deviceScale))};
-}
-
-QString ImageCanvas::scaledImageCacheKey(const QSize &targetSize) const
-{
-    if (!scaledImageCacheEnabled_ || scaledCacheIdentity_.isEmpty()) {
-        return {};
-    }
-    QString cacheKey = scaledCacheIdentity_;
-    cacheKey.append(QChar(0));
-    cacheKey.append(QString::number(targetSize.width()));
-    cacheKey.append(QLatin1Char('x'));
-    cacheKey.append(QString::number(targetSize.height()));
-    cacheKey.append(QChar(0));
-    cacheKey.append(QString::number(static_cast<int>(scalingMode_)));
-    return cacheKey;
-}
-
-bool ImageCanvas::takeCachedScaledImage(const QSize &targetSize)
-{
-    const QString cacheKey = scaledImageCacheKey(targetSize);
-    if (cacheKey.isEmpty()) {
-        return false;
-    }
-    QImage *cached = scaledImagesBySource_.object(cacheKey);
-    if (cached == nullptr) {
-        return false;
-    }
-    if (ketupaview::ui::NavigationPerformance::enabled()) {
-        ketupaview::ui::NavigationPerformance::instant(
-            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageCacheHit,
-            cached->sizeInBytes());
-    }
-    scaledImageCache_ = *cached;
-    scaledImageCacheSize_ = targetSize;
-    return true;
-}
-
-void ImageCanvas::renderHighQualityImage(const QSize &targetSize)
-{
-    const QString cacheKey = scaledImageCacheKey(targetSize);
-    const bool trace = ketupaview::ui::NavigationPerformance::enabled();
-    const qint64 scaleStarted = trace ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
-    if (trace && !cacheKey.isEmpty()) {
-        ketupaview::ui::NavigationPerformance::instant(
-            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageCacheMiss);
-    }
-    scaledImageCache_ = image_.scaled(targetSize, Qt::IgnoreAspectRatio,
-                                      Qt::SmoothTransformation);
-    scaledImageCacheSize_ = targetSize;
-    ++highQualityRescaleCount_;
-    lastHighQualityRescaleSize_ = targetSize;
-    if (trace) {
-        ketupaview::ui::NavigationPerformance::record(
-            firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::ScaledImageScale,
-            scaleStarted, scaledImageCache_.sizeInBytes());
-    }
-    if (cacheKey.isEmpty()) {
-        return;
-    }
-    const qint64 costKiB = (scaledImageCache_.sizeInBytes() + 1023) / 1024;
-    if (costKiB > 0 && costKiB <= scaledImagesBySource_.maxCost()) {
-        scaledImagesBySource_.insert(cacheKey, new QImage(scaledImageCache_),
-                                     static_cast<int>(costKiB));
-    }
-}
-
-void ImageCanvas::refineHighQualityImage()
-{
-    const QSize targetSize = highQualityTargetSize();
-    if (targetSize.isValid() && scaledImageCacheSize_ != targetSize &&
-        !takeCachedScaledImage(targetSize)) {
-        renderHighQualityImage(targetSize);
-    }
-    update();
 }
 
 void ImageCanvas::paintEvent(QPaintEvent *event)
@@ -442,24 +358,7 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
         const bool highQualityDownscale = targetSize.isValid();
         const QImage *drawImage = &image_;
         if (highQualityDownscale) {
-            if (scaledImageCache_.isNull() || scaledImageCacheSize_ != targetSize) {
-                if (!takeCachedScaledImage(targetSize)) {
-                    if (scaledImageCache_.isNull()) {
-                        // A newly shown image renders at full quality immediately.
-                        renderHighQualityImage(targetSize);
-                    } else {
-                        // During zoom or resize, keep drawing the previous scaled
-                        // image and refine once the size has settled. Only a new
-                        // size restarts the quiet period; plain repaints do not.
-                        if (pendingHighQualitySize_ != targetSize ||
-                            !highQualityRescaleTimer_->isActive()) {
-                            pendingHighQualitySize_ = targetSize;
-                            highQualityRescaleTimer_->start();
-                        }
-                    }
-                }
-            }
-            drawImage = &scaledImageCache_;
+            drawImage = &scaledImages_->imageFor(targetSize, firstPaintOperationId_);
         }
         // Scale from the drawn image's pixels to logical widget pixels. For an
         // exact high-quality image this maps one image pixel to one device pixel.
@@ -491,7 +390,8 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
                 appearanceMode_);
         }
     }
-    paintWarningOverlay(painter);
+    ketupaview::ui::detail::paintImageWarningOverlay(painter, rect(), font(),
+                                                     warningOverlayMessage_, appearanceMode_);
     if (!image_.isNull() && firstPaintOperationId_ != 0) {
         ketupaview::ui::NavigationPerformance::instant(
             firstPaintOperationId_, ketupaview::ui::NavigationPerfStage::CanvasViewportWidth,
@@ -508,61 +408,6 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
         firstPaintOperationId_ = 0;
         imageSetTimestampNs_ = 0;
     }
-}
-
-void ImageCanvas::paintWarningOverlay(QPainter &painter) const
-{
-    if (warningOverlayMessage_.isEmpty() || width() <= 0 || height() <= 0) {
-        return;
-    }
-
-    const ketupaview::ui::ThemeColors colors = ketupaview::ui::themeColors(appearanceMode_);
-    const int panelWidth = std::min(640, std::max(1, width() - 32));
-    const int padding = panelWidth < 260 ? 12 : 20;
-    const int iconSize = std::min(32, std::max(20, panelWidth / 5));
-    const int iconTextGap = 14;
-    const int textWidth = std::max(1, panelWidth - 2 * padding - iconSize - iconTextGap);
-    const QFontMetrics metrics(font());
-    const QRect measuredText = metrics.boundingRect(
-        QRect(0, 0, textWidth, std::max(1, height() - 2 * padding)),
-        Qt::TextWordWrap | Qt::AlignLeft, warningOverlayMessage_);
-    const int contentHeight = std::max(iconSize, measuredText.height());
-    const int panelHeight = std::min(height() - 16, contentHeight + 2 * padding);
-    const QRect panelRect((width() - panelWidth) / 2, (height() - panelHeight) / 2,
-                          panelWidth, panelHeight);
-
-    QColor panelColor = colors.surface;
-    panelColor.setAlpha(248);
-    painter.save();
-    painter.setPen(QPen(colors.border, 1));
-    painter.setBrush(panelColor);
-    painter.drawRoundedRect(panelRect, 10, 10);
-
-    const int iconX = panelRect.left() + padding;
-    const int iconY = panelRect.center().y() - iconSize / 2;
-    const QPointF top(iconX + iconSize / 2.0, iconY + 1.0);
-    const QPointF bottomLeft(iconX + 1.0, iconY + iconSize - 1.0);
-    const QPointF bottomRight(iconX + iconSize - 1.0, iconY + iconSize - 1.0);
-    QPolygonF warningTriangle;
-    warningTriangle << top << bottomRight << bottomLeft;
-    painter.setPen(QPen(QColor(QStringLiteral("#B87900")), 1.2));
-    painter.setBrush(QColor(QStringLiteral("#F5C451")));
-    painter.drawPolygon(warningTriangle);
-    painter.setPen(QPen(QColor(QStringLiteral("#29251C")), 2.2, Qt::SolidLine,
-                        Qt::RoundCap));
-    painter.drawLine(QPointF(iconX + iconSize / 2.0, iconY + iconSize * 0.34),
-                     QPointF(iconX + iconSize / 2.0, iconY + iconSize * 0.59));
-    painter.setBrush(QColor(QStringLiteral("#29251C")));
-    painter.setPen(Qt::NoPen);
-    painter.drawEllipse(QPointF(iconX + iconSize / 2.0, iconY + iconSize * 0.73), 1.5, 1.5);
-
-    const QRect textRect(panelRect.left() + padding + iconSize + iconTextGap,
-                         panelRect.top() + padding,
-                         textWidth, std::max(1, panelRect.height() - 2 * padding));
-    painter.setPen(colors.text);
-    painter.drawText(textRect, Qt::AlignVCenter | Qt::TextWordWrap,
-                     warningOverlayMessage_);
-    painter.restore();
 }
 
 void ImageCanvas::resizeEvent(QResizeEvent *event)
@@ -587,12 +432,8 @@ void ImageCanvas::mousePressEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         dragStartGlobalPosition_ = event->globalPosition();
         dragStartWindowPosition_ = window()->pos();
-        const double sideWidth = width() * 0.12;
-        const ketupaview::MouseInput sideInput = event->position().x() < sideWidth
-                                                   ? ketupaview::MouseInput::LeftSideClick
-                                                   : (event->position().x() >= width() - sideWidth
-                                                          ? ketupaview::MouseInput::RightSideClick
-                                                          : ketupaview::MouseInput::LeftButton);
+        const ketupaview::MouseInput sideInput =
+            ketupaview::ui::leftClickInput(event->position().x(), width());
         if (performMouseAction(sideInput, event->position())) {
             event->accept();
             return;
@@ -716,18 +557,11 @@ bool ImageCanvas::performMouseAction(ketupaview::MouseInput input, const QPointF
         if (image_.isNull()) {
             return false;
         }
-        switch (input) {
-        case ketupaview::MouseInput::LeftButton:
-        case ketupaview::MouseInput::LeftSideClick:
-        case ketupaview::MouseInput::RightSideClick: draggingButton_ = Qt::LeftButton; break;
-        case ketupaview::MouseInput::MiddleButton: draggingButton_ = Qt::MiddleButton; break;
-        case ketupaview::MouseInput::RightButton: draggingButton_ = Qt::RightButton; break;
-        case ketupaview::MouseInput::BackButton: draggingButton_ = Qt::BackButton; break;
-        case ketupaview::MouseInput::ForwardButton: draggingButton_ = Qt::ForwardButton; break;
-        case ketupaview::MouseInput::WheelUp:
-        case ketupaview::MouseInput::WheelDown:
-        case ketupaview::MouseInput::DoubleClick: return false;
+        const std::optional<Qt::MouseButton> dragButton = ketupaview::ui::panDragButton(input);
+        if (!dragButton) {
+            return false;
         }
+        draggingButton_ = *dragButton;
         movingWindow_ = moveWindowByDraggingImage_ && draggingButton_ == Qt::LeftButton &&
                         !(enableImagePanningAfterZoom_ && zoomUsed_);
         if (movingWindow_ && startSystemWindowMove()) {
@@ -744,29 +578,12 @@ bool ImageCanvas::performMouseAction(ketupaview::MouseInput input, const QPointF
     if (!commandDispatcher_) {
         return false;
     }
-    ketupaview::ViewerCommand command;
-    switch (action) {
-    case ketupaview::MouseAction::OpenImage: command = ketupaview::ViewerCommand::OpenImage; break;
-    case ketupaview::MouseAction::OpenFolder: command = ketupaview::ViewerCommand::OpenFolder; break;
-    case ketupaview::MouseAction::PreviousPage: command = ketupaview::ViewerCommand::PreviousPage; break;
-    case ketupaview::MouseAction::NextPage: command = ketupaview::ViewerCommand::NextPage; break;
-    case ketupaview::MouseAction::PreviousCollection: command = ketupaview::ViewerCommand::PreviousCollection; break;
-    case ketupaview::MouseAction::NextCollection: command = ketupaview::ViewerCommand::NextCollection; break;
-    case ketupaview::MouseAction::ZoomIn: command = ketupaview::ViewerCommand::ZoomIn; break;
-    case ketupaview::MouseAction::ZoomOut: command = ketupaview::ViewerCommand::ZoomOut; break;
-    case ketupaview::MouseAction::FitToWindow: command = ketupaview::ViewerCommand::FitToWindow; break;
-    case ketupaview::MouseAction::FitToWidth: command = ketupaview::ViewerCommand::FitToWidth; break;
-    case ketupaview::MouseAction::ActualSize: command = ketupaview::ViewerCommand::ActualSize; break;
-    case ketupaview::MouseAction::ToggleFullscreen: command = ketupaview::ViewerCommand::ToggleFullscreen; break;
-    case ketupaview::MouseAction::RotateClockwise: command = ketupaview::ViewerCommand::RotateClockwise; break;
-    case ketupaview::MouseAction::RotateCounterClockwise: command = ketupaview::ViewerCommand::RotateCounterClockwise; break;
-    case ketupaview::MouseAction::FlipHorizontal: command = ketupaview::ViewerCommand::FlipHorizontal; break;
-    case ketupaview::MouseAction::FlipVertical: command = ketupaview::ViewerCommand::FlipVertical; break;
-    case ketupaview::MouseAction::None:
-    case ketupaview::MouseAction::Pan:
+    const std::optional<ketupaview::ViewerCommand> command =
+        ketupaview::ui::viewerCommandForMouseAction(action);
+    if (!command) {
         return false;
     }
-    commandDispatcher_(command, position);
+    commandDispatcher_(*command, position);
     return true;
 }
 

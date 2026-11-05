@@ -1,4 +1,6 @@
+#include "platform/os_integration/integration_catalog.h"
 #include "platform/os_integration/integration_manager.h"
+#include "platform/os_integration/linux_desktop_entries.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -742,5 +744,30 @@ int main(int argc, char **argv)
                 "explicitly re-enabling Windows features repairs stale registrations only");
 #endif
 
+    // Shared catalog: parsed once, used by both platform backends.
+    {
+        const auto &catalog = ketupaview::platform::integrationCatalog();
+        ok &= check(&catalog == &ketupaview::platform::integrationCatalog() &&
+                        catalog.fileHandlerExtensions.contains(QStringLiteral("jpg")) &&
+                        catalog.archiveExtensions.contains(QStringLiteral("zip")) &&
+                        !catalog.associationMimes.isEmpty() && !catalog.imageMimes.isEmpty(),
+                    "integration catalog is parsed once from the embedded file-types.json");
+    }
+    // Desktop-entry helpers used by the Linux backend.
+    {
+        using namespace ketupaview::platform::linux_detail;
+        ok &= check(desktopQuote(QStringLiteral("/a b/100%")) ==
+                        QStringLiteral("\"/a b/100%%\""),
+                    "desktop Exec arguments are quoted and percent-escaped");
+        const QByteArray body =
+            "[Desktop Entry]\nX-KetupaView-Launcher=" +
+            QByteArray("/opt/Keta View.AppImage")
+                .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals) +
+            "\nTerminal=false\n";
+        ok &= check(launcherFromDesktopBody(body) == QStringLiteral("/opt/Keta View.AppImage") &&
+                        launcherFromDesktopBody("X-KetupaView-Launcher=@@not-base64@@\n")
+                            .isEmpty(),
+                    "AppImage launcher metadata decodes exactly and rejects garbage");
+    }
     return ok ? 0 : 1;
 }

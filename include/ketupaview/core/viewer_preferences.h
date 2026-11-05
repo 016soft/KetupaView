@@ -6,6 +6,8 @@
 #include <QString>
 
 #include <ketupaview/core/image_cache_budget.h>
+// Keyboard command IDs, defaults and names; kept here for existing includers.
+#include <ketupaview/core/keyboard_commands.h>
 
 #include <array>
 
@@ -149,9 +151,9 @@ struct ViewerPreferences final {
     void save(QSettings &settings) const;
 };
 
+// Defined in viewer_display_names.cpp.
 [[nodiscard]] QString mouseInputName(MouseInput input);
 [[nodiscard]] QString mouseActionName(MouseAction action);
-[[nodiscard]] QString commandName(const QString &commandId);
 [[nodiscard]] MouseAction mouseAction(const ViewerPreferences &preferences,
                                       MouseInput input) noexcept;
 

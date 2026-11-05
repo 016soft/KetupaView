@@ -1,6 +1,7 @@
 #include "i18n/application_language_manager.h"
 #include "main_window.h"
 #include "preferences/preferences_dialog.h"
+#include <ketupaview/core/supported_languages.h>
 #include <ketupaview/version.h>
 
 #include <QAction>
@@ -181,6 +182,28 @@ int main(int argc, char **argv)
                         QStringLiteral("not-a-language")) == QStringLiteral("system"),
                     "unknown saved language codes normalize to system mode");
 
+        // The shared language table must match the CMake translation list and
+        // every entry must have an embedded catalog.
+        QStringList tableLanguages;
+        bool everyCatalogEmbedded = true;
+        for (const ketupaview::SupportedLanguage &supported : ketupaview::SupportedLanguages) {
+            const QString code = supported.code.toString();
+            if (supported.code != ketupaview::SourceLanguageCode) {
+                tableLanguages.append(code);
+            }
+            QTranslator catalog;
+            everyCatalogEmbedded &= catalog.load(
+                ketupaview::i18n::ApplicationLanguageManager::catalogResourcePath(code));
+            everyCatalogEmbedded &=
+                ketupaview::i18n::ApplicationLanguageManager::normalizedLanguage(
+                    code.toUpper()) == code;
+        }
+        ok &= check(tableLanguages == QStringLiteral(KETUPAVIEW_TRANSLATED_LANGUAGES)
+                                          .split(QLatin1Char(',')),
+                    "supported-language table matches CMake I18N_TRANSLATED_LANGUAGES");
+        ok &= check(everyCatalogEmbedded,
+                    "every supported language has an embedded catalog and normalizes");
+
         (void)manager.activate(QStringLiteral("en"));
         const QString englishPlural = QCoreApplication::translate(
             "ViewerPreferences", "Slideshow: %n second(s)", nullptr, 2);
@@ -261,6 +284,17 @@ int main(int argc, char **argv)
                     helpMenu->actions().front() == checkForUpdatesAction &&
                     !checkForUpdatesAction->isEnabled(),
                 "Help contains a disabled update placeholder and the About action");
+
+    // Shortcuts are applied by QAction objectName, so every command ID in the
+    // shared table must name an action that exists in the main window.
+    QStringList commandsWithoutAction;
+    for (const QString &commandId : ketupaview::keyboardCommandIds()) {
+        if (window.findChild<QAction *>(commandId) == nullptr) {
+            commandsWithoutAction.append(commandId);
+        }
+    }
+    ok &= check(commandsWithoutAction.isEmpty(),
+                "every keyboard command ID matches a main-window QAction");
 
     bool aboutDialogContentCorrect = false;
     bool aboutDialogSizeBounded = false;

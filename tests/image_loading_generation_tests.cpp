@@ -282,6 +282,81 @@ int main(int argc, char **argv)
     ok &= check(!escaped && throwingListingReported,
                 "a throwing archive listing worker is reported as an error");
 
+    // ListingRequestQueue on its own: admission, merging, bounded eviction.
+    {
+        struct Request {
+            QString path;
+            std::vector<std::function<void(int)>> callbacks;
+            ketupaview::ui::NavigationOperationId operationId = 0;
+        };
+        ketupaview::ui::ListingRequestQueue<Request> queue(1);
+        const auto same = [](const Request &a, const Request &b) { return a.path == b.path; };
+        int dropped = 0;
+        const auto onDropped = [&dropped](Request &request) {
+            dropped += static_cast<int>(request.callbacks.size());
+        };
+        const auto make = [](const QString &path) {
+            Request request{path, {}, 0};
+            request.callbacks.push_back([](int) {});
+            return request;
+        };
+        const auto first = queue.submit(make(QStringLiteral("a")), same, onDropped);
+        const auto merged1 = queue.submit(make(QStringLiteral("b")), same, onDropped);
+        const auto merged2 = queue.submit(make(QStringLiteral("b")), same, onDropped);
+        for (int index = 0; index < 8; ++index) {
+            (void)queue.submit(make(QStringLiteral("c%1").arg(index)), same, onDropped);
+        }
+        const auto next = queue.finishOne();
+        ok &= check(first && !merged1 && !merged2 && dropped == 2 && next &&
+                        next->path == QStringLiteral("c0"),
+                    "listing queue admits up to capacity, merges duplicates and evicts the oldest");
+        queue.cancelQueued();
+        ok &= check(!queue.finishOne(), "cancelled listing queue starts nothing further");
+    }
+
+    // DecodedImageCache keys separate revisions and archive limits, and an
+    // image larger than the whole budget is not retained.
+    {
+        ketupaview::ui::DecodedImageCache cache;
+        const ketupaview::ImageReference page{"/pics/a.png", {}};
+        const ketupaview::ui::CollectionRevision revision1{10, 1000, true};
+        const ketupaview::ui::CollectionRevision revision2{10, 2000, true};
+        const QString key1 = ketupaview::ui::DecodedImageCache::key(page, false, 256, revision1);
+        ok &= check(key1 != ketupaview::ui::DecodedImageCache::key(page, false, 256, revision2) &&
+                        key1 != ketupaview::ui::DecodedImageCache::key(page, true, 256, revision1) &&
+                        key1 != ketupaview::ui::DecodedImageCache::key(page, false, 512, revision1),
+                    "decoded-image keys change with revision, orientation and archive limit");
+        cache.setMaximumCostKiB(16);
+        QImage small(16, 16, QImage::Format_ARGB32);
+        small.fill(Qt::red);
+        QImage large(256, 256, QImage::Format_ARGB32);
+        large.fill(Qt::red);
+        cache.insert(key1, small);
+        cache.insert(QStringLiteral("large"), large);
+        ok &= check(cache.object(key1) != nullptr && cache.object(QStringLiteral("large")) == nullptr,
+                    "decoded-image cache keeps images within budget and skips oversized ones");
+    }
+
+    // Positive prefetch: an idle neighbor is decoded into the shared cache.
+    {
+        ketupaview::ui::ImageLoadingFileOperations neighborOperations;
+        neighborOperations.decode = [](const ketupaview::ImageReference &, bool, std::int64_t) {
+            ketupaview::ui::ImageDecodeResult result;
+            result.image = QImage(8, 8, QImage::Format_ARGB32);
+            result.image.fill(Qt::yellow);
+            return result;
+        };
+        ketupaview::ui::ImageLoadingController neighborLoader(nullptr,
+                                                              std::move(neighborOperations));
+        ketupaview::ImageSequence sequence;
+        sequence.setPages({pageA, pageB}, pageA);
+        neighborLoader.prefetchNeighbors(sequence, false);
+        ok &= check(neighborLoader.waitForPendingLoads(5000) &&
+                        neighborLoader.cachedImage(pageB, false) != nullptr &&
+                        neighborLoader.cachedImage(pageA, false) == nullptr,
+                    "neighbor prefetch fills the decoded cache for the next page only");
+    }
+
     // Listing workers are capped at two per pool. Requests queued behind them
     // come from independent owners (page sequence, candidate probing, folder
     // open), so a newer request must never silently drop an older owner's

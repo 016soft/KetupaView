@@ -1,6 +1,7 @@
 #pragma once
 
 #include "navigation_trace_writer.h"
+#include "trace_outcome.h"
 
 #include <QObject>
 #include <QString>
@@ -25,7 +26,7 @@ public:
     [[nodiscard]] static NavigationOperationId beginCommand(const QString &kind,
                                                              const QString &input);
     static void completeOperation(NavigationOperationId operationId,
-                                  const QString &outcome) noexcept;
+                                  TraceOutcome outcome) noexcept;
     static void setRunContext(bool autoOrientation, int scalingMode,
                               std::int64_t archiveEntryLimitBytes,
                               int decodedCacheCostKiB, int scaledCacheCostKiB);

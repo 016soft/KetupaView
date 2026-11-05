@@ -1,7 +1,10 @@
 #pragma once
 
+#include "decoded_image_cache.h"
 #include "image_decoder.h"
+#include "image_prefetcher.h"
 #include "image_source_catalog.h"
+#include "listing_request_queue.h"
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -10,13 +13,10 @@
 #include <ketupaview/core/image_sequence.h>
 
 #include <QObject>
-#include <QCache>
-#include <QSet>
 #include <QStringList>
 #include <QThreadPool>
 
 #include <atomic>
-#include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -87,11 +87,6 @@ public:
     [[nodiscard]] int cacheCostKiB() const noexcept;
 
 private:
-    // Queued listings come from independent owners (page sequence, candidate
-    // probing, folder open). Identical requests share one worker run, and
-    // every callback is invoked exactly once unless the queue is cancelled.
-    static constexpr std::size_t MaxQueuedListings = 8;
-
     struct PendingArchiveListing final {
         QString path;
         QStringList extensions;
@@ -131,38 +126,29 @@ private:
     void startImageRequest(PendingImageRequest request);
     [[nodiscard]] quint64 beginImageLoad();
     [[nodiscard]] CollectionRevision sourceRevision(const ImageReference &source) const;
-    [[nodiscard]] QString decodedImageCacheKey(const ImageReference &source,
-                                               bool autoOrientation,
-                                               std::int64_t archiveLimitBytes,
-                                               const CollectionRevision &revision) const;
-    void cacheImageByKey(const QString &cacheKey, const QImage &image);
-    void cancelPrefetch() noexcept;
-    void prefetchImage(const ImageReference &source, bool autoOrientation);
 
-    QCache<QString, QImage> imageCache_{ketupaview::DefaultDecodedImageCacheBudgetKiB};
-    QSet<QString> prefetchingImages_;
     quint64 imageGeneration_ = 0;
     quint64 collectionGeneration_ = 0;
-    quint64 prefetchGeneration_ = 0;
     int pendingLoads_ = 0;
     bool collectionNavigationBusy_ = false;
-    int activeArchiveListingCount_ = 0;
-    std::deque<PendingArchiveListing> queuedArchiveListings_;
-    int activeFolderListingCount_ = 0;
-    std::deque<PendingFolderListing> queuedFolderListings_;
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
     std::optional<PendingImageRequest> pendingImageRequest_;
     ImageLoadingFileOperations operations_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
-    std::shared_ptr<std::atomic<quint64>> prefetchGenerationToken_{
-        std::make_shared<std::atomic<quint64>>(0)};
     QThreadPool threadPool_;
     QThreadPool imageThreadPool_;
     QThreadPool archiveThreadPool_;
     QThreadPool folderThreadPool_;
-    QThreadPool prefetchThreadPool_;
+    // Admission matches the archive/folder pool sizes set in the constructor.
+    static constexpr int ListingWorkerCount = 2;
+    ListingRequestQueue<PendingArchiveListing> archiveListings_{ListingWorkerCount};
+    ListingRequestQueue<PendingFolderListing> folderListings_{ListingWorkerCount};
+    // Declared after operations_ (its inputs) and the cache it fills, so it is
+    // destroyed, and its worker drained, before either.
+    DecodedImageCache cache_;
+    ImagePrefetcher prefetcher_;
 };
 
 } // namespace ketupaview::ui

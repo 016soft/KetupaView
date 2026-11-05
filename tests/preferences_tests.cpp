@@ -22,6 +22,67 @@ int main()
 {
     bool ok = true;
     const auto defaults = ketupaview::ViewerPreferences::defaults();
+
+    // Pins every keyboard command's persisted ID, default shortcut and English
+    // display name, so moving the command table cannot change behavior.
+    {
+        struct ExpectedCommand {
+            const char *id;
+            const char *shortcut;
+            const char *name;
+        };
+        const ExpectedCommand expected[] = {
+            {"openImageAction", "Ctrl+O", "Open image"},
+            {"openFolderAction", "Ctrl+Shift+O", "Open folder"},
+            {"openNewInstanceAction", "", "Open as new instance"},
+            {"closeCurrentSourceAction", "", "Close"},
+            {"deleteCurrentFileAction", "Delete", "Delete current file"},
+            {"preferencesAction", "Ctrl+Comma", "Preferences"},
+            {"showExifInformationAction", "I", "Show EXIF information"},
+            {"previousPageAction", "Left", "Previous image/page"},
+            {"nextPageAction", "Right", "Next image/page"},
+            {"previousCollectionAction", "Ctrl+Left", "Previous folder/archive"},
+            {"nextCollectionAction", "Ctrl+Right", "Next folder/archive"},
+            {"fitWindowAction", "F", "Fit to window"},
+            {"fitWidthAction", "W", "Fit to width"},
+            {"actualSizeAction", "1", "Actual size"},
+            {"zoomInAction", "+", "Zoom in"},
+            {"zoomOutAction", "-", "Zoom out"},
+            {"rotateClockwiseAction", "R", "Rotate clockwise"},
+            {"rotateCounterClockwiseAction", "Shift+R", "Rotate counter-clockwise"},
+            {"flipHorizontalAction", "H", "Flip horizontally"},
+            {"flipVerticalAction", "V", "Flip vertically"},
+            {"toggleFullscreenAction", "F11", "Toggle fullscreen"},
+            {"leaveFullscreenAction", "Esc", "Escape / close action"},
+            {"slideshowStopAction", "Ctrl+0", "Stop slideshow"},
+            {"slideshowInterval1Action", "Ctrl+1", "Slideshow: 1 second(s)"},
+            {"slideshowInterval2Action", "Ctrl+2", "Slideshow: 2 second(s)"},
+            {"slideshowInterval3Action", "Ctrl+3", "Slideshow: 3 second(s)"},
+            {"slideshowInterval4Action", "Ctrl+4", "Slideshow: 4 second(s)"},
+            {"slideshowInterval5Action", "Ctrl+5", "Slideshow: 5 second(s)"},
+            {"slideshowInterval6Action", "Ctrl+6", "Slideshow: 6 second(s)"},
+            {"slideshowInterval7Action", "Ctrl+7", "Slideshow: 7 second(s)"},
+            {"slideshowInterval8Action", "Ctrl+8", "Slideshow: 8 second(s)"},
+            {"slideshowInterval9Action", "Ctrl+9", "Slideshow: 9 second(s)"},
+        };
+        bool shortcutsMatch = defaults.keyboardShortcuts.size() ==
+                              static_cast<qsizetype>(std::size(expected));
+        bool namesMatch = true;
+        for (const ExpectedCommand &command : expected) {
+            const QString id = QString::fromLatin1(command.id);
+            shortcutsMatch &= defaults.keyboardShortcuts.contains(id) &&
+                              defaults.keyboardShortcuts.value(id) ==
+                                  QString::fromLatin1(command.shortcut);
+            // Without a translator the plural form keeps its "(s)" source text.
+            namesMatch &= ketupaview::commandName(id) == QString::fromLatin1(command.name);
+        }
+        ok &= check(shortcutsMatch,
+                    "default shortcuts cover exactly the known commands with stable IDs");
+        ok &= check(namesMatch, "every keyboard command has its stable English display name");
+        ok &= check(ketupaview::commandName(QStringLiteral("unknownAction")) ==
+                        QStringLiteral("unknownAction"),
+                    "unknown command IDs display as themselves");
+    }
     ok &= check(!defaults.showTooltips && defaults.moveWindowByDraggingImage &&
                     defaults.language == QStringLiteral("system") &&
                     defaults.enableImagePanningAfterZoom &&

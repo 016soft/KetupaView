@@ -1,8 +1,11 @@
 #pragma once
 
 #include <QFileInfo>
+#include <QLatin1StringView>
 #include <QString>
+#include <QStringList>
 
+#include <array>
 #include <cstdint>
 
 namespace ketupaview::archive {
@@ -16,23 +19,29 @@ enum class ArchiveFormat {
     Cbr,
 };
 
+struct ArchiveExtension final {
+    const char *suffix;
+    ArchiveFormat format;
+};
+
+// Single source of truth for the archive file extensions KetupaView opens.
+// Format detection, the ZIP backend choice and the Open dialog's
+// "All supported" filter all derive from this table.
+inline constexpr std::array<ArchiveExtension, 5> ArchiveExtensions{{
+    {"zip", ArchiveFormat::Zip},
+    {"cbz", ArchiveFormat::Cbz},
+    {"7z", ArchiveFormat::SevenZip},
+    {"rar", ArchiveFormat::Rar},
+    {"cbr", ArchiveFormat::Cbr},
+}};
+
 [[nodiscard]] inline ArchiveFormat archiveFormatForPath(const QString &path)
 {
     const QString suffix = QFileInfo(path).suffix();
-    if (suffix.compare(QStringLiteral("zip"), Qt::CaseInsensitive) == 0) {
-        return ArchiveFormat::Zip;
-    }
-    if (suffix.compare(QStringLiteral("cbz"), Qt::CaseInsensitive) == 0) {
-        return ArchiveFormat::Cbz;
-    }
-    if (suffix.compare(QStringLiteral("7z"), Qt::CaseInsensitive) == 0) {
-        return ArchiveFormat::SevenZip;
-    }
-    if (suffix.compare(QStringLiteral("rar"), Qt::CaseInsensitive) == 0) {
-        return ArchiveFormat::Rar;
-    }
-    if (suffix.compare(QStringLiteral("cbr"), Qt::CaseInsensitive) == 0) {
-        return ArchiveFormat::Cbr;
+    for (const ArchiveExtension &extension : ArchiveExtensions) {
+        if (suffix.compare(QLatin1StringView(extension.suffix), Qt::CaseInsensitive) == 0) {
+            return extension.format;
+        }
     }
     return ArchiveFormat::None;
 }
@@ -40,6 +49,22 @@ enum class ArchiveFormat {
 [[nodiscard]] constexpr bool isArchiveFormat(ArchiveFormat format) noexcept
 {
     return format != ArchiveFormat::None;
+}
+
+// ZIP and CBZ share the indexed libzip backend.
+[[nodiscard]] constexpr bool isZipFamily(ArchiveFormat format) noexcept
+{
+    return format == ArchiveFormat::Zip || format == ArchiveFormat::Cbz;
+}
+
+// "*.zip", "*.cbz", ... in table order, for file dialog name filters.
+[[nodiscard]] inline QStringList archiveNamePatterns()
+{
+    QStringList patterns;
+    for (const ArchiveExtension &extension : ArchiveExtensions) {
+        patterns.append(QStringLiteral("*.") + QLatin1StringView(extension.suffix));
+    }
+    return patterns;
 }
 
 // These numeric values are part of the navigation trace schema. Keep existing

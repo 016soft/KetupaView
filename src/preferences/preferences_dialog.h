@@ -9,11 +9,12 @@
 class QCheckBox;
 class QComboBox;
 class QLabel;
-class QKeySequenceEdit;
 class QLineEdit;
 class QSpinBox;
 class QTabWidget;
-class QTableWidget;
+class ImageProcessingPage;
+class KeyboardBindingsPage;
+class MouseBindingsPage;
 class SlideshowPreferencesPage;
 class OsIntegrationPage;
 
@@ -35,12 +36,8 @@ private:
     void createMousePage();
     void createImageProcessingPage(const ketupaview::ViewerPreferences &preferences);
     void createOsIntegrationPage();
-    void updateCacheBudgetControls();
     void restoreDefaults();
     void acceptIfValid();
-    void populateKeyboardTable();
-    void populateMouseTable();
-    [[nodiscard]] bool keyboardBindingsValid();
 
     ketupaview::ViewerPreferences result_;
     QTabWidget *tabs_ = nullptr;
@@ -81,20 +78,9 @@ private:
     QCheckBox *enableImagePanningAfterZoom_ = nullptr;
     QCheckBox *useCustomCanvasBackgroundColor_ = nullptr;
     QLineEdit *backgroundColor_ = nullptr;
-    QCheckBox *autoOrientation_ = nullptr;
     SlideshowPreferencesPage *slideshowPage_ = nullptr;
     OsIntegrationPage *osIntegrationPage_ = nullptr;
-    QComboBox *imageScalingMode_ = nullptr;
-    QSpinBox *archiveImageEntryLimitMiB_ = nullptr;
-    QCheckBox *advancedCacheSizeControls_ = nullptr;
-    QSpinBox *overallCacheBudgetMiB_ = nullptr;
-    QSpinBox *decodedImageCacheMiB_ = nullptr;
-    QSpinBox *scaledImageCacheMiB_ = nullptr;
-    QSpinBox *collectionListingCacheMiB_ = nullptr;
-    QTableWidget *keyboardTable_ = nullptr;
-    QTableWidget *mouseTable_ = nullptr;
-    QLabel *keyboardConflict_ = nullptr;
-    std::vector<QString> keyboardActionIds_;
-    std::vector<QKeySequenceEdit *> keyboardEditors_;
-    std::vector<QComboBox *> mouseEditors_;
+    KeyboardBindingsPage *keyboardPage_ = nullptr;
+    MouseBindingsPage *mousePage_ = nullptr;
+    ImageProcessingPage *imageProcessingPage_ = nullptr;
 };

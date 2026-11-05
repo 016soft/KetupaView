@@ -1,9 +1,9 @@
 #include <ketupaview/core/collection_navigator.h>
 
+#include <ketupaview/core/collection_path.h>
 #include <ketupaview/core/natural_order.h>
 
 #include <QString>
-#include <QDir>
 
 #include <algorithm>
 #include <utility>
@@ -13,12 +13,8 @@ namespace {
 
 QString normalizedLocation(const std::string &value)
 {
-    QString path = QDir::cleanPath(QDir::fromNativeSeparators(
-        QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size()))));
-#if defined(Q_OS_WIN)
-    path = path.toCaseFolded();
-#endif
-    return path;
+    return normalizedCollectionPath(
+        QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size())));
 }
 
 } // namespace

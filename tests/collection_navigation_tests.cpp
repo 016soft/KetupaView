@@ -1,6 +1,7 @@
 #include "image/image_loading_controller.h"
 #include "image/collection_listing_cache.h"
 #include "image/image_source_catalog.h"
+#include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
 
 #include <QCoreApplication>
@@ -736,6 +737,33 @@ bool staleCatalogAndDestruction()
     return ok;
 }
 
+// Archive open-target rules: requested member path, then index, then the
+// preferred (remembered or first) page.
+bool archiveOpenTargetRules()
+{
+    const std::vector<ketupaview::ImageReference> pages{
+        {"/books/v.cbz", "ch1/01.png"}, {"/books/v.cbz", "ch1/02.png"}};
+    const auto preferred = [&pages] { return pages.at(1); };
+    using ketupaview::ui::selectArchiveOpenTarget;
+    const auto byEntry = selectArchiveOpenTarget(pages, QStringLiteral("ch1/./01.png"),
+                                                 std::size_t{1}, preferred);
+    const auto missingEntry = selectArchiveOpenTarget(pages, QStringLiteral("ch2/01.png"),
+                                                      std::nullopt, preferred);
+    const auto byIndex = selectArchiveOpenTarget(pages, {}, std::size_t{0}, preferred);
+    const auto badIndex = selectArchiveOpenTarget(pages, {}, std::size_t{2}, preferred);
+    const auto remembered = selectArchiveOpenTarget(pages, {}, std::nullopt, preferred);
+    bool ok = check(byEntry.error.isEmpty() && byEntry.page == pages.at(0),
+                    "a requested archive member wins over index and preference");
+    ok &= check(!missingEntry.error.isEmpty() && missingEntry.page.containerPath.empty(),
+                "a missing requested member is reported");
+    ok &= check(byIndex.error.isEmpty() && byIndex.page == pages.at(0) &&
+                    !badIndex.error.isEmpty(),
+                "a requested index selects its page and rejects out-of-range values");
+    ok &= check(remembered.error.isEmpty() && remembered.page == pages.at(1),
+                "without a request the preferred page is opened");
+    return ok;
+}
+
 bool folderListingMatchesCurrentFileCase()
 {
     bool ok = true;
@@ -766,5 +794,6 @@ int main(int argc, char **argv)
     ok &= staleCatalogAndDestruction();
     ok &= listingCacheBudgetAndDecodedIdentity();
     ok &= folderListingMatchesCurrentFileCase();
+    ok &= archiveOpenTargetRules();
     return ok ? 0 : 1;
 }

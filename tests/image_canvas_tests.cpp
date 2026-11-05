@@ -1,3 +1,4 @@
+#include "image/canvas_mouse_mapping.h"
 #include "image/image_canvas.h"
 #include "performance/navigation_performance.h"
 
@@ -43,6 +44,39 @@ void drag(ImageCanvas &canvas, const QPointF &start, const QPointF &delta)
 }
 
 } // namespace
+
+// The canvas delegates its mouse rules to canvas_mouse_mapping; pin them.
+bool mouseMappingRules()
+{
+    using ketupaview::MouseAction;
+    using ketupaview::MouseInput;
+    using ketupaview::ViewerCommand;
+    bool ok = check(ketupaview::ui::leftClickInput(11.9, 100) == MouseInput::LeftSideClick &&
+                        ketupaview::ui::leftClickInput(12.0, 100) == MouseInput::LeftButton &&
+                        ketupaview::ui::leftClickInput(87.9, 100) == MouseInput::LeftButton &&
+                        ketupaview::ui::leftClickInput(88.0, 100) == MouseInput::RightSideClick,
+                    "left clicks use 12% side zones on both edges");
+    ok &= check(ketupaview::ui::panDragButton(MouseInput::RightSideClick) == Qt::LeftButton &&
+                    ketupaview::ui::panDragButton(MouseInput::MiddleButton) == Qt::MiddleButton &&
+                    ketupaview::ui::panDragButton(MouseInput::BackButton) == Qt::BackButton &&
+                    !ketupaview::ui::panDragButton(MouseInput::WheelUp) &&
+                    !ketupaview::ui::panDragButton(MouseInput::DoubleClick),
+                "pan drags end on the starting button; wheel and double-click cannot pan");
+    bool commandsMapped = !ketupaview::ui::viewerCommandForMouseAction(MouseAction::None) &&
+                          !ketupaview::ui::viewerCommandForMouseAction(MouseAction::Pan);
+    for (int value = static_cast<int>(MouseAction::OpenImage);
+         value <= static_cast<int>(MouseAction::FlipVertical); ++value) {
+        commandsMapped &= ketupaview::ui::viewerCommandForMouseAction(
+                              static_cast<MouseAction>(value))
+                              .has_value();
+    }
+    commandsMapped &= ketupaview::ui::viewerCommandForMouseAction(MouseAction::NextCollection) ==
+                          ViewerCommand::NextCollection &&
+                      ketupaview::ui::viewerCommandForMouseAction(MouseAction::FlipVertical) ==
+                          ViewerCommand::FlipVertical;
+    ok &= check(commandsMapped, "every dispatchable mouse action maps to its viewer command");
+    return ok;
+}
 
 // Run under QT_SCALE_FACTOR=2 by CTest: the high-quality downscale must target
 // device pixels, otherwise Qt upscales a logical-size result and blurs it.
@@ -115,6 +149,7 @@ int main(int argc, char **argv)
     }
     bool ok = true;
     ok &= interactiveZoomDefersHighQualityRescale();
+    ok &= mouseMappingRules();
     QWidget window;
     window.resize(400, 300);
     ImageCanvas canvas(&window);

@@ -1,37 +1,26 @@
 #include "preferences_dialog.h"
 
+#include "image_processing_page.h"
+#include "keyboard_bindings_page.h"
+#include "mouse_bindings_page.h"
 #include "slideshow_preferences_page.h"
 #include "os_integration_page.h"
 #include "ui/application_theme.h"
+
+#include <ketupaview/core/supported_languages.h>
 
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
-#include <QHeaderView>
-#include <QKeySequenceEdit>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTabWidget>
-#include <QTableWidget>
 #include <QVBoxLayout>
 
-#include <QSet>
-
 namespace {
-
-using ketupaview::MouseAction;
-using ketupaview::MouseInput;
-
-QList<MouseInput> mouseInputs()
-{
-    return {MouseInput::LeftButton, MouseInput::MiddleButton, MouseInput::RightButton,
-            MouseInput::BackButton, MouseInput::ForwardButton, MouseInput::WheelUp,
-            MouseInput::WheelDown, MouseInput::DoubleClick, MouseInput::LeftSideClick,
-            MouseInput::RightSideClick};
-}
 
 QFormLayout *createPreferencesForm(QWidget *page)
 {
@@ -95,11 +84,13 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
     language_ = new QComboBox(generalPage);
     language_->setObjectName(QStringLiteral("languageCombo"));
     language_->addItem(tr("System default"), QStringLiteral("system"));
-    language_->addItem(tr("English"), QStringLiteral("en"));
-    language_->addItem(QStringLiteral("Magyar"), QStringLiteral("hu"));
-    language_->addItem(QStringLiteral("日本語"), QStringLiteral("ja"));
-    language_->addItem(QStringLiteral("Deutsch"), QStringLiteral("de"));
-    language_->addItem(QStringLiteral("Italiano"), QStringLiteral("it"));
+    for (const ketupaview::SupportedLanguage &language : ketupaview::SupportedLanguages) {
+        const QString code = language.code.toString();
+        language_->addItem(language.code == ketupaview::SourceLanguageCode
+                               ? tr("English")
+                               : language.nativeName.toString(),
+                           code);
+    }
     language_->setCurrentIndex(language_->findData(preferences.language));
     escapeBehavior_ = new QComboBox(generalPage);
     escapeBehavior_->addItem(tr("Exit fullscreen"), static_cast<int>(ketupaview::EscapeBehavior::ExitFullscreen));
@@ -387,19 +378,8 @@ void PreferencesDialog::createMediaControlsPage(
 
 void PreferencesDialog::createKeyboardPage()
 {
-    auto *keyboardPage = new QWidget(tabs_);
-    auto *keyboardLayout = new QVBoxLayout(keyboardPage);
-    keyboardTable_ = new QTableWidget(keyboardPage);
-    keyboardTable_->setColumnCount(2);
-    keyboardTable_->setHorizontalHeaderLabels({tr("Action"), tr("Shortcut")});
-    keyboardTable_->horizontalHeader()->setStretchLastSection(true);
-    keyboardTable_->verticalHeader()->hide();
-    populateKeyboardTable();
-    keyboardLayout->addWidget(keyboardTable_);
-    keyboardConflict_ = new QLabel(keyboardPage);
-    keyboardConflict_->setStyleSheet(QStringLiteral("color: #b00020"));
-    keyboardLayout->addWidget(keyboardConflict_);
-    tabs_->addTab(keyboardPage, tr("Keyboard"));
+    keyboardPage_ = new KeyboardBindingsPage(result_, tabs_);
+    tabs_->addTab(keyboardPage_, tr("Keyboard"));
 }
 
 void PreferencesDialog::createSlideshowPage(const ketupaview::ViewerPreferences &preferences)
@@ -410,214 +390,19 @@ void PreferencesDialog::createSlideshowPage(const ketupaview::ViewerPreferences 
 
 void PreferencesDialog::createMousePage()
 {
-    auto *mousePage = new QWidget(tabs_);
-    auto *mouseLayout = new QVBoxLayout(mousePage);
-    auto *mouseNote = new QLabel(
-        tr("Back/Forward use Qt's standard BackButton/ForwardButton events. Physical X/Y labels can vary by device."),
-        mousePage);
-    mouseNote->setWordWrap(true);
-    mouseLayout->addWidget(mouseNote);
-    mouseTable_ = new QTableWidget(mousePage);
-    mouseTable_->setColumnCount(2);
-    mouseTable_->setHorizontalHeaderLabels({tr("Mouse input"), tr("Action")});
-    mouseTable_->horizontalHeader()->setStretchLastSection(true);
-    mouseTable_->verticalHeader()->hide();
-    populateMouseTable();
-    mouseLayout->addWidget(mouseTable_);
-    tabs_->addTab(mousePage, tr("Mouse"));
+    mousePage_ = new MouseBindingsPage(result_, tabs_);
+    tabs_->addTab(mousePage_, tr("Mouse"));
 }
 
 void PreferencesDialog::createImageProcessingPage(const ketupaview::ViewerPreferences &preferences)
 {
-    auto *imagePage = new QWidget(tabs_);
-    auto *imageForm = createPreferencesForm(imagePage);
-    autoOrientation_ = new QCheckBox(tr("Apply EXIF orientation automatically"), imagePage);
-    autoOrientation_->setChecked(preferences.autoOrientation);
-    imageScalingMode_ = new QComboBox(imagePage);
-    imageScalingMode_->setObjectName(QStringLiteral("imageScalingMode"));
-    imageScalingMode_->addItem(tr("Fast (nearest neighbor)"),
-                               static_cast<int>(ketupaview::ImageScalingMode::Fast));
-    imageScalingMode_->addItem(tr("Smooth"),
-                               static_cast<int>(ketupaview::ImageScalingMode::Smooth));
-    imageScalingMode_->addItem(tr("High quality"),
-                               static_cast<int>(ketupaview::ImageScalingMode::HighQuality));
-    imageScalingMode_->setCurrentIndex(
-        imageScalingMode_->findData(static_cast<int>(preferences.imageScalingMode)));
-    archiveImageEntryLimitMiB_ = new QSpinBox(imagePage);
-    archiveImageEntryLimitMiB_->setObjectName(QStringLiteral("archiveImageEntryLimitMiB"));
-    archiveImageEntryLimitMiB_->setRange(
-        0, ketupaview::MaximumArchiveImageEntryLimitMiB);
-    archiveImageEntryLimitMiB_->setSpecialValueText(tr("Unlimited"));
-    archiveImageEntryLimitMiB_->setSuffix(tr(" MiB"));
-    archiveImageEntryLimitMiB_->setValue(preferences.archiveImageEntryLimitMiB);
-    archiveImageEntryLimitMiB_->setToolTip(
-        tr("Maximum uncompressed size of one image read from an archive. Unlimited may use "
-           "substantial memory for very large entries."));
-    advancedCacheSizeControls_ = new QCheckBox(
-        tr("Enable advanced cache size controls"), imagePage);
-    advancedCacheSizeControls_->setObjectName(QStringLiteral("advancedCacheSizeControls"));
-    advancedCacheSizeControls_->setChecked(preferences.advancedCacheSizeControls);
-    advancedCacheSizeControls_->setToolTip(
-        tr("Set each cache limit separately instead of dividing the overall cache budget."));
-    overallCacheBudgetMiB_ = new QSpinBox(imagePage);
-    overallCacheBudgetMiB_->setObjectName(QStringLiteral("overallCacheBudgetMiB"));
-    overallCacheBudgetMiB_->setRange(0, ketupaview::MaximumOverallCacheBudgetMiB);
-    overallCacheBudgetMiB_->setSpecialValueText(tr("Disabled"));
-    overallCacheBudgetMiB_->setSuffix(tr(" MiB"));
-    overallCacheBudgetMiB_->setValue(preferences.overallCacheBudgetMiB);
-    overallCacheBudgetMiB_->setToolTip(
-        tr("Combined budget for decoded images, scaled images, and folder/archive listings. "
-           "This does not limit temporary decoding memory or the image and scaled frame currently "
-           "being viewed."));
-    const auto allocations = ketupaview::imageCacheAllocationsMiBForOverallBudget(
-        preferences.overallCacheBudgetMiB);
-    decodedImageCacheMiB_ = new QSpinBox(imagePage);
-    decodedImageCacheMiB_->setObjectName(QStringLiteral("decodedImageCacheMiB"));
-    decodedImageCacheMiB_->setRange(0, ketupaview::MaximumOverallCacheBudgetMiB);
-    decodedImageCacheMiB_->setSpecialValueText(tr("Disabled"));
-    decodedImageCacheMiB_->setSuffix(tr(" MiB"));
-    decodedImageCacheMiB_->setToolTip(tr("Maximum retained decoded image pixel data."));
-    decodedImageCacheMiB_->setValue(preferences.advancedCacheSizeControls
-                                        ? preferences.decodedImageCacheMiB
-                                        : allocations.decodedImages);
-    scaledImageCacheMiB_ = new QSpinBox(imagePage);
-    scaledImageCacheMiB_->setObjectName(QStringLiteral("scaledImageCacheMiB"));
-    scaledImageCacheMiB_->setRange(0, ketupaview::MaximumOverallCacheBudgetMiB);
-    scaledImageCacheMiB_->setSpecialValueText(tr("Disabled"));
-    scaledImageCacheMiB_->setSuffix(tr(" MiB"));
-    scaledImageCacheMiB_->setToolTip(tr("Maximum retained high-quality scaled image data."));
-    scaledImageCacheMiB_->setValue(preferences.advancedCacheSizeControls
-                                       ? preferences.scaledImageCacheMiB
-                                       : allocations.scaledImages);
-    collectionListingCacheMiB_ = new QSpinBox(imagePage);
-    collectionListingCacheMiB_->setObjectName(QStringLiteral("collectionListingCacheMiB"));
-    collectionListingCacheMiB_->setRange(0, ketupaview::MaximumOverallCacheBudgetMiB);
-    collectionListingCacheMiB_->setSpecialValueText(tr("Disabled"));
-    collectionListingCacheMiB_->setSuffix(tr(" MiB"));
-    collectionListingCacheMiB_->setToolTip(
-        tr("Estimated maximum retained folder and archive image listings."));
-    collectionListingCacheMiB_->setValue(preferences.advancedCacheSizeControls
-                                             ? preferences.collectionListingCacheMiB
-                                             : allocations.collectionListings);
-    connect(advancedCacheSizeControls_, &QCheckBox::toggled, this, [this](bool enabled) {
-        if (!enabled) {
-            // Save manual values before the disabled fields start showing the
-            // allocation derived from the overall budget.
-            result_.decodedImageCacheMiB = decodedImageCacheMiB_->value();
-            result_.scaledImageCacheMiB = scaledImageCacheMiB_->value();
-            result_.collectionListingCacheMiB = collectionListingCacheMiB_->value();
-            const auto allocations = ketupaview::imageCacheAllocationsMiBForOverallBudget(
-                overallCacheBudgetMiB_->value());
-            decodedImageCacheMiB_->setValue(allocations.decodedImages);
-            scaledImageCacheMiB_->setValue(allocations.scaledImages);
-            collectionListingCacheMiB_->setValue(allocations.collectionListings);
-        } else {
-            decodedImageCacheMiB_->setValue(result_.decodedImageCacheMiB);
-            scaledImageCacheMiB_->setValue(result_.scaledImageCacheMiB);
-            collectionListingCacheMiB_->setValue(result_.collectionListingCacheMiB);
-        }
-        updateCacheBudgetControls();
-    });
-    connect(overallCacheBudgetMiB_, &QSpinBox::valueChanged, this, [this](int) {
-        if (!advancedCacheSizeControls_->isChecked()) {
-            const auto updated = ketupaview::imageCacheAllocationsMiBForOverallBudget(
-                overallCacheBudgetMiB_->value());
-            decodedImageCacheMiB_->setValue(updated.decodedImages);
-            scaledImageCacheMiB_->setValue(updated.scaledImages);
-            collectionListingCacheMiB_->setValue(updated.collectionListings);
-        }
-    });
-    imageForm->addRow(autoOrientation_);
-    imageForm->addRow(tr("Image scaling"), imageScalingMode_);
-    imageForm->addRow(tr("Maximum archive image size"), archiveImageEntryLimitMiB_);
-    imageForm->addRow(advancedCacheSizeControls_);
-    imageForm->addRow(tr("Overall cache budget"), overallCacheBudgetMiB_);
-    imageForm->addRow(tr("Decoded image cache"), decodedImageCacheMiB_);
-    imageForm->addRow(tr("Scaled image cache"), scaledImageCacheMiB_);
-    imageForm->addRow(tr("Folder/archive listing cache"), collectionListingCacheMiB_);
-    updateCacheBudgetControls();
-    tabs_->addTab(imagePage, tr("Image Processing"));
-}
-
-void PreferencesDialog::updateCacheBudgetControls()
-{
-    const bool advanced = advancedCacheSizeControls_->isChecked();
-    overallCacheBudgetMiB_->setEnabled(!advanced);
-    decodedImageCacheMiB_->setEnabled(advanced);
-    scaledImageCacheMiB_->setEnabled(advanced);
-    collectionListingCacheMiB_->setEnabled(advanced);
+    imageProcessingPage_ = new ImageProcessingPage(preferences, tabs_);
+    tabs_->addTab(imageProcessingPage_, tr("Image Processing"));
 }
 
 ketupaview::ViewerPreferences PreferencesDialog::preferences() const
 {
     return result_;
-}
-
-void PreferencesDialog::populateKeyboardTable()
-{
-    const QStringList additionalIds{
-        QStringLiteral("openImageAction"), QStringLiteral("openFolderAction"),
-        QStringLiteral("openNewInstanceAction"),
-        QStringLiteral("closeCurrentSourceAction"),
-        QStringLiteral("deleteCurrentFileAction"),
-        QStringLiteral("preferencesAction"), QStringLiteral("showExifInformationAction"),
-        QStringLiteral("previousPageAction"), QStringLiteral("nextPageAction"),
-        QStringLiteral("previousCollectionAction"), QStringLiteral("nextCollectionAction"),
-        QStringLiteral("fitWindowAction"), QStringLiteral("fitWidthAction"),
-        QStringLiteral("actualSizeAction"), QStringLiteral("zoomInAction"),
-        QStringLiteral("zoomOutAction"), QStringLiteral("rotateClockwiseAction"),
-        QStringLiteral("rotateCounterClockwiseAction"), QStringLiteral("flipHorizontalAction"),
-        QStringLiteral("flipVerticalAction"), QStringLiteral("toggleFullscreenAction"),
-        QStringLiteral("leaveFullscreenAction"),
-        QStringLiteral("slideshowStopAction"),
-    };
-    QStringList actionIds = additionalIds;
-    for (int interval = 1; interval <= 9; ++interval) {
-        actionIds.push_back(QStringLiteral("slideshowInterval%1Action").arg(interval));
-    }
-    keyboardActionIds_.clear();
-    keyboardEditors_.clear();
-    keyboardTable_->setRowCount(actionIds.size());
-    for (int row = 0; row < actionIds.size(); ++row) {
-        const QString id = actionIds.at(row);
-        keyboardActionIds_.push_back(id);
-        keyboardTable_->setItem(row, 0, new QTableWidgetItem(ketupaview::commandName(id)));
-        auto *editor = new QKeySequenceEdit(
-            QKeySequence(result_.keyboardShortcuts.value(id), QKeySequence::PortableText),
-            keyboardTable_);
-        editor->setObjectName(id + QStringLiteral("ShortcutEditor"));
-        keyboardEditors_.push_back(editor);
-        keyboardTable_->setCellWidget(row, 1, editor);
-    }
-}
-
-void PreferencesDialog::populateMouseTable()
-{
-    const QList<MouseAction> actions{
-        MouseAction::None, MouseAction::Pan, MouseAction::OpenImage, MouseAction::OpenFolder,
-        MouseAction::PreviousPage, MouseAction::NextPage, MouseAction::PreviousCollection,
-        MouseAction::NextCollection, MouseAction::ZoomIn, MouseAction::ZoomOut,
-        MouseAction::FitToWindow, MouseAction::FitToWidth, MouseAction::ActualSize,
-        MouseAction::ToggleFullscreen, MouseAction::RotateClockwise,
-        MouseAction::RotateCounterClockwise, MouseAction::FlipHorizontal, MouseAction::FlipVertical,
-    };
-    const QList<MouseInput> inputs = mouseInputs();
-    mouseEditors_.clear();
-    mouseTable_->setRowCount(inputs.size());
-    for (int row = 0; row < inputs.size(); ++row) {
-        const MouseInput input = inputs.at(row);
-        mouseTable_->setItem(row, 0, new QTableWidgetItem(ketupaview::mouseInputName(input)));
-        auto *combo = new QComboBox(mouseTable_);
-        combo->setObjectName(QStringLiteral("mouseAction_%1").arg(static_cast<int>(input)));
-        for (const MouseAction action : actions) {
-            combo->addItem(ketupaview::mouseActionName(action), static_cast<int>(action));
-        }
-        const int selected = combo->findData(static_cast<int>(
-            ketupaview::mouseAction(result_, input)));
-        combo->setCurrentIndex(selected < 0 ? 0 : selected);
-        mouseEditors_.push_back(combo);
-        mouseTable_->setCellWidget(row, 1, combo);
-    }
 }
 
 void PreferencesDialog::restoreDefaults()
@@ -678,53 +463,16 @@ void PreferencesDialog::restoreDefaults()
         result_.useCustomCanvasBackgroundColor);
     backgroundColor_->setText(result_.backgroundColor);
     backgroundColor_->setEnabled(result_.useCustomCanvasBackgroundColor);
-    autoOrientation_->setChecked(result_.autoOrientation);
-    imageScalingMode_->setCurrentIndex(
-        imageScalingMode_->findData(static_cast<int>(result_.imageScalingMode)));
-    archiveImageEntryLimitMiB_->setValue(result_.archiveImageEntryLimitMiB);
-    overallCacheBudgetMiB_->setValue(result_.overallCacheBudgetMiB);
-    decodedImageCacheMiB_->setValue(result_.decodedImageCacheMiB);
-    scaledImageCacheMiB_->setValue(result_.scaledImageCacheMiB);
-    collectionListingCacheMiB_->setValue(result_.collectionListingCacheMiB);
-    advancedCacheSizeControls_->setChecked(result_.advancedCacheSizeControls);
-    if (!result_.advancedCacheSizeControls) {
-        const auto allocations = ketupaview::imageCacheAllocationsMiBForOverallBudget(
-            result_.overallCacheBudgetMiB);
-        decodedImageCacheMiB_->setValue(allocations.decodedImages);
-        scaledImageCacheMiB_->setValue(allocations.scaledImages);
-        collectionListingCacheMiB_->setValue(allocations.collectionListings);
-    }
-    updateCacheBudgetControls();
-    overallCacheBudgetMiB_->setValue(result_.overallCacheBudgetMiB);
+    imageProcessingPage_->setPreferences(result_);
     slideshowPage_->setPreferences(result_);
-    populateKeyboardTable();
-    populateMouseTable();
-    keyboardConflict_->clear();
-}
-
-bool PreferencesDialog::keyboardBindingsValid()
-{
-    QSet<QString> assigned;
-    for (const QKeySequenceEdit *editor : keyboardEditors_) {
-        const QString sequence = editor->keySequence().toString(QKeySequence::PortableText);
-        if (sequence.isEmpty()) {
-            continue;
-        }
-        if (assigned.contains(sequence)) {
-            keyboardConflict_->setText(tr("Shortcut conflict: %1 is assigned more than once.")
-                                          .arg(sequence));
-            return false;
-        }
-        assigned.insert(sequence);
-    }
-    keyboardConflict_->clear();
-    return true;
+    keyboardPage_->setPreferences(result_);
+    mousePage_->setPreferences(result_);
 }
 
 void PreferencesDialog::acceptIfValid()
 {
-    if (!keyboardBindingsValid()) {
-        tabs_->setCurrentIndex(tabs_->indexOf(keyboardTable_->parentWidget()));
+    if (!keyboardPage_->validate()) {
+        tabs_->setCurrentIndex(tabs_->indexOf(keyboardPage_));
         return;
     }
     if (osIntegrationPage_ != nullptr && !osIntegrationPage_->applyChanges()) {
@@ -778,28 +526,10 @@ void PreferencesDialog::acceptIfValid()
     updated.useCustomCanvasBackgroundColor =
         useCustomCanvasBackgroundColor_->isChecked();
     updated.backgroundColor = backgroundColor_->text();
-    updated.autoOrientation = autoOrientation_->isChecked();
-    updated.imageScalingMode = static_cast<ketupaview::ImageScalingMode>(
-        imageScalingMode_->currentData().toInt());
-    updated.archiveImageEntryLimitMiB = archiveImageEntryLimitMiB_->value();
-    updated.advancedCacheSizeControls = advancedCacheSizeControls_->isChecked();
-    updated.overallCacheBudgetMiB = overallCacheBudgetMiB_->value();
-    if (updated.advancedCacheSizeControls) {
-        updated.decodedImageCacheMiB = decodedImageCacheMiB_->value();
-        updated.scaledImageCacheMiB = scaledImageCacheMiB_->value();
-        updated.collectionListingCacheMiB = collectionListingCacheMiB_->value();
-    }
-    updated.overallCacheBudgetMiB = overallCacheBudgetMiB_->value();
+    imageProcessingPage_->applyTo(updated);
     slideshowPage_->applyTo(updated);
-    for (std::size_t row = 0; row < keyboardActionIds_.size(); ++row) {
-        updated.keyboardShortcuts[keyboardActionIds_[row]] =
-            keyboardEditors_[row]->keySequence().toString(QKeySequence::PortableText);
-    }
-    const QList<MouseInput> inputs = mouseInputs();
-    for (std::size_t row = 0; row < mouseEditors_.size(); ++row) {
-        updated.mouseActions[static_cast<int>(inputs.at(static_cast<qsizetype>(row)))] =
-            static_cast<MouseAction>(mouseEditors_[row]->currentData().toInt());
-    }
+    keyboardPage_->applyTo(updated);
+    mousePage_->applyTo(updated);
     result_ = std::move(updated);
     accept();
 }

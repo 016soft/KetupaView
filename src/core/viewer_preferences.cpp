@@ -1,5 +1,7 @@
 #include <ketupaview/core/viewer_preferences.h>
 
+#include <ketupaview/core/supported_languages.h>
+
 #include <QCoreApplication>
 
 #include <algorithm>
@@ -53,40 +55,9 @@ EscapeBehavior readEscapeBehavior(const QSettings &settings)
 ViewerPreferences ViewerPreferences::defaults()
 {
     ViewerPreferences preferences;
-    preferences.keyboardShortcuts = {
-        {QStringLiteral("openImageAction"), QStringLiteral("Ctrl+O")},
-        {QStringLiteral("openFolderAction"), QStringLiteral("Ctrl+Shift+O")},
-        {QStringLiteral("openNewInstanceAction"), QString()},
-        {QStringLiteral("closeCurrentSourceAction"), QString()},
-        {QStringLiteral("preferencesAction"), QStringLiteral("Ctrl+Comma")},
-        {QStringLiteral("deleteCurrentFileAction"), QStringLiteral("Delete")},
-        {QStringLiteral("showExifInformationAction"), QStringLiteral("I")},
-        {QStringLiteral("previousPageAction"), QStringLiteral("Left")},
-        {QStringLiteral("nextPageAction"), QStringLiteral("Right")},
-        {QStringLiteral("previousCollectionAction"), QStringLiteral("Ctrl+Left")},
-        {QStringLiteral("nextCollectionAction"), QStringLiteral("Ctrl+Right")},
-        {QStringLiteral("slideshowStopAction"), QStringLiteral("Ctrl+0")},
-        {QStringLiteral("slideshowInterval1Action"), QStringLiteral("Ctrl+1")},
-        {QStringLiteral("slideshowInterval2Action"), QStringLiteral("Ctrl+2")},
-        {QStringLiteral("slideshowInterval3Action"), QStringLiteral("Ctrl+3")},
-        {QStringLiteral("slideshowInterval4Action"), QStringLiteral("Ctrl+4")},
-        {QStringLiteral("slideshowInterval5Action"), QStringLiteral("Ctrl+5")},
-        {QStringLiteral("slideshowInterval6Action"), QStringLiteral("Ctrl+6")},
-        {QStringLiteral("slideshowInterval7Action"), QStringLiteral("Ctrl+7")},
-        {QStringLiteral("slideshowInterval8Action"), QStringLiteral("Ctrl+8")},
-        {QStringLiteral("slideshowInterval9Action"), QStringLiteral("Ctrl+9")},
-        {QStringLiteral("fitWindowAction"), QStringLiteral("F")},
-        {QStringLiteral("fitWidthAction"), QStringLiteral("W")},
-        {QStringLiteral("actualSizeAction"), QStringLiteral("1")},
-        {QStringLiteral("zoomInAction"), QStringLiteral("+")},
-        {QStringLiteral("zoomOutAction"), QStringLiteral("-")},
-        {QStringLiteral("rotateClockwiseAction"), QStringLiteral("R")},
-        {QStringLiteral("rotateCounterClockwiseAction"), QStringLiteral("Shift+R")},
-        {QStringLiteral("flipHorizontalAction"), QStringLiteral("H")},
-        {QStringLiteral("flipVerticalAction"), QStringLiteral("V")},
-        {QStringLiteral("toggleFullscreenAction"), QStringLiteral("F11")},
-        {QStringLiteral("leaveFullscreenAction"), QStringLiteral("Esc")},
-    };
+    for (const QString &commandId : keyboardCommandIds()) {
+        preferences.keyboardShortcuts.insert(commandId, defaultKeyboardShortcut(commandId));
+    }
     preferences.mouseActions = {
         {static_cast<int>(MouseInput::LeftButton), MouseAction::Pan},
         {static_cast<int>(MouseInput::MiddleButton), MouseAction::None},
@@ -107,9 +78,7 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     ViewerPreferences preferences = defaults();
     const QString language = settings.value(QStringLiteral("general/language"),
                                              preferences.language).toString();
-    if (language == QStringLiteral("system") || language == QStringLiteral("en") ||
-        language == QStringLiteral("hu") || language == QStringLiteral("ja") ||
-        language == QStringLiteral("de") || language == QStringLiteral("it")) {
+    if (language == SystemLanguageCode || isSupportedLanguage(language)) {
         preferences.language = language;
     }
     preferences.rememberLastDirectory =
@@ -334,11 +303,7 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
 void ViewerPreferences::save(QSettings &settings) const
 {
     const QString savedLanguage =
-        language == QStringLiteral("en") || language == QStringLiteral("hu") ||
-                language == QStringLiteral("ja") || language == QStringLiteral("de") ||
-                language == QStringLiteral("it")
-            ? language
-            : QStringLiteral("system");
+        isSupportedLanguage(language) ? language : SystemLanguageCode.toString();
     settings.setValue(QStringLiteral("general/language"), savedLanguage);
     settings.setValue(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
     settings.setValue(QStringLiteral("general/rememberCollectionPosition"),
@@ -446,156 +411,6 @@ void ViewerPreferences::save(QSettings &settings) const
         settings.setValue(QString::number(it.key()), static_cast<int>(it.value()));
     }
     settings.endGroup();
-}
-
-QString mouseInputName(MouseInput input)
-{
-    switch (input) {
-    case MouseInput::LeftButton:
-        return QCoreApplication::translate("ViewerPreferences", "Left button");
-    case MouseInput::MiddleButton:
-        return QCoreApplication::translate("ViewerPreferences", "Middle button");
-    case MouseInput::RightButton:
-        return QCoreApplication::translate("ViewerPreferences", "Right button");
-    case MouseInput::BackButton:
-        return QCoreApplication::translate("ViewerPreferences", "Back / X button");
-    case MouseInput::ForwardButton:
-        return QCoreApplication::translate("ViewerPreferences", "Forward / Y button");
-    case MouseInput::WheelUp:
-        return QCoreApplication::translate("ViewerPreferences", "Wheel up");
-    case MouseInput::WheelDown:
-        return QCoreApplication::translate("ViewerPreferences", "Wheel down");
-    case MouseInput::DoubleClick:
-        return QCoreApplication::translate("ViewerPreferences", "Double-click");
-    case MouseInput::LeftSideClick:
-        return QCoreApplication::translate("ViewerPreferences", "Left screen-side click");
-    case MouseInput::RightSideClick:
-        return QCoreApplication::translate("ViewerPreferences", "Right screen-side click");
-    }
-    return QCoreApplication::translate("ViewerPreferences", "Unknown input");
-}
-
-QString mouseActionName(MouseAction action)
-{
-    switch (action) {
-    case MouseAction::None:
-        return QCoreApplication::translate("ViewerPreferences", "No action");
-    case MouseAction::Pan:
-        return QCoreApplication::translate("ViewerPreferences", "Pan image");
-    case MouseAction::OpenImage:
-        return QCoreApplication::translate("ViewerPreferences", "Open image");
-    case MouseAction::OpenFolder:
-        return QCoreApplication::translate("ViewerPreferences", "Open folder");
-    case MouseAction::PreviousPage:
-        return QCoreApplication::translate("ViewerPreferences", "Previous image/page");
-    case MouseAction::NextPage:
-        return QCoreApplication::translate("ViewerPreferences", "Next image/page");
-    case MouseAction::PreviousCollection:
-        return QCoreApplication::translate("ViewerPreferences", "Previous folder/archive");
-    case MouseAction::NextCollection:
-        return QCoreApplication::translate("ViewerPreferences", "Next folder/archive");
-    case MouseAction::ZoomIn:
-        return QCoreApplication::translate("ViewerPreferences", "Zoom in");
-    case MouseAction::ZoomOut:
-        return QCoreApplication::translate("ViewerPreferences", "Zoom out");
-    case MouseAction::FitToWindow:
-        return QCoreApplication::translate("ViewerPreferences", "Fit to window");
-    case MouseAction::FitToWidth:
-        return QCoreApplication::translate("ViewerPreferences", "Fit to width");
-    case MouseAction::ActualSize:
-        return QCoreApplication::translate("ViewerPreferences", "Actual size");
-    case MouseAction::ToggleFullscreen:
-        return QCoreApplication::translate("ViewerPreferences", "Toggle fullscreen");
-    case MouseAction::RotateClockwise:
-        return QCoreApplication::translate("ViewerPreferences", "Rotate clockwise");
-    case MouseAction::RotateCounterClockwise:
-        return QCoreApplication::translate("ViewerPreferences", "Rotate counter-clockwise");
-    case MouseAction::FlipHorizontal:
-        return QCoreApplication::translate("ViewerPreferences", "Flip horizontally");
-    case MouseAction::FlipVertical:
-        return QCoreApplication::translate("ViewerPreferences", "Flip vertically");
-    }
-    return QCoreApplication::translate("ViewerPreferences", "No action");
-}
-
-QString commandName(const QString &commandId)
-{
-    if (commandId == QStringLiteral("openImageAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Open image");
-    }
-    if (commandId == QStringLiteral("openFolderAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Open folder");
-    }
-    if (commandId == QStringLiteral("openNewInstanceAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Open as new instance");
-    }
-    if (commandId == QStringLiteral("closeCurrentSourceAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Close");
-    }
-    if (commandId == QStringLiteral("preferencesAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Preferences");
-    }
-    if (commandId == QStringLiteral("deleteCurrentFileAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Delete current file");
-    }
-    if (commandId == QStringLiteral("showExifInformationAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Show EXIF information");
-    }
-    if (commandId == QStringLiteral("previousPageAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Previous image/page");
-    }
-    if (commandId == QStringLiteral("nextPageAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Next image/page");
-    }
-    if (commandId == QStringLiteral("previousCollectionAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Previous folder/archive");
-    }
-    if (commandId == QStringLiteral("nextCollectionAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Next folder/archive");
-    }
-    if (commandId == QStringLiteral("slideshowStopAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Stop slideshow");
-    }
-    for (int interval = 1; interval <= 9; ++interval) {
-        if (commandId == QStringLiteral("slideshowInterval%1Action").arg(interval)) {
-            return QCoreApplication::translate("ViewerPreferences", "Slideshow: %n second(s)",
-                                               nullptr, interval);
-        }
-    }
-    if (commandId == QStringLiteral("fitWindowAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Fit to window");
-    }
-    if (commandId == QStringLiteral("fitWidthAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Fit to width");
-    }
-    if (commandId == QStringLiteral("actualSizeAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Actual size");
-    }
-    if (commandId == QStringLiteral("zoomInAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Zoom in");
-    }
-    if (commandId == QStringLiteral("zoomOutAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Zoom out");
-    }
-    if (commandId == QStringLiteral("toggleFullscreenAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Toggle fullscreen");
-    }
-    if (commandId == QStringLiteral("rotateClockwiseAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Rotate clockwise");
-    }
-    if (commandId == QStringLiteral("rotateCounterClockwiseAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Rotate counter-clockwise");
-    }
-    if (commandId == QStringLiteral("flipHorizontalAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Flip horizontally");
-    }
-    if (commandId == QStringLiteral("flipVerticalAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Flip vertically");
-    }
-    if (commandId == QStringLiteral("leaveFullscreenAction")) {
-        return QCoreApplication::translate("ViewerPreferences", "Escape / close action");
-    }
-    return commandId;
 }
 
 MouseAction mouseAction(const ViewerPreferences &preferences, MouseInput input) noexcept

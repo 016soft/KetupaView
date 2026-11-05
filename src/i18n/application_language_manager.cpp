@@ -1,5 +1,7 @@
 #include "application_language_manager.h"
 
+#include <ketupaview/core/supported_languages.h>
+
 #include <QCoreApplication>
 #include <QLocale>
 #include <QTranslator>
@@ -99,9 +101,7 @@ QString ApplicationLanguageManager::effectiveLanguage() const
 QString ApplicationLanguageManager::normalizedLanguage(const QString &language)
 {
     const QString code = language.trimmed().toLower();
-    if (code == QStringLiteral("system") || code == QStringLiteral("en") ||
-        code == QStringLiteral("hu") || code == QStringLiteral("ja") ||
-        code == QStringLiteral("de") || code == QStringLiteral("it")) {
+    if (code == SystemLanguageCode || isSupportedLanguage(code)) {
         return code;
     }
     return QStringLiteral("system");
@@ -111,9 +111,7 @@ QString ApplicationLanguageManager::systemLanguage(const QStringList &uiLanguage
 {
     for (const QString &tag : uiLanguages) {
         const QString code = languageFromTag(tag);
-        if (code == QStringLiteral("hu") || code == QStringLiteral("ja") ||
-            code == QStringLiteral("de") || code == QStringLiteral("it") ||
-            code == QStringLiteral("en")) {
+        if (isSupportedLanguage(code)) {
             return code;
         }
     }

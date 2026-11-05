@@ -1,5 +1,7 @@
 #include "collection_listing_cache.h"
 
+#include <ketupaview/core/collection_path.h>
+
 #include <QDir>
 
 #include <algorithm>
@@ -118,10 +120,7 @@ qint64 CollectionListingCache::estimatedBytes() const noexcept
 
 QString CollectionListingCache::keyFor(const QString &location, CollectionKind kind)
 {
-    QString normalized = QDir::cleanPath(QDir::fromNativeSeparators(location));
-#if defined(Q_OS_WIN)
-    normalized = normalized.toCaseFolded();
-#endif
+    const QString normalized = normalizedCollectionPath(location);
     const QChar kindPrefix = kind == CollectionKind::Archive ? QLatin1Char('A')
                                                               : QLatin1Char('D');
     QString key;

@@ -58,18 +58,27 @@ elseif(KETUPAVIEW_ENABLE_ARCHIVES)
         "Archive browsing is explicitly feature-reduced: libarchive and/or libzip was not found. "
         "Set KETUPAVIEW_REQUIRE_ARCHIVES=ON for a full-feature build.")
 endif()
+# Must match include/ketupaview/core/supported_languages.h (checked by
+# ketupaview_i18n_tests through KETUPAVIEW_TRANSLATED_LANGUAGES).
+set(KETUPAVIEW_TRANSLATED_LANGUAGES hu ja de it)
 qt_standard_project_setup(
     I18N_SOURCE_LANGUAGE en
-    I18N_TRANSLATED_LANGUAGES hu ja de it
+    I18N_TRANSLATED_LANGUAGES ${KETUPAVIEW_TRANSLATED_LANGUAGES}
 )
 
 add_library(ketupaview_core
     src/i18n/application_language_manager.cpp
     src/platform/os_integration/integration_manager.cpp
+    src/platform/os_integration/integration_catalog.cpp
+    src/platform/os_integration/linux_desktop_entries.cpp
     src/platform/os_integration/linux_integration.cpp
+    src/platform/os_integration/linux_managed_icons.cpp
+    src/platform/os_integration/linux_owned_files.cpp
     src/platform/os_integration/windows_integration.cpp
+    src/platform/os_integration/windows_registry.cpp
     resources/os_integration.qrc
     src/core/collection_navigator.cpp
+    src/core/collection_path.cpp
     src/core/image_sequence.cpp
     src/core/natural_order.cpp
     src/core/slideshow_sequence.cpp
@@ -77,6 +86,8 @@ add_library(ketupaview_core
     src/performance/navigation_trace_writer.cpp
     src/performance/navigation_trace_session.cpp
     src/core/view_transform.cpp
+    src/core/keyboard_commands.cpp
+    src/core/viewer_display_names.cpp
     src/core/viewer_preferences.cpp
 )
 target_include_directories(ketupaview_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -113,6 +124,7 @@ add_library(ketupaview_ui
     src/ui/application_theme.cpp
     src/window/frameless_window_controller.cpp
     src/window/title_bar_button.cpp
+    src/window/chrome_style_sheets.cpp
     src/window/window_chrome.cpp
     src/window/viewer_actions.cpp
     src/window/viewer_context_menu.cpp
@@ -120,12 +132,19 @@ add_library(ketupaview_ui
     src/window/archive_password_dialog.h
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
+    src/window/media_control_style.cpp
     src/window/toast_notification.cpp
+    src/image/background_task.cpp
+    src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
+    src/image/image_prefetcher.cpp
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp
     src/image/collection_position_store.cpp
     src/navigation/image_page_sequence_controller.cpp
+    src/navigation/archive_open_target.cpp
+    src/navigation/collection_catalog.cpp
+    src/navigation/collection_navigation_attempt.cpp
     src/navigation/image_navigation_controller.cpp
     src/navigation/slideshow_controller.cpp
     src/image/image_animation.cpp
@@ -134,6 +153,12 @@ add_library(ketupaview_ui
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
     src/main_window.cpp
+    src/platform/new_instance_launcher.cpp
+    src/window/open_source_dialogs.cpp
+    src/window/viewer_command_trace.cpp
+    src/window/viewer_dialogs.cpp
+    src/window/viewer_settings_store.cpp
+    src/window/viewer_text.cpp
     tests/smoke/animation_playback_smoke_tests.cpp
     tests/smoke/archive_navigation_smoke_tests.cpp
     tests/smoke/rar_archive_smoke_tests.cpp
@@ -143,7 +168,13 @@ add_library(ketupaview_ui
     tests/smoke/viewer_behavior_smoke_tests.cpp
     tests/smoke/viewer_canvas_transform_smoke_support.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_mouse_mapping.cpp
+    src/image/image_warning_overlay.cpp
+    src/image/scaled_image_provider.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/image_processing_page.cpp
+    src/preferences/keyboard_bindings_page.cpp
+    src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/window/window_status_display.cpp
@@ -360,11 +391,17 @@ add_executable(ketupaview_i18n_tests
     resources/icons/ketupaview.qrc)
 target_include_directories(ketupaview_i18n_tests PRIVATE src)
 set_target_properties(ketupaview_i18n_tests PROPERTIES AUTORCC ON)
+list(JOIN KETUPAVIEW_TRANSLATED_LANGUAGES "," _ketupaview_translated_languages_csv)
+target_compile_definitions(ketupaview_i18n_tests PRIVATE
+    KETUPAVIEW_TRANSLATED_LANGUAGES="${_ketupaview_translated_languages_csv}")
 target_link_libraries(ketupaview_i18n_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_i18n_tests COMMAND ketupaview_i18n_tests)
 add_executable(ketupaview_preferences_dialog_tests
     tests/preferences_dialog_tests.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/image_processing_page.cpp
+    src/preferences/keyboard_bindings_page.cpp
+    src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/ui/application_theme.cpp
@@ -376,6 +413,9 @@ add_executable(ketupaview_preferences_theme_parity_tests
     tests/preferences_dialog_theme_parity_tests.cpp
     tests/preferences_dialog_theme_diagnostics.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/image_processing_page.cpp
+    src/preferences/keyboard_bindings_page.cpp
+    src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/ui/application_theme.cpp
@@ -393,6 +433,12 @@ qt_add_translations(
     LUPDATE_OPTIONS -no-obsolete
     MERGE_QT_TRANSLATIONS
 )
+add_executable(ketupaview_window_helpers_tests tests/window_helpers_tests.cpp)
+target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
+target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
+set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_title_bar_button_tests tests/title_bar_button_tests.cpp)
 target_include_directories(ketupaview_title_bar_button_tests PRIVATE src)
 target_link_libraries(ketupaview_title_bar_button_tests PRIVATE ketupaview_ui)
@@ -402,7 +448,10 @@ add_executable(ketupaview_image_canvas_tests
     src/ui/application_theme.cpp
     src/image/image_animation.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_mouse_mapping.cpp
     src/image/image_information_overlay.cpp
+    src/image/image_warning_overlay.cpp
+    src/image/scaled_image_provider.cpp
 )
 target_include_directories(ketupaview_image_canvas_tests PRIVATE src)
 target_link_libraries(ketupaview_image_canvas_tests PRIVATE Qt6::Widgets ketupaview_core)

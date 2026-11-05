@@ -1,5 +1,6 @@
 #include "image_loading_controller.h"
 
+#include "background_task.h"
 #include "image_load_generation.h"
 #include "image_source_catalog.h"
 #include "../performance/navigation_trace_session.h"
@@ -9,104 +10,64 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFileInfo>
-#include <QFutureWatcher>
 #include <QPointer>
 #include <QThread>
 
-#include <QtConcurrent/QtConcurrentRun>
-
 #include <algorithm>
-#include <exception>
-#include <new>
 #include <utility>
 
 namespace ketupaview::ui {
 namespace {
 
-// Builds the result delivered when a background task throws, so every
-// completion still runs (and the request counters still drain) instead of
-// rethrowing from QFutureWatcher::result() inside a GUI-thread slot.
-template <typename Result>
-Result failedTaskResult(const QString &message)
+// Fills in the production file operations; tests inject their own.
+ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations operations)
 {
-    Result result{};
-    if constexpr (requires { result.error = message; }) {
-        result.error = message;
+    if (!operations.listFolder) {
+        operations.listFolder = folderImages;
     }
-    if constexpr (requires { result.status = CollectionDiscoveryResult::Status::CannotEnumerate; }) {
-        result.status = CollectionDiscoveryResult::Status::CannotEnumerate;
+    if (!operations.listArchive) {
+        operations.listArchive = ketupaview::archive::listImages;
     }
-    if constexpr (requires { result.stable = false; }) {
-        result.stable = false;
+    if (!operations.getRevision) {
+        operations.getRevision = collectionRevision;
     }
-    return result;
-}
-
-template <typename Result, typename Worker>
-Result runGuarded(Worker &worker)
-{
-    try {
-        return worker();
-    } catch (const std::bad_alloc &) {
-        return failedTaskResult<Result>(QCoreApplication::translate(
-            "ImageLoading", "Not enough memory to load this item"));
-    } catch (const std::exception &error) {
-        return failedTaskResult<Result>(QCoreApplication::translate(
-            "ImageLoading", "Background task failed: %1").arg(QString::fromLocal8Bit(error.what())));
-    } catch (...) {
-        return failedTaskResult<Result>(QCoreApplication::translate(
-            "ImageLoading", "Background task failed"));
+    if (!operations.decode) {
+        operations.decode = decodeImage;
     }
+    return operations;
 }
 
 } // namespace
 
+
 ImageLoadingController::ImageLoadingController(QObject *parent,
                                                ImageLoadingFileOperations operations)
     : QObject(parent)
-    , operations_(std::move(operations))
+    , operations_(withDefaultOperations(std::move(operations)))
+    , prefetcher_(cache_, operations_.getRevision, operations_.decode)
 {
     threadPool_.setMaxThreadCount(3);
     imageThreadPool_.setMaxThreadCount(2);
-    archiveThreadPool_.setMaxThreadCount(2);
-    folderThreadPool_.setMaxThreadCount(2);
-    prefetchThreadPool_.setMaxThreadCount(1);
-    if (!operations_.listFolder) {
-        operations_.listFolder = folderImages;
-    }
-    if (!operations_.listArchive) {
-        operations_.listArchive = ketupaview::archive::listImages;
-    }
-    if (!operations_.getRevision) {
-        operations_.getRevision = collectionRevision;
-    }
-    if (!operations_.decode) {
-        operations_.decode = decodeImage;
-    }
+    archiveThreadPool_.setMaxThreadCount(ListingWorkerCount);
+    folderThreadPool_.setMaxThreadCount(ListingWorkerCount);
 }
 
 template <typename Result, typename Worker, typename Completion>
 void ImageLoadingController::runAsync(QThreadPool &pool, Worker worker, Completion completion)
 {
     ++pendingLoads_;
-    auto *watcher = new QFutureWatcher<Result>(this);
-    connect(watcher, &QFutureWatcher<Result>::finished, this,
-            [this, watcher, completion = std::move(completion)]() mutable {
-                Result result = watcher->result();
-                watcher->deleteLater();
-                --pendingLoads_;
-                completion(std::move(result));
-            });
-    watcher->setFuture(QtConcurrent::run(&pool, [worker = std::move(worker)]() mutable {
-        return runGuarded<Result>(worker);
-    }));
+    startBackgroundTask<Result>(this, pool, std::move(worker),
+                                [this, completion = std::move(completion)](Result result) mutable {
+                                    --pendingLoads_;
+                                    completion(std::move(result));
+                                });
 }
 
 void ImageLoadingController::requestImage(const ImageReference &source, bool resetSequence,
                                           bool autoOrientation, ImageReadyCallback callback,
                                           NavigationOperationId operationId)
 {
-    cancelPrefetch();
+    prefetcher_.cancel();
     if (operationId == 0 && NavigationPerformance::enabled()) {
         operationId = NavigationPerformance::beginOperation();
     }
@@ -124,11 +85,11 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
         imageSource.sourceSizeBytes = revision.sizeBytes;
         imageSource.sourceModifiedTimeMs = revision.modifiedTimeMs;
     }
-    const QString cacheKey = decodedImageCacheKey(imageSource, autoOrientation,
-                                                  maxArchiveImageEntryBytes_, revision);
+    const QString cacheKey = DecodedImageCache::key(imageSource, autoOrientation,
+                                                    maxArchiveImageEntryBytes_, revision);
     const qint64 cacheLookupStarted = trace ? NavigationPerformance::nowNs() : 0;
     if (!mayBeAnimatedSource(imageSource)) {
-        if (QImage *image = imageCache_.object(cacheKey)) {
+        if (QImage *image = cache_.object(cacheKey)) {
             pendingImageRequest_.reset();
             if (trace) {
                 NavigationPerformance::record(operationId,
@@ -217,19 +178,10 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
                                               !result.image.isNull());
             }
             if (!result.image.isNull() && revision.valid) {
-                const QString sourcePath = fromUtf8Path(source.containerPath);
                 const qint64 verificationStarted = trace
                     ? NavigationPerformance::nowNs()
                     : 0;
-                const CollectionRevision after = source.isArchiveEntry()
-                    ? getRevision(sourcePath, CollectionKind::Archive)
-                    : [&] {
-                          const QFileInfo info(sourcePath);
-                          const QDateTime modified = info.lastModified();
-                          return info.isFile() && modified.isValid()
-                              ? CollectionRevision{info.size(), modified.toMSecsSinceEpoch(), true}
-                               : CollectionRevision{};
-                      }();
+                const CollectionRevision after = imageSourceRevision(source, getRevision);
                 if (trace) {
                     NavigationPerformance::record(
                         operationId, NavigationPerfStage::WorkerSourceRevision,
@@ -260,7 +212,7 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
             NavigationPerformance::OperationScope operationScope(request.operationId);
             if (current && request.revision.valid && !result.image.isNull() && !result.animated &&
                 !mayBeAnimatedSource(request.source)) {
-                guard->cacheImageByKey(request.cacheKey, result.image);
+                guard->cache_.insert(request.cacheKey, result.image);
             }
             if (NavigationPerformance::enabled()) {
                 if (result.workerCompletedAtNs > 0) {
@@ -301,39 +253,28 @@ void ImageLoadingController::requestArchiveListing(const QString &path,
     PendingArchiveListing request{path, extensions, {}, operationId, expectedRevision,
                                   trace ? NavigationPerformance::nowNs() : 0, trace};
     request.callbacks.push_back(std::move(callback));
-    if (activeArchiveListingCount_ < archiveThreadPool_.maxThreadCount()) {
-        startArchiveListing(std::move(request));
-        return;
-    }
-    for (PendingArchiveListing &queued : queuedArchiveListings_) {
-        if (queued.path == path && queued.extensions == extensions &&
-            queued.expectedRevision == expectedRevision) {
-            queued.callbacks.push_back(std::move(request.callbacks.front()));
-            NavigationTraceSession::completeOperation(operationId, QStringLiteral("coalesced"));
-            return;
-        }
-    }
-    queuedArchiveListings_.push_back(std::move(request));
-    if (queuedArchiveListings_.size() > MaxQueuedListings) {
-        // Bound the queue without losing a callback: the oldest owner learns
-        // that its listing was dropped and can reset its own pending state.
-        PendingArchiveListing evicted = std::move(queuedArchiveListings_.front());
-        queuedArchiveListings_.pop_front();
-        NavigationTraceSession::completeOperation(evicted.operationId,
-                                                  QStringLiteral("cancelled_stale"));
-        ketupaview::archive::ListingResult dropped;
-        dropped.backendAvailable = true;
-        dropped.error = QCoreApplication::translate(
-            "ImageLoading", "Too many listing requests are queued");
-        for (ArchiveReadyCallback &evictedCallback : evicted.callbacks) {
-            evictedCallback(dropped);
-        }
+    auto ready = archiveListings_.submit(
+        std::move(request),
+        [](const PendingArchiveListing &queued, const PendingArchiveListing &incoming) {
+            return queued.path == incoming.path && queued.extensions == incoming.extensions &&
+                   queued.expectedRevision == incoming.expectedRevision;
+        },
+        [](PendingArchiveListing &dropped) {
+            ketupaview::archive::ListingResult result;
+            result.backendAvailable = true;
+            result.error = QCoreApplication::translate(
+                "ImageLoading", "Too many listing requests are queued");
+            for (ArchiveReadyCallback &droppedCallback : dropped.callbacks) {
+                droppedCallback(result);
+            }
+        });
+    if (ready) {
+        startArchiveListing(std::move(*ready));
     }
 }
 
 void ImageLoadingController::startArchiveListing(PendingArchiveListing request)
 {
-    ++activeArchiveListingCount_;
     const auto listArchive = operations_.listArchive;
     const auto getRevision = operations_.getRevision;
     runAsync<ketupaview::archive::ListingResult>(archiveThreadPool_,
@@ -367,20 +308,10 @@ void ImageLoadingController::startArchiveListing(PendingArchiveListing request)
         },
         [this, operationId = request.operationId, callbacks = std::move(request.callbacks)](
             ketupaview::archive::ListingResult result) mutable {
-            --activeArchiveListingCount_;
             NavigationPerformance::OperationScope operationScope(operationId);
-            for (std::size_t index = 0; index < callbacks.size(); ++index) {
-                if (index + 1 == callbacks.size()) {
-                    callbacks[index](std::move(result));
-                } else {
-                    callbacks[index](result);
-                }
-            }
-            while (!queuedArchiveListings_.empty() &&
-                   activeArchiveListingCount_ < archiveThreadPool_.maxThreadCount()) {
-                PendingArchiveListing pending = std::move(queuedArchiveListings_.front());
-                queuedArchiveListings_.pop_front();
-                startArchiveListing(std::move(pending));
+            ListingRequestQueue<PendingArchiveListing>::deliver(callbacks, std::move(result));
+            if (auto next = archiveListings_.finishOne()) {
+                startArchiveListing(std::move(*next));
             }
         });
 }
@@ -394,32 +325,24 @@ void ImageLoadingController::requestFolderListing(const QString &path,
     PendingFolderListing request{path, {}, operationId, expectedRevision,
                                  trace ? NavigationPerformance::nowNs() : 0, trace};
     request.callbacks.push_back(std::move(callback));
-    if (activeFolderListingCount_ < folderThreadPool_.maxThreadCount()) {
-        startFolderListing(std::move(request));
-        return;
-    }
-    for (PendingFolderListing &queued : queuedFolderListings_) {
-        if (queued.path == path && queued.expectedRevision == expectedRevision) {
-            queued.callbacks.push_back(std::move(request.callbacks.front()));
-            NavigationTraceSession::completeOperation(operationId, QStringLiteral("coalesced"));
-            return;
-        }
-    }
-    queuedFolderListings_.push_back(std::move(request));
-    if (queuedFolderListings_.size() > MaxQueuedListings) {
-        PendingFolderListing evicted = std::move(queuedFolderListings_.front());
-        queuedFolderListings_.pop_front();
-        NavigationTraceSession::completeOperation(evicted.operationId,
-                                                  QStringLiteral("cancelled_stale"));
-        for (FolderReadyCallback &evictedCallback : evicted.callbacks) {
-            evictedCallback(FolderListingResult{{}, {}, false});
-        }
+    auto ready = folderListings_.submit(
+        std::move(request),
+        [](const PendingFolderListing &queued, const PendingFolderListing &incoming) {
+            return queued.path == incoming.path &&
+                   queued.expectedRevision == incoming.expectedRevision;
+        },
+        [](PendingFolderListing &dropped) {
+            for (FolderReadyCallback &droppedCallback : dropped.callbacks) {
+                droppedCallback(FolderListingResult{{}, {}, false});
+            }
+        });
+    if (ready) {
+        startFolderListing(std::move(*ready));
     }
 }
 
 void ImageLoadingController::startFolderListing(PendingFolderListing request)
 {
-    ++activeFolderListingCount_;
     const auto listFolder = operations_.listFolder;
     const auto getRevision = operations_.getRevision;
     runAsync<FolderListingResult>(folderThreadPool_,
@@ -452,20 +375,10 @@ void ImageLoadingController::startFolderListing(PendingFolderListing request)
         },
         [this, operationId = request.operationId, callbacks = std::move(request.callbacks)](
             FolderListingResult result) mutable {
-            --activeFolderListingCount_;
             NavigationPerformance::OperationScope operationScope(operationId);
-            for (std::size_t index = 0; index < callbacks.size(); ++index) {
-                if (index + 1 == callbacks.size()) {
-                    callbacks[index](std::move(result));
-                } else {
-                    callbacks[index](result);
-                }
-            }
-            while (!queuedFolderListings_.empty() &&
-                   activeFolderListingCount_ < folderThreadPool_.maxThreadCount()) {
-                PendingFolderListing pending = std::move(queuedFolderListings_.front());
-                queuedFolderListings_.pop_front();
-                startFolderListing(std::move(pending));
+            ListingRequestQueue<PendingFolderListing>::deliver(callbacks, std::move(result));
+            if (auto next = folderListings_.finishOne()) {
+                startFolderListing(std::move(*next));
             }
         });
 }
@@ -528,7 +441,7 @@ void ImageLoadingController::requestCollections(const ImageReference &source,
                 callback(std::move(result));
             } else {
                 NavigationTraceSession::completeOperation(
-                    operationId, QStringLiteral("cancelled_stale"));
+                    operationId, TraceOutcome::CancelledStale);
             }
         });
 }
@@ -536,7 +449,7 @@ void ImageLoadingController::requestCollections(const ImageReference &source,
 void ImageLoadingController::setCollectionNavigationBusy(bool busy) noexcept
 {
     if (busy && !collectionNavigationBusy_) {
-        cancelPrefetch();
+        prefetcher_.cancel();
     }
     collectionNavigationBusy_ = busy;
 }
@@ -549,18 +462,7 @@ void ImageLoadingController::prefetchNeighbors(const ImageSequence &sequence,
                                        NavigationPerfStage::PrefetchSkippedBusy);
         return;
     }
-    if (!sequence.hasCurrent()) {
-        return;
-    }
-
-    ImageSequence previous = sequence;
-    if (previous.previous()) {
-        prefetchImage(previous.currentPage(), autoOrientation);
-    }
-    ImageSequence next = sequence;
-    if (next.next()) {
-        prefetchImage(next.currentPage(), autoOrientation);
-    }
+    prefetcher_.prefetchNeighbors(sequence, autoOrientation, maxArchiveImageEntryBytes_);
 }
 
 QImage *ImageLoadingController::cachedImage(const ImageReference &source,
@@ -574,10 +476,9 @@ QImage *ImageLoadingController::cachedImage(const ImageReference &source,
         NavigationPerformance::record(operationId, NavigationPerfStage::GuiSourceRevision,
                                       started, revision.valid ? 1 : 0, revision.valid);
     }
-    const QString key = decodedImageCacheKey(source, autoOrientation,
-                                             maxArchiveImageEntryBytes_,
-                                             revision);
-    return imageCache_.object(key);
+    const QString key = DecodedImageCache::key(source, autoOrientation,
+                                               maxArchiveImageEntryBytes_, revision);
+    return cache_.object(key);
 }
 
 void ImageLoadingController::cacheImage(const ImageReference &source, const QImage &image,
@@ -591,24 +492,14 @@ void ImageLoadingController::cacheImage(const ImageReference &source, const QIma
         NavigationPerformance::record(operationId, NavigationPerfStage::GuiSourceRevision,
                                       started, revision.valid ? 1 : 0, revision.valid);
     }
-    const QString key = decodedImageCacheKey(source, autoOrientation,
-                                             maxArchiveImageEntryBytes_,
-                                             revision);
-    cacheImageByKey(key, image);
-}
-
-void ImageLoadingController::cacheImageByKey(const QString &cacheKey, const QImage &image)
-{
-    const qint64 costKiB = (image.sizeInBytes() + 1023) / 1024;
-    if (costKiB > 0 && costKiB <= imageCache_.maxCost()) {
-        imageCache_.insert(cacheKey, new QImage(image),
-                           static_cast<int>(costKiB));
-    }
+    const QString key = DecodedImageCache::key(source, autoOrientation,
+                                               maxArchiveImageEntryBytes_, revision);
+    cache_.insert(key, image);
 }
 
 int ImageLoadingController::pendingLoadCount() const noexcept
 {
-    return pendingLoads_;
+    return pendingLoads_ + prefetcher_.pendingCount();
 }
 
 bool ImageLoadingController::currentImageRequestPending() const noexcept
@@ -620,34 +511,34 @@ bool ImageLoadingController::waitForPendingLoads(int timeoutMilliseconds)
 {
     QElapsedTimer timer;
     timer.start();
-    while (pendingLoads_ > 0 && timer.elapsed() < timeoutMilliseconds) {
+    while (pendingLoadCount() > 0 && timer.elapsed() < timeoutMilliseconds) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
         QThread::msleep(1);
     }
     QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
-    return pendingLoads_ == 0;
+    return pendingLoadCount() == 0;
 }
 
 void ImageLoadingController::setCacheMaximumCostKiB(int costKiB)
 {
-    imageCache_.setMaxCost(std::max(0, costKiB));
+    cache_.setMaximumCostKiB(costKiB);
 }
 
 int ImageLoadingController::cacheMaximumCostKiB() const noexcept
 {
-    return imageCache_.maxCost();
+    return cache_.maximumCostKiB();
 }
 
 int ImageLoadingController::cacheCostKiB() const noexcept
 {
-    return imageCache_.totalCost();
+    return cache_.costKiB();
 }
 
 void ImageLoadingController::setMaxArchiveImageEntryBytes(std::int64_t maxBytes) noexcept
 {
     const std::int64_t updated = std::max<std::int64_t>(0, maxBytes);
     if (updated != maxArchiveImageEntryBytes_) {
-        cancelPrefetch();
+        prefetcher_.cancel();
         maxArchiveImageEntryBytes_ = updated;
     }
 }
@@ -657,12 +548,6 @@ quint64 ImageLoadingController::beginImageLoad()
     const quint64 generation = ++imageGeneration_;
     imageGenerationToken_->store(generation, std::memory_order_release);
     return generation;
-}
-
-void ImageLoadingController::cancelPrefetch() noexcept
-{
-    const quint64 generation = ++prefetchGeneration_;
-    prefetchGenerationToken_->store(generation, std::memory_order_release);
 }
 
 void ImageLoadingController::cancelCurrentImageRequest() noexcept
@@ -677,161 +562,17 @@ void ImageLoadingController::cancelCurrentImageRequest() noexcept
 
 void ImageLoadingController::cancelQueuedArchiveListings() noexcept
 {
-    // Called when a new source is selected; every owner resets its own
-    // listing state then, so queued callbacks are intentionally discarded.
-    for (const PendingArchiveListing &queued : queuedArchiveListings_) {
-        NavigationTraceSession::completeOperation(queued.operationId,
-                                                  QStringLiteral("cancelled_stale"));
-    }
-    queuedArchiveListings_.clear();
+    archiveListings_.cancelQueued();
 }
 
 void ImageLoadingController::cancelQueuedFolderListings() noexcept
 {
-    for (const PendingFolderListing &queued : queuedFolderListings_) {
-        NavigationTraceSession::completeOperation(queued.operationId,
-                                                  QStringLiteral("cancelled_stale"));
-    }
-    queuedFolderListings_.clear();
+    folderListings_.cancelQueued();
 }
 
 CollectionRevision ImageLoadingController::sourceRevision(const ImageReference &source) const
 {
-    const QString path = fromUtf8Path(source.containerPath);
-    if (source.isArchiveEntry()) {
-        return operations_.getRevision(path, CollectionKind::Archive);
-    }
-    const QFileInfo info(path);
-    const QDateTime modified = info.lastModified();
-    if (!info.exists() || !info.isFile() || !modified.isValid()) {
-        return {};
-    }
-    return {info.size(), modified.toMSecsSinceEpoch(), true};
-}
-
-QString ImageLoadingController::decodedImageCacheKey(
-    const ImageReference &source, bool autoOrientation, std::int64_t archiveLimitBytes,
-    const CollectionRevision &revision) const
-{
-    QString key = fromUtf8Path(source.cacheKey());
-    key.append(QChar(0));
-    key.append(autoOrientation ? QLatin1Char('1') : QLatin1Char('0'));
-    key.append(QChar(0));
-    key.append(QString::number(revision.valid ? revision.sizeBytes : -1));
-    key.append(QChar(0));
-    key.append(QString::number(revision.valid ? revision.modifiedTimeMs : -1));
-    key.append(QChar(0));
-    key.append(QString::number(archiveLimitBytes));
-    return key;
-}
-
-void ImageLoadingController::prefetchImage(const ImageReference &source, bool autoOrientation)
-{
-    const NavigationOperationId operationId = NavigationPerformance::currentOperation();
-    const bool trace = NavigationPerformance::enabled();
-    const qint64 revisionStarted = trace ? NavigationPerformance::nowNs() : 0;
-    const CollectionRevision revision = sourceRevision(source);
-    if (trace) {
-        NavigationPerformance::record(operationId, NavigationPerfStage::PrefetchRevision,
-                                      revisionStarted, revision.valid ? 1 : 0,
-                                      revision.valid);
-    }
-    const QString cacheKey = decodedImageCacheKey(source, autoOrientation,
-                                                  maxArchiveImageEntryBytes_,
-                                                  revision);
-    if (source.containerPath.empty()) {
-        return;
-    }
-    if (mayBeAnimatedSource(source)) {
-        NavigationPerformance::instant(operationId,
-                                       NavigationPerfStage::PrefetchSkippedAnimated);
-        return;
-    }
-    if (imageCache_.object(cacheKey) != nullptr) {
-        NavigationPerformance::instant(operationId,
-                                       NavigationPerfStage::PrefetchSkippedCached);
-        return;
-    }
-    if (prefetchingImages_.contains(cacheKey) || prefetchingImages_.size() >= 2) {
-        NavigationPerformance::instant(operationId,
-                                       NavigationPerfStage::PrefetchSkippedLimit,
-                                       prefetchingImages_.size());
-        return;
-    }
-
-    prefetchingImages_.insert(cacheKey);
-    const std::int64_t maxArchiveImageEntryBytes = maxArchiveImageEntryBytes_;
-    const auto getRevision = operations_.getRevision;
-    const auto decode = operations_.decode;
-    const quint64 generation = prefetchGeneration_;
-    const auto generationToken = prefetchGenerationToken_;
-    const qint64 queuedAt = trace ? NavigationPerformance::nowNs() : 0;
-    if (trace) {
-        NavigationPerformance::instant(operationId, NavigationPerfStage::PrefetchQueued);
-    }
-    runAsync<ImageDecodeResult>(prefetchThreadPool_,
-        [source, autoOrientation, maxArchiveImageEntryBytes, operationId, trace, revision,
-         queuedAt,
-         getRevision, decode, generation, generationToken] {
-            NavigationPerformance::OperationScope operationScope(
-                operationId, NavigationPerfThread::PrefetchWorker);
-            if (trace) {
-                NavigationPerformance::record(operationId, NavigationPerfStage::WorkerQueueWait,
-                                              queuedAt);
-            }
-            const qint64 started = trace ? NavigationPerformance::nowNs() : 0;
-            ImageDecodeResult result;
-            const qint64 decodeStarted = trace ? NavigationPerformance::nowNs() : 0;
-            detail::runIfGenerationCurrent(
-                generationToken, generation,
-                [&] { result = decode(source, autoOrientation, maxArchiveImageEntryBytes); });
-            if (trace) {
-                NavigationPerformance::record(operationId,
-                                              NavigationPerfStage::PrefetchDecode,
-                                              decodeStarted, result.image.sizeInBytes(),
-                                              !result.image.isNull());
-            }
-            if (trace && generationToken->load(std::memory_order_acquire) != generation) {
-                NavigationPerformance::instant(operationId,
-                                               NavigationPerfStage::PrefetchCancelled);
-            }
-            if (!result.image.isNull() && revision.valid) {
-                const QString sourcePath = fromUtf8Path(source.containerPath);
-                const qint64 verificationStarted = trace
-                    ? NavigationPerformance::nowNs()
-                    : 0;
-                const CollectionRevision after = source.isArchiveEntry()
-                    ? getRevision(sourcePath, CollectionKind::Archive)
-                    : [&] {
-                          const QFileInfo info(sourcePath);
-                          const QDateTime modified = info.lastModified();
-                          return info.isFile() && modified.isValid()
-                              ? CollectionRevision{info.size(), modified.toMSecsSinceEpoch(), true}
-                               : CollectionRevision{};
-                      }();
-                if (trace) {
-                    NavigationPerformance::record(
-                        operationId, NavigationPerfStage::PrefetchWorkerRevision,
-                        verificationStarted, after.valid ? 1 : 0, after.valid);
-                }
-                if (after != revision) {
-                    result.image = {};
-                }
-            }
-            if (trace) {
-                NavigationPerformance::record(operationId,
-                                              NavigationPerfStage::PrefetchFinished, started,
-                                              result.image.sizeInBytes(),
-                                              !result.image.isNull());
-            }
-            return result;
-        },
-        [this, cacheKey, generation, revisionValid = revision.valid](ImageDecodeResult result) {
-            prefetchingImages_.remove(cacheKey);
-            if (generation == prefetchGeneration_ && revisionValid && !result.image.isNull()) {
-                cacheImageByKey(cacheKey, result.image);
-            }
-        });
+    return imageSourceRevision(source, operations_.getRevision);
 }
 
 } // namespace ketupaview::ui

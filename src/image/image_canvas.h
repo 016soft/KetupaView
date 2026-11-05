@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QByteArray>
-#include <QCache>
 #include <QImage>
 #include <QWidget>
 
@@ -17,12 +16,15 @@
 #include <optional>
 
 class QPainter;
-class QTimer;
 
 class QMouseEvent;
 class QResizeEvent;
 class QWheelEvent;
 class ImageAnimationPlayer;
+
+namespace ketupaview::ui {
+class ScaledImageProvider;
+}
 
 class ImageCanvas final : public QWidget {
     Q_OBJECT
@@ -91,25 +93,11 @@ private:
                                           const QPointF &position);
     [[nodiscard]] bool startSystemWindowMove();
     void setImageFrame(QImage image);
-    void paintWarningOverlay(QPainter &painter) const;
+    // Device-pixel size for a high-quality downscale, or an invalid size when
+    // the current mode/zoom draws the source image directly.
     [[nodiscard]] QSize highQualityTargetSize() const;
-    [[nodiscard]] QString scaledImageCacheKey(const QSize &targetSize) const;
-    [[nodiscard]] bool takeCachedScaledImage(const QSize &targetSize);
-    void renderHighQualityImage(const QSize &targetSize);
-    void refineHighQualityImage();
-
-    // Quiet period after the last zoom/resize step before the exact rescale.
-    static constexpr int HighQualityRescaleSettleMs = 120;
     QImage image_;
-    QImage scaledImageCache_;
-    QSize scaledImageCacheSize_;
-    QCache<QString, QImage> scaledImagesBySource_{ketupaview::DefaultScaledImageCacheBudgetKiB};
-    QString scaledCacheIdentity_;
-    bool scaledImageCacheEnabled_ = true;
-    QTimer *highQualityRescaleTimer_ = nullptr;
-    QSize pendingHighQualitySize_;
-    int highQualityRescaleCount_ = 0;
-    QSize lastHighQualityRescaleSize_;
+    ketupaview::ui::ScaledImageProvider *scaledImages_ = nullptr;
     ketupaview::ui::NavigationOperationId firstPaintOperationId_ = 0;
     qint64 imageSetTimestampNs_ = 0;
     ImageAnimationPlayer *animationPlayer_ = nullptr;

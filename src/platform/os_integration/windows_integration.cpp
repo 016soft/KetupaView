@@ -7,74 +7,22 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QSettings>
+
+#include "integration_catalog.h"
+#include "windows_registry.h"
 
 #include <windows.h>
 
-#include <memory>
 #include <utility>
 
 namespace ketupaview::platform {
 namespace {
 
+using namespace windows_detail;
+
 constexpr auto registeredApplicationsKey = "Software\\RegisteredApplications";
 constexpr auto ownerValue = L"KetupaViewOwner";
 constexpr auto contextDigestValue = L"KetupaViewEntryHash";
-
-thread_local QString registryTestFile;
-thread_local std::unique_ptr<QSettings> registryTestSettings;
-
-class RegistryTestScope final {
-public:
-    explicit RegistryTestScope(const QString &path)
-        : previous_(registryTestFile)
-        , previousSettings_(std::move(registryTestSettings))
-    {
-        registryTestFile = path;
-        if (!path.isEmpty()) {
-            registryTestSettings = std::make_unique<QSettings>(path, QSettings::IniFormat);
-        }
-    }
-    ~RegistryTestScope()
-    {
-        if (registryTestSettings) {
-            registryTestSettings->sync();
-        }
-        registryTestSettings = std::move(previousSettings_);
-        registryTestFile = std::move(previous_);
-    }
-private:
-    QString previous_;
-    std::unique_ptr<QSettings> previousSettings_;
-};
-
-QSettings &registryTestStore()
-{
-    return *registryTestSettings;
-}
-
-QString testKeyPath(const QString &path, const QString &name)
-{
-    QString normalized = path;
-    normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
-    return normalized + QLatin1Char('/') +
-           (name.isEmpty() ? QStringLiteral("__default_value__") : name);
-}
-
-struct RegistryValue final {
-    bool exists = false;
-    DWORD type = 0;
-    QString string;
-};
-
-QString registryError(LSTATUS status)
-{
-    return QCoreApplication::translate("OsIntegration", "Windows registration failed (registry status %1).")
-        .arg(static_cast<qulonglong>(status));
-}
 
 QString normalizedExecutable(const IntegrationOptions &options)
 {
@@ -96,248 +44,20 @@ QString progId(const QString &extension, const IntegrationOptions &options)
            QLatin1Char('.') + extension;
 }
 
-QString registryPath(const QString &path)
-{
-    return QStringLiteral("Software\\Classes\\") + path;
-}
-
-RegistryValue readValue(const QString &path, const QString &name)
-{
-    RegistryValue result;
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        const QString key = testKeyPath(path, name);
-        result.exists = store.contains(key);
-        if (result.exists) {
-            const QVariant value = store.value(key);
-            result.string = value.toString();
-            result.type = result.string == QStringLiteral("__KETUPAVIEW_REG_NONE__")
-                              ? REG_NONE : REG_SZ;
-        }
-        return result;
-    }
-    HKEY key = nullptr;
-    const std::wstring widePath = path.toStdWString();
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) {
-        return result;
-    }
-    const std::wstring wideName = name.toStdWString();
-    DWORD bytes = 0;
-    LSTATUS status = RegQueryValueExW(key, wideName.empty() ? nullptr : wideName.c_str(), nullptr,
-                                     &result.type, nullptr, &bytes);
-    if (status == ERROR_SUCCESS) {
-        result.exists = true;
-        QByteArray data(static_cast<qsizetype>(bytes), Qt::Uninitialized);
-        status = RegQueryValueExW(key, wideName.empty() ? nullptr : wideName.c_str(), nullptr,
-                                  &result.type, reinterpret_cast<BYTE *>(data.data()), &bytes);
-        if (status == ERROR_SUCCESS && (result.type == REG_SZ || result.type == REG_EXPAND_SZ)) {
-            result.string = QString::fromWCharArray(reinterpret_cast<const wchar_t *>(data.constData()));
-        }
-    }
-    RegCloseKey(key);
-    return result;
-}
-
-LSTATUS setString(const QString &path, const QString &name, const QString &value)
-{
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        store.setValue(testKeyPath(path, name), value);
-        return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
-    }
-    HKEY key = nullptr;
-    DWORD disposition = 0;
-    const std::wstring widePath = path.toStdWString();
-    LSTATUS status = RegCreateKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, nullptr,
-        REG_OPTION_NON_VOLATILE, KEY_SET_VALUE | KEY_QUERY_VALUE, nullptr, &key, &disposition);
-    if (status != ERROR_SUCCESS) {
-        return status;
-    }
-    const std::wstring wideName = name.toStdWString();
-    const std::wstring wideValue = value.toStdWString();
-    status = RegSetValueExW(key, wideName.empty() ? nullptr : wideName.c_str(), 0, REG_SZ,
-        reinterpret_cast<const BYTE *>(wideValue.c_str()),
-        static_cast<DWORD>((wideValue.size() + 1) * sizeof(wchar_t)));
-    RegCloseKey(key);
-    return status;
-}
-
-LSTATUS setEmptyValue(const QString &path, const QString &name)
-{
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        store.setValue(testKeyPath(path, name), QStringLiteral("__KETUPAVIEW_REG_NONE__"));
-        return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
-    }
-    HKEY key = nullptr;
-    DWORD disposition = 0;
-    const std::wstring widePath = path.toStdWString();
-    LSTATUS status = RegCreateKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, nullptr,
-        REG_OPTION_NON_VOLATILE, KEY_SET_VALUE | KEY_QUERY_VALUE, nullptr, &key, &disposition);
-    if (status != ERROR_SUCCESS) {
-        return status;
-    }
-    const std::wstring wideName = name.toStdWString();
-    status = RegSetValueExW(key, wideName.c_str(), 0, REG_NONE, nullptr, 0);
-    RegCloseKey(key);
-    return status;
-}
-
-LSTATUS deleteValue(const QString &path, const QString &name)
-{
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        store.remove(testKeyPath(path, name));
-        return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
-    }
-    HKEY key = nullptr;
-    const std::wstring widePath = path.toStdWString();
-    LSTATUS status = RegOpenKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, KEY_SET_VALUE, &key);
-    if (status == ERROR_FILE_NOT_FOUND) {
-        return ERROR_SUCCESS;
-    }
-    if (status != ERROR_SUCCESS) {
-        return status;
-    }
-    const std::wstring wideName = name.toStdWString();
-    status = RegDeleteValueW(key, wideName.c_str());
-    RegCloseKey(key);
-    return status == ERROR_FILE_NOT_FOUND ? ERROR_SUCCESS : status;
-}
-
-LSTATUS deleteTree(const QString &path)
-{
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        QString normalized = path;
-        normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
-        store.remove(normalized);
-        return store.status() == QSettings::NoError ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
-    }
-    const std::wstring widePath = path.toStdWString();
-    const LSTATUS status = RegDeleteTreeW(HKEY_CURRENT_USER, widePath.c_str());
-    return status == ERROR_FILE_NOT_FOUND ? ERROR_SUCCESS : status;
-}
-
-bool keyExists(const QString &path)
-{
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        QString normalized = path;
-        normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
-        const QString prefix = normalized + QLatin1Char('/');
-        for (const QString &key : store.allKeys()) {
-            if (key.startsWith(prefix)) return true;
-        }
-        return false;
-    }
-    HKEY key = nullptr;
-    const std::wstring widePath = path.toStdWString();
-    const LSTATUS status = RegOpenKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, KEY_READ, &key);
-    if (status == ERROR_SUCCESS) {
-        RegCloseKey(key);
-        return true;
-    }
-    return false;
-}
-
-QStringList registryValueNames(const QString &path)
-{
-    QStringList names;
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        QString normalized = path;
-        normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
-        store.beginGroup(normalized);
-        names = store.childKeys();
-        names.removeAll(QStringLiteral("__default_value__"));
-        store.endGroup();
-        return names;
-    }
-    HKEY key = nullptr;
-    const std::wstring widePath = path.toStdWString();
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) {
-        return names;
-    }
-    for (DWORD index = 0; ; ++index) {
-        std::wstring name(32768, L'\0');
-        DWORD length = static_cast<DWORD>(name.size());
-        const LSTATUS status = RegEnumValueW(key, index, name.data(), &length, nullptr, nullptr,
-                                             nullptr, nullptr);
-        if (status != ERROR_SUCCESS) {
-            break;
-        }
-        names.append(QString::fromWCharArray(name.data(), static_cast<qsizetype>(length)));
-    }
-    RegCloseKey(key);
-    return names;
-}
-
-QStringList registrySubKeyNames(const QString &path)
-{
-    QStringList names;
-    if (!registryTestFile.isEmpty()) {
-        QSettings &store = registryTestStore();
-        QString normalized = path;
-        normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
-        const QString prefix = normalized + QLatin1Char('/');
-        for (const QString &key : store.allKeys()) {
-            if (!key.startsWith(prefix)) {
-                continue;
-            }
-            const QString remaining = key.mid(prefix.size());
-            const qsizetype slash = remaining.indexOf(QLatin1Char('/'));
-            if (slash > 0) {
-                const QString name = remaining.left(slash);
-                if (!names.contains(name)) {
-                    names.append(name);
-                }
-            }
-        }
-        return names;
-    }
-    HKEY key = nullptr;
-    const std::wstring widePath = path.toStdWString();
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, widePath.c_str(), 0, KEY_ENUMERATE_SUB_KEYS, &key) != ERROR_SUCCESS) {
-        return names;
-    }
-    for (DWORD index = 0; ; ++index) {
-        std::wstring name(32768, L'\0');
-        DWORD length = static_cast<DWORD>(name.size());
-        const LSTATUS status = RegEnumKeyExW(key, index, name.data(), &length, nullptr, nullptr,
-                                             nullptr, nullptr);
-        if (status != ERROR_SUCCESS) {
-            break;
-        }
-        names.append(QString::fromWCharArray(name.data(), static_cast<qsizetype>(length)));
-    }
-    RegCloseKey(key);
-    return names;
-}
-
 QStringList readCatalogExtensions(const QString &group)
 {
-    QFile file(QStringLiteral(":/integration/file-types.json"));
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    const QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
+    const IntegrationCatalog &catalog = integrationCatalog();
     if (group == QStringLiteral("handler")) {
-        QStringList values;
-        for (const QJsonValue &item : root.value(QStringLiteral("fileHandlerExtensions")).toArray()) {
-            values.append(item.toString());
-        }
-        return values;
+        return catalog.fileHandlerExtensions;
     }
-    const QJsonObject groups = root.value(QStringLiteral("contextGroups")).toObject();
-    const QString key = group == QStringLiteral("images-cbz") ? QStringLiteral("imagesAndCbz")
-                      : group == QStringLiteral("zip-7z") ? QStringLiteral("zipAnd7z")
-                                                         : QStringLiteral("folders");
-    QStringList values;
-    for (const QJsonValue &item : groups.value(key).toObject().value(QStringLiteral("extensions")).toArray()) {
-        values.append(item.toString());
+    if (group == QStringLiteral("images-cbz")) {
+        return catalog.imageExtensions;
     }
-    return values;
+    if (group == QStringLiteral("zip-7z")) {
+        return catalog.archiveExtensions;
+    }
+    // The folders group has no extensions.
+    return {};
 }
 
 QString contextKey(IntegrationFeature feature, const QString &extension,
