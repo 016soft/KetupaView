@@ -11,8 +11,8 @@ Run commands from the **repository root on the Linux host**, not inside the VM. 
 
 1. Check `KV_VM_NAME`, `KV_VM_SSH`, and (if used) `KV_VM_URI`; do not assume this machine has the VM configured. Test `ssh -o BatchMode=yes "$KV_VM_SSH" 'echo READY'` before long jobs.
 2. Run `bash scripts/vm/linux/run.sh --sync-only` to mirror tracked and nonignored untracked source (including uncommitted edits).
-3. Run `bash scripts/vm/linux/run.sh --build-only` to configure/build with native Windows MSVC and the persistent VM dependency cache.
-4. Run `bash scripts/vm/linux/run.sh --test-only` to execute Windows CTest. For a focused smoke check use `--filter ketupaview_preferences_smoke` (simple test names only).
+3. Run `bash scripts/vm/linux/run.sh --build-only` to sync and rebuild incrementally with native Windows MSVC.
+4. **During development, run the relevant test rather than the full suite**: `bash scripts/vm/linux/run.sh --test-only --filter ketupaview_preferences_smoke`. Replace the filter with the affected CTest test name. `--test-only` reuses the existing build; `--filter` uses CTest `-R` matching, so verify that only the intended test ran. Run `--test-only` without a filter for broader regression checks before finishing significant changes.
 5. To build and **open the app** in the logged-in VM desktop, use `bash scripts/vm/linux/run.sh --run` (or `--run --release`). Close any existing KetupaView instance before rebuilding. `--run` auto-registers a dedicated interactive Scheduled Task, requires the SSH user to be logged into Windows, and does **not** run CTest.
 6. Use `bash scripts/vm/linux/run.sh --gui --filter TEST_NAME` **only** when a Windows user is logged into the VM desktop and the interactive Scheduled Task has been registered. This runs existing CTest tests in a desktop session, not automated mouse/Explorer acceptance.
 
