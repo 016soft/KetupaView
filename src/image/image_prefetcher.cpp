@@ -1,7 +1,6 @@
 #include "image_prefetcher.h"
 
 #include "background_task.h"
-#include "image_load_generation.h"
 #include "../performance/navigation_performance.h"
 
 #include <utility>
@@ -38,10 +37,35 @@ void ImagePrefetcher::prefetchNeighbors(const ImageSequence &sequence, bool auto
     }
 }
 
+void ImagePrefetcher::setAdoptedHandler(AdoptedHandler handler)
+{
+    adoptedHandler_ = std::move(handler);
+}
+
 void ImagePrefetcher::cancel() noexcept
 {
-    const quint64 generation = ++generation_;
-    generationToken_->store(generation, std::memory_order_release);
+    for (const std::shared_ptr<Job> &job : std::as_const(inFlight_)) {
+        if (!job->adopted) {
+            job->cancellation->store(true, std::memory_order_release);
+        }
+    }
+}
+
+bool ImagePrefetcher::adopt(const QString &cacheKey)
+{
+    const std::shared_ptr<Job> job = inFlight_.value(cacheKey);
+    if (!job || job->cancellation->load(std::memory_order_acquire)) {
+        return false;
+    }
+    job->adopted = true;
+    return true;
+}
+
+void ImagePrefetcher::cancelJob(const QString &cacheKey) noexcept
+{
+    if (const std::shared_ptr<Job> job = inFlight_.value(cacheKey)) {
+        job->cancellation->store(true, std::memory_order_release);
+    }
 }
 
 int ImagePrefetcher::pendingCount() const noexcept
@@ -83,21 +107,21 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
         return;
     }
 
-    inFlight_.insert(cacheKey);
+    const auto job = std::make_shared<Job>();
+    inFlight_.insert(cacheKey, job);
     ++pending_;
     const auto archiveRevision = archiveRevision_;
     const auto decode = decode_;
-    const quint64 generation = generation_;
-    const auto generationToken = generationToken_;
+    const ketupaview::CancellationFlag jobCancellation = job->cancellation;
     const qint64 queuedAt = trace ? NavigationPerformance::nowNs() : 0;
     if (trace) {
         NavigationPerformance::instant(operationId, NavigationPerfStage::PrefetchQueued);
     }
     startBackgroundTask<ImageDecodeResult>(this, pool_,
         [source, autoOrientation, archiveLimitBytes, operationId, trace, revision, queuedAt,
-         archiveRevision, decode, generation, generationToken,
-         cancellation = cancellation_] {
+         archiveRevision, decode, jobCancellation, cancellation = cancellation_] {
             const ketupaview::CancellationScope cancellationScope(cancellation);
+            const ketupaview::CancellationScope jobScope(jobCancellation);
             NavigationPerformance::OperationScope operationScope(
                 operationId, NavigationPerfThread::PrefetchWorker);
             if (trace) {
@@ -107,16 +131,17 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
             const qint64 started = trace ? NavigationPerformance::nowNs() : 0;
             ImageDecodeResult result;
             const qint64 decodeStarted = trace ? NavigationPerformance::nowNs() : 0;
-            detail::runIfGenerationCurrent(
-                generationToken, generation,
-                [&] { result = decode(source, autoOrientation, archiveLimitBytes); });
+            // Skip a job cancelled while it waited for the worker.
+            if (!ketupaview::cancellationRequested()) {
+                result = decode(source, autoOrientation, archiveLimitBytes);
+            }
             if (trace) {
                 NavigationPerformance::record(operationId,
                                               NavigationPerfStage::PrefetchDecode,
                                               decodeStarted, result.image.sizeInBytes(),
                                               !result.image.isNull());
             }
-            if (trace && generationToken->load(std::memory_order_acquire) != generation) {
+            if (trace && ketupaview::cancellationRequested()) {
                 NavigationPerformance::instant(operationId,
                                                NavigationPerfStage::PrefetchCancelled);
             }
@@ -140,11 +165,19 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
             }
             return result;
         },
-        [this, cacheKey, generation, revisionValid = revision.valid](ImageDecodeResult result) {
+        [this, cacheKey, job, revisionValid = revision.valid](ImageDecodeResult result) {
             --pending_;
-            inFlight_.remove(cacheKey);
-            if (generation == generation_ && revisionValid && !result.image.isNull()) {
+            if (inFlight_.value(cacheKey) == job) {
+                inFlight_.remove(cacheKey);
+            }
+            const bool cancelled = job->cancellation->load(std::memory_order_acquire);
+            if (cancelled) {
+                result = {};
+            } else if (revisionValid && !result.image.isNull()) {
                 cache_.insert(cacheKey, result.image);
+            }
+            if (job->adopted && adoptedHandler_) {
+                adoptedHandler_(cacheKey, std::move(result));
             }
         });
 }

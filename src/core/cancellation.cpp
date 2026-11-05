@@ -5,11 +5,12 @@
 namespace ketupaview {
 namespace {
 
-// The scope keeps the flag alive, so a raw pointer is enough here.
-std::atomic<bool> *&currentFlag() noexcept
+// Innermost scope of this thread. Scopes live on the stack and unwind in
+// order, so raw pointers to the enclosing ones stay valid while in use.
+const CancellationScope *&innermostScope() noexcept
 {
-    thread_local std::atomic<bool> *flag = nullptr;
-    return flag;
+    thread_local const CancellationScope *scope = nullptr;
+    return scope;
 }
 
 } // namespace
@@ -21,20 +22,25 @@ CancellationFlag makeCancellationFlag()
 
 CancellationScope::CancellationScope(CancellationFlag flag) noexcept
     : flag_(std::move(flag))
-    , previous_(currentFlag())
+    , enclosing_(innermostScope())
 {
-    currentFlag() = flag_.get();
+    innermostScope() = this;
 }
 
 CancellationScope::~CancellationScope()
 {
-    currentFlag() = previous_;
+    innermostScope() = enclosing_;
 }
 
 bool cancellationRequested() noexcept
 {
-    const std::atomic<bool> *flag = currentFlag();
-    return flag != nullptr && flag->load(std::memory_order_acquire);
+    for (const CancellationScope *scope = innermostScope(); scope != nullptr;
+         scope = scope->enclosing_) {
+        if (scope->flag_ && scope->flag_->load(std::memory_order_acquire)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace ketupaview

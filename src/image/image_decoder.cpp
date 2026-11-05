@@ -1,7 +1,10 @@
 #include "image_decoder.h"
 
+#include "cancellable_read_device.h"
+
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
+#include <ketupaview/core/cancellation.h>
 
 #include <QBuffer>
 #include <QFile>
@@ -23,6 +26,32 @@ namespace {
 QString fromUtf8(const std::string &value)
 {
     return QString::fromUtf8(value.data(), static_cast<qsizetype>(value.size()));
+}
+
+ImageDecodeResult cancelledDecode()
+{
+    ImageDecodeResult result;
+    result.error = QCoreApplication::translate("ImageDecoder", "Image decoding was cancelled");
+    return result;
+}
+
+// Decodes through a CancellableReadDevice so a navigation that moves on stops
+// the read early. A read cut short still returns a partly grey image, so the
+// cancellation is checked again afterwards and the pixels are discarded.
+void readCancellably(QIODevice *input, const QByteArray &format, const ImageReference &source,
+                     bool autoOrientation, ImageDecodeResult &result)
+{
+    CancellableReadDevice device(input);
+    device.open(QIODevice::ReadOnly);
+    QImageReader reader(&device, format);
+    reader.setAutoTransform(autoOrientation);
+    result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
+    result.image = reader.read();
+    result.format = imageFormatName(QString::fromLatin1(reader.format()));
+    result.error = reader.errorString();
+    if (ketupaview::cancellationRequested()) {
+        result = cancelledDecode();
+    }
 }
 
 QString sourceSuffix(const ImageReference &source)
@@ -327,8 +356,23 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         return decodeWebP(webpBytes);
     }
 #endif
+    if (ketupaview::cancellationRequested()) {
+        return cancelledDecode();
+    }
     if (!source.isArchiveEntry()) {
-        QImageReader reader(fromUtf8(source.containerPath));
+        const QString path = fromUtf8(source.containerPath);
+        QByteArray format = formatOverrideForAlias(source);
+        if (format.isEmpty()) {
+            // The same detection as reading by file name: suffix, then content.
+            format = QImageReader(path).format();
+        }
+        QFile file(path);
+        if (!format.isEmpty() && file.open(QIODevice::ReadOnly)) {
+            readCancellably(&file, format, source, autoOrientation, result);
+            return result;
+        }
+        // Unknown format or unreadable file: keep QImageReader's own errors.
+        QImageReader reader(path);
         const QByteArray formatOverride = formatOverrideForAlias(source);
         if (!formatOverride.isEmpty()) {
             reader.setFormat(formatOverride);
@@ -355,20 +399,11 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         result.error = buffer.errorString();
         return result;
     }
-    QImageReader reader(&buffer);
-    const QByteArray formatOverride = formatOverrideForAlias(source);
-    if (!formatOverride.isEmpty()) {
-        reader.setFormat(formatOverride);
-    }
-    reader.setAutoTransform(autoOrientation);
-    result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
+    readCancellably(&buffer, formatOverrideForAlias(source), source, autoOrientation, result);
     if (result.animated) {
         // Keep archive bytes in the result because playback starts after this reader is destroyed.
         result.animationData = bytes.bytes;
     }
-    result.image = reader.read();
-    result.format = imageFormatName(QString::fromLatin1(reader.format()));
-    result.error = reader.errorString();
     return result;
 }
 

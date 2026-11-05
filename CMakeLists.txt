@@ -153,6 +153,7 @@ add_library(ketupaview_ui
     src/image/image_animation.cpp
     src/image/image_collection_state.cpp
     src/image/image_decoder.cpp
+    src/image/cancellable_read_device.cpp
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
     src/main_window.cpp
@@ -441,6 +442,12 @@ target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
 target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
 set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_fast_navigation_tests tests/fast_navigation_tests.cpp)
+target_include_directories(ketupaview_fast_navigation_tests PRIVATE src)
+target_link_libraries(ketupaview_fast_navigation_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_fast_navigation_tests COMMAND ketupaview_fast_navigation_tests)
+set_tests_properties(ketupaview_fast_navigation_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
 target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)

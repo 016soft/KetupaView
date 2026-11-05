@@ -377,6 +377,11 @@
 <context>
     <name>ImageDecoder</name>
     <message>
+        <location filename="../src/image/image_decoder.cpp"/>
+        <source>Image decoding was cancelled</source>
+        <translation>画像のデコードがキャンセルされました</translation>
+    </message>
+    <message>
         <location filename="../src/image/image_decoder.cpp" line="81"/>
         <source>Archive changed since its images were listed</source>
         <translation>画像の一覧作成後にアーカイブが変更されました</translation>
