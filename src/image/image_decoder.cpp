@@ -196,6 +196,16 @@ bool exceedsImageAllocationLimit(qint64 width, qint64 height)
     return width > limitBytes / BytesPerPixel / height;
 }
 
+namespace {
+
+bool exceedsImageFileSizeLimit(qint64 fileSizeBytes)
+{
+    const qint64 limitMiB = QImageReader::allocationLimit();
+    return limitMiB > 0 && fileSizeBytes > limitMiB * 1024 * 1024;
+}
+
+} // namespace
+
 QString imageAllocationLimitError()
 {
     return QCoreApplication::translate(
@@ -297,6 +307,15 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
             QFile file(fromUtf8(source.containerPath));
             if (!file.open(QIODevice::ReadOnly)) {
                 result.error = file.errorString();
+                return result;
+            }
+            // libwebp needs the whole file in memory. A file larger than the
+            // decoded-image budget cannot be a usable image, so reject it from
+            // its size instead of reading it (QImageReader formats get this
+            // bound from Qt; archive members from their own size limits).
+            if (exceedsImageFileSizeLimit(file.size())) {
+                result.error = QCoreApplication::translate(
+                    "ImageDecoder", "Image file exceeds the image allocation limit");
                 return result;
             }
             webpBytes = file.readAll();

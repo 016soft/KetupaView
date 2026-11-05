@@ -316,6 +316,32 @@ int main(int argc, char *argv[])
         output << "PASS: oversized WebP is rejected before allocation" << Qt::endl;
     }
 
+    // A local WebP file is read completely into memory for libwebp. A file
+    // larger than the image allocation budget must be rejected from its size
+    // alone instead of being read first.
+    {
+        QTemporaryDir largeDirectory;
+        const QString largePath = largeDirectory.filePath(QStringLiteral("large.webp"));
+        QFile largeFile(largePath);
+        const bool written = largeDirectory.isValid() && largeFile.open(QIODevice::WriteOnly) &&
+                             largeFile.write(QByteArray(2 * 1024 * 1024, '\0')) ==
+                                 2 * 1024 * 1024;
+        largeFile.close();
+        const int previousLimit = QImageReader::allocationLimit();
+        QImageReader::setAllocationLimit(1);
+        const auto large = ketupaview::ui::decodeImage({largePath.toUtf8().toStdString(), {}},
+                                                       true);
+        QImageReader::setAllocationLimit(previousLimit);
+        if (!written || !large.image.isNull() ||
+            !large.error.contains(QStringLiteral("allocation limit"))) {
+            output << "FAIL: a WebP file larger than the allocation limit was read: "
+                   << large.error << Qt::endl;
+            return 30;
+        }
+        output << "PASS: a WebP file larger than the allocation limit is rejected unread"
+               << Qt::endl;
+    }
+
     QSet<QByteArray> writers;
     for (const QByteArray &format : QImageWriter::supportedImageFormats()) {
         writers.insert(format.toLower());
