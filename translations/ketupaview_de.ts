@@ -447,6 +447,11 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../src/window/viewer_text.cpp"/>
+        <source>Loading image…</source>
+        <translation>Bild wird geladen…</translation>
+    </message>
+    <message>
         <location filename="../src/main_window.cpp"/>
         <source>Archive password entry cancelled</source>
         <translation>Eingabe des Archivpassworts abgebrochen</translation>
@@ -2369,6 +2374,14 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <location filename="../src/window/archive_password_dialog.h"/>
         <source>Try this password for following archives</source>
         <translation>Dieses Passwort für nachfolgende Archive ausprobieren</translation>
+    </message>
+</context>
+<context>
+    <name>LoadingIndicator</name>
+    <message>
+        <location filename="../src/window/loading_indicator.cpp"/>
+        <source>%1 (%2 s)</source>
+        <translation>%1 (%2 s)</translation>
     </message>
 </context>
 </TS>

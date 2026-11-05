@@ -95,4 +95,19 @@ QString pathAfterDeletion(bool deletingArchive, const ImageSequence &sequence,
                                  : QString();
 }
 
+QString loadingActivityTitle(LoadingActivityKind kind)
+{
+    switch (kind) {
+    case LoadingActivityKind::Image:
+        return QCoreApplication::translate("MainWindow", "Loading image…");
+    case LoadingActivityKind::PageList:
+        return QCoreApplication::translate("MainWindow", "Loading image list…");
+    case LoadingActivityKind::Collection:
+        return QCoreApplication::translate("MainWindow", "Opening collection…");
+    case LoadingActivityKind::None:
+        break;
+    }
+    return {};
+}
+
 } // namespace ketupaview::ui

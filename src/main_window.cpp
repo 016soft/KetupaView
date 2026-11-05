@@ -18,6 +18,7 @@
 #include "window/viewer_dialogs.h"
 #include "window/viewer_text.h"
 #include "window/media_control_panel.h"
+#include "window/loading_indicator.h"
 #include "window/toast_notification.h"
 #include "window/window_chrome.h"
 #include "window/window_status_display.h"
@@ -82,6 +83,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     windowChrome_ = new WindowChrome(this, canvas_, statusBar(),
                                      [this] { updateCompactImageCounter(); });
     toastNotification_ = new ToastNotification(canvas_);
+    loadingIndicator_ = new LoadingIndicator(canvas_, toastNotification_);
 #if defined(Q_OS_WIN)
     windowsSnapController_ = new WindowsSnapController(this, this);
 #endif
@@ -89,6 +91,14 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         this, canvas_, windowChrome_->centralContainer(),
         [this](const QString &path) { openImage(path, 0, QStringLiteral("mouse")); }, this);
     imageLoadingController_ = new ketupaview::ui::ImageLoadingController(this);
+    imageLoadingController_->loadingActivity().setChangedCallback(
+        [this, indicator = QPointer<LoadingIndicator>(loadingIndicator_)](
+            ketupaview::ui::LoadingActivityKind) {
+            // The canvas, and the indicator with it, is destroyed first.
+            if (indicator) {
+                updateLoadingIndicator();
+            }
+        });
     navigationController_ = new ketupaview::ui::ImageNavigationController(
         imageLoadingController_,
         [this](const ketupaview::ImageReference &source, bool resetSequence,
@@ -351,6 +361,7 @@ void MainWindow::changeEvent(QEvent *event)
         windowChrome_->retranslate();
         mediaControlPanel_->retranslate();
         toastNotification_->hide();
+        updateLoadingIndicator();
         updateCanvasToolTip();
         statusBar()->clearMessage();
         if (currentImageError_.isEmpty()) {
@@ -729,6 +740,9 @@ void MainWindow::applyPreferences()
         preferences_.mediaControlOpacityPercent);
     toastNotification_->setPreferences(preferences_.enableNotifications,
                                        preferences_.notificationOpacityPercent);
+    // A status display rather than a notification, so it ignores the
+    // notifications switch but matches the toast's opacity.
+    loadingIndicator_->setOpacityPercent(preferences_.notificationOpacityPercent);
     updateWindowTitle();
     updateStatus();
 }
@@ -785,6 +799,7 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
         canvas_->setPlaceholderMessage(tr("Loading…"));
     }
     statusBar()->showMessage(tr("Loading %1…").arg(imageSourceDisplayName(source)));
+    loadingImageName_ = imageSourceDisplayName(source);
     imageLoadingController_->requestImage(
         source, resetSequence, preferences_.autoOrientation,
         [this, operationId](const ketupaview::ImageReference &loadedSource,
@@ -836,6 +851,22 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
                           std::move(result.animationData), result.animated,
                           resetCurrentSequence, std::move(result.format), operationId);
         }, operationId);
+    // The loader reports busy-state changes itself; this refreshes the name
+    // when one image request replaces another while the wait continues.
+    updateLoadingIndicator();
+}
+
+void MainWindow::updateLoadingIndicator()
+{
+    const ketupaview::ui::LoadingActivityKind kind =
+        imageLoadingController_->loadingActivity().kind();
+    if (kind == ketupaview::ui::LoadingActivityKind::None) {
+        loadingIndicator_->setIdle();
+        return;
+    }
+    loadingIndicator_->setBusy(
+        ketupaview::ui::loadingActivityTitle(kind),
+        kind == ketupaview::ui::LoadingActivityKind::Image ? loadingImageName_ : QString());
 }
 
 void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
