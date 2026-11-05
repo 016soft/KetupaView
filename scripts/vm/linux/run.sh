@@ -44,7 +44,7 @@ ssh_target=${KV_VM_SSH:-}
 for tool in virsh ssh scp git tar mktemp; do command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 2; }; done
 repo=$(git rev-parse --show-toplevel)
 cd "$repo"
-runid=kv$(date -u +%Y%m%d%H%M%S)$
+runid="kv$(date -u +%Y%m%d%H%M%S)_${BASHPID}"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 guest_script=kv-vm-invoke-$runid.ps1
