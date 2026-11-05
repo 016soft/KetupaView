@@ -38,12 +38,25 @@ ImageDecodeResult cancelledDecode()
 // Decodes through a CancellableReadDevice so a navigation that moves on stops
 // the read early. A read cut short still returns a partly grey image, so the
 // cancellation is checked again afterwards and the pixels are discarded.
-void readCancellably(QIODevice *input, const QByteArray &format, const ImageReference &source,
+void readCancellably(QIODevice *input, QByteArray format, const ImageReference &source,
                      bool autoOrientation, ImageDecodeResult &result)
 {
+    if (ketupaview::cancellationRequested()) {
+        result = cancelledDecode();
+        return;
+    }
+    if (format.isEmpty()) {
+        // Detect the format before wrapping. Once cancelled, the wrapper shows
+        // no data, and Qt would then probe every plugin (LibRaw, behind the
+        // RAW plugin, even throws and catches internally while rejecting it).
+        format = QImageReader(input).format();
+        input->seek(0);
+    }
     CancellableReadDevice device(input);
     device.open(QIODevice::ReadOnly);
     QImageReader reader(&device, format);
+    // With a known format, use only its handler; never fall back to probing.
+    reader.setAutoDetectImageFormat(format.isEmpty());
     reader.setAutoTransform(autoOrientation);
     result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
     result.image = reader.read();
