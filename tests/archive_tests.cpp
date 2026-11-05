@@ -1,5 +1,6 @@
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_password_session.h>
+#include <ketupaview/core/cancellation.h>
 
 #include "window/archive_password_dialog.h"
 
@@ -797,6 +798,51 @@ int main(int argc, char *argv[])
     ok &= check(window.animationPlaybackSmokeTest(animatedWebPPath, animatedWebPArchivePath,
                                                    QStringLiteral("nested/animated.webp")),
                 "viewer recognizes and plays WebP animations from files and archive entries");
+
+    // Listing and member reads run on pool workers that must finish before
+    // the viewer can exit. Once their owner cancels, the archive loops stop
+    // at the next entry or block instead of finishing the whole archive.
+    {
+        QTemporaryDir cancelDirectory;
+        const QString cancelZip = cancelDirectory.filePath(QStringLiteral("cancel.zip"));
+        const QString cancel7z = cancelDirectory.filePath(QStringLiteral("cancel.7z"));
+        const QByteArray cancelPage = pngBytes(Qt::green);
+        const bool wroteCancelFixtures =
+            cancelDirectory.isValid() && !cancelPage.isEmpty() &&
+            writeZip(cancelZip, {{"page1.png", cancelPage}, {"page2.png", cancelPage}}) &&
+            write7Zip(cancel7z, {{"page1.png", cancelPage}, {"page2.png", cancelPage}});
+        const QStringList extensions{QStringLiteral("png")};
+        // Listed before cancelling, so the indexed libzip read can be tried.
+        const auto indexedListing = ketupaview::archive::listImages(cancelZip, extensions);
+        const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
+        cancelled->store(true);
+        const ketupaview::CancellationScope scope(cancelled);
+        const auto zipListing = ketupaview::archive::listImages(cancelZip, extensions);
+        const auto sevenZipListing = ketupaview::archive::listImages(cancel7z, extensions);
+        const auto zipRead =
+            ketupaview::archive::readImageEntry(cancelZip, QStringLiteral("page2.png"));
+        const auto sevenZipRead =
+            ketupaview::archive::readImageEntry(cancel7z, QStringLiteral("page2.png"));
+        ok &= check(wroteCancelFixtures && zipListing.images.empty() &&
+                        !zipListing.error.isEmpty() && sevenZipListing.images.empty() &&
+                        !sevenZipListing.error.isEmpty(),
+                    "cancelled ZIP and 7z listings stop without results");
+        ketupaview::archive::ReadResult indexedRead;
+        if (indexedListing.images.size() == 2) {
+            const auto &entry = indexedListing.images.back();
+            indexedRead = ketupaview::archive::readImageEntry(
+                cancelZip, entry.path,
+                {entry.zipCentralDirectoryIndex, indexedListing.archiveSizeBytes,
+                 indexedListing.archiveModifiedTimeMs, entry.uncompressedSize,
+                 entry.modifiedTimeSeconds, entry.zipCrc32});
+        }
+        ok &= check(indexedListing.images.size() == 2 && indexedRead.bytes.isEmpty() &&
+                        !indexedRead.error.isEmpty(),
+                    "a cancelled indexed ZIP member read stops without data");
+        ok &= check(zipRead.bytes.isEmpty() && !zipRead.error.isEmpty() &&
+                        sevenZipRead.bytes.isEmpty() && !sevenZipRead.error.isEmpty(),
+                    "cancelled ZIP and 7z member reads stop without data");
+    }
 
     return ok ? 0 : 2;
 }

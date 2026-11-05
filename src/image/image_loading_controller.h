@@ -8,6 +8,7 @@
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
+#include <ketupaview/core/cancellation.h>
 #include <ketupaview/core/collection_navigator.h>
 #include <ketupaview/core/image_cache_budget.h>
 #include <ketupaview/core/image_sequence.h>
@@ -52,6 +53,9 @@ public:
 
     explicit ImageLoadingController(QObject *parent = nullptr,
                                     ImageLoadingFileOperations operations = {});
+    // Cancels running listings and reads so the member thread pools, which
+    // wait for their tasks when destroyed, do not hold up application exit.
+    ~ImageLoadingController() override;
 
     void requestImage(const ImageReference &source, bool resetSequence, bool autoOrientation,
                       ImageReadyCallback callback, NavigationOperationId operationId = 0);
@@ -138,6 +142,7 @@ private:
     ImageLoadingFileOperations operations_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
+    ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();
     QThreadPool threadPool_;
     QThreadPool imageThreadPool_;
     QThreadPool archiveThreadPool_;

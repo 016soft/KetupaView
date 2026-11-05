@@ -1,5 +1,6 @@
 #include "zip_listing_backend.h"
 #include "zip_archive_utils.h"
+#include "archive_cancellation.h"
 
 #include <QCoreApplication>
 
@@ -133,6 +134,11 @@ ListingResult listZipImages(const QString &archivePath,
                                       ? ketupaview::ui::NavigationPerformance::nowNs()
                                       : 0;
     for (zip_uint64_t index = 0; index < static_cast<zip_uint64_t>(entryCount); ++index) {
+        if (cancellationRequested()) {
+            result.error = cancelledArchiveError();
+            result.images.clear();
+            return result;
+        }
         ++operation.entriesScanned;
         zip_stat_t stat;
         zip_stat_init(&stat);

@@ -4,6 +4,7 @@
 #include "image_decoder.h"
 #include "image_source_catalog.h"
 
+#include <ketupaview/core/cancellation.h>
 #include <ketupaview/core/image_sequence.h>
 
 #include <QObject>
@@ -50,6 +51,8 @@ private:
     Decode decode_;
     QSet<QString> inFlight_;
     quint64 generation_ = 0;
+    // Set on destruction so the pool does not wait for a full archive read.
+    ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();
     std::shared_ptr<std::atomic<quint64>> generationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
     int pending_ = 0;

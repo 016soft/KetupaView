@@ -5,6 +5,8 @@
 #include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
 
+#include <ketupaview/core/cancellation.h>
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QEventLoop>
@@ -810,6 +812,23 @@ bool collectionPositionsForLongPaths()
     return ok;
 }
 
+// Folder listings run on pool workers; on a slow or network folder a
+// cancelled listing must stop instead of examining every remaining file.
+bool cancelledFolderListing()
+{
+    QTemporaryDir directory;
+    QString imagePath;
+    const bool created = directory.isValid() &&
+                         createImageFolder(directory.path(), QStringLiteral("pages"), &imagePath);
+    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
+    cancelled->store(true);
+    const ketupaview::CancellationScope scope(cancelled);
+    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    return check(created && uncancelled.size() == 1 && pages.empty(),
+                 "a cancelled folder listing stops without results");
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -825,5 +844,6 @@ int main(int argc, char **argv)
     ok &= folderListingMatchesCurrentFileCase();
     ok &= archiveOpenTargetRules();
     ok &= collectionPositionsForLongPaths();
+    ok &= cancelledFolderListing();
     return ok ? 0 : 1;
 }

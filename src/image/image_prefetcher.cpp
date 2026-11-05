@@ -17,7 +17,10 @@ ImagePrefetcher::ImagePrefetcher(DecodedImageCache &cache, ArchiveRevision archi
     pool_.setMaxThreadCount(1);
 }
 
-ImagePrefetcher::~ImagePrefetcher() = default;
+ImagePrefetcher::~ImagePrefetcher()
+{
+    cancellation_->store(true, std::memory_order_release);
+}
 
 void ImagePrefetcher::prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation,
                                         std::int64_t archiveLimitBytes)
@@ -92,7 +95,9 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
     }
     startBackgroundTask<ImageDecodeResult>(this, pool_,
         [source, autoOrientation, archiveLimitBytes, operationId, trace, revision, queuedAt,
-         archiveRevision, decode, generation, generationToken] {
+         archiveRevision, decode, generation, generationToken,
+         cancellation = cancellation_] {
+            const ketupaview::CancellationScope cancellationScope(cancellation);
             NavigationPerformance::OperationScope operationScope(
                 operationId, NavigationPerfThread::PrefetchWorker);
             if (trace) {

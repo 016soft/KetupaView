@@ -52,11 +52,21 @@ ImageLoadingController::ImageLoadingController(QObject *parent,
     folderThreadPool_.setMaxThreadCount(ListingWorkerCount);
 }
 
+ImageLoadingController::~ImageLoadingController()
+{
+    cancellation_->store(true, std::memory_order_release);
+}
+
 template <typename Result, typename Worker, typename Completion>
 void ImageLoadingController::runAsync(QThreadPool &pool, Worker worker, Completion completion)
 {
     ++pendingLoads_;
-    startBackgroundTask<Result>(this, pool, std::move(worker),
+    startBackgroundTask<Result>(this, pool,
+                                [cancellation = cancellation_,
+                                 worker = std::move(worker)]() mutable {
+                                    const ketupaview::CancellationScope scope(cancellation);
+                                    return worker();
+                                },
                                 [this, completion = std::move(completion)](Result result) mutable {
                                     --pendingLoads_;
                                     completion(std::move(result));

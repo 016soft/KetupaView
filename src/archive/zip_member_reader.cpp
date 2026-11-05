@@ -1,5 +1,6 @@
 #include "zip_listing_backend.h"
 #include "zip_archive_utils.h"
+#include "archive_cancellation.h"
 
 #include <ketupaview/archive/archive_password_session.h>
 
@@ -371,6 +372,11 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         std::unique_ptr<zip_file_t, decltype(&zip_fclose)> file(rawFile, zip_fclose);
         bool retryPassword = false;
         for (;;) {
+            if (cancellationRequested()) {
+                result.error = cancelledArchiveError();
+                result.bytes.clear();
+                return outcome;
+            }
             ++performance.readCalls;
             const zip_int64_t count = zip_fread(file.get(), block.data(), block.size());
             if (count == 0) {

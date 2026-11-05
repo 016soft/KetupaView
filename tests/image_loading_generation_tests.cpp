@@ -1,5 +1,7 @@
 #include "image/image_loading_controller.h"
 
+#include <ketupaview/core/cancellation.h>
+
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -286,6 +288,33 @@ int main(int argc, char **argv)
         ketupaview::ui::ImageLoadingController cancellingLoader;
         ok &= check(!noexcept(cancellingLoader.cancelCurrentImageRequest()),
                     "cancelling the current request may propagate callback exceptions");
+    }
+
+    // Closing the viewer destroys the controller, whose thread pools wait for
+    // their running tasks. A long listing (a network folder, a huge archive)
+    // must be cancelled so the process can exit instead of lingering.
+    {
+        QSemaphore listingStarted;
+        ketupaview::ui::ImageLoadingFileOperations slowOperations;
+        slowOperations.listFolder = [&listingStarted](const QString &) {
+            listingStarted.release();
+            QElapsedTimer slow;
+            slow.start();
+            while (!ketupaview::cancellationRequested() && slow.elapsed() < 3000) {
+                QThread::msleep(5);
+            }
+            return std::vector<ketupaview::ImageReference>{};
+        };
+        QElapsedTimer shutdown;
+        {
+            ketupaview::ui::ImageLoadingController slowLoader(nullptr, std::move(slowOperations));
+            slowLoader.requestFolderListing(QStringLiteral("/slow"),
+                                            [](ketupaview::ui::FolderListingResult) {});
+            ok &= check(listingStarted.tryAcquire(1, 5000), "the slow folder listing started");
+            shutdown.start();
+        }
+        ok &= check(shutdown.elapsed() < 1000,
+                    "destroying the loader cancels a running listing instead of waiting for it");
     }
 
     // A worker that throws (for example std::bad_alloc from an oversized

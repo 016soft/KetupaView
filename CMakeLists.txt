@@ -77,6 +77,7 @@ add_library(ketupaview_core
     src/platform/os_integration/windows_integration.cpp
     src/platform/os_integration/windows_registry.cpp
     resources/os_integration.qrc
+    src/core/cancellation.cpp
     src/core/collection_navigator.cpp
     src/core/collection_path.cpp
     src/core/image_sequence.cpp
