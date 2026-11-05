@@ -3,7 +3,7 @@
 set -euo pipefail
 usage() {
   cat <<'HELP'
-Usage: bash scripts/vm/linux/run.sh [--build-only|--test-only|--sync-only|--gui]
+Usage: bash scripts/vm/linux/run.sh [--build-only|--test-only|--sync-only|--gui|--run]
           [--release] [--jobs N] [--filter TEST_NAME] [--shutdown]
 Environment: KV_VM_SSH (required, Windows SSH alias), KV_VM_NAME (default
 ketupaview-win), KV_VM_URI (default qemu:///system).
@@ -20,6 +20,7 @@ while (($#)); do
     --test-only) mode=test ;;
     --sync-only) mode=sync ;;
     --gui) mode=gui ;;
+    --run) mode=run ;;
     --release) preset=windows-release ;;
     --jobs)
       shift
@@ -36,6 +37,10 @@ while (($#)); do
   shift
 done
 
+if [[ "$mode" == run && "$shutdown" -eq 1 ]]; then
+  echo '--run and --shutdown cannot be combined: Windows must stay running to display the app.' >&2
+  exit 2
+fi
 vm_name=${KV_VM_NAME:-ketupaview-win}
 vm_uri=${KV_VM_URI:-qemu:///system}
 ssh_target=${KV_VM_SSH:-}
@@ -92,6 +97,12 @@ case "$mode" in
  build) remote Build ;;
  test) remote Test ;;
  all) remote Build; remote Test ;;
+ run)
+  # Fail early rather than attempting to relink a running Windows executable.
+  remote CheckAppStopped
+  remote Build
+  remote StartApp
+  ;;
  gui)
   remote Build
   remote StartGui
