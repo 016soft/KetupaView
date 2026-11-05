@@ -153,8 +153,20 @@ function Ensure-Qt([string]$Python, [string]$Sdk) {
         & $Python -m venv $venv | Out-Host
         Assert-External 'Creating aqtinstall Python venv'
     }
-    & $venvPython -m pip install --disable-pip-version-check 'aqtinstall==3.3.0' | Out-Host
-    Assert-External 'Installing aqtinstall'
+    # Qt 6.11+ Windows packages use per-architecture metadata directories.
+    # PyPI aqtinstall 3.3.0 still probes the obsolete directory layout and
+    # fails with 'Failed to locate XML data'. Upstream PR #1000 fixes this,
+    # but the correction is not yet present in a published release.
+    # Pin a known upstream revision, rather than using a moving branch tip.
+    $aqtSource = 'aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7'
+    & $venvPython -m pip install --disable-pip-version-check --upgrade $aqtSource | Out-Host
+    Assert-External 'Installing Qt 6.11+ capable aqtinstall from pinned upstream commit'
+    Write-Host 'Checking that the selected Qt 6.12 Windows/MSVC kit is published...'
+    $qtArchitectures = & $venvPython -m aqt list-qt windows desktop --arch $QtVersion
+    Assert-External 'Listing Qt Windows architectures'
+    if (([string]::Join(' ', [string[]]$qtArchitectures)) -notmatch '(^|\s)win64_msvc2022_64(\s|$)') {
+        throw "Qt $QtVersion does not advertise the win64_msvc2022_64 kit: $qtArchitectures"
+    }
     # Qt Tools and Qt Translations come with the normal base SDK archives;
     # qtimageformats is the extra module required by KetupaView.
     & $venvPython -m aqt install-qt windows desktop $QtVersion win64_msvc2022_64 -O $qtInstallBase -m qtimageformats | Out-Host
