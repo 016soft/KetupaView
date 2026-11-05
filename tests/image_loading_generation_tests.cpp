@@ -253,7 +253,11 @@ int main(int argc, char **argv)
         const auto ignore = [](const auto &, auto, bool, bool) {};
         busyLoader.requestImage(pageA, false, false, ignore);
         busyLoader.requestImage(pageB, false, false, ignore);
-        ok &= busyStarted.tryAcquire(2, 5000);
+        // Both requests occupy a foreground slot until their completions run on
+        // this (not yet spinning) event loop. Requesting B makes A stale, so A's
+        // worker may skip its decode; B's decode is the one that must start.
+        ok &= check(busyStarted.tryAcquire(1, 5000) && busyLoader.currentImageRequestPending(),
+                    "both foreground request slots are occupied");
         int queuedCallbacks = 0;
         bool queuedWasCurrent = true;
         busyLoader.requestImage(pageA, false, false,
