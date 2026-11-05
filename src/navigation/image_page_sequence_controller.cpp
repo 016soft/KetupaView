@@ -70,6 +70,7 @@ void ImagePageSequenceController::setCurrentSourceFromListing(
                                                   TraceOutcome::CancelledStale);
     }
     pendingPageIntent_.reset();
+    reportPageIntentWait();
     if (!pages || pages->empty()) {
         pages = std::make_shared<const std::vector<ImageReference>>(1, source);
     }
@@ -89,7 +90,7 @@ void ImagePageSequenceController::clearCurrentSource()
     }
 }
 
-void ImagePageSequenceController::cancelPendingListing() noexcept
+void ImagePageSequenceController::cancelPendingListing()
 {
     ++listingGeneration_;
     listingPending_ = false;
@@ -98,6 +99,7 @@ void ImagePageSequenceController::cancelPendingListing() noexcept
                                                   TraceOutcome::CancelledStale);
     }
     pendingPageIntent_.reset();
+    reportPageIntentWait();
 }
 
 void ImagePageSequenceController::restoreCurrentSequence(const ImageReference &source,
@@ -127,6 +129,7 @@ void ImagePageSequenceController::navigatePage(bool forward, NavigationBoundary 
         }
         pendingPageIntent_ = PageIntent{PageIntent::Kind::Step, forward,
                                         boundary == NavigationBoundary::Wrap, operationId};
+        reportPageIntentWait();
         showStatus(QCoreApplication::translate("MainWindow", "Loading image list…"), 0);
         return;
     }
@@ -160,6 +163,7 @@ void ImagePageSequenceController::navigateToBoundary(bool lastImage,
         }
         pendingPageIntent_ = PageIntent{PageIntent::Kind::Boundary, lastImage, false,
                                         operationId};
+        reportPageIntentWait();
         showStatus(QCoreApplication::translate("MainWindow", "Loading image list…"), 0);
         return;
     }
@@ -194,6 +198,7 @@ bool ImagePageSequenceController::navigateToIndex(std::size_t index,
         intent.operationId = operationId;
         intent.targetIndex = index;
         pendingPageIntent_ = intent;
+        reportPageIntentWait();
         showStatus(QCoreApplication::translate("MainWindow", "Loading image list…"), 0);
         return true;
     }
@@ -330,6 +335,14 @@ void ImagePageSequenceController::replayPendingPageIntent()
                                                  : NavigationBoundary::Stop,
                      intent.operationId);
     }
+    // Reported after the replay, so the image request it starts continues
+    // the wait instead of ending and restarting it.
+    reportPageIntentWait();
+}
+
+void ImagePageSequenceController::reportPageIntentWait()
+{
+    imageLoader_->loadingActivity().setPageListAwaited(pendingPageIntent_.has_value());
 }
 
 void ImagePageSequenceController::showStatus(const QString &message, int timeoutMilliseconds)

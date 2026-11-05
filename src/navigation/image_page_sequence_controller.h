@@ -43,7 +43,7 @@ public:
         const ImageReference &source,
         std::shared_ptr<const std::vector<ImageReference>> pages);
     void clearCurrentSource();
-    void cancelPendingListing() noexcept;
+    void cancelPendingListing();
     void restoreCurrentSequence(const ImageReference &source,
                                 NavigationOperationId operationId = 0);
     void rememberCurrentPosition(const ImageReference &source,
@@ -69,6 +69,8 @@ private:
     void pageListingReady(const ImageReference &source, quint64 generation,
                           std::shared_ptr<const std::vector<ImageReference>> pages);
     void replayPendingPageIntent();
+    // A queued page intent is a step the user is waiting on.
+    void reportPageIntentWait();
     void showStatus(const QString &message, int timeoutMilliseconds);
 
     ImageLoadingController *imageLoader_ = nullptr;

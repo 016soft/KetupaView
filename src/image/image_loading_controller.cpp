@@ -111,6 +111,7 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
             }
             if (generation != imageGeneration_) {
                 // That callback started a newer request, so this hit is stale.
+                updateImageActivity();
                 callback(imageSource, {}, resetSequence, false);
                 return;
             }
@@ -133,6 +134,7 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                                                NavigationPerfStage::ImageReady,
                                                image->sizeInBytes(), true);
             }
+            updateImageActivity();
             callback(imageSource, std::move(result), resetSequence, true);
             return;
         }
@@ -159,10 +161,14 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                 return;
             }
         }
+        awaitedImageGeneration_ = request.generation;
         pendingImageRequest_ = std::move(request);
+        updateImageActivity();
         return;
     }
+    awaitedImageGeneration_ = request.generation;
     startImageRequest(std::move(request));
+    updateImageActivity();
 }
 
 void ImageLoadingController::startImageRequest(PendingImageRequest request)
@@ -252,6 +258,13 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
                                                    result.image.sizeInBytes(),
                                                    !result.image.isNull());
                 }
+            }
+            if (request.generation == guard->awaitedImageGeneration_) {
+                // Ended before the callback: it may block on a modal prompt
+                // (archive password), which is not a loading wait. A request
+                // it starts reports its own wait.
+                guard->awaitedImageGeneration_ = 0;
+                guard->updateImageActivity();
             }
             request.callback(request.source, std::move(result), request.resetSequence, current);
             if (!guard) {
@@ -472,12 +485,13 @@ void ImageLoadingController::requestCollections(const ImageReference &source,
         });
 }
 
-void ImageLoadingController::setCollectionNavigationBusy(bool busy) noexcept
+void ImageLoadingController::setCollectionNavigationBusy(bool busy)
 {
     if (busy && !collectionNavigationBusy_) {
         prefetcher_.cancel();
     }
     collectionNavigationBusy_ = busy;
+    loadingActivity_.setCollectionNavigation(busy);
 }
 
 void ImageLoadingController::prefetchNeighbors(const ImageSequence &sequence,
@@ -521,6 +535,11 @@ void ImageLoadingController::cacheImage(const ImageReference &source, const QIma
     const QString key = DecodedImageCache::key(source, autoOrientation,
                                                maxArchiveImageEntryBytes_, revision);
     cache_.insert(key, image);
+}
+
+LoadingActivity &ImageLoadingController::loadingActivity() noexcept
+{
+    return loadingActivity_;
 }
 
 int ImageLoadingController::pendingLoadCount() const noexcept
@@ -576,9 +595,16 @@ quint64 ImageLoadingController::beginImageLoad()
     return generation;
 }
 
+void ImageLoadingController::updateImageActivity()
+{
+    loadingActivity_.setImageLoading(awaitedImageGeneration_ != 0 &&
+                                     awaitedImageGeneration_ == imageGeneration_);
+}
+
 void ImageLoadingController::cancelCurrentImageRequest()
 {
     (void)beginImageLoad();
+    updateImageActivity();
     if (pendingImageRequest_) {
         PendingImageRequest cancelled = std::move(*pendingImageRequest_);
         pendingImageRequest_.reset();

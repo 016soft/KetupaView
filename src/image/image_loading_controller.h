@@ -5,6 +5,7 @@
 #include "image_prefetcher.h"
 #include "image_source_catalog.h"
 #include "listing_request_queue.h"
+#include "loading_activity.h"
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -76,7 +77,10 @@ public:
     void cancelQueuedArchiveListings() noexcept;
     void cancelQueuedFolderListings() noexcept;
     void prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation);
-    void setCollectionNavigationBusy(bool busy) noexcept;
+    // Reports collection navigation to loadingActivity(); may run its observer.
+    void setCollectionNavigationBusy(bool busy);
+    // The foreground waits the window shows a loading indicator for.
+    [[nodiscard]] LoadingActivity &loadingActivity() noexcept;
 
     [[nodiscard]] QImage *cachedImage(const ImageReference &source,
                                       bool autoOrientation = false);
@@ -130,6 +134,7 @@ private:
     void startFolderListing(PendingFolderListing request);
     void startImageRequest(PendingImageRequest request);
     [[nodiscard]] quint64 beginImageLoad();
+    void updateImageActivity();
     [[nodiscard]] CollectionRevision sourceRevision(const ImageReference &source) const;
 
     quint64 imageGeneration_ = 0;
@@ -139,6 +144,10 @@ private:
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
     std::optional<PendingImageRequest> pendingImageRequest_;
+    LoadingActivity loadingActivity_;
+    // Generation of the newest foreground request not yet delivered (0: none).
+    // A newer generation, from a newer request or a cancel, makes it stale.
+    quint64 awaitedImageGeneration_ = 0;
     ImageLoadingFileOperations operations_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
