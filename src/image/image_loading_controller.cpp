@@ -566,7 +566,7 @@ quint64 ImageLoadingController::beginImageLoad()
     return generation;
 }
 
-void ImageLoadingController::cancelCurrentImageRequest() noexcept
+void ImageLoadingController::cancelCurrentImageRequest()
 {
     (void)beginImageLoad();
     if (pendingImageRequest_) {

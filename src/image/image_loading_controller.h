@@ -67,7 +67,8 @@ public:
                                    NavigationOperationId operationId = 0);
     void requestCollections(const ImageReference &source, CollectionsReadyCallback callback,
                             NavigationOperationId operationId = 0);
-    void cancelCurrentImageRequest() noexcept;
+    // Reports a queued request through its callback, which may throw.
+    void cancelCurrentImageRequest();
     void cancelQueuedArchiveListings() noexcept;
     void cancelQueuedFolderListings() noexcept;
     void prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation);

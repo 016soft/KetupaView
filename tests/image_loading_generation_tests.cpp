@@ -274,6 +274,16 @@ int main(int argc, char **argv)
                     "a superseded queued request is reported exactly once");
     }
 
+    // Cancelling reports the queued request through its owner's callback,
+    // which may throw (for example std::bad_alloc while building a message).
+    // The exception must reach the caller instead of hitting a noexcept
+    // boundary, which would terminate the application.
+    {
+        ketupaview::ui::ImageLoadingController cancellingLoader;
+        ok &= check(!noexcept(cancellingLoader.cancelCurrentImageRequest()),
+                    "cancelling the current request may propagate callback exceptions");
+    }
+
     // A worker that throws (for example std::bad_alloc from an oversized
     // archive member) must surface as an error result. Rethrowing it from the
     // GUI-thread completion would escape through the event loop.
