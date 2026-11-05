@@ -23,6 +23,7 @@ class WindowStatusDisplay;
 class WindowChrome;
 class MediaControlPanel;
 class ToastNotification;
+class LoadingIndicator;
 class ViewerActions;
 namespace ketupaview::i18n {
 class ApplicationLanguageManager;
@@ -119,6 +120,7 @@ private:
     void updateTraceRunContext();
     void updateCanvasToolTip();
     void updateImageErrorMessage();
+    void updateLoadingIndicator();
     [[nodiscard]] QStringList supportedNameFilters() const;
 
     ImageCanvas *canvas_ = nullptr;
@@ -126,6 +128,9 @@ private:
     WindowChrome *windowChrome_ = nullptr;
     MediaControlPanel *mediaControlPanel_ = nullptr;
     ToastNotification *toastNotification_ = nullptr;
+    LoadingIndicator *loadingIndicator_ = nullptr;
+    // Name of the newest requested image, shown under the loading indicator.
+    QString loadingImageName_;
     ViewerActions *viewerActions_ = nullptr;
     ketupaview::ui::ImageLoadingController *imageLoadingController_ = nullptr;
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;

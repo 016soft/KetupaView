@@ -447,6 +447,11 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../src/window/viewer_text.cpp"/>
+        <source>Loading image…</source>
+        <translation>Caricamento immagine…</translation>
+    </message>
+    <message>
         <location filename="../src/main_window.cpp"/>
         <source>Archive password entry cancelled</source>
         <translation>Immissione della password dell'archivio annullata</translation>
@@ -2369,6 +2374,14 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <location filename="../src/window/archive_password_dialog.h"/>
         <source>Try this password for following archives</source>
         <translation>Prova questa password per gli archivi successivi</translation>
+    </message>
+</context>
+<context>
+    <name>LoadingIndicator</name>
+    <message>
+        <location filename="../src/window/loading_indicator.cpp"/>
+        <source>%1 (%2 s)</source>
+        <translation>%1 (%2 s)</translation>
     </message>
 </context>
 </TS>

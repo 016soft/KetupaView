@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../image/loading_activity.h"
+
 #include <ketupaview/core/image_sequence.h>
 #include <ketupaview/core/viewer_preferences.h>
 
@@ -27,6 +29,9 @@ namespace ketupaview::ui {
 // Toast after previous/next collection opened a folder or archive.
 [[nodiscard]] QString collectionOpenedMessage(const QString &collectionLocation,
                                               const QString &currentPath, bool archive);
+
+// Loading indicator title for what the user is waiting for ("" for None).
+[[nodiscard]] QString loadingActivityTitle(LoadingActivityKind kind);
 
 // Identity of a displayed image for the canvas' scaled-image cache: the page,
 // its source revision and the settings that change decoded pixels.

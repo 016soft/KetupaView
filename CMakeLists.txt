@@ -135,9 +135,11 @@ add_library(ketupaview_ui
     src/window/media_control_panel.cpp
     src/window/media_control_style.cpp
     src/window/toast_notification.cpp
+    src/window/loading_indicator.cpp
     src/image/background_task.cpp
     src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
+    src/image/loading_activity.cpp
     src/image/image_prefetcher.cpp
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp
@@ -439,6 +441,12 @@ target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
 target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
 set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
+target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)
+target_link_libraries(ketupaview_loading_indicator_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_loading_indicator_tests COMMAND ketupaview_loading_indicator_tests)
+set_tests_properties(ketupaview_loading_indicator_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_title_bar_button_tests tests/title_bar_button_tests.cpp)
 target_include_directories(ketupaview_title_bar_button_tests PRIVATE src)

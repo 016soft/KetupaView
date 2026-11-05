@@ -447,6 +447,11 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../src/window/viewer_text.cpp"/>
+        <source>Loading image…</source>
+        <translation>Kép betöltése…</translation>
+    </message>
+    <message>
         <location filename="../src/main_window.cpp"/>
         <source>Archive password entry cancelled</source>
         <translation>Az archívumjelszó megadását megszakították</translation>
@@ -2367,6 +2372,14 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/window/archive_password_dialog.h"/>
         <source>Try this password for following archives</source>
         <translation>A jelszó kipróbálása a következő archívumoknál</translation>
+    </message>
+</context>
+<context>
+    <name>LoadingIndicator</name>
+    <message>
+        <location filename="../src/window/loading_indicator.cpp"/>
+        <source>%1 (%2 s)</source>
+        <translation>%1 (%2 mp)</translation>
     </message>
 </context>
 </TS>
