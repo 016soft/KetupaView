@@ -11,6 +11,13 @@ For a clean Arch + VS Code setup **without vcpkg**, follow the
 `linux-system-debug` instead of the older `linux-debug` prefix-based preset.
 The existing Windows and AppImage CI instructions below remain supported.
 
+## Linux-hosted Windows VM development
+
+For native MSVC Windows builds and CTest initiated from an Arch Linux terminal,
+see [Windows VM development](windows-vm-development.md). This optional
+QEMU/KVM + libvirt + SSH workflow synchronizes uncommitted source edits into a
+Windows VM while keeping its build cache persistent. It does not modify CI.
+
 ## Requirements
 
 | Platform | Required tools and dependencies |
