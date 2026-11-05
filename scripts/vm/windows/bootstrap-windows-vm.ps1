@@ -38,13 +38,15 @@ function Require-Administrator {
         throw 'Run PowerShell as Administrator (preferably UAC elevation of the same user that will run the Windows SSH builds).'
     }
 }
+# Native installer stdout must go to the host, not the PowerShell success
+# pipeline: Ensure-Python/Ensure-Qt/Ensure-Vcpkg return a single path.
 function Invoke-WinGetInstall([string]$Id, [string]$Override = '') {
     Write-Step "Installing $Id via Windows Package Manager"
     $arguments = @('install','--exact','--id',$Id,'--source','winget',
                    '--accept-source-agreements','--accept-package-agreements',
                    '--disable-interactivity','--silent')
     if ($Override) { $arguments += @('--override',$Override) }
-    & winget.exe @arguments
+    & winget.exe @arguments | Out-Host
     Assert-External "winget install $Id" @(0,3010)
     Refresh-Path
 }
@@ -82,7 +84,7 @@ function Ensure-Msvc {
         $setup = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\setup.exe'
         if (-not (Test-Path $setup)) { throw "Visual Studio Installer is missing: $setup" }
         Write-Step 'Adding C++ workload to existing Visual Studio 2022 instance'
-        & $setup modify --installPath $any2022 --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended
+        & $setup modify --installPath $any2022 --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended | Out-Host
         Assert-External 'Visual Studio C++ workload modify' @(0,3010)
     } else {
         Invoke-WinGetInstall 'Microsoft.VisualStudio.2022.BuildTools' $vsArguments
@@ -148,14 +150,14 @@ function Ensure-Qt([string]$Python, [string]$Sdk) {
     $venv = Join-Path $Sdk 'aqt-venv'
     $venvPython = Join-Path $venv 'Scripts\python.exe'
     if (-not (Test-Path $venvPython)) {
-        & $Python -m venv $venv
+        & $Python -m venv $venv | Out-Host
         Assert-External 'Creating aqtinstall Python venv'
     }
-    & $venvPython -m pip install --disable-pip-version-check 'aqtinstall==3.3.0'
+    & $venvPython -m pip install --disable-pip-version-check 'aqtinstall==3.3.0' | Out-Host
     Assert-External 'Installing aqtinstall'
     # Qt Tools and Qt Translations come with the normal base SDK archives;
     # qtimageformats is the extra module required by KetupaView.
-    & $venvPython -m aqt install-qt windows desktop $QtVersion win64_msvc2022_64 -O $qtInstallBase -m qtimageformats
+    & $venvPython -m aqt install-qt windows desktop $QtVersion win64_msvc2022_64 -O $qtInstallBase -m qtimageformats | Out-Host
     Assert-External 'Downloading Qt Windows SDK'
     if (-not (Test-QtKit $qtRoot)) {
         $missing = @('bin\windeployqt.exe','bin\lrelease.exe',
@@ -172,7 +174,7 @@ function Ensure-Vcpkg([string]$Sdk) {
         if (Test-Path $vcpkgRoot) { throw "Refusing to overwrite an existing non-Git directory: $vcpkgRoot" }
         Write-Step 'Cloning public Microsoft vcpkg over HTTPS (no GitHub login required)'
         $env:GIT_TERMINAL_PROMPT='0'
-        & git.exe clone https://github.com/microsoft/vcpkg.git $vcpkgRoot
+        & git.exe clone https://github.com/microsoft/vcpkg.git $vcpkgRoot | Out-Host
         Assert-External 'Cloning vcpkg'
     }
     $current = (& git.exe -C $vcpkgRoot rev-parse HEAD).Trim()
@@ -182,13 +184,13 @@ function Ensure-Vcpkg([string]$Sdk) {
         # Do not destroy local changes in an existing checkout.
         & git.exe -C $vcpkgRoot diff --quiet
         if ($LASTEXITCODE -ne 0) { throw 'vcpkg checkout contains modified files; refusing to reset it.' }
-        & git.exe -C $vcpkgRoot checkout --detach $VcpkgCommit
+        & git.exe -C $vcpkgRoot checkout --detach $VcpkgCommit | Out-Host
         Assert-External 'Checking out vcpkg pinned commit'
     }
     $vcpkgExe = Join-Path $vcpkgRoot 'vcpkg.exe'
     if (-not (Test-Path $vcpkgExe)) {
         Write-Step 'Bootstrapping vcpkg'
-        & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics
+        & (Join-Path $vcpkgRoot 'bootstrap-vcpkg.bat') -disableMetrics | Out-Host
         Assert-External 'Bootstrapping vcpkg'
     }
     if (-not (Test-Path $vcpkgExe)) { throw 'vcpkg.exe was not created.' }
