@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet('Sync','Build','Test','StartGui','GuiStatus')]
+    [ValidateSet('Sync','Build','Test','StartGui','GuiStatus','CheckAppStopped','StartApp')]
     [string]$Action,
     [Parameter(Mandatory=$true)]
     [ValidatePattern('^[a-zA-Z0-9_-]{1,80}$')]
@@ -21,6 +21,7 @@ $build = Join-Path (Join-Path $root 'build') $Preset
 $tools = Join-Path $root 'tools'
 $reports = Join-Path $root 'reports'
 $taskName = 'KetupaViewVmGuiTests'
+$appTaskName = 'KetupaViewVmRunApp'
 $guiRequest = Join-Path $root 'gui-request.json'
 
 function Assert-Exit([string]$What) {
@@ -118,6 +119,67 @@ function Invoke-Sync {
     }
 }
 
+function Assert-AppStopped {
+    # Windows locks a running EXE; fail before attempting to relink it.
+    $running = @(Get-Process -Name 'ketupaview' -ErrorAction SilentlyContinue)
+    if ($running.Count -gt 0) {
+        throw 'KetupaView is already running in Windows. Close it in the VM desktop before rebuilding or using --run.'
+    }
+}
+
+function Start-App {
+    $exe = Join-Path $build 'ketupaview.exe'
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+        throw "KetupaView executable not found: $exe (run --build-only first)."
+    }
+    Assert-AppStopped
+
+    # An SSH session cannot display a GUI. Task Scheduler uses the logged-in
+    # user's existing interactive token; the EXE is the task action itself so
+    # its lifetime is not tied to a short-lived PowerShell worker process.
+    $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $existing = Get-ScheduledTask -TaskName $appTaskName -ErrorAction SilentlyContinue
+    if ($existing -and $existing.State -eq 'Running') {
+        throw "Windows launch task $appTaskName is already running. Inspect Task Scheduler in the VM."
+    }
+    $action = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $build
+    $principal = New-ScheduledTaskPrincipal -UserId $account -LogonType Interactive -RunLevel Limited
+    $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+
+    try {
+        Register-ScheduledTask -TaskName $appTaskName -Action $action -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
+        Start-ScheduledTask -TaskName $appTaskName -ErrorAction Stop
+    } catch {
+        throw "Cannot start an interactive KetupaView task for $account. Keep that account logged into the Windows desktop and check Task Scheduler permissions. Details: $_"
+    }
+
+    # Start-ScheduledTask only signals the scheduler: confirm the process
+    # actually appeared, and fail if it exits immediately.
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 500
+        $running = @(Get-Process -Name 'ketupaview' -ErrorAction SilentlyContinue)
+        foreach ($process in $running) {
+            try {
+                if ($process.Path -ieq $exe -and -not $process.HasExited) {
+                    Start-Sleep -Milliseconds 1000
+                    $process.Refresh()
+                    if ($process.HasExited) {
+                        throw "KetupaView exited immediately after launch (PID $($process.Id))."
+                    }
+                    Write-Host "KetupaView launched in the logged-in Windows desktop (PID $($process.Id), $Preset)."
+                    return
+                }
+            } catch {
+                if ($_.Exception.Message -like 'KetupaView exited immediately*') { throw }
+                # Access-denied process enumeration must not produce false success.
+            }
+        }
+    }
+    $info = Get-ScheduledTaskInfo -TaskName $appTaskName -ErrorAction SilentlyContinue
+    $taskResult = if ($info) { $info.LastTaskResult } else { 'unknown' }
+    throw "Task Scheduler did not launch KetupaView within 15 seconds. Confirm $account is logged into the VM desktop, then check $appTaskName in Task Scheduler (last result: $taskResult)."
+}
+
 function Start-GuiTests {
     $null = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
     if (-not (Test-Path (Join-Path $tools 'gui-worker.ps1'))) {
@@ -161,6 +223,8 @@ try {
         Sync { Invoke-Sync }
         Build { Invoke-Build }
         Test { Invoke-Tests }
+        CheckAppStopped { Assert-AppStopped }
+        StartApp { Start-App }
         StartGui { Start-GuiTests }
         GuiStatus { Show-GuiStatus }
     }
