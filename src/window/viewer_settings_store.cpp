@@ -12,6 +12,9 @@ const QString GeometryKey = QStringLiteral("window/geometry");
 const QString LastDirectoryKey = QStringLiteral("files/lastDirectory");
 // Replaced by per-collection position files; removed on startup.
 const QString LegacyRememberedPagesKey = QStringLiteral("files/rememberedPages");
+const QString FolderPageBoundaryKey = QStringLiteral("general/folderPageBoundary");
+// Replaced by FolderPageBoundaryKey; ViewerPreferences::load() still reads it.
+const QString LegacyPageBoundaryKey = QStringLiteral("general/pageBoundary");
 
 } // namespace
 
@@ -29,7 +32,7 @@ std::unique_ptr<QSettings> ViewerSettingsStore::open() const
                                        QStringLiteral("KetupaView"), QStringLiteral("KetupaView"));
 }
 
-ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState() const
+ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState()
 {
     const auto settings = open();
     StartupState state;
@@ -41,6 +44,7 @@ ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState() const
         settings->sync();
     }
     state.preferences = ViewerPreferences::load(*settings);
+    savedPreferenceValues_ = state.preferences.settingsValues();
     state.lastDirectory = state.preferences.rememberLastDirectory
                               ? settings->value(LastDirectoryKey, QDir::homePath()).toString()
                               : QDir::homePath();
@@ -50,24 +54,38 @@ ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState() const
     return state;
 }
 
-void ViewerSettingsStore::savePreferences(const ViewerPreferences &preferences) const
+void ViewerSettingsStore::savePreferences(const ViewerPreferences &preferences)
 {
     const auto settings = open();
-    preferences.save(*settings);
+    QVariantMap values = preferences.settingsValues();
+    if (!savedPreferenceValues_) {
+        preferences.save(*settings);
+    } else {
+        for (auto it = values.cbegin(); it != values.cend(); ++it) {
+            if (savedPreferenceValues_->value(it.key()) != it.value()) {
+                settings->setValue(it.key(), it.value());
+            }
+        }
+        if (savedPreferenceValues_->value(FolderPageBoundaryKey) !=
+            values.value(FolderPageBoundaryKey)) {
+            // load() falls back to the legacy key while the new one is absent.
+            settings->remove(LegacyPageBoundaryKey);
+        }
+    }
     settings->sync();
+    savedPreferenceValues_ = std::move(values);
 }
 
 void ViewerSettingsStore::saveOnClose(const QByteArray &geometry, const QString &lastDirectory,
-                                      const ViewerPreferences &preferences) const
+                                      bool rememberLastDirectory) const
 {
     const auto settings = open();
     settings->setValue(GeometryKey, geometry);
-    if (preferences.rememberLastDirectory) {
+    if (rememberLastDirectory) {
         settings->setValue(LastDirectoryKey, lastDirectory);
     } else {
         settings->remove(LastDirectoryKey);
     }
-    preferences.save(*settings);
     settings->sync();
 }
 

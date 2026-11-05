@@ -5,8 +5,10 @@
 #include <QByteArray>
 #include <QSettings>
 #include <QString>
+#include <QVariantMap>
 
 #include <memory>
+#include <optional>
 
 namespace ketupaview::ui {
 
@@ -14,6 +16,11 @@ namespace ketupaview::ui {
 // geometry, the last browsed directory and the location of per-collection
 // page positions. An empty file path selects the per-user INI file; tests and
 // portable runs pass an explicit file. Every write is synced immediately.
+//
+// Several KetupaView processes ("Open as new instance") share the file, and
+// each window keeps the preferences it loaded. The store therefore remembers
+// the values this window last loaded or saved and writes only preferences that
+// changed since then, so it never reverts another window's newer changes.
 class ViewerSettingsStore final {
 public:
     struct StartupState final {
@@ -27,18 +34,22 @@ public:
 
     explicit ViewerSettingsStore(QString filePath = {});
 
-    // Reads everything needed at startup and removes obsolete keys.
-    [[nodiscard]] StartupState loadStartupState() const;
-    void savePreferences(const ViewerPreferences &preferences) const;
-    // Window close: geometry, last directory (cleared when not remembered)
-    // and preferences.
+    // Reads everything needed at startup and removes obsolete keys. The loaded
+    // preferences become the baseline for later savePreferences() calls.
+    [[nodiscard]] StartupState loadStartupState();
+    // Writes the preferences that differ from the baseline (all of them when
+    // nothing was loaded yet), then makes them the new baseline.
+    void savePreferences(const ViewerPreferences &preferences);
+    // Window close: geometry and last directory (cleared when not remembered).
+    // Preferences are not written here; they are saved as they change.
     void saveOnClose(const QByteArray &geometry, const QString &lastDirectory,
-                     const ViewerPreferences &preferences) const;
+                     bool rememberLastDirectory) const;
 
 private:
     [[nodiscard]] std::unique_ptr<QSettings> open() const;
 
     QString filePath_;
+    std::optional<QVariantMap> savedPreferenceValues_;
 };
 
 } // namespace ketupaview::ui

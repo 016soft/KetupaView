@@ -16,7 +16,6 @@
 #include "window/viewer_actions.h"
 #include "window/viewer_command_trace.h"
 #include "window/viewer_dialogs.h"
-#include "window/viewer_settings_store.h"
 #include "window/viewer_text.h"
 #include "window/media_control_panel.h"
 #include "window/toast_notification.h"
@@ -69,7 +68,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
                        ketupaview::i18n::ApplicationLanguageManager *languageManager)
     : QMainWindow(parent)
     , canvas_(new ImageCanvas(this))
-    , settingsFilePath_(std::move(settingsFilePath))
+    , settingsStore_(std::move(settingsFilePath))
     , languageManager_(languageManager)
 {
     // Keep the native window handle stable while auto-hide chrome changes.
@@ -140,7 +139,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         child->setMouseTracking(true);
     }
     qApp->installEventFilter(this);
-    auto startup = ketupaview::ui::ViewerSettingsStore(settingsFilePath_).loadStartupState();
+    auto startup = settingsStore_.loadStartupState();
     if (!startup.geometry.isEmpty()) {
         restoreGeometry(startup.geometry);
     }
@@ -324,8 +323,8 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    ketupaview::ui::ViewerSettingsStore(settingsFilePath_)
-        .saveOnClose(saveGeometry(), lastDirectory_, preferences_);
+    settingsStore_.saveOnClose(saveGeometry(), lastDirectory_,
+                               preferences_.rememberLastDirectory);
     QMainWindow::closeEvent(event);
 }
 
@@ -747,7 +746,7 @@ void MainWindow::updateImageErrorMessage()
 
 void MainWindow::savePreferences()
 {
-    ketupaview::ui::ViewerSettingsStore(settingsFilePath_).savePreferences(preferences_);
+    settingsStore_.savePreferences(preferences_);
 }
 
 void MainWindow::updateTraceRunContext()
