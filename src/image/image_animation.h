@@ -14,6 +14,9 @@ class QTimer;
 struct WebPAnimDecoder;
 #endif
 
+// Timer interval for an animation frame of the given duration.
+[[nodiscard]] int animationFrameDelayMilliseconds(int frameDurationMilliseconds) noexcept;
+
 class ImageAnimationPlayer final : public QObject {
 public:
     explicit ImageAnimationPlayer(QObject *parent = nullptr);
@@ -26,6 +29,7 @@ public:
     [[nodiscard]] bool startWebP(QByteArray imageData);
 #endif
     void stop();
+    [[nodiscard]] bool isPlaying() const noexcept;
 
 private:
     [[nodiscard]] bool startMovie(QMovie *movie, QBuffer *buffer);

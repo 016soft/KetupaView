@@ -1,4 +1,5 @@
 #include "image/canvas_mouse_mapping.h"
+#include "image/image_animation.h"
 #include "image/image_canvas.h"
 #include "performance/navigation_performance.h"
 
@@ -141,6 +142,59 @@ bool interactiveZoomDefersHighQualityRescale()
     return ok;
 }
 
+// Frame durations of 0-10 ms are a common encoder artifact. Browsers play
+// them at 100 ms; honouring them literally decoded a full frame every
+// millisecond on the GUI thread.
+bool shortAnimationFrameDelaysAreClamped()
+{
+    bool ok = check(animationFrameDelayMilliseconds(0) == 100 &&
+                        animationFrameDelayMilliseconds(1) == 100 &&
+                        animationFrameDelayMilliseconds(10) == 100,
+                    "animation frames of 10 ms or less play at 100 ms");
+    ok &= check(animationFrameDelayMilliseconds(11) == 11 &&
+                    animationFrameDelayMilliseconds(250) == 250,
+                "longer animation frame durations are kept");
+    return ok;
+}
+
+// Each animation frame replaces the canvas pixels. Re-running the exact
+// full-resolution smooth downscale for every frame blocks the GUI thread, so
+// playback must draw frames with painter smoothing instead.
+bool animationFramesSkipHighQualityRescale()
+{
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    window.show();
+    QCoreApplication::processEvents();
+    // tests/fixtures/animated.gif: 1x1, two frames of 100 ms, looping.
+    const QByteArray gif = QByteArray::fromHex(
+        "47494638396101000100800000ff00000000ff21ff0b4e45545343415045322e30030100000021f9"
+        "04000a0000002c000000000100010000020244010021f904000a0000002c00000000010001000002"
+        "024c01003b");
+    QImage first(1, 1, QImage::Format_ARGB32);
+    first.fill(Qt::red);
+    canvas.setImage(std::move(first), 0, QStringLiteral("animated-source"));
+    const bool started = canvas.startAnimation(gif, QByteArrayLiteral("gif"));
+    // Fitting a 1x1 image zooms to 300x; 0.001 brings it to 0.3x, which is
+    // the high-quality downscale path.
+    canvas.zoomAt(QPointF(200, 150), 0.001);
+    canvas.grab();
+    const int beforePlayback = canvas.highQualityRescaleCount();
+    QElapsedTimer playback;
+    playback.start();
+    while (playback.elapsed() < 500) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        canvas.grab();
+    }
+    bool ok = check(started && canvas.zoomScale() < 1.0,
+                    "animated test image plays below 100% zoom");
+    ok &= check(canvas.highQualityRescaleCount() == beforePlayback,
+                "animation frames are drawn without a high-quality rescale per frame");
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
@@ -149,6 +203,8 @@ int main(int argc, char **argv)
     }
     bool ok = true;
     ok &= interactiveZoomDefersHighQualityRescale();
+    ok &= shortAnimationFrameDelaysAreClamped();
+    ok &= animationFramesSkipHighQualityRescale();
     ok &= mouseMappingRules();
     QWidget window;
     window.resize(400, 300);
