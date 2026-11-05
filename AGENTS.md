@@ -30,6 +30,22 @@
   tracked documentation. Use environment variables, IDE kits, or ignored
   `CMakeUserPresets.json` values for local tool installations.
 
+### Native Windows validation from Linux
+
+When changes affect Windows-specific code, Windows Qt behavior/integration, or
+a task explicitly calls for Windows regression testing, use the
+[KetupaView Windows VM skill](.agents/skills/ketupaview-windows-vm/SKILL.md)
+**if the configured VM is available**. The skill gives the normal build/test
+commands and common fixes; the [full VM guide](docs/windows-vm-development.md)
+covers installation and deeper troubleshooting. Do not use the VM for unrelated
+Linux-only changes by default.
+
+Unlike isolated agent builds, the VM helper uses **shared persistent guest
+build caches**. Serialize VM jobs, never overwrite a concurrent build or
+reuse one cache for baseline/candidate comparison, and preserve its source
+mirror ownership guard. Report VM checks as unverified when unavailable;
+never substitute a successful SSH or Linux test for native Windows CTest.
+
 ## Project build and test requirements
 
 KetupaView is a C++20 / Qt 6 Widgets CMake project. CMake 3.30+ and Qt 6.12+ are
