@@ -170,6 +170,7 @@ Linux through SSH.
 bash scripts/vm/linux/run.sh --sync-only
 bash scripts/vm/linux/run.sh --build-only
 bash scripts/vm/linux/run.sh --test-only
+bash scripts/vm/linux/run.sh --run  # build and open KetupaView in the VM desktop
 bash scripts/vm/linux/run.sh --filter ketupaview_preferences_smoke
 bash scripts/vm/linux/run.sh --release --jobs 8
 bash scripts/vm/linux/run.sh --shutdown
@@ -202,7 +203,40 @@ vcpkg and KDE dependency builds. The mirror lacks .git history, so
 version metadata requiring Git may use a fallback identity. For
 release metadata validation use the regular Git checkout or CI.
 
-## 4. Interactive GUI testing
+## 4. Launch KetupaView in the Windows desktop
+
+Open the VM in virt-manager and **log into the same Windows account used
+for SSH builds**. From the Arch repository root, run:
+
+~~~sh
+bash scripts/vm/linux/run.sh --run
+# or to open the Release build:
+bash scripts/vm/linux/run.sh --run --release
+~~~
+
+`--run` synchronizes the worktree, builds incrementally, then registers
+(or updates) a dedicated `KetupaViewVmRunApp` Scheduled Task with the
+built `ketupaview.exe` as its action. It launches using the logged-in
+user's **interactive desktop session**, rather than the noninteractive SSH
+session. The helper waits for the actual application process to appear and
+fails if it exits immediately. No separate GUI-test task registration is
+needed for `--run`.
+
+Keep the Windows desktop session logged in; a user must have an interactive
+logon token. The app **stays open after the Linux command returns**. Close
+the app from Windows before another `--run` or rebuild; otherwise Windows
+may lock the executable during linking. Running a second instance is refused,
+and `--run --shutdown` is intentionally unsupported. `--run` starts the
+application but **does not run CTest**; use the regular test commands for
+that.
+
+If it does not appear, inspect `KetupaViewVmRunApp` in Windows Task
+Scheduler, confirm the task is enabled and set to *Run only when user is
+logged on*, and check the last run result. Interactive task registration
+may fail due to Windows account permissions; the SSH user and the logged-in
+desktop user must be the same account.
+
+## 5. Interactive GUI testing
 
 SSH runs noninteractively, so a normal SSH-driven CTest is not proof of
 interactive Explorer, window handling or desktop behavior. Keep the same
