@@ -1,5 +1,26 @@
 #include "windows_registry.h"
 
+#include <cstring>
+
+namespace ketupaview::platform::windows_detail {
+
+QString registryStringFromData(const QByteArray &data)
+{
+    // Registry data need not be NUL-terminated and may even have an odd byte
+    // length, so read whole UTF-16 code units by length, then drop the
+    // terminator(s) a well-formed value carries.
+    QString text(data.size() / 2, Qt::Uninitialized);
+    std::memcpy(text.data(), data.constData(), static_cast<std::size_t>(text.size()) * 2);
+    qsizetype length = text.size();
+    while (length > 0 && text.at(length - 1).isNull()) {
+        --length;
+    }
+    text.truncate(length);
+    return text;
+}
+
+} // namespace ketupaview::platform::windows_detail
+
 #ifdef Q_OS_WIN
 
 #include <QCoreApplication>
@@ -90,7 +111,7 @@ RegistryValue readValue(const QString &path, const QString &name)
         status = RegQueryValueExW(key, wideName.empty() ? nullptr : wideName.c_str(), nullptr,
                                   &result.type, reinterpret_cast<BYTE *>(data.data()), &bytes);
         if (status == ERROR_SUCCESS && (result.type == REG_SZ || result.type == REG_EXPAND_SZ)) {
-            result.string = QString::fromWCharArray(reinterpret_cast<const wchar_t *>(data.constData()));
+            result.string = registryStringFromData(data.left(static_cast<qsizetype>(bytes)));
         }
     }
     RegCloseKey(key);

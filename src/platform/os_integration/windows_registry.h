@@ -1,6 +1,16 @@
 #pragma once
 
+#include <QByteArray>
+#include <QString>
 #include <QtGlobal>
+
+namespace ketupaview::platform::windows_detail {
+
+// Text of REG_SZ/REG_EXPAND_SZ data as returned by RegQueryValueExW: UTF-16LE
+// bytes. Platform-neutral so it can be tested everywhere.
+[[nodiscard]] QString registryStringFromData(const QByteArray &data);
+
+} // namespace ketupaview::platform::windows_detail
 
 #ifdef Q_OS_WIN
 
