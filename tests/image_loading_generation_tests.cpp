@@ -228,6 +228,52 @@ int main(int argc, char **argv)
                     slowAWasStale && slowBWasStale,
                 "superseded queued/active decodes are rejected and the queue remains bounded");
 
+    // A newer request served from the decoded-image cache supersedes a queued
+    // foreground request. The queued request's owner must still be told that
+    // it is no longer current; dropping its callback leaves the owner (and its
+    // trace operation) waiting forever.
+    {
+        QSemaphore busyStarted;
+        QSemaphore releaseBusy;
+        ketupaview::ui::ImageLoadingFileOperations busyOperations;
+        busyOperations.decode = [&busyStarted, &releaseBusy](
+                                    const ketupaview::ImageReference &, bool, std::int64_t) {
+            busyStarted.release();
+            releaseBusy.acquire();
+            ketupaview::ui::ImageDecodeResult result;
+            result.image = QImage(3, 3, QImage::Format_ARGB32);
+            result.image.fill(Qt::gray);
+            return result;
+        };
+        ketupaview::ui::ImageLoadingController busyLoader(nullptr, std::move(busyOperations));
+        const ketupaview::ImageReference pageC{ketupaview::ui::toUtf8Path(sourceC), {}};
+        QImage cachedC(5, 5, QImage::Format_ARGB32);
+        cachedC.fill(Qt::yellow);
+        busyLoader.cacheImage(pageC, cachedC);
+        const auto ignore = [](const auto &, auto, bool, bool) {};
+        busyLoader.requestImage(pageA, false, false, ignore);
+        busyLoader.requestImage(pageB, false, false, ignore);
+        ok &= busyStarted.tryAcquire(2, 5000);
+        int queuedCallbacks = 0;
+        bool queuedWasCurrent = true;
+        busyLoader.requestImage(pageA, false, false,
+                                [&](const auto &, auto, bool, bool current) {
+                                    ++queuedCallbacks;
+                                    queuedWasCurrent = current;
+                                });
+        bool cachedDisplayed = false;
+        busyLoader.requestImage(pageC, false, false,
+                                [&](const auto &, ketupaview::ui::ImageDecodeResult result,
+                                    bool, bool current) {
+                                    cachedDisplayed = current && !result.image.isNull();
+                                });
+        ok &= check(cachedDisplayed && queuedCallbacks == 1 && !queuedWasCurrent,
+                    "a cache hit reports the superseded queued request as not current");
+        releaseBusy.release(2);
+        ok &= check(busyLoader.waitForPendingLoads(5000) && queuedCallbacks == 1,
+                    "a superseded queued request is reported exactly once");
+    }
+
     // A worker that throws (for example std::bad_alloc from an oversized
     // archive member) must surface as an error result. Rethrowing it from the
     // GUI-thread completion would escape through the event loop.
