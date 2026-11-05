@@ -144,7 +144,8 @@ QString zipError(zip_t *reader, const QString &fallback)
     return message == nullptr ? fallback : QString::fromUtf8(message);
 }
 
-zip_source_t *createZipArchiveSource(const QString &archivePath, std::int64_t archiveSize,
+zip_source_t *createZipArchiveSource(const QString &archivePath,
+                                     [[maybe_unused]] std::int64_t archiveSize,
                                      zip_error_t *error)
 {
 #if defined(Q_OS_WIN)

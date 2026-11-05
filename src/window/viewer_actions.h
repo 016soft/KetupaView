@@ -45,7 +45,7 @@ public:
                          ImageCanvas *imageCanvas);
 
 private:
-    void createFileMenu(const ketupaview::ViewerPreferences &preferences);
+    void createFileMenu();
     void createNavigationMenu();
     void createSlideshowMenu(const ketupaview::ViewerPreferences &preferences);
     void createViewMenu(const ketupaview::ViewerPreferences &preferences);

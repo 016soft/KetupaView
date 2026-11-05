@@ -267,30 +267,13 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         return outcome;
     }
     if (!zip_compression_method_supported(stat.comp_method, 0)) {
-        const bool legacyMethod =
-            stat.comp_method == ZIP_CM_BZIP2 || stat.comp_method == ZIP_CM_LZMA ||
-            stat.comp_method == ZIP_CM_ZSTD || stat.comp_method == ZIP_CM_XZ ||
-            stat.comp_method == ZIP_CM_PPMD;
-        bool uniquePath = false;
-        if (legacyMethod) {
-            uniquePath = true;
-            for (zip_uint64_t candidate = 0;
-                 candidate < static_cast<zip_uint64_t>(entryCount); ++candidate) {
-                zip_stat_t candidateStat;
-                zip_stat_init(&candidateStat);
-                if (zip_stat_index(reader.get(), candidate,
-                                   ZIP_FL_UNCHANGED | ZIP_FL_ENC_GUESS,
-                                   &candidateStat) != 0) {
-                    uniquePath = false;
-                    break;
-                }
-                if (normalizedZipEntryPath(candidateStat.name) == wantedPath &&
-                    candidate != index) {
-                    uniquePath = false;
-                    break;
-                }
-            }
-        }
+        const bool legacyMethod = legacySupportsZipMethod(stat.comp_method);
+        // libarchive finds members by path, so the fallback is only safe when
+        // no other entry normalizes to the same path.
+        const bool uniquePath =
+            legacyMethod && hasUniqueNormalizedPath(reader.get(),
+                                                    static_cast<zip_uint64_t>(entryCount),
+                                                    index, wantedPath);
         performance.lookupMeasured = performance.tracing;
         performance.lookupSucceeded = false;
         performance.lookupNs = elapsedSince(lookupStarted, performance.tracing);

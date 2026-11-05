@@ -36,7 +36,6 @@ QVector<IntegrationFeature> contextFeatures()
 
 QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &options)
 {
-    const IntegrationCatalog &catalog = integrationCatalog();
     const bool sandboxed = options.flatpak || options.snap;
     const bool launcherAvailable = !launcherPath(options).isEmpty();
     QVector<IntegrationState> states;
