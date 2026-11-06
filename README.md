@@ -70,8 +70,8 @@ running KetupaView windows first.
 
 | Option | Status | Best for |
 | --- | --- | --- |
-| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Any x86_64 desktop, no installation |
-| Flatpak | Coming soon | Sandboxed install with automatic updates |
+| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Any x86_64 desktop |
+| Flatpak | Coming soon | Sandboxed with automatic updates |
 | Build from source | Available | Distro packagers and developers |
 
 **AppImage**
@@ -101,46 +101,6 @@ distribution packages. See the
 | Disk image (`.dmg`) | Planned for the future |
 
 macOS is not supported yet.
-
-## Developing KetupaView
-
-You need CMake 3.30+, Ninja, a C++20 compiler and Qt 6.12+. On first configure,
-CMake downloads and builds the pinned KDE image plugins, so you also need
-network access the first time.
-
-**Linux (recommended dev setup, Arch Linux tested)**: uses system libraries, no
-vcpkg. See the [Linux quick start](docs/linux-development.md) for the package
-list and VS Code setup.
-
-```sh
-bash scripts/check-linux-dev.sh            # read-only dependency check
-cmake --preset linux-system-debug
-cmake --build --preset linux-system-debug --parallel
-ctest --preset linux-system-debug --output-on-failure
-./build/ide/linux-system-debug/ketupaview
-```
-
-**Windows (MSVC + vcpkg)**: from an x64 Developer PowerShell, with
-`QT_MSVC_ROOT` and `VCPKG_ROOT` set:
-
-```powershell
-./scripts/check-deps.ps1
-cmake --preset windows-debug
-cmake --build --preset windows-debug
-ctest --preset windows-debug
-```
-
-**Windows from Linux**: to build and run native Windows tests in a local
-Windows VM from a Linux terminal, run `bash scripts/vm/linux/run.sh`. See
-[Windows VM development](docs/windows-vm-development.md).
-
-More documentation:
-
-- [Documentation index](docs/README.md): all guides in one place
-- [Development guide](docs/development.md): presets, IDEs, isolated builds
-- [Architecture](docs/architecture.md): how the code is organised
-- [Packaging](packaging/README.md) and [releasing](docs/releasing.md)
-- [Contributor and agent rules](AGENTS.md)
 
 ## Features
 
@@ -194,6 +154,46 @@ More documentation:
 
 See [formats and archives](docs/formats-and-archives.md) for exact format
 coverage and limits.
+
+## Developing KetupaView
+
+You need CMake 3.30+, Ninja, a C++20 compiler and Qt 6.12+. On first configure,
+CMake downloads and builds the pinned KDE image plugins, so you also need
+network access the first time.
+
+**Linux (recommended dev setup, Arch Linux tested)**: uses system libraries, no
+vcpkg. See the [Linux quick start](docs/linux-development.md) for the package
+list and VS Code setup.
+
+```sh
+bash scripts/check-linux-dev.sh            # read-only dependency check
+cmake --preset linux-system-debug
+cmake --build --preset linux-system-debug --parallel
+ctest --preset linux-system-debug --output-on-failure
+./build/ide/linux-system-debug/ketupaview
+```
+
+**Windows (MSVC + vcpkg)**: from an x64 Developer PowerShell, with
+`QT_MSVC_ROOT` and `VCPKG_ROOT` set:
+
+```powershell
+./scripts/check-deps.ps1
+cmake --preset windows-debug
+cmake --build --preset windows-debug
+ctest --preset windows-debug
+```
+
+**Windows from Linux**: to build and run native Windows tests in a local
+Windows VM from a Linux terminal, run `bash scripts/vm/linux/run.sh`. See
+[Windows VM development](docs/windows-vm-development.md).
+
+More documentation:
+
+- [Documentation index](docs/README.md): all guides in one place
+- [Development guide](docs/development.md): presets, IDEs, isolated builds
+- [Architecture](docs/architecture.md): how the code is organised
+- [Packaging](packaging/README.md) and [releasing](docs/releasing.md)
+- [Contributor and agent rules](AGENTS.md)
 
 ## Terms of Service and License
 
