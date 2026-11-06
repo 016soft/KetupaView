@@ -14,7 +14,9 @@ namespace ketupaview {
 //
 // The flag is thread-local, like the trace operation in NavigationPerformance,
 // so listing and reading functions keep their signatures and code that runs
-// outside any scope is never cancelled.
+// outside any scope is never cancelled. Scopes nest: a worker can add a
+// per-request flag inside its owner's shutdown scope, and setting either one
+// cancels the work.
 using CancellationFlag = std::shared_ptr<std::atomic<bool>>;
 
 [[nodiscard]] CancellationFlag makeCancellationFlag();
@@ -28,11 +30,13 @@ public:
     CancellationScope &operator=(const CancellationScope &) = delete;
 
 private:
+    friend bool cancellationRequested() noexcept;
+
     CancellationFlag flag_;
-    std::atomic<bool> *previous_ = nullptr;
+    const CancellationScope *enclosing_ = nullptr;
 };
 
-// True when the current thread's innermost scope has been cancelled.
+// True when any scope active on the current thread has been cancelled.
 [[nodiscard]] bool cancellationRequested() noexcept;
 
 } // namespace ketupaview

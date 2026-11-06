@@ -13,6 +13,7 @@
 
 #include "main_window.h"
 #include "i18n/application_language_manager.h"
+#include "image/cancelled_decode_log_filter.h"
 #include "performance/navigation_trace_session.h"
 #include "ui/application_theme.h"
 #include <ketupaview/core/viewer_preferences.h>
@@ -184,6 +185,7 @@ int main(int argc, char *argv[])
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, testSettingsRoot);
     }
     QImageReader::setAllocationLimit(512);
+    ketupaview::ui::installCancelledDecodeLogFilter();
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath());
     QCoreApplication::setOrganizationName(QStringLiteral("KetupaView"));
     QApplication::setApplicationName(QStringLiteral("KetupaView"));

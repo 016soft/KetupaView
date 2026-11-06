@@ -5,6 +5,7 @@
 #include <ketupaview/core/image_cache_budget.h>
 
 #include <QCache>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QObject>
 #include <QSize>
@@ -18,7 +19,10 @@ namespace ketupaview::ui {
 
 // Owns the high-quality (smooth) downscaled copies of the image shown by
 // ImageCanvas. It decides when a full-resolution rescale runs:
-//  - a newly set image is rescaled immediately so it first appears sharp;
+//  - a newly set image is rescaled immediately so it first appears sharp,
+//    unless it replaced the previous image quickly (fast navigation): then it
+//    is drawn with painter smoothing and rescaled once navigation pauses, so
+//    images scrolled past never pay for an exact rescale;
 //  - while the target size keeps changing (zoom, resize) the previous scaled
 //    image is reused and one exact rescale runs after a short quiet period;
 //  - exact results are kept in a cost-bounded cache keyed by source identity
@@ -55,6 +59,9 @@ public:
 
     // Quiet period after the last zoom/resize step before the exact rescale.
     static constexpr int SettleMilliseconds = 120;
+    // A source replaced sooner than this after the previous one counts as
+    // fast navigation and defers its first exact rescale.
+    static constexpr int RapidSourceChangeMilliseconds = 500;
 
 private:
     [[nodiscard]] QString cacheKey(const QSize &targetSize) const;
@@ -69,6 +76,8 @@ private:
     QImage current_;
     QSize currentSize_;
     QSize pendingSize_;
+    QElapsedTimer sourceChangedClock_;
+    bool deferFirstRender_ = false;
     QTimer *settleTimer_ = nullptr;
     QCache<QString, QImage> retained_{ketupaview::DefaultScaledImageCacheBudgetKiB};
     bool retentionEnabled_ = true;

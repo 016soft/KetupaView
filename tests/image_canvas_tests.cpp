@@ -142,6 +142,63 @@ bool interactiveZoomDefersHighQualityRescale()
     return ok;
 }
 
+// Scrolling quickly through large images replaces the canvas image several
+// times a second. A full-resolution smooth rescale on the GUI thread for each
+// of them stalls the scroll, so only the image navigation stops on gets one.
+bool rapidNavigationDefersHighQualityRescale()
+{
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    window.show();
+    QCoreApplication::processEvents();
+    const auto largeImage = [](Qt::GlobalColor color) {
+        QImage image(4000, 3000, QImage::Format_RGB32);
+        image.fill(color);
+        return image;
+    };
+    const auto waitForRescale = [&canvas](int previousCount) {
+        QElapsedTimer settle;
+        settle.start();
+        while (canvas.highQualityRescaleCount() == previousCount && settle.elapsed() < 2000) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            canvas.grab();
+        }
+    };
+
+    canvas.setImage(largeImage(Qt::darkCyan), 0, QStringLiteral("rapid-a"));
+    canvas.grab();
+    const int afterFirstImage = canvas.highQualityRescaleCount();
+    canvas.setImage(largeImage(Qt::darkRed), 0, QStringLiteral("rapid-b"));
+    canvas.grab();
+    canvas.setImage(largeImage(Qt::darkGreen), 0, QStringLiteral("rapid-c"));
+    canvas.grab();
+    const int duringRapidNavigation = canvas.highQualityRescaleCount();
+    waitForRescale(duringRapidNavigation);
+    const QSize expected(qRound(4000 * canvas.zoomScale() * canvas.devicePixelRatioF()),
+                         qRound(3000 * canvas.zoomScale() * canvas.devicePixelRatioF()));
+    bool ok = check(afterFirstImage == 1,
+                    "an image shown after a pause renders high quality immediately");
+    ok &= check(duringRapidNavigation == afterFirstImage,
+                "images replaced in quick succession skip the synchronous rescale");
+    ok &= check(canvas.highQualityRescaleCount() == afterFirstImage + 1 &&
+                    canvas.lastHighQualityRescaleSize() == expected,
+                "the image navigation stops on gets one exact rescale once it settles");
+
+    QElapsedTimer pause;
+    pause.start();
+    while (pause.elapsed() < 700) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+    const int beforePause = canvas.highQualityRescaleCount();
+    canvas.setImage(largeImage(Qt::darkBlue), 0, QStringLiteral("rapid-d"));
+    canvas.grab();
+    ok &= check(canvas.highQualityRescaleCount() == beforePause + 1,
+                "after a pause, the next image renders high quality immediately again");
+    return ok;
+}
+
 // Frame durations of 0-10 ms are a common encoder artifact. Browsers play
 // them at 100 ms; honouring them literally decoded a full frame every
 // millisecond on the GUI thread.
@@ -203,6 +260,7 @@ int main(int argc, char **argv)
     }
     bool ok = true;
     ok &= interactiveZoomDefersHighQualityRescale();
+    ok &= rapidNavigationDefersHighQualityRescale();
     ok &= shortAnimationFrameDelaysAreClamped();
     ok &= animationFramesSkipHighQualityRescale();
     ok &= mouseMappingRules();
@@ -415,6 +473,13 @@ int main(int argc, char **argv)
         source.fill(QColor(40, 90, 140));
         canvas.setImage(std::move(source), operationId, identity);
         canvas.render(&rendered);
+        // Frames set in quick succession defer their exact rescale until
+        // navigation settles; let it run so each frame's cache use counts.
+        QElapsedTimer settle;
+        settle.start();
+        while (settle.elapsed() < 250) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        }
     };
     renderFrame(QStringLiteral("scaled-source-A-revision-1"), 101);
     renderFrame(QStringLiteral("scaled-source-B-revision-1"), 102);

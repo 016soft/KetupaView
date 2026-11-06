@@ -132,7 +132,13 @@ private:
 
     void startArchiveListing(PendingArchiveListing request);
     void startFolderListing(PendingFolderListing request);
+    // Queues or starts a foreground decode (the newest queued one wins).
+    void submitImageRequest(PendingImageRequest request);
     void startImageRequest(PendingImageRequest request);
+    // Reports the queued request as no longer current. Returns false when its
+    // callback started a newer request, which makes `generation` stale too.
+    [[nodiscard]] bool supersedeQueuedRequest(quint64 generation);
+    void deliverAdoptedPrefetch(const QString &cacheKey, ImageDecodeResult result);
     [[nodiscard]] quint64 beginImageLoad();
     void updateImageActivity();
     [[nodiscard]] CollectionRevision sourceRevision(const ImageReference &source) const;
@@ -144,6 +150,13 @@ private:
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
     std::optional<PendingImageRequest> pendingImageRequest_;
+    // Requests waiting for a running prefetch of the same page (see
+    // ImagePrefetcher::adopt) instead of decoding it a second time.
+    std::vector<PendingImageRequest> adoptedImageRequests_;
+    // Cancellation of each running foreground decode, by request generation.
+    // A newer generation cancels them all, so decodes the user has moved
+    // past stop early instead of keeping the decode threads busy.
+    std::vector<std::pair<quint64, ketupaview::CancellationFlag>> runningDecodeCancellations_;
     LoadingActivity loadingActivity_;
     // Generation of the newest foreground request not yet delivered (0: none).
     // A newer generation, from a newer request or a cancel, makes it stale.

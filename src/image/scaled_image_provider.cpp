@@ -25,6 +25,9 @@ ScaledImageProvider::ScaledImageProvider(std::function<QSize()> targetSize,
 
 void ScaledImageProvider::setSource(QImage image)
 {
+    deferFirstRender_ = sourceChangedClock_.isValid() &&
+                        sourceChangedClock_.elapsed() < RapidSourceChangeMilliseconds;
+    sourceChangedClock_.start();
     source_ = std::move(image);
     invalidate();
 }
@@ -49,6 +52,15 @@ const QImage &ScaledImageProvider::imageFor(const QSize &targetSize,
     }
     if (takeCached(targetSize, traceOperation)) {
         return current_;
+    }
+    if (current_.isNull() && deferFirstRender_) {
+        // Fast navigation: draw the source with painter smoothing for now. A
+        // newer source stops the timer, which cancels this image's rescale.
+        if (pendingSize_ != targetSize || !settleTimer_->isActive()) {
+            pendingSize_ = targetSize;
+            settleTimer_->start();
+        }
+        return source_;
     }
     if (current_.isNull()) {
         // A newly shown image renders at full quality immediately.

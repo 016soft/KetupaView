@@ -50,6 +50,9 @@ ImageLoadingController::ImageLoadingController(QObject *parent,
     imageThreadPool_.setMaxThreadCount(2);
     archiveThreadPool_.setMaxThreadCount(ListingWorkerCount);
     folderThreadPool_.setMaxThreadCount(ListingWorkerCount);
+    prefetcher_.setAdoptedHandler([this](const QString &cacheKey, ImageDecodeResult result) {
+        deliverAdoptedPrefetch(cacheKey, std::move(result));
+    });
 }
 
 ImageLoadingController::~ImageLoadingController()
@@ -77,7 +80,6 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                                           bool autoOrientation, ImageReadyCallback callback,
                                           NavigationOperationId operationId)
 {
-    prefetcher_.cancel();
     if (operationId == 0 && NavigationPerformance::enabled()) {
         operationId = NavigationPerformance::beginOperation();
     }
@@ -97,24 +99,18 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
     }
     const QString cacheKey = DecodedImageCache::key(imageSource, autoOrientation,
                                                     maxArchiveImageEntryBytes_, revision);
+    // Adopt before cancelling, so a running prefetch of exactly this page
+    // carries on and is not decoded a second time.
+    const bool adoptPrefetch = !mayBeAnimatedSource(imageSource) && prefetcher_.adopt(cacheKey);
+    prefetcher_.cancel();
     const qint64 cacheLookupStarted = trace ? NavigationPerformance::nowNs() : 0;
     if (!mayBeAnimatedSource(imageSource)) {
-        if (pendingImageRequest_ && cache_.object(cacheKey) != nullptr) {
-            // A cache hit supersedes the queued request. As on the queue
-            // replacement path below, its owner must learn that it is no
-            // longer current instead of waiting for a result forever.
-            PendingImageRequest superseded = std::move(*pendingImageRequest_);
-            pendingImageRequest_.reset();
-            {
-                NavigationPerformance::OperationScope supersededScope(superseded.operationId);
-                superseded.callback(superseded.source, {}, superseded.resetSequence, false);
-            }
-            if (generation != imageGeneration_) {
-                // That callback started a newer request, so this hit is stale.
-                updateImageActivity();
-                callback(imageSource, {}, resetSequence, false);
-                return;
-            }
+        // A cache hit supersedes the queued request. Its owner must learn
+        // that it is no longer current instead of waiting forever.
+        if (cache_.object(cacheKey) != nullptr && !supersedeQueuedRequest(generation)) {
+            updateImageActivity();
+            callback(imageSource, {}, resetSequence, false);
+            return;
         }
         // Looked up again: the superseded owner's callback may change the cache.
         if (QImage *image = cache_.object(cacheKey)) {
@@ -134,6 +130,10 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                                                NavigationPerfStage::ImageReady,
                                                image->sizeInBytes(), true);
             }
+            if (adoptPrefetch) {
+                // Already cached after all; the adopted prefetch is not needed.
+                prefetcher_.cancelJob(cacheKey);
+            }
             updateImageActivity();
             callback(imageSource, std::move(result), resetSequence, true);
             return;
@@ -148,6 +148,69 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
     PendingImageRequest request{imageSource, resetSequence, autoOrientation,
                                 std::move(callback), operationId, generation, cacheKey,
                                 revision, maxArchiveImageEntryBytes_};
+    if (adoptPrefetch) {
+        if (!supersedeQueuedRequest(generation)) {
+            updateImageActivity();
+            request.callback(request.source, {}, request.resetSequence, false);
+            return;
+        }
+        awaitedImageGeneration_ = generation;
+        adoptedImageRequests_.push_back(std::move(request));
+        updateImageActivity();
+        return;
+    }
+    submitImageRequest(std::move(request));
+}
+
+bool ImageLoadingController::supersedeQueuedRequest(quint64 generation)
+{
+    if (!pendingImageRequest_) {
+        return generation == imageGeneration_;
+    }
+    PendingImageRequest superseded = std::move(*pendingImageRequest_);
+    pendingImageRequest_.reset();
+    {
+        NavigationPerformance::OperationScope supersededScope(superseded.operationId);
+        superseded.callback(superseded.source, {}, superseded.resetSequence, false);
+    }
+    return generation == imageGeneration_;
+}
+
+void ImageLoadingController::deliverAdoptedPrefetch(const QString &cacheKey,
+                                                    ImageDecodeResult result)
+{
+    const auto firstReady = std::stable_partition(
+        adoptedImageRequests_.begin(), adoptedImageRequests_.end(),
+        [&cacheKey](const PendingImageRequest &request) { return request.cacheKey != cacheKey; });
+    std::vector<PendingImageRequest> ready(std::make_move_iterator(firstReady),
+                                           std::make_move_iterator(adoptedImageRequests_.end()));
+    adoptedImageRequests_.erase(firstReady, adoptedImageRequests_.end());
+    QPointer<ImageLoadingController> guard(this);
+    for (PendingImageRequest &request : ready) {
+        if (!guard) {
+            return;
+        }
+        const bool current = request.generation == imageGeneration_;
+        if (current && result.image.isNull()) {
+            // The prefetch failed, was cancelled or saw its source change:
+            // decode normally, which also reports the real error.
+            submitImageRequest(std::move(request));
+            continue;
+        }
+        if (request.generation == awaitedImageGeneration_) {
+            awaitedImageGeneration_ = 0;
+            updateImageActivity();
+        }
+        NavigationPerformance::OperationScope operationScope(request.operationId);
+        NavigationPerformance::instant(request.operationId, NavigationPerfStage::ImageReady,
+                                       result.image.sizeInBytes(), !result.image.isNull());
+        request.callback(request.source, current ? result : ImageDecodeResult{},
+                         request.resetSequence, current);
+    }
+}
+
+void ImageLoadingController::submitImageRequest(PendingImageRequest request)
+{
     if (activeImageRequestCount_ >= imageThreadPool_.maxThreadCount()) {
         // Keep only the newest queued foreground decode. Active work is logically
         // invalidated by its generation token and will not be displayed.
@@ -174,6 +237,8 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
 void ImageLoadingController::startImageRequest(PendingImageRequest request)
 {
     ++activeImageRequestCount_;
+    const ketupaview::CancellationFlag requestCancellation = ketupaview::makeCancellationFlag();
+    runningDecodeCancellations_.emplace_back(request.generation, requestCancellation);
     const auto generationToken = imageGenerationToken_;
     const auto getRevision = operations_.getRevision;
     const auto decode = operations_.decode;
@@ -192,7 +257,8 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
          autoOrientation = workerAutoOrientation,
          maxArchiveImageEntryBytes = workerArchiveLimit,
          operationId = workerOperationId, queuedAt, trace = NavigationPerformance::enabled(),
-         revision = workerRevision, getRevision, decode] {
+         revision = workerRevision, getRevision, decode, requestCancellation] {
+            const ketupaview::CancellationScope requestScope(requestCancellation);
             NavigationPerformance::OperationScope operationScope(
                 operationId, NavigationPerfThread::ImageWorker);
             if (trace) {
@@ -240,6 +306,9 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
             if (!guard) {
                 return;
             }
+            std::erase_if(guard->runningDecodeCancellations_, [&request](const auto &running) {
+                return running.first == request.generation;
+            });
             const bool current = request.generation == guard->imageGeneration_;
             NavigationPerformance::OperationScope operationScope(request.operationId);
             if (current && request.revision.valid && !result.image.isNull() && !result.animated &&
@@ -549,7 +618,8 @@ int ImageLoadingController::pendingLoadCount() const noexcept
 
 bool ImageLoadingController::currentImageRequestPending() const noexcept
 {
-    return activeImageRequestCount_ > 0 || pendingImageRequest_.has_value();
+    return activeImageRequestCount_ > 0 || pendingImageRequest_.has_value() ||
+           !adoptedImageRequests_.empty();
 }
 
 bool ImageLoadingController::waitForPendingLoads(int timeoutMilliseconds)
@@ -592,6 +662,15 @@ quint64 ImageLoadingController::beginImageLoad()
 {
     const quint64 generation = ++imageGeneration_;
     imageGenerationToken_->store(generation, std::memory_order_release);
+    // Everything requested before is stale now: stop its running decodes and
+    // adopted prefetches. Their owners still hear back, as not current.
+    for (const auto &running : runningDecodeCancellations_) {
+        running.second->store(true, std::memory_order_release);
+    }
+    runningDecodeCancellations_.clear();
+    for (const PendingImageRequest &adopted : adoptedImageRequests_) {
+        prefetcher_.cancelJob(adopted.cacheKey);
+    }
     return generation;
 }
 
