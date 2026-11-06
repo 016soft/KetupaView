@@ -45,7 +45,7 @@ Before configuring, run the read-only diagnostic from the repository root:
 ./scripts/check-deps.ps1
 ```
 
-``sh
+```sh
 # Native Linux developer build (recommended):
 bash scripts/check-linux-dev.sh
 # Legacy prefix/CI build checks:
@@ -149,12 +149,14 @@ build directory for each such combination.
   Developer environment. A native Visual Studio generator is also usable with
   a distinct build directory; CMake stages both Qt/KDE Debug and Release plugin
   variants for its multi-configuration runtime.
-- **VS Code:** Install CMake Tools and C/C++ extensions, open the repository,
-  and select **linux-system-debug** for native Linux (not legacy `linux-debug`).
-  Use **CMake: Select Configure Preset** before the Build Preset selector. `.vscode/` is ignored completely;
-  keep machine-specific launch/settings files local. No Qt DLL path is needed
-  in a checked-in launch configuration. See the optional portable template in
-  [`ide/vscode.md`](ide/vscode.md).
+- **VS Code:** Install CMake Tools, open the repository root and choose the
+  configure preset before the build preset. On Linux choose
+  **linux-system-debug** (not legacy `linux-debug`) and debug with CodeLLDB.
+  The [Linux quick start](linux-development.md#5-vs-code--code---oss-with-cmake-tools)
+  has optional `settings.json`/`launch.json` templates. On Windows choose
+  `windows-debug` and debug with `cppvsdbg` and
+  `${command:cmake.launchTargetPath}`. `.vscode/` is ignored, so keep
+  machine-specific files local.
 - **Qt Creator:** Open the root `CMakeLists.txt`, select the shared preset (or a
   local kit/preset), and build the `ketupaview` target. The Qt Creator-generated
   `CMakeUserPresets.json` and `.user` files are local and ignored.
@@ -187,14 +189,16 @@ for candidate/baseline builds and keep benchmark results/fixtures inside their
 own ignored task tree. Preserve comparison data and old build trees; cleanup is
 explicit and opt-in, never part of a routine agent build.
 
-## Explicit release builds
+## OS integration changes
 
-For OS integration changes, follow the phased validation and safe host mutation
-rules in [`os-integration-developer.md`](os-integration-developer.md) and
+For OS integration changes, follow the safe host mutation rules in
+[`os-integration.md`](os-integration.md#developer-notes) and
 [`os-integration-test-matrix.md`](os-integration-test-matrix.md). Automated
 integration tests must use temporary XDG roots or a test-only filesystem/INI
 registry adapter; do not change the developer's default apps, real Windows
 registry, or live shell registrations.
+
+## Explicit release builds
 
 Release packaging is not part of ordinary development. Choose a unique ID and
 use a dedicated Release build tree and a new package destination. Stop before

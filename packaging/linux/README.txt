@@ -8,7 +8,7 @@ listing and indexed member reads use statically linked libzip; 7z, RAR and CBR
 listing and reads use libarchive.
 ZIP methods unavailable in libzip use the validated libarchive compatibility
 fallback. RAR3/RAR5 and CBR use the bundled libarchive runtime; see
-`docs/rar-cbr-support.md` for test coverage and compatibility limitations.
+`docs/formats-and-archives.md` for test coverage and compatibility limitations.
 The distribution baseline is Ubuntu 24.04 or newer; no compatibility claim is
 made for older distributions.
 KetupaView is an image viewer and does not play video files such as MKV (.mkv)

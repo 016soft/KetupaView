@@ -1,0 +1,34 @@
+# KetupaView documentation
+
+Start with the [project README](../README.md) for installation and features.
+These pages are for contributors and maintainers.
+
+## Using and understanding the app
+
+| Guide | What it covers |
+| --- | --- |
+| [Formats and archives](formats-and-archives.md) | Supported image formats, archive backends, ZIP passwords, RAR/CBR limits, related tests |
+| [OS integration](os-integration.md) | *Open with* and context menus on Windows and Linux, ownership rules, repair, developer notes |
+| [OS integration test matrix](os-integration-test-matrix.md) | What is verified, partial or unverified, and safe test procedures |
+| [Architecture](architecture.md) | Layers, design principles, threading, caches, where to start for a task |
+
+## Building and testing
+
+| Guide | What it covers |
+| --- | --- |
+| [Linux quick start](linux-development.md) | Arch system packages, `linux-system-debug`, external Qt SDK, VS Code/CodeLLDB |
+| [Development guide](development.md) | Requirements, Windows SDK setup, presets, IDEs, isolated agent builds |
+| [Windows VM development](windows-vm-development.md) | Native MSVC builds and CTest in a local Windows VM, run from Linux |
+| [Benchmarking](benchmarking.md) | Synthetic benchmarks, fixture generators, the opt-in `--perf-log` trace |
+| [Internationalization](internationalization.md) | Updating translations and adding a language |
+
+## Releasing
+
+| Guide | What it covers |
+| --- | --- |
+| [Packaging](../packaging/README.md) | Windows ZIP/installer and Linux AppImage packaging, acceptance checklist |
+| [Releasing](releasing.md) | Version number, tags, preparing a draft GitHub Release |
+| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, update checks, signing, 7z/RAR passwords |
+
+Keep each fact in one place. When planned work ships, move it out of the
+roadmap and into the guide it belongs in.
