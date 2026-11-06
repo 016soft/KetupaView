@@ -197,16 +197,17 @@ coverage and limits.
 
 ## Terms of Service and License
 
-**Terms of Service**: the Terms of Service for official KetupaView downloads
-and online services will be published at [ketupaview.com](https://ketupaview.com).
-*Coming soon.* They do not restrict your rights under the software license
-below.
+**Terms of Service**: KetupaView is provided **"as is", without warranty of
+any kind**, express or implied, including fitness for a particular purpose.
+You use it at your own risk. The authors are not liable for any damage or data
+loss that results from using it. Keep backups of files that matter to you,
+especially before using features that change files, such as delete. See
+sections 15–16 of the [GPLv3](LICENSE) for the full disclaimer.
 
 **License**: KetupaView is free and open-source software, licensed under the
 **GNU General Public License version 3 only** (`GPL-3.0-only`). You may use,
 study, share and modify it, including commercially. Distributed modified
-versions must follow the GPLv3 copyleft and source-code requirements. The
-software comes with **no warranty**.
+versions must follow the GPLv3 copyleft and source-code requirements.
 
 See [LICENSE](LICENSE), [NOTICE](NOTICE) and [THIRD_PARTY.md](THIRD_PARTY.md)
 for third-party components and their licenses.
