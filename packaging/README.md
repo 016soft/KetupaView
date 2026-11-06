@@ -315,14 +315,14 @@ only that new output file, and refuses to overwrite it. Users must choose a
 local destination; KetupaView does not classify mounts. The stdlib-only analyzer
 is `tools/summarize_navigation_trace.py`; the manual CLI, privacy, scenario, and
 interpretation instructions are in
-[`docs/manual-navigation-benchmark.md`](../docs/manual-navigation-benchmark.md).
+[`docs/benchmarking.md`](../docs/benchmarking.md#interactive-navigation-trace).
 
 Also drag a local image, folder, and archive onto both the window and image area.
 
 1. Launch the packaged application.
 2. Open JPEG and PNG files.
 3. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; include an actual bundled RAR5
-   solid archive. See `docs/rar-cbr-support.md` for coverage and limitations.
+   solid archive. See `docs/formats-and-archives.md` for coverage and limitations.
 4. Navigate archive pages in both directions.
 5. Use Mouse Back/Forward to change collections (`Ctrl+Left`/`Ctrl+Right` is
    the keyboard fallback).

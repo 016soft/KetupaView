@@ -27,7 +27,7 @@ clicks; other menu items close it normally. The default zoom keys are + and -
 (including Shift+3/keypad plus for zoom in).
 RAR3/RAR5 and CBR image browsing uses the bundled libarchive 3.8.9. Ordinary
 unencrypted single-volume archives are covered by image-bearing fixtures; see
-`docs/rar-cbr-support.md` for solid-archive and format limitations.
+`docs/formats-and-archives.md` for solid-archive and format limitations.
 KetupaView does not play video files such as MKV (.mkv) or WebM (.webm); WebP
 support is for images only.
 

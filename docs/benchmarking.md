@@ -1,7 +1,7 @@
 # Benchmarking KetupaView
 
-This guide covers the current synthetic benchmarks and links to the detailed
-[interactive navigation-trace runbook](manual-navigation-benchmark.md). Use
+This guide covers the current synthetic benchmarks and the opt-in
+[interactive navigation trace](#interactive-navigation-trace). Use
 generated fixtures and write all outputs under an ignored, task-specific
 directory such as `build/agents/<task>/`. Archive-specific benchmark targets
 are opt-in; the navigation and trace-overhead targets follow their own CMake
@@ -16,7 +16,7 @@ conditions. None are CTest timing gates.
 | `ketupaview_archive_member_read_benchmark` + `run_archive_member_benchmarks.py` | Generated ZIP/CBZ member reads using libarchive and indexed libzip, with content-hash checks and listing/read/decode/paint stage timings. |
 | `ketupaview_archive_member_reuse_benchmark` + `run_archive_member_reuse_benchmarks.py` | Sequential reads of multiple members using libarchive, a fresh libzip handle per member, and a reused read-only libzip index. Reuse is a benchmark comparison mode, not the application's production handle policy. |
 | `ketupaview_navigation_trace_overhead_benchmark` | JSONL recording overhead with a fake decoder and callback workload. It does not measure native image rendering. |
-| KetupaView `--perf-log` + `summarize_navigation_trace.py` | User-command-to-image-set/first-Qt-paint timings and instrumented stages from interactive runs. Follow the linked runbook for the complete procedure. |
+| KetupaView `--perf-log` + `summarize_navigation_trace.py` | User-command-to-image-set/first-Qt-paint timings and instrumented stages from interactive runs. See [Interactive navigation trace](#interactive-navigation-trace). |
 | `ketupaview_rar_archive_tests` | Non-gating first/middle/last member-read p50 samples for stored RAR3/RAR5/CBR and a small solid-compressed RAR5 sample; also exercises the asynchronous viewer path. |
 
 The three `ketupaview_archive_*_benchmark` targets require
@@ -369,8 +369,51 @@ python3 tools/summarize_navigation_trace.py "$log" \
   --json "$build/results/navigation-summary.json"
 ```
 
-See [`manual-navigation-benchmark.md`](manual-navigation-benchmark.md) for
-scenario setup, trace fields, and interactive interpretation details.
+See [Trace privacy and interpretation](#trace-privacy-and-interpretation)
+for what the trace records and how to read it.
+
+### Trace privacy and interpretation
+
+`--perf-log <absolute-file>` is the only switch that turns the recorder on. It
+writes one schema-v1 JSONL session to exactly that file and refuses to
+overwrite an existing log. It never writes next to an image or archive. Choose
+a local destination yourself; KetupaView does not classify mounts. The trace
+contains no paths, file or member names, server addresses, credentials, EXIF
+data or image bytes. `collection_format` is only a category (`folder`, `zip`,
+`cbz`, `7z`, `image`, `other`). Keep host or share names out of
+`--perf-scenario` labels (1–48 ASCII letters, digits, `_` or `-`).
+`--perf-help` lists the options.
+
+- The timing for an open command starts after its file dialog returns, so
+  browsing time is excluded.
+- Each command gets one operation ID, a `command_received` event and one
+  terminal `operation_end` outcome. Work still unfinished at shutdown is
+  reported as `incomplete`.
+- Success percentiles include only `success` outcomes. Boundary, ignored
+  (`ignored_busy`), coalesced, cancelled, failed and incomplete commands are
+  counted separately.
+- Stage spans overlap when work runs concurrently. Never add parent and child
+  spans as if they ran in sequence.
+- `warm_hit_observed` means an in-process cache hit was seen. It says nothing
+  about OS or storage caches; `storage_cache_state` is always `unknown`.
+  Restart the app for a cold in-process sample, and revisit targets in the
+  same process for a warm sample.
+- `first_paint` is the first QWidget canvas paint after an image is set.
+  Compositor and display presentation are not measured.
+- Linux aggregates QFile read/seek counts per archive operation. On Windows,
+  libarchive uses its native wide-path opener, so OS-level I/O counts are not
+  available.
+- In ZIP member events, `zip_member_backend` is `1` for indexed libzip and `2`
+  for libarchive. `zip_member_fallback` is `1` when a reference has no
+  central-directory index, and `2` when libzip cannot decode a method that
+  libarchive supports.
+
+Suggested manual sequence: validate with generated fixtures first. Then record
+a cold A→B collection switch, warm A→B→A→B repeats, repeated Next Collection
+presses during a slow operation, page navigation, and archives whose first
+image is stored early or late. Use a new log for each session. If you later
+measure a collection that you chose yourself, give it a neutral label such as
+`user_selected_archive_cold`.
 
 The summarizer's synthetic schema-v1 fixture test can also run without building
 the app:
