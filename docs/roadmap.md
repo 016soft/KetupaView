@@ -43,9 +43,12 @@ channels.
 ## Video playback in packages
 
 Video playback works in builds that find libmpv, but the Windows ZIP/installer
-and the AppImage do not bundle libmpv or its FFmpeg dependencies yet. The
-packaging work below is split into decisions, repository changes and the
-KetupaView-CI workflow jobs. libmpv is opened at run time, not linked (see the
+and the AppImage that CI builds do not bundle libmpv or its FFmpeg
+dependencies yet. The application repository is prepared for it (packaging
+contract, packager support and a packaged self-check, see
+[packaging/README.md](../packaging/README.md#video-playback-in-release-packages));
+what is left are the decisions below and the KetupaView-CI jobs. libmpv is
+opened at run time, not linked (see the
 [development guide](development.md#optional-video-playback-libmpv)), so no
 packaging tool finds it on its own: every step names it explicitly.
 
@@ -57,84 +60,99 @@ packaging tool finds it on its own: every step names it explicitly.
       or our own decoder-only build from pinned mpv-winbuild-cmake scripts.
       Linux: Ubuntu's libmpv (about 200 shared libraries, encoders included),
       conda-forge mpv/FFmpeg (matches the Ubuntu 18.04 conda-forge AppImage),
-      or our own minimal build.
+      or our own minimal build. Record the choice in
+      `packaging/video-runtime.lock`.
 - [ ] Licensing and source: the GPL build needs the exact corresponding source
       of everything inside the binary; decoder patents (H.264, HEVC, AAC, …)
       need the same review as HEIC/HEVC; encoders should not be shipped.
 - [ ] Windows without a working OpenGL driver: `opengl32sw.dll` stays blocked
       (see `THIRD_PARTY.md`), so such machines get the "video unavailable"
       message. Confirm that this is acceptable.
+- [ ] Windows without the Vulkan loader: the shinchiro DLL imports
+      `vulkan-1.dll`, which comes with the graphics driver. Without it libmpv
+      does not load at all, even where OpenGL works (the message is the same).
+      This also applies to CI runners: the packaged self-check needs
+      `vulkan-1.dll` on the runner. A build without that import avoids both.
+- [ ] Linux audio client libraries: ALSA, JACK and PipeWire clients are taken
+      from the host (`packaging/linux/external-libraries.txt`), anything else
+      (for example libpulse) is bundled. Confirm, or change the list.
 
 ### Repository changes
 
-- [ ] Release presets set the outcome explicitly (`KETUPAVIEW_REQUIRE_MPV=ON`
-      once bundled, `KETUPAVIEW_ENABLE_MPV=OFF` until then), so a package never
-      depends on what happens to be installed on the build host.
-- [ ] A pinned lock file for each platform's libmpv input (URL, version,
-      SHA-256), like `packaging/linux/appimage-tools.lock`; downloads are
-      verified before use and never taken from mutable `latest` links.
-- [ ] Windows packager (`package-release.ps1`, `prune-runtime.ps1`): keep
-      `libmpv-2.dll` as an explicit pruning root and follow its imports; add it
-      to the required files, `BUILD-INFO.txt` and `RUNTIME-DLLS.txt`; stage its
-      license notices. Qt6OpenGL and Qt6OpenGLWidgets are imported by the
-      executable and are kept automatically.
-- [ ] AppImage packager (`build-appimage.sh`): pass `libmpv.so.2` to
-      linuxdeploy with `--library`; fail unless it and its dependencies
-      resolve from the AppDir; never bundle the host GPU stack (`libGL`,
-      `libEGL`, `libvulkan`, `libdrm`, `libva`, `libvdpau`); decide which audio
-      client libraries (PulseAudio, PipeWire, ALSA, JACK) are bundled; check
-      that Qt's `xcbglintegrations` plugins are staged (the Wayland graphics
-      integration already is); copy the copyright notice of every bundled
-      libmpv dependency.
-- [ ] A packaged-app self-check, for example a `--video-library-check` CLI
-      mode that loads libmpv and plays `tests/fixtures/video_clip.mp4` without
-      a window being shown to the user, so CI can test the finished package
-      rather than the build tree.
-- [ ] `THIRD_PARTY.md` rows for libmpv, FFmpeg and their bundled
-      dependencies; the source-release bundle gains their exact sources.
-- [ ] Acceptance checklist in `packaging/README.md`: MP4/MKV/WebM files and a
-      video in an archive; seek, volume, mute, rotate, zoom; a custom mpv
-      folder with filtered `input.conf`; playback turned off; hidden media
-      controls; on Windows, a machine without a GPU (expect the unavailable
-      message, not a crash).
+- [ ] Release presets: deliberately unchanged while CI provides no libmpv.
+      Until then CI passes `-DKETUPAVIEW_ENABLE_MPV=OFF`; video builds pass
+      `-DKETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW_REQUIRE_MPV=ON`. The packagers
+      already refuse a build that merely found libmpv. Change the presets once
+      CI ships video.
+- [x] Pinned-input contract: `packaging/video-runtime.lock` with
+      `scripts/check-video-runtime-lock.py`. Both platforms are `unresolved`
+      until the source decision; fill in the values from the reviewed inputs.
+- [x] Windows packager: `libmpv-2.dll` is a dynamic pruning root with its
+      imports, verified against CMake's selection and the lock file, required
+      with Qt6OpenGL/Qt6OpenGLWidgets, listed in `RUNTIME-DLLS.txt` and
+      `BUILD-INFO.txt`, with `-VideoRuntimeNotices` and a packaged self-check.
+- [x] Generic AppImage packager (`build-appimage.sh`): `--library` for
+      libmpv, driver stack excluded, `verify-video-appdir.sh` for the closure,
+      SONAME, absolute `DT_NEEDED` paths, driver libraries, Qt OpenGL and
+      `xcbglintegrations`, plus the self-check. Not yet run end to end (needs
+      the pinned AppImage tools and a provided libmpv); KetupaView-CI's Ubuntu
+      18.04 packager needs the same steps.
+- [x] Packaged self-check: `ketupaview --video-library-check <file>
+      [--require-bundled-mpv]`, headless, with distinct exit codes.
+- [ ] `THIRD_PARTY.md` and the source-release bundle: a placeholder row and
+      the blockers are recorded; exact rows and sources once inputs are pinned.
+- [x] Acceptance tests for video packages are listed in `packaging/README.md`;
+      add them to the main checklist when packages ship video.
 - [ ] Docs: drop the "packages have no video" notes from the README,
-      `packaging/README.md` and this page once packages ship it.
+      `packaging/README.md`, the package READMEs and this page once packages
+      ship it.
 
 ### KetupaView-CI workflow jobs
 
 Windows x64 build/package job:
 
-- [ ] Download the pinned libmpv package, verify its SHA-256, extract it (the
-      shinchiro archives are `.7z`; 7-Zip is on the hosted Windows images) and
-      cache it by its digest.
-- [ ] Set `KETUPAVIEW_MPV_ROOT` before configuring the release preset.
-- [ ] Run CTest as today. `ketupaview_video_library_tests` runs headless and
-      must pass; `ketupaview_video_playback_check` reports skipped (77) on a
-      runner without an OpenGL display, which is expected.
-- [ ] After packaging, run the packaged self-check from a `PATH` without Qt or
-      vcpkg, and fail if `libmpv-2.dll` is missing from the ZIP or installer
-      payload.
-- [ ] Record the libmpv version and digest in the release manifest
+- [ ] Read the input from `packaging/video-runtime.lock` (for example
+      `scripts/check-video-runtime-lock.py --get windows-x64.archive_url`),
+      download it, verify `archive_sha256`, extract it (the shinchiro archives
+      are `.7z`; 7-Zip is on the hosted Windows images) and cache it by its
+      digest. Fail with `--require-pinned windows-x64` while it is unresolved.
+- [ ] Set `KETUPAVIEW_MPV_ROOT` and configure the release preset with
+      `-DKETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW_REQUIRE_MPV=ON`; until the input
+      is pinned, pass `-DKETUPAVIEW_ENABLE_MPV=OFF` instead.
+- [ ] Run CTest as today. `ketupaview_video_check*`,
+      `ketupaview_video_library_tests` and
+      `ketupaview_windows_video_package_tests` run headless and must pass;
+      `ketupaview_video_playback_check` reports skipped (77) on a runner
+      without an OpenGL display, which is expected and not package evidence.
+- [ ] Package with `package-release.ps1 -RequireVideo -VideoRuntimeNotices
+      <notices from the input>`; it runs the packaged self-check itself. Run
+      `ketupaview.exe --video-library-check <fixture> --require-bundled-mpv`
+      again from the extracted ZIP and from the installed setup payload.
+- [ ] Record the libmpv identity and digest in the release manifest
       (`write-release-manifest.ps1`) next to the other pinned inputs.
 
 Linux x86_64 AppImage job (Ubuntu 18.04 conda-forge):
 
-- [ ] Install the chosen libmpv headers and runtime at a pinned version (or
-      build them from pinned sources) into the dependency prefix.
-- [ ] Configure with `KETUPAVIEW_REQUIRE_MPV=ON`.
-- [ ] After `build-appimage.sh`, list the bundled libmpv closure with
-      `readelf`/`ldd`, fail on any host GPU library inside the AppDir and on any
-      libmpv dependency that resolves from the host instead of the AppDir.
+- [ ] Install the libmpv headers and runtime pinned in the lock file into the
+      dependency prefix (or build them from pinned sources), visible to
+      pkg-config.
+- [ ] Configure with `-DKETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW_REQUIRE_MPV=ON`
+      (until pinned: `-DKETUPAVIEW_ENABLE_MPV=OFF`).
+- [ ] In the CI packager (`docker/ubuntu18.04-conda/scripts/package-appimage.sh`):
+      read `ketupaview-video-build.txt`, pass the recorded runtime with
+      `--library`, exclude the `host-only` patterns of
+      `external-libraries.txt`, and run this repository's
+      `packaging/linux/verify-video-appdir.sh <AppDir> --self-check <fixture>`.
 - [ ] Run the finished-AppImage tests under the existing headless Weston and
-      Xvfb sessions with Mesa's software renderer, including the packaged
-      video self-check, on both Wayland and XCB.
+      Xvfb sessions with Mesa's software renderer, including
+      `--video-library-check --require-bundled-mpv`, on both Wayland and XCB.
 - [ ] Report the AppImage size against the previous release, since libmpv
       and FFmpeg add tens of megabytes.
 
 Release preparation workflow:
 
 - [ ] No new inputs; the draft release notes state whether video playback is
-      included and with which libmpv/FFmpeg versions.
+      included and with which libmpv/FFmpeg versions (from the lock file).
 
 ## Update checks
 

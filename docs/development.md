@@ -36,7 +36,7 @@ needs libmpv plus Qt OpenGL/OpenGLWidgets:
 | CMake option | Default | Effect |
 | --- | --- | --- |
 | `KETUPAVIEW_ENABLE_MPV` | `ON` | Look for libmpv; without it the build has no video player and says so in configure output |
-| `KETUPAVIEW_REQUIRE_MPV` | `OFF` | Fail configure when libmpv is missing |
+| `KETUPAVIEW_REQUIRE_MPV` | `OFF` | Fail configure when the libmpv headers or runtime library are missing; release packagers then ship video |
 
 KetupaView does not link libmpv. The build only needs its headers;
 `src/video/mpv_library.cpp` opens the library the first time a video is
@@ -55,8 +55,28 @@ normally and reports that video playback is unavailable.
   copied next to the built executables and is only ever loaded from the
   application directory.
 
-Release packages do not bundle libmpv yet; see the
-[roadmap](roadmap.md#video-playback-in-packages).
+With `KETUPAVIEW_ENABLE_MPV=OFF` the build is image-only and never looks for
+libmpv; this keeps working for every developer workflow. The defaults (enable
+when found, not required) suit development, but release packagers refuse such
+a build because its contents would depend on the machine: a release is either
+`ENABLE_MPV=OFF` or `REQUIRE_MPV=ON`. CMake records the decision, the selected
+runtime and its SHA-256 in `ketupaview-video-build.txt` in the build tree.
+
+Runtime search order: Windows only opens `libmpv-2.dll` from the application
+directory. Linux tries `../lib/libmpv.so.2` next to the executable (the
+AppImage layout), then the application directory, then the system library
+path, so distribution and developer builds keep using the system libmpv.
+
+`ketupaview --video-library-check <video-file> [--require-bundled-mpv]` loads
+libmpv and decodes a file headlessly; it is how CI tests a finished package.
+CTest runs it on the build tree (`ketupaview_video_check*`), together with
+the CMake option tests (`ketupaview_mpv_feature_tests`), the lock file tests,
+a synthetic AppDir test on Linux (`ketupaview_video_appdir_tests`) and the
+Windows pruning tests (`ketupaview_windows_video_package_tests`).
+
+Release packages do not bundle libmpv yet. The packaging contract is in
+[`packaging/README.md`](../packaging/README.md#video-playback-in-release-packages);
+the remaining work is in the [roadmap](roadmap.md#video-playback-in-packages).
 
 Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
 KImageFormats, KArchive, and Extra CMake Modules are different projects; CMake

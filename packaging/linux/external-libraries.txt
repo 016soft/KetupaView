@@ -1,0 +1,87 @@
+# Libraries a Linux KetupaView bundle may take from the host system.
+#
+# Single source of truth for two checks:
+#   - packaging/linux/verify-video-appdir.sh (AppDir dependency closure), and
+#   - `ketupaview --video-library-check --require-bundled-mpv`, which embeds
+#     this file as a Qt resource (resources/video_library_check.qrc).
+# Any other library that libmpv pulls in must resolve from the bundle.
+#
+# Format: <class> <basename glob>
+#   host       Normally provided by the host. linuxdeploy's default exclude list
+#              (AppImageCommunity/pkg2appimage `excludelist`) leaves these out;
+#              the packager force-bundles a few of them on purpose (for example
+#              libfontconfig, libfreetype, libz), which is allowed.
+#   host-only  The graphics driver stack. It must match the user's driver and
+#              kernel, so it must never be inside the bundle. linuxdeploy does
+#              not exclude all of these by default (libvulkan, libva, libvdpau),
+#              so build-appimage.sh passes them as --exclude-library.
+
+# glibc, the dynamic loader and the compiler runtime
+host ld-linux.so.2
+host ld-linux-x86-64.so.2
+host libanl.so.*
+host libBrokenLocale.so.*
+host libcidn.so.*
+host libc.so.6
+host libdl.so.*
+host libm.so.6
+host libmvec.so.*
+host libnss_*.so.*
+host libpthread.so.*
+host libresolv.so.*
+host librt.so.*
+host libthread_db.so.*
+host libutil.so.*
+host libstdc++.so.6
+host libgcc_s.so.1
+
+# Desktop, font and base libraries from linuxdeploy's exclude list
+host libxcb.so.1
+host libX11.so.6
+host libX11-xcb.so.1
+host libxcb-dri2.so.0
+host libxcb-dri3.so.0
+host libwayland-client.so.0
+host libfontconfig.so.1
+host libfreetype.so.6
+host libharfbuzz.so.0
+host libfribidi.so.0
+host libcom_err.so.2
+host libexpat.so.1
+host libgpg-error.so.0
+host libICE.so.6
+host libSM.so.6
+host libusb-1.0.so.0
+host libuuid.so.1
+host libz.so.1
+host libgmp.so.10
+
+# Audio servers: their client library must match the running server.
+# Other audio client libraries (for example libpulse) are bundled.
+host libasound.so.2
+host libjack.so.0
+host libpipewire-0.3.so.0
+# PipeWire's own SPA plugins, opened by the host libpipewire by absolute path
+host libspa-*.so
+
+# Graphics driver stack (never bundled)
+host-only libGL.so.*
+host-only libGLX.so.*
+host-only libGLX_*.so.*
+host-only libEGL.so.*
+host-only libEGL_*.so.*
+host-only libGLdispatch.so.*
+host-only libOpenGL.so.*
+host-only libGLESv2.so.*
+host-only libglapi.so.*
+host-only libgbm.so.*
+host-only libdrm.so.*
+host-only libdrm_*.so.*
+host-only libvulkan.so.*
+host-only libva.so.*
+host-only libva-*.so.*
+host-only libvdpau.so.*
+host-only libwayland-egl.so.*
+host-only libnvidia-*.so*
+host-only libcuda.so.*
+host-only libOpenCL.so.*

@@ -2,10 +2,20 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QLibrary>
 
 #include <memory>
 #include <type_traits>
+
+#if defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 namespace ketupaview::ui {
 namespace {
@@ -14,6 +24,8 @@ struct LoadedLibrary final {
     std::unique_ptr<QLibrary> library;
     MpvApi api{};
     QString error;
+    QString details;
+    MpvLibraryStatus status = MpvLibraryStatus::NotAttempted;
     bool attempted = false;
     bool loaded = false;
 };
@@ -59,29 +71,43 @@ bool resolve(QLibrary &library, MpvApi &api, QString &missing)
 
 } // namespace
 
-QStringList mpvLibraryCandidates()
+QStringList mpvLibraryCandidates(MpvLibrarySearch search)
 {
     const QDir applicationDirectory(QCoreApplication::applicationDirPath());
     const QString name = QStringLiteral(KETUPAVIEW_MPV_LIBRARY_NAME);
 #if defined(Q_OS_WIN)
+    Q_UNUSED(search);
     return {applicationDirectory.filePath(name)};
 #else
     // A bundled copy (AppImage: usr/bin/../lib) first, then the system one.
-    return {QDir::cleanPath(applicationDirectory.filePath(QStringLiteral("../lib/") + name)),
-            applicationDirectory.filePath(name), name};
+    const QString bundled =
+        QDir::cleanPath(applicationDirectory.filePath(QStringLiteral("../lib/") + name));
+    if (search == MpvLibrarySearch::BundledOnly) {
+        return {bundled};
+    }
+    return {bundled, applicationDirectory.filePath(name), name};
 #endif
 }
 
-const MpvApi *loadMpvLibrary(QString *errorMessage)
+const MpvApi *loadMpvLibrary(QString *errorMessage, MpvLibrarySearch search)
 {
     LoadedLibrary &loaded = state();
     if (!loaded.attempted) {
         loaded.attempted = true;
         QStringList failures;
-        for (const QString &candidate : mpvLibraryCandidates()) {
+        bool anyCandidateExists = false;
+        const QString incompatible = QCoreApplication::translate(
+            "MpvLibrary", "The installed video player library is not compatible.");
+        for (const QString &candidate : mpvLibraryCandidates(search)) {
+            // A bare name is looked up by the system loader; whether such a
+            // file exists is not known, so it never counts as "present".
+            const bool isPath = candidate.contains(QLatin1Char('/'));
+            const bool exists = !isPath || QFileInfo::exists(candidate);
+            anyCandidateExists |= isPath && exists;
             auto library = std::make_unique<QLibrary>(candidate);
             if (!library->load()) {
-                failures.append(library->errorString());
+                failures.append(exists ? library->errorString()
+                                       : candidate + QStringLiteral(": file not found"));
                 continue;
             }
             QString missing;
@@ -89,28 +115,37 @@ const MpvApi *loadMpvLibrary(QString *errorMessage)
             if (!resolve(*library, api, missing)) {
                 qWarning("libmpv at %s lacks %s", qUtf8Printable(candidate),
                          qUtf8Printable(missing));
-                loaded.error = QCoreApplication::translate(
-                    "MpvLibrary", "The installed video player library is not compatible.");
+                failures.append(candidate + QStringLiteral(": missing function ") + missing);
+                loaded.error = incompatible;
+                loaded.status = MpvLibraryStatus::Incompatible;
                 break;
             }
             // The headers' major version must match: minor versions only add.
             if ((api.clientApiVersion() >> 16) != (MPV_CLIENT_API_VERSION >> 16)) {
-                qWarning("libmpv at %s has client API %lu.%lu, KetupaView needs %d.x",
-                         qUtf8Printable(candidate), api.clientApiVersion() >> 16,
-                         api.clientApiVersion() & 0xffff, MPV_CLIENT_API_VERSION >> 16);
-                loaded.error = QCoreApplication::translate(
-                    "MpvLibrary", "The installed video player library is not compatible.");
+                const QString version = QStringLiteral("%1.%2").arg(
+                    api.clientApiVersion() >> 16).arg(api.clientApiVersion() & 0xffff);
+                qWarning("libmpv at %s has client API %s, KetupaView needs %d.x",
+                         qUtf8Printable(candidate), qUtf8Printable(version),
+                         MPV_CLIENT_API_VERSION >> 16);
+                failures.append(QStringLiteral("%1: client API %2, built for %3.x")
+                                    .arg(candidate, version)
+                                    .arg(MPV_CLIENT_API_VERSION >> 16));
+                loaded.error = incompatible;
+                loaded.status = MpvLibraryStatus::Incompatible;
                 break;
             }
             loaded.api = api;
             loaded.library = std::move(library);
             loaded.loaded = true;
+            loaded.status = MpvLibraryStatus::Loaded;
             loaded.error.clear();
             break;
         }
+        loaded.details = failures.join(QStringLiteral("; "));
         if (!loaded.loaded && loaded.error.isEmpty()) {
-            qWarning("libmpv could not be loaded: %s",
-                     qUtf8Printable(failures.join(QStringLiteral("; "))));
+            loaded.status = anyCandidateExists ? MpvLibraryStatus::NotLoadable
+                                               : MpvLibraryStatus::NotFound;
+            qWarning("libmpv could not be loaded: %s", qUtf8Printable(loaded.details));
             loaded.error = QCoreApplication::translate(
                 "MpvLibrary",
                 "The video player library could not be loaded, so videos cannot be played. "
@@ -132,6 +167,47 @@ const MpvApi &mpv()
 bool mpvLibraryLoaded() noexcept
 {
     return state().loaded;
+}
+
+MpvLibraryStatus mpvLibraryStatus() noexcept
+{
+    return state().status;
+}
+
+QString mpvLibraryLoadDetails()
+{
+    return state().details;
+}
+
+QString mpvLibraryFilePath()
+{
+    const LoadedLibrary &loaded = state();
+    if (!loaded.loaded) {
+        return {};
+    }
+    // Ask the loader which file holds a resolved function: QLibrary only
+    // knows the name it was given, which for a system lookup is a bare name.
+    const auto *address = reinterpret_cast<const void *>(loaded.api.create);
+#if defined(Q_OS_WIN)
+    HMODULE module = nullptr;
+    if (!::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                  GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                              static_cast<LPCWSTR>(address), &module)) {
+        return {};
+    }
+    wchar_t path[32768];
+    const DWORD length = ::GetModuleFileNameW(module, path, DWORD(std::size(path)));
+    if (length == 0 || length >= std::size(path)) {
+        return {};
+    }
+    return QDir::cleanPath(QString::fromWCharArray(path, int(length)));
+#else
+    Dl_info info{};
+    if (::dladdr(address, &info) == 0 || info.dli_fname == nullptr) {
+        return {};
+    }
+    return QDir::cleanPath(QFileInfo(QString::fromLocal8Bit(info.dli_fname)).absoluteFilePath());
+#endif
 }
 
 } // namespace ketupaview::ui

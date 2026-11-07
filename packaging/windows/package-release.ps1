@@ -7,7 +7,15 @@ param(
     [string] $QtRoot,
     [Parameter(Mandatory = $true)]
     [string] $VcpkgInstalled,
-    [string] $Configuration = 'Release'
+    [string] $Configuration = 'Release',
+    # Video playback (see video-runtime.ps1 and packaging/README.md). A build
+    # configured with KETUPAVIEW_REQUIRE_MPV=ON is always packaged with video;
+    # -RequireVideo additionally refuses a build that is not.
+    [switch] $RequireVideo,
+    [switch] $AllowUnpinnedVideoRuntime,
+    [string] $VideoRuntimeNotices,
+    [string] $VideoSelfCheckFile,
+    [switch] $SkipVideoSelfCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +43,22 @@ if (!(Test-Path (Join-Path $deploymentDirectory 'archive.dll')) -and
     throw 'libarchive runtime was not deployed beside ketupaview.exe; refusing to package a stub/incomplete build.'
 }
 
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $PSScriptRoot 'video-runtime.ps1')
+$videoPlan = Get-KetupaViewVideoPackagePlan -BuildDirectory $BuildDirectory `
+    -DeploymentDirectory $deploymentDirectory `
+    -LockFile (Join-Path $projectRoot 'packaging\video-runtime.lock') `
+    -RequireVideo:$RequireVideo -AllowUnpinnedVideoRuntime:$AllowUnpinnedVideoRuntime
+Write-Host "Video playback in this package: $($videoPlan.Mode)"
+$excludedDlls = @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll')
+if ($videoPlan.Mode -ne 'required') {
+    # A stale copy from an earlier video build must not reach an image-only package.
+    $excludedDlls += $videoPlan.DllName
+}
+if (!$VideoSelfCheckFile) {
+    $VideoSelfCheckFile = Join-Path $projectRoot 'tests\fixtures\video_clip.mp4'
+}
+
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 Copy-Item $app $OutputDirectory
 Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
@@ -44,7 +68,7 @@ Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
     Get-ChildItem $_ -File -Filter '*.dll' -ErrorAction SilentlyContinue
 } |
     Where-Object {
-        $_.Name -notin @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll') -and
+        $_.Name -notin $excludedDlls -and
         !($Configuration -eq 'Release' -and $_.Name -match 'd\.dll$')
     } |
     ForEach-Object {
@@ -88,7 +112,14 @@ Remove-Item (Join-Path $packagedImageFormats 'qtgad.dll') -Force -ErrorAction Si
 Remove-Item (Join-Path $packagedImageFormats 'qwebp.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebpd.dll') -Force -ErrorAction SilentlyContinue
 
-& (Join-Path $PSScriptRoot 'prune-runtime.ps1') -PackageDirectory $OutputDirectory
+$pruneArguments = @{ PackageDirectory = $OutputDirectory }
+if ($videoPlan.Mode -eq 'required') {
+    # libmpv-2.dll is opened with LoadLibrary, so no import table names it.
+    $pruneArguments.DynamicRootDlls = @($videoPlan.DllName)
+    $pruneArguments.AllowedExternalDlls = $script:KetupaViewVideoAllowedExternalDlls
+}
+& (Join-Path $PSScriptRoot 'prune-runtime.ps1') @pruneArguments
+Assert-KetupaViewVideoPackage -PackageDirectory $OutputDirectory -Plan $videoPlan
 
 $redist = Join-Path $deploymentDirectory 'vc_redist.x64.exe'
 if (!(Test-Path $redist)) {
@@ -130,7 +161,6 @@ if (Test-Path $kimageformatsLicenses) {
     Get-ChildItem $kimageformatsLicenses -Force |
         Copy-Item -Destination $kimageformatsLicenseDestination -Recurse -Force
 }
-$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Copy-Item (Join-Path $projectRoot 'LICENSE') $licenseDirectory
 Copy-Item (Join-Path $projectRoot 'NOTICE') $licenseDirectory
 Copy-Item (Join-Path $projectRoot 'THIRD_PARTY.md') $licenseDirectory
@@ -141,6 +171,10 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
     }
 }
 
+$videoBuildInfo = @(Get-KetupaViewVideoBuildInfoLines -Plan $videoPlan)
+$videoNotices = Copy-KetupaViewVideoNotices -Plan $videoPlan -LicenseDirectory $licenseDirectory `
+    -NoticeDirectory $VideoRuntimeNotices
+if ($videoNotices) { $videoBuildInfo += $videoNotices }
 @(
     "Version: $($versionMetadata.version)",
     "Source commit: $($versionMetadata.source_commit)",
@@ -159,7 +193,7 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
     'Archive features: ZIP/CBZ listing and indexed reads (libzip); 7z/RAR/CBR (libarchive)',
     'Image formats: Qt image plugins, KImageFormats, LibRaw, OpenJPEG, and WebP',
     "Packaged: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
-) | Set-Content -Encoding UTF8 (Join-Path $licenseDirectory 'BUILD-INFO.txt')
+) + $videoBuildInfo | Set-Content -Encoding UTF8 (Join-Path $licenseDirectory 'BUILD-INFO.txt')
 
 $readme = Join-Path $PSScriptRoot 'README.txt'
 Copy-Item $readme $OutputDirectory
@@ -177,6 +211,16 @@ foreach ($relative in $requiredFiles) {
     if (!(Test-Path (Join-Path $OutputDirectory $relative))) {
         throw "Package is missing required runtime file: $relative"
     }
+}
+
+if ($videoPlan.Mode -eq 'required') {
+    # The finished package itself must decode a video with its own libmpv.
+    $selfCheck = if ($SkipVideoSelfCheck) {
+        'Packaged video self-check: NOT RUN (-SkipVideoSelfCheck)'
+    } else {
+        Invoke-KetupaViewVideoSelfCheck -PackageDirectory $OutputDirectory -VideoFile $VideoSelfCheckFile
+    }
+    Add-Content -LiteralPath (Join-Path $licenseDirectory 'BUILD-INFO.txt') -Value $selfCheck -Encoding UTF8
 }
 
 Write-Host "Created self-contained KetupaView Release directory: $OutputDirectory"

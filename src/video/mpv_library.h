@@ -39,16 +39,44 @@ struct MpvApi final {
     decltype(&::mpv_stream_cb_add_ro) streamCbAddRo;
 };
 
+// Where loadMpvLibrary() looks. Normal playback uses Default; the packaged
+// self-check (video_library_check.h) uses BundledOnly to make sure a package
+// never passes because the build machine happens to have libmpv installed.
+enum class MpvLibrarySearch {
+    Default,     // Windows: the application directory. Other systems: the
+                 // bundled copy, the application directory, then the system.
+    BundledOnly, // Windows: the application directory. Other systems: only
+                 // the bundled copy in ../lib next to the executable.
+};
+
+enum class MpvLibraryStatus {
+    NotAttempted,
+    Loaded,
+    NotFound,     // no candidate file exists (or, by name, none was found)
+    NotLoadable,  // a candidate exists but the loader refused it, usually
+                  // because a library it needs is missing
+    Incompatible, // loaded, but a function is missing or the API differs
+};
+
 // Loads libmpv on first use and returns its functions, or nullptr with a
 // translated explanation in `errorMessage` (details go to the log). A failed
-// load is not retried in this session.
-[[nodiscard]] const MpvApi *loadMpvLibrary(QString *errorMessage = nullptr);
+// load is not retried in this session, and the first call's search mode wins.
+[[nodiscard]] const MpvApi *loadMpvLibrary(QString *errorMessage = nullptr,
+                                           MpvLibrarySearch search = MpvLibrarySearch::Default);
 // The loaded functions; only valid after loadMpvLibrary() succeeded.
 [[nodiscard]] const MpvApi &mpv();
 // Whether libmpv has been loaded into this process.
 [[nodiscard]] bool mpvLibraryLoaded() noexcept;
+[[nodiscard]] MpvLibraryStatus mpvLibraryStatus() noexcept;
+// Untranslated technical details of the last load attempt (each candidate and
+// why it failed), for logs and the self-check.
+[[nodiscard]] QString mpvLibraryLoadDetails();
+// Absolute path of the file the dynamic loader actually mapped, taken from the
+// loaded module itself; empty when libmpv is not loaded.
+[[nodiscard]] QString mpvLibraryFilePath();
 // The files tried, in order. Windows only uses the application directory, so
 // another libmpv on the search path can never be picked up instead.
-[[nodiscard]] QStringList mpvLibraryCandidates();
+[[nodiscard]] QStringList mpvLibraryCandidates(
+    MpvLibrarySearch search = MpvLibrarySearch::Default);
 
 } // namespace ketupaview::ui

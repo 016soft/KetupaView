@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/video-library-check">
+        <file alias="external-libraries.txt">../packaging/linux/external-libraries.txt</file>
+    </qresource>
+</RCC>

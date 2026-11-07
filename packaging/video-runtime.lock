@@ -1,0 +1,41 @@
+# Pinned libmpv/FFmpeg inputs for video-enabled release packages.
+#
+# This file is the single source of truth for the video runtime: KetupaView-CI
+# reads it to download and verify the input, and the release packagers
+# (packaging/windows/package-release.ps1, packaging/linux/build-appimage.sh)
+# compare the staged library with it. Validate with
+# `python3 scripts/check-video-runtime-lock.py`; see packaging/README.md
+# ("Video playback in release packages") for every field.
+#
+# A platform stays `unresolved`, with every value empty, until its source has
+# been decided and reviewed (docs/roadmap.md, "Video playback in packages").
+# Never fill in guessed versions or digests, never point at a mutable
+# "latest"/"continuous" download, and never record the mpv source version as
+# if it identified an exact binary build: `build_identity` names the exact
+# build (for example the dated release asset or the conda package build
+# string), and both digests are measured from the reviewed files.
+format=1
+
+windows-x64.status=unresolved
+windows-x64.mpv_version=
+windows-x64.ffmpeg_version=
+windows-x64.build_identity=
+windows-x64.archive_url=
+windows-x64.archive_sha256=
+windows-x64.library_file=libmpv-2.dll
+windows-x64.library_sha256=
+windows-x64.license=
+windows-x64.corresponding_source=
+windows-x64.notices=
+
+linux-x86_64.status=unresolved
+linux-x86_64.mpv_version=
+linux-x86_64.ffmpeg_version=
+linux-x86_64.build_identity=
+linux-x86_64.archive_url=
+linux-x86_64.archive_sha256=
+linux-x86_64.library_file=libmpv.so.2
+linux-x86_64.library_sha256=
+linux-x86_64.license=
+linux-x86_64.corresponding_source=
+linux-x86_64.notices=

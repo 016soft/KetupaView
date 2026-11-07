@@ -1,9 +1,45 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-    echo "Usage: $0 <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+usage() {
+    cat >&2 <<USAGE
+Usage: $0 [video options] <release-build-dir> <output-dir> [appimage-tools-dir]
+
+Video options (see packaging/README.md, "Video playback in release packages"):
+  --require-video                  refuse a build that was not configured with
+                                   KETUPAVIEW_REQUIRE_MPV=ON (such a build is
+                                   always packaged with video)
+  --allow-unpinned-video-runtime   local test packages only: accept a libmpv
+                                   that packaging/video-runtime.lock does not pin
+  --video-notices <dir>            license notices of the libmpv/FFmpeg input
+  --video-self-check-file <file>   video for the packaged self-check
+                                   (default: tests/fixtures/video_clip.mp4)
+  --skip-video-self-check          do not run the packaged self-check
+USAGE
     exit 2
+}
+require_video=0
+allow_unpinned_video=0
+video_notices=''
+video_check_file=''
+skip_video_check=0
+positional=()
+while (( $# > 0 )); do
+    case "$1" in
+        --require-video) require_video=1 ;;
+        --allow-unpinned-video-runtime) allow_unpinned_video=1 ;;
+        --video-notices) (( $# > 1 )) || usage; video_notices=$2; shift ;;
+        --video-self-check-file) (( $# > 1 )) || usage; video_check_file=$2; shift ;;
+        --skip-video-self-check) skip_video_check=1 ;;
+        --) shift; positional+=("$@"); break ;;
+        -*) usage ;;
+        *) positional+=("$1") ;;
+    esac
+    shift
+done
+set -- ${positional[@]+"${positional[@]}"}
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+    usage
 fi
 
 build_dir=$(realpath "$1")
@@ -42,6 +78,72 @@ else
     echo "Missing Release executable in the requested build tree: ${build_dir}" >&2
     exit 1
 fi
+# Video playback: image-only or video-required, decided by the build's
+# CMake metadata, never by what this machine has installed.
+video_info_file="${build_dir}/ketupaview-video-build.txt"
+[[ -r "$video_info_file" ]] || {
+    echo "Video build metadata not found; reconfigure the build tree: $video_info_file" >&2
+    exit 1
+}
+video_info() { sed -n "s/^$1=//p" "$video_info_file" | tail -n 1; }
+[[ "$(video_info format)" == 1 ]] || { echo "Unsupported $video_info_file" >&2; exit 1; }
+video_mode=image-only
+if [[ "$(video_info video_compiled)" == 1 ]]; then
+    if [[ "$(video_info video_required)" != 1 && $require_video != 1 ]]; then
+        echo 'This build compiled libmpv in because it was found, but KETUPAVIEW_REQUIRE_MPV is OFF,' >&2
+        echo 'so the package contents would depend on the build machine. Reconfigure with' >&2
+        echo '-DKETUPAVIEW_REQUIRE_MPV=ON (video package) or -DKETUPAVIEW_ENABLE_MPV=OFF' >&2
+        echo '(image-only package), or pass --require-video.' >&2
+        exit 1
+    fi
+    video_mode=required
+elif [[ "$(video_info video_required)" == 1 || $require_video == 1 ]]; then
+    echo 'Video playback is required, but this build was compiled without libmpv.' >&2
+    exit 1
+fi
+mpv_runtime=''
+mpv_runtime_sha256=''
+video_lock_line=''
+if [[ "$video_mode" == required ]]; then
+    [[ "$(video_info mpv_library_name)" == libmpv.so.2 ]] || {
+        echo "The build loads '$(video_info mpv_library_name)', expected libmpv.so.2" >&2
+        exit 1
+    }
+    mpv_runtime=$(video_info mpv_runtime_path)
+    [[ -n "$mpv_runtime" && -r "$mpv_runtime" ]] || {
+        echo "The libmpv runtime CMake selected is missing: '${mpv_runtime}'" >&2
+        exit 1
+    }
+    mpv_runtime_sha256=$(sha256sum "$mpv_runtime" | cut -d ' ' -f 1)
+    [[ "$mpv_runtime_sha256" == "$(video_info mpv_runtime_sha256)" ]] || {
+        echo "$mpv_runtime changed since configure (SHA-256 $mpv_runtime_sha256); reconfigure" >&2
+        exit 1
+    }
+    video_lock="${source_dir}/packaging/video-runtime.lock"
+    video_lock_value() { sed -n "s/^linux-x86_64\.$1=//p" "$video_lock" | tail -n 1; }
+    case "$(video_lock_value status)" in
+        pinned)
+            [[ "$(video_lock_value library_sha256)" == "$mpv_runtime_sha256" ]] || {
+                echo "libmpv (SHA-256 $mpv_runtime_sha256) does not match the pinned input in $video_lock" >&2
+                exit 1
+            }
+            video_lock_line="libmpv input: $(video_lock_value build_identity) (mpv $(video_lock_value mpv_version), FFmpeg $(video_lock_value ffmpeg_version)); license $(video_lock_value license); corresponding source $(video_lock_value corresponding_source)"
+            ;;
+        unresolved)
+            (( allow_unpinned_video == 1 )) || {
+                echo "The Linux video runtime is not pinned in $video_lock yet; pass" >&2
+                echo '--allow-unpinned-video-runtime only for a local test package.' >&2
+                exit 1
+            }
+            video_lock_line='libmpv input: UNPINNED local test input; packaging/video-runtime.lock is unresolved, so this package is not a release candidate'
+            ;;
+        *) echo "Invalid linux-x86_64.status in $video_lock" >&2; exit 1 ;;
+    esac
+    [[ -z "$video_notices" || -d "$video_notices" ]] || { echo "Not a directory: $video_notices" >&2; exit 1; }
+    video_check_file=${video_check_file:-"${source_dir}/tests/fixtures/video_clip.mp4"}
+fi
+echo "Video playback in this package: ${video_mode}"
+
 plugin_dir="$(dirname "$app_executable")/imageformats"
 [[ -r /usr/lib/x86_64-linux-gnu/libarchive.so.13 ]] || { echo "libarchive runtime not found" >&2; exit 1; }
 [[ -d "$plugin_dir" ]] || { echo "KImageFormats plugins were not staged beside the Release executable: $plugin_dir" >&2; exit 1; }
@@ -191,6 +293,15 @@ deploy_args=(
 for library in "${runtime_libraries[@]}"; do
     deploy_args+=(--library "$library")
 done
+if [[ "$video_mode" == required ]]; then
+    # libmpv is opened at run time, so linuxdeploy cannot find it from the
+    # executable; name it, and keep the graphics driver stack out (linuxdeploy
+    # does not exclude libvulkan, libva or libvdpau by default).
+    deploy_args+=(--library "$mpv_runtime")
+    while read -r class pattern _; do
+        [[ "$class" == host-only ]] && deploy_args+=(--exclude-library "$pattern")
+    done < "${source_dir}/packaging/linux/external-libraries.txt"
+fi
 deploy_args+=(--plugin qt)
 "${tools_dir}/linuxdeploy-x86_64.AppImage" "${deploy_args[@]}"
 ketupaview_stage_wayland_integrations "$appdir"
@@ -264,6 +375,35 @@ while read -r library arrow resolved remaining; do
             ;;
     esac
 done <<< "$heif_linkage"
+
+video_doc="${appdir}/usr/share/doc/ketupaview/VIDEO-RUNTIME.txt"
+if [[ "$video_mode" == required ]]; then
+    if [[ -n "$video_notices" ]]; then
+        mkdir -p "${appdir}/usr/share/doc/ketupaview/licenses/mpv"
+        cp -R "${video_notices}/." "${appdir}/usr/share/doc/ketupaview/licenses/mpv/"
+        notice_line='mpv/FFmpeg notices: copied from the supplied input to licenses/mpv (completeness not verified automatically)'
+    else
+        notice_line='mpv/FFmpeg notices: NOT STAGED (no --video-notices); release blocker'
+    fi
+    if (( skip_video_check == 1 )); then
+        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir"
+        check_line='Packaged video self-check: NOT RUN (--skip-video-self-check)'
+    else
+        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir" \
+            --self-check "$video_check_file"
+        check_line="Packaged video self-check: passed (ketupaview --video-library-check $(basename "$video_check_file") --require-bundled-mpv)"
+    fi
+    printf '%s\n' \
+        'Video playback: included; libmpv.so.2 is opened at run time from usr/lib' \
+        "libmpv runtime: libmpv.so.2 from $(basename "$mpv_runtime"), SHA-256 ${mpv_runtime_sha256}, client API headers $(video_info mpv_client_api_headers)" \
+        "$video_lock_line" "$notice_line" "$check_line" > "$video_doc"
+else
+    if compgen -G "${appdir}/usr/lib/libmpv.so*" >/dev/null; then
+        echo 'An image-only AppDir must not contain libmpv' >&2
+        exit 1
+    fi
+    echo 'Video playback: not included (built without libmpv; KETUPAVIEW_ENABLE_MPV=OFF or not found)' > "$video_doc"
+fi
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

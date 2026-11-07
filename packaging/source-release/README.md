@@ -17,6 +17,16 @@ inspect the exact package being matched. Older artifact inspections recorded in
 [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) are not a substitute for matching
 the target binary. Include source packages, not just URLs.
 
+A video-enabled binary adds libmpv, FFmpeg and every codec and support
+library compiled into or shipped beside them. For a GPL build of libmpv (for
+example the shinchiro Windows builds, which also contain x264, x265, SVT-AV1
+and aom), the bundle must contain the exact sources and build scripts of that
+binary, identified by `build_identity` in `packaging/video-runtime.lock`, not
+just the upstream mpv release. Until the inputs are pinned and those sources
+are collected, video-enabled binaries are **blocked** for distribution; the
+codec patent review (H.264, HEVC, AAC and others) is a separate blocker that
+source completeness does not settle.
+
 An optional compliance-review file must be a human review of these exact source
 inputs and redistribution terms, and contain `REVIEW-STATUS: APPROVED`. The
 script otherwise marks the archive `BLOCKED`. It cannot determine legal source
