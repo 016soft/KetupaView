@@ -24,7 +24,10 @@ if(WIN32)
     set(runtime "${fake}/libmpv-2.dll")
 else()
     set(runtime "${fake}/lib/libmpv.so.2")
-    file(WRITE "${fake}/pkgconfig/mpv.pc"
+    # Standard pkg-config installation layout: conda pkg-config 0.29.x
+    # auto-relocates prefix relative to the parent of lib/pkgconfig.
+    file(MAKE_DIRECTORY "${fake}/lib/pkgconfig")
+    file(WRITE "${fake}/lib/pkgconfig/mpv.pc"
         "prefix=${fake}\nlibdir=\${prefix}/lib\nincludedir=\${prefix}/include\n"
         "Name: mpv\nDescription: fake\nVersion: 0.41.0\n"
         "Libs: -L\${libdir} -lmpv\nCflags: -I\${includedir}\n")
@@ -42,7 +45,7 @@ function(configure name expect with_fake)
         list(APPEND arguments "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
     endif()
     if(with_fake)
-        set(pkg_dir "${fake}/pkgconfig")
+        set(pkg_dir "${fake}/lib/pkgconfig")
         list(APPEND arguments "-DKETUPAVIEW_MPV_ROOT=${fake}")
     else()
         set(pkg_dir "${work}/empty-pkgconfig")
