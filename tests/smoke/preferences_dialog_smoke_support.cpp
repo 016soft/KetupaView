@@ -1,6 +1,7 @@
 #include "preferences_dialog_smoke_support.h"
 
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -22,7 +23,7 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
                                      QWidget *parent)
 {
     PreferencesDialog dialog(preferences, parent);
-    const auto *tabs = dialog.findChild<QTabWidget *>();
+    const auto *tabs = dialog.findChild<PreferencesPageNavigator *>();
     const auto *shortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("nextCollectionActionShortcutEditor"));
     const auto *showExifInformationShortcut = dialog.findChild<QKeySequenceEdit *>(

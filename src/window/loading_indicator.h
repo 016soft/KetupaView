@@ -1,5 +1,7 @@
 #pragma once
 
+#include "theme/viewer_theme.h"
+
 #include <QElapsedTimer>
 #include <QWidget>
 
@@ -25,6 +27,7 @@ public:
                               LoadingIndicatorTiming timing = {});
 
     void setOpacityPercent(int opacityPercent);
+    void setTheme(const ketupaview::ui::themes::NotificationTheme &theme);
     // Starts (or continues) a busy period and updates the text.
     void setBusy(const QString &title, const QString &detail = {});
     void setIdle();
@@ -58,6 +61,7 @@ private:
     QElapsedTimer visibleClock_;
     QString title_;
     QString detail_;
+    ketupaview::ui::themes::NotificationTheme theme_;
     int opacityPercent_ = 90;
     bool busy_ = false;
 };

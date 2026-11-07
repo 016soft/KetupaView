@@ -22,6 +22,7 @@ class ImageCanvas;
 class WindowStatusDisplay;
 class WindowChrome;
 class MediaControlPanel;
+class ThemeStore;
 class ToastNotification;
 class LoadingIndicator;
 class ViewerActions;
@@ -105,6 +106,9 @@ private:
                          const QString &input = QStringLiteral("unknown"));
     void applyPreferences();
     void applyMediaControlPreferences();
+    // Restyles the overlays (controls, notifications, EXIF box, counter).
+    void applyTheme();
+    void updateMediaControlInsets();
     void savePreferences();
     void updateCompactImageCounter();
     void positionCompactImageCounter();
@@ -139,6 +143,7 @@ private:
     ketupaview::ui::ImageNavigationController *navigationController_ = nullptr;
     ketupaview::ui::SlideshowController *slideshowController_ = nullptr;
     ketupaview::ui::VideoPlaybackController *videoPlayback_ = nullptr;
+    ThemeStore *themes_ = nullptr;
 #if defined(Q_OS_WIN)
     WindowsSnapController *windowsSnapController_ = nullptr;
 #endif

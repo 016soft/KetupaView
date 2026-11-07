@@ -332,8 +332,10 @@ Also drag a local image, folder, and archive onto both the window and image area
    controls update immediately, and reopen Preferences in the selected language.
 9. Test fullscreen, zoom, pan, and ordinary page navigation.
 
-KetupaView is an image viewer and does not play video files such as MKV or WebM.
-WebP image support does not include WebM video playback.
+Release packages do not bundle libmpv yet, so packaged builds have no video
+playback even though source builds with libmpv do. See the
+[roadmap](../docs/roadmap.md#video-playback-in-packages). WebP image support
+is unrelated to WebM video.
 
 Collection discovery enumerates sibling directory and supported archive names
 from directory-entry metadata only. It does not inspect sibling image contents

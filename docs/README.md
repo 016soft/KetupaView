@@ -7,7 +7,8 @@ These pages are for contributors and maintainers.
 
 | Guide | What it covers |
 | --- | --- |
-| [Formats and archives](formats-and-archives.md) | Supported image formats, archive backends, ZIP passwords, RAR/CBR limits, related tests |
+| [Themes](themes.md) | Built-in themes, `theme.ini` keys for the controls, notifications, EXIF box and counter, where the theme code lives |
+| [Formats and archives](formats-and-archives.md) | Supported image formats, archive backends, ZIP passwords, RAR/CBR limits, optional video playback and mpv configuration, related tests |
 | [OS integration](os-integration.md) | *Open with* and context menus on Windows and Linux, ownership rules, repair, developer notes |
 | [OS integration test matrix](os-integration-test-matrix.md) | What is verified, partial or unverified, and safe test procedures |
 | [Architecture](architecture.md) | Layers, design principles, threading, caches, where to start for a task |
@@ -28,7 +29,7 @@ These pages are for contributors and maintainers.
 | --- | --- |
 | [Packaging](../packaging/README.md) | Windows ZIP/installer and Linux AppImage packaging, acceptance checklist |
 | [Releasing](releasing.md) | Version number, tags, preparing a draft GitHub Release |
-| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, update checks, signing, 7z/RAR passwords |
+| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, libmpv in packages, update checks, signing, 7z/RAR passwords |
 
 Keep each fact in one place. When planned work ships, move it out of the
 roadmap and into the guide it belongs in.

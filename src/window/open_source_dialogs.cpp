@@ -8,17 +8,34 @@
 
 namespace ketupaview::ui {
 
-QStringList imageOpenNameFilters(const QStringList &imageExtensions, bool archivesAvailable)
+namespace {
+
+QStringList namePatterns(const QStringList &extensions)
 {
     QStringList patterns;
-    for (const QString &extension : imageExtensions) {
+    for (const QString &extension : extensions) {
         patterns.append(QStringLiteral("*.") + extension);
     }
     patterns.removeDuplicates();
     patterns.sort(Qt::CaseInsensitive);
+    return patterns;
+}
+
+} // namespace
+
+QStringList imageOpenNameFilters(const QStringList &imageExtensions,
+                                 const QStringList &videoExtensions, bool archivesAvailable)
+{
+    const QStringList videoPatterns = namePatterns(videoExtensions);
+    QStringList patterns = namePatterns(imageExtensions);
+    // supportedImageExtensions() includes the video suffixes for discovery.
+    patterns.removeIf([&videoPatterns](const QString &pattern) {
+        return videoPatterns.contains(pattern);
+    });
     QStringList filters;
 
-    QStringList allSupportedPatterns = patterns;
+    QStringList allSupportedPatterns = patterns + videoPatterns;
+    allSupportedPatterns.sort(Qt::CaseInsensitive);
     if (archivesAvailable) {
         allSupportedPatterns.append(ketupaview::archive::archiveNamePatterns());
         allSupportedPatterns.sort(Qt::CaseInsensitive);
@@ -30,6 +47,10 @@ QStringList imageOpenNameFilters(const QStringList &imageExtensions, bool archiv
     if (!patterns.isEmpty()) {
         filters.append(QCoreApplication::translate("MainWindow", "Supported images (%1)")
                            .arg(patterns.join(QLatin1Char(' '))));
+    }
+    if (!videoPatterns.isEmpty()) {
+        filters.append(QCoreApplication::translate("MainWindow", "Videos (%1)")
+                           .arg(videoPatterns.join(QLatin1Char(' '))));
     }
     if (archivesAvailable) {
         // Kept literal because it is a translation key; it must list the

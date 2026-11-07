@@ -22,6 +22,10 @@ inline constexpr int DefaultNavigationControlHideDelaySeconds = 3;
 inline constexpr int MaximumNavigationControlHideDelaySeconds = 60;
 inline constexpr int DefaultMediaControlOpacityPercent = 90;
 inline constexpr int DefaultNotificationOpacityPercent = DefaultMediaControlOpacityPercent;
+// Video decoder threads offered in Preferences; 0 leaves the count to mpv.
+inline constexpr std::array<int, 5> VideoDecoderThreadChoices{0, 1, 2, 4, 8};
+inline constexpr int DefaultVideoPlayerUnloadDelaySeconds = 30;
+inline constexpr int MaximumVideoPlayerUnloadDelaySeconds = 3600;
 inline constexpr std::array<int, 7> AdditionalSlideshowIntervalsSeconds{
     10, 15, 20, 25, 30, 60, 90};
 
@@ -112,6 +116,10 @@ struct ViewerPreferences final {
     bool showNavigationControls = true;
     int navigationControlHideDelaySeconds = DefaultNavigationControlHideDelaySeconds;
     int mediaControlOpacityPercent = DefaultMediaControlOpacityPercent;
+    // Look of the media controls, notifications, EXIF box and page counter:
+    // a built-in theme id or a section of theme.ini next to the settings
+    // file. Unknown ids fall back to the default theme when applied.
+    QString theme = QStringLiteral("compact");
     bool enableNotifications = true;
     int notificationOpacityPercent = DefaultNotificationOpacityPercent;
     bool alwaysShowMenuBar = true;
@@ -154,6 +162,14 @@ struct ViewerPreferences final {
     // For mpv configurations that turn on mpv's own on-screen controller,
     // which KetupaView's media controls would cover.
     bool hideMediaControlsDuringVideo = false;
+    // Decoder threads forced on mpv; 0 (automatic) leaves it to mpv and the
+    // user's mpv.conf. Each thread keeps its own frames, so fewer threads use
+    // much less memory with high-resolution video.
+    int videoDecoderThreads = 0;
+    // Close the player (freeing its memory) once no video has been shown for
+    // videoPlayerUnloadDelaySeconds; moving between videos keeps it open.
+    bool unloadVideoPlayerWhenIdle = false;
+    int videoPlayerUnloadDelaySeconds = DefaultVideoPlayerUnloadDelaySeconds;
 
     [[nodiscard]] static ViewerPreferences defaults();
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);

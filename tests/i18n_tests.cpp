@@ -1,6 +1,7 @@
 #include "i18n/application_language_manager.h"
 #include "main_window.h"
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 #include <ketupaview/core/supported_languages.h>
 #include <ketupaview/version.h>
 
@@ -81,11 +82,11 @@ bool reopenPreferencesAndCancel(MainWindow &window, const QString &expectedTitle
         if (dialog == nullptr) {
             return;
         }
-        auto *tabs = dialog->findChild<QTabWidget *>(QStringLiteral("preferencesTabs"));
+        auto *tabs = dialog->findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"));
         auto *buttons = dialog->findChild<QDialogButtonBox *>();
         localized = tabs != nullptr && buttons != nullptr &&
                     dialog->windowTitle() == expectedTitle &&
-                    tabs->tabText(0) == expectedGeneralTab;
+                    tabs->pageTitle(0) == expectedGeneralTab;
         if (buttons != nullptr) {
             buttons->button(QDialogButtonBox::Cancel)->click();
         }

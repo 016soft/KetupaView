@@ -12,8 +12,6 @@ namespace {
 
 constexpr int maxLineCharacters = 48;
 constexpr int maxFieldCharacters = 180;
-constexpr int margin = 12;
-constexpr int padding = 8;
 
 QStringList wrapInformationLine(QString text, const QFontMetrics &fontMetrics, int maxWidth)
 {
@@ -59,17 +57,21 @@ void paintImageInformationOverlay(QPainter &painter, const QRect &canvasRect,
                                   const QFont &baseFont, const QString &text,
                                   ImageInformationPosition position,
                                   int backgroundOpacityPercent, int topInset,
-                                  AppearanceMode appearanceMode)
+                                  AppearanceMode appearanceMode,
+                                  const ui::themes::OverlayBoxTheme &theme)
 {
     if (text.isEmpty()) {
         return;
     }
+    const int margin = theme.margin;
+    const int paddingX = theme.horizontalPadding;
+    const int paddingY = theme.verticalPadding;
     QFont overlayFont = baseFont;
     if (overlayFont.pointSizeF() > 0.0) {
         overlayFont.setPointSizeF(std::max(8.0, overlayFont.pointSizeF()));
     }
     const QFontMetrics metrics(overlayFont);
-    const int availableWidth = std::max(1, canvasRect.width() - 2 * (margin + padding));
+    const int availableWidth = std::max(1, canvasRect.width() - 2 * (margin + paddingX));
     const int maximumTextWidth =
         std::min(availableWidth, std::min(520, std::max(120, canvasRect.width() * 48 / 100)));
     QStringList lines;
@@ -86,8 +88,8 @@ void paintImageInformationOverlay(QPainter &painter, const QRect &canvasRect,
         contentWidth = std::max(contentWidth, metrics.horizontalAdvance(line));
     }
     const int lineHeight = metrics.height() + 2;
-    const int boxWidth = contentWidth + 2 * padding;
-    const int boxHeight = lines.size() * lineHeight + 2 * padding;
+    const int boxWidth = contentWidth + 2 * paddingX;
+    const int boxHeight = static_cast<int>(lines.size()) * lineHeight + 2 * paddingY;
     const bool alignLeft = position == ImageInformationPosition::TopLeft;
     const int x = alignLeft ? margin : canvasRect.width() - margin - boxWidth;
     const int top = margin + std::max(0, topInset);
@@ -96,23 +98,27 @@ void paintImageInformationOverlay(QPainter &painter, const QRect &canvasRect,
     painter.save();
     painter.setFont(overlayFont);
     painter.setPen(Qt::NoPen);
-    const int alpha = qRound(std::clamp(backgroundOpacityPercent, 0, 100) * 255.0 / 100.0);
+    // Unset theme colors follow the Dark/Light appearance; the opacity
+    // preference scales the background's own alpha.
     const ThemeColors colors = themeColors(appearanceMode);
-    QColor background = colors.surface;
-    background.setAlpha(alpha);
+    QColor background = theme.background.value_or(colors.surface);
+    background.setAlpha(qRound(background.alpha() * std::clamp(backgroundOpacityPercent, 0, 100) /
+                               100.0));
     painter.setBrush(background);
-    painter.drawRoundedRect(box, 5.0, 5.0);
+    painter.drawRoundedRect(box, theme.cornerRadius, theme.cornerRadius);
+    QColor shadow = appearanceMode == AppearanceMode::Light ? QColor(Qt::white) : QColor(Qt::black);
+    shadow.setAlpha(220);
+    shadow = theme.shadowColor.value_or(shadow);
+    const QColor textColor = theme.textColor.value_or(colors.text);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
     for (int index = 0; index < lines.size(); ++index) {
         const QString &line = lines.at(index);
         const int lineWidth = metrics.horizontalAdvance(line);
-        const int textX = alignLeft ? x + padding : x + boxWidth - padding - lineWidth;
-        const int baseline = top + padding + metrics.ascent() + index * lineHeight;
-        QColor shadow = appearanceMode == AppearanceMode::Light ? Qt::white : Qt::black;
-        shadow.setAlpha(220);
+        const int textX = alignLeft ? x + paddingX : x + boxWidth - paddingX - lineWidth;
+        const int baseline = top + paddingY + metrics.ascent() + index * lineHeight;
         painter.setPen(shadow);
         painter.drawText(textX + 1, baseline + 1, line);
-        painter.setPen(colors.text);
+        painter.setPen(textColor);
         painter.drawText(textX, baseline, line);
     }
     painter.restore();

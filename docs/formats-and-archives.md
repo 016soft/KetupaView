@@ -23,8 +23,8 @@ Aliases: `.jpe` and `.jps` are read as JPEG (JPS is shown flat, not in
 stereo). `.pnm` is read as PPM, `.picon` as XPM, and `.dcs` through the RAW
 reader.
 
-GIF, ANI and WebP animations play automatically. KetupaView does not play
-video, including MKV and WebM.
+GIF, ANI and WebP animations play automatically. Video files are a separate,
+optional feature; see [Video playback](#video-playback-optional).
 
 Camera RAW coverage varies by camera and file. Qt's decoded-image allocation
 limit is raised to 512 MiB at startup, so very large images (for example a
@@ -88,12 +88,79 @@ compression combinations, and members that only the libarchive fallback can read
 - Compression methods other than *stored* depend on what the packaged
   libarchive build supports.
 
+## Video playback (optional)
+
+KetupaView is an image viewer. Video playback exists so that a clip inside a
+folder or archive of images can be watched without switching apps; it is not
+meant to replace a video player. It is on by default and can be turned off in
+**Preferences → Video**.
+
+- **Player**: an embedded libmpv instance renders into the image area (OpenGL
+  render API in a `QOpenGLWidget`). libmpv is opened only when the first video
+  is played, never at startup or while playback is turned off; if it cannot be
+  loaded, videos report that playback is unavailable and images are
+  unaffected. Builds made without libmpv
+  (`KETUPAVIEW_ENABLE_MPV=OFF`, or libmpv not found) treat video files as
+  unsupported, and the Video page says so.
+- **Extensions**: `mkv mp4 m4v webm mov avi wmv flv mpg mpeg ts m2ts mts ogv
+  3gp` (`src/video/video_formats.cpp`). Codec support is whatever the linked
+  libmpv/FFmpeg build provides. While playback is off, these files are not
+  listed.
+- **Archives**: a video member is read into memory (subject to the same
+  per-entry size limit as images, 256 MiB by default) and streamed to mpv from
+  there. Nothing is extracted to disk.
+- **Controls**: the media controls gain a video row with play/pause, a seek bar
+  with elapsed time and length, mute and volume. The status bar shows the video
+  size; zoom level is not shown. Zoom, fit to window/width, actual size,
+  rotate and flip are translated to mpv video properties. Videos are not cached
+  or prefetched.
+- **Memory**: decoding high-resolution video takes much more memory than
+  images, mostly because each decoder thread keeps its own frames (a 4K clip
+  measured about 670 MB with mpv's automatic threads on 16 cores and about
+  380 MB with 4). **Preferences → Video → Memory use** can set the number of
+  decoder threads (Automatic, the default, leaves it to mpv and `mpv.conf`;
+  a number overrides `vd-lavc-threads`) and can close the player once no video
+  has been shown for a chosen delay (off by default). Moving between videos,
+  or back to one within the delay, keeps the player open.
+- **Not provided**: playlists, subtitle or audio-track menus, chapters,
+  playback speed, screenshots, and OS file associations for video types. Use
+  mpv's own key bindings or a full player for those.
+
+### mpv configuration
+
+By default mpv loads its configuration from an `mpv` folder next to the
+KetupaView settings file. KetupaView creates it with a barebones `mpv.conf`
+(loop the file, keep the last frame) and `input.conf`, and never overwrites
+existing files there. You can edit those files, or choose any other folder in
+**Preferences → Video** (for example mpv's standard folder via *Use mpv's own
+folder*). A folder you choose is used as is; `mpv.conf`, `input.conf`,
+`scripts` and `script-opts` are loaded from it.
+
+KetupaView always applies a few settings on top of the configuration:
+
+- mpv renders into KetupaView's window (`vo=libmpv`, `idle=yes`), and its
+  background follows KetupaView's canvas colour.
+- `input.conf` is copied and filtered at start: bindings for keys that
+  KetupaView shortcuts use are commented out, so its shortcuts keep working.
+  Mouse inputs bound to KetupaView actions are not passed to mpv either. Keys
+  KetupaView does not use go to mpv.
+- Changing the folder or the shortcuts restarts the current video with the new
+  configuration.
+
+If your configuration enables mpv's on-screen controller (`osc=yes`), turn on
+*Hide KetupaView's media controls while a video plays* so the two do not
+overlap.
+
 ## Tests
 
 | Test | Covers |
 | --- | --- |
 | `ketupaview_image_format_tests` | Required plugin keys, extension discovery, aliases, ANI playback, real HEVC decoding of a HEIC sample |
 | `ketupaview_archive_tests` | ZIP/CBZ/7z listing and reads, natural/Unicode ordering, limits, encrypted ZIP passwords (wrong/right/reuse/opt-out, AES-256 where available) |
+| `ketupaview_video_input_tests` | Qt key → mpv key names, reserved-key collection, `input.conf` filtering |
+| `ketupaview_video_transport_tests` | Video row of the media controls: visibility, time formatting, seek/volume callbacks |
+| `ketupaview_video_library_tests` | libmpv is not loaded at startup, with playback merely enabled, or when playing while playback is off; on-demand loading resolves a compatible API |
+| `ketupaview_video_playback_check` | Real libmpv playback of `tests/fixtures/video_clip.mp4` from a file and from a ZIP member in memory: view commands, pause/seek/volume/mute, filtered `input.conf`, background colour. Exits with code 77 (skipped) without a GL display |
 | `ketupaview_rar_archive_tests` | RAR3/RAR5/CBR routing, encrypted and malformed input, header-count cap, solid scanning, GIF/WebP members, navigation, drag and drop |
 
 Fixture provenance is recorded in `tests/fixtures/README.md`. Run one test,

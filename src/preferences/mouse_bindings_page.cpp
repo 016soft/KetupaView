@@ -1,5 +1,7 @@
 #include "mouse_bindings_page.h"
 
+#include "wrapped_note.h"
+
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QHeaderView>
@@ -28,7 +30,7 @@ MouseBindingsPage::MouseBindingsPage(const ketupaview::ViewerPreferences &prefer
             "PreferencesDialog",
             "Back/Forward use Qt's standard BackButton/ForwardButton events. Physical X/Y labels can vary by device."),
         this);
-    mouseNote->setWordWrap(true);
+    makeWrappedNote(mouseNote);
     mouseLayout->addWidget(mouseNote);
     table_ = new QTableWidget(this);
     table_->setColumnCount(2);

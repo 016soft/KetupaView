@@ -11,6 +11,7 @@
 #include "navigation/image_navigation_controller.h"
 #include "navigation/slideshow_controller.h"
 #include "video/video_playback_controller.h"
+#include "video/video_formats.h"
 #include "ui/application_theme.h"
 #include "platform/new_instance_launcher.h"
 #include "window/open_source_dialogs.h"
@@ -19,6 +20,8 @@
 #include "window/viewer_dialogs.h"
 #include "window/viewer_text.h"
 #include "window/media_control_panel.h"
+#include "theme/theme_file.h"
+#include "theme/theme_store.h"
 #include "window/loading_indicator.h"
 #include "window/toast_notification.h"
 #include "window/window_chrome.h"
@@ -81,8 +84,11 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     setMouseTracking(true);
     canvas_->setMouseTracking(true);
     canvas_->installEventFilter(this);
-    windowChrome_ = new WindowChrome(this, canvas_, statusBar(),
-                                     [this] { updateCompactImageCounter(); });
+    // Runs whenever the window bars change visibility or placement.
+    windowChrome_ = new WindowChrome(this, canvas_, statusBar(), [this] {
+        updateCompactImageCounter();
+        updateMediaControlInsets();
+    });
     toastNotification_ = new ToastNotification(canvas_);
     loadingIndicator_ = new LoadingIndicator(canvas_, toastNotification_);
 #if defined(Q_OS_WIN)
@@ -149,6 +155,9 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     mediaCallbacks.video.setVolume = [this](int percent) { videoPlayback_->setVolume(percent); };
     mediaCallbacks.video.toggleMute = [this] { videoPlayback_->toggleMute(); };
     mediaControlPanel_ = new MediaControlPanel(canvas_, std::move(mediaCallbacks));
+    themes_ = new ThemeStore(ketupaview::ui::themes::themeFilePath(settingsStore_.filePath()), this);
+    // Saving theme.ini restyles the window right away.
+    connect(themes_, &ThemeStore::changed, this, &MainWindow::applyTheme);
     ketupaview::ui::VideoPlaybackController::Callbacks videoCallbacks;
     videoCallbacks.reportError = [this](const QString &message) {
         statusBar()->showMessage(tr("Could not play video: %1").arg(message), 8000);
@@ -269,6 +278,14 @@ void MainWindow::updateCompactImageCounter()
     const ketupaview::ImageSequence &sequence = navigationController_->sequence();
     mediaControlPanel_->updateSequenceState(sequence.count(), sequence.currentIndex(),
                                             sequence.hasCurrent() && canvas_->hasImage());
+}
+
+void MainWindow::updateMediaControlInsets()
+{
+    if (mediaControlPanel_ != nullptr && windowChrome_ != nullptr) {
+        mediaControlPanel_->setWindowBarInsets(windowChrome_->imageInformationTopInset(),
+                                               windowChrome_->statusBarOverlayInset());
+    }
 }
 
 void MainWindow::updateExifInformationOverlay()
@@ -660,9 +677,12 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
     case ketupaview::ViewerCommand::OpenPreferences: {
         if (auto accepted =
                 ketupaview::ui::editPreferences(this, preferences_, languageManager_,
-                                                videoPlayback_->defaultConfigDirectory())) {
+                                                videoPlayback_->defaultConfigDirectory(),
+                                                themes_->filePath())) {
             preferences_ = std::move(*accepted);
             savePreferences();
+            // The theme file may have been edited from the dialog.
+            (void)themes_->reload();
             applyPreferences();
             updateTraceRunContext();
         }
@@ -785,6 +805,7 @@ void MainWindow::applyPreferences()
     // A status display rather than a notification, so it ignores the
     // notifications switch but matches the toast's opacity.
     loadingIndicator_->setOpacityPercent(preferences_.notificationOpacityPercent);
+    applyTheme();
     updateWindowTitle();
     updateStatus();
 }
@@ -799,6 +820,17 @@ void MainWindow::applyMediaControlPreferences()
         preferences_.showNavigationControls && !hiddenForVideo,
         preferences_.navigationControlHideDelaySeconds,
         preferences_.mediaControlOpacityPercent);
+}
+
+void MainWindow::applyTheme()
+{
+    const ketupaview::ui::themes::ViewerTheme theme =
+        themes_->catalog().theme(preferences_.theme);
+    mediaControlPanel_->setTheme(theme.controls);
+    toastNotification_->setTheme(theme.notifications);
+    loadingIndicator_->setTheme(theme.notifications);
+    statusDisplay_->setTheme(theme);
+    updateCompactImageCounter();
 }
 
 void MainWindow::updateCanvasToolTip()
@@ -1024,5 +1056,6 @@ void MainWindow::updateStatus()
 QStringList MainWindow::supportedNameFilters() const
 {
     return ketupaview::ui::imageOpenNameFilters(supportedImageExtensions(),
+                                                ketupaview::ui::supportedVideoExtensions(),
                                                 ketupaview::archive::isAvailable());
 }

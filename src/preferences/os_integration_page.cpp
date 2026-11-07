@@ -1,5 +1,7 @@
 #include "os_integration_page.h"
 
+#include "wrapped_note.h"
+
 #include <QCheckBox>
 #include <QGridLayout>
 #include <QLabel>
@@ -33,6 +35,8 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
     // Put wrapped status labels directly in the grid. In particular, do not
     // place them inside QWidget form-row wrappers: their height-for-width
     // requirements can be lost when a desktop style uses a larger font.
+    // makeWrappedNote() also keeps their minimum height at the wrapped
+    // height, so a page without spare room still shows every line.
     int row = 0;
     const auto addGroup = [this, form, &row](const QString &label, const QString &text,
                                             const QString &name, QCheckBox **checkBox,
@@ -42,7 +46,7 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
         (*checkBox)->setObjectName(name);
         *status = new QLabel(this);
         (*status)->setObjectName(name + QStringLiteral("Status"));
-        (*status)->setWordWrap(true);
+        makeWrappedNote((*status));
         (*status)->setMinimumWidth(0);
         form->addWidget(caption, row, 0, Qt::AlignTop);
         form->addWidget(*checkBox, row++, 1);
@@ -61,11 +65,11 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
     auto *notice = new QLabel(
         tr("File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only."),
         this);
-    notice->setWordWrap(true);
+    makeWrappedNote(notice);
     layout->addWidget(notice);
     errorStatus_ = new QLabel(this);
     errorStatus_->setObjectName(QStringLiteral("osIntegrationError"));
-    errorStatus_->setWordWrap(true);
+    makeWrappedNote(errorStatus_);
     layout->addWidget(errorStatus_);
     layout->addStretch(1);
 

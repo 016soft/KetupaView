@@ -121,3 +121,16 @@ KetupaView's portable ZIP, Windows installer or AppImage. KDE KImageFormats
 is LGPL-licensed; retain upstream credits and licensing for this test
 artifact. The HEIC is an actual HEVC-compressed sample, allowing the test to
 detect a libheif build that advertises HEIC but has no functional HEVC decoder.
+
+## Video fixture
+
+`video_clip.mp4` is a 6-second, 320×180, 15 fps H.264 clip without audio,
+generated from FFmpeg's synthetic `testsrc2` pattern (no third-party content):
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 6 -c:v libx264 \
+  -preset veryslow -crf 40 -pix_fmt yuv420p -movflags +faststart video_clip.mp4
+```
+
+It is used only by `ketupaview_video_playback_check` and is not distributed in
+packages.

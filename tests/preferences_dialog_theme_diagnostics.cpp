@@ -1,6 +1,7 @@
 #include "preferences_dialog_theme_diagnostics.h"
 
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 #include "ui/application_theme.h"
 
 #include <QAbstractItemView>
@@ -16,6 +17,7 @@
 #include <QStyle>
 #include <QStyleHints>
 #include <QSysInfo>
+#include <QListWidget>
 #include <QTabWidget>
 
 #include <algorithm>
@@ -117,7 +119,7 @@ void saveAppearanceScreenshots(ketupaview::AppearanceMode mode, QApplication &ap
                   << " saved=" << saved << '\n';
     }
 
-    if (auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"))) {
+    if (auto *tabs = dialog.findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"))) {
         const int originalIndex = tabs->currentIndex();
         const int pagesToCapture = std::min(tabs->count(), 2);
         for (int index = 0; index < pagesToCapture; ++index) {
@@ -146,11 +148,11 @@ void printThemeDiagnostics(ketupaview::AppearanceMode mode, QApplication &app,
     printPaletteDiagnostics(modeText, "application", app.palette());
     printWidgetDiagnostics(modeText, "dialog", &dialog);
 
-    auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"));
+    auto *tabs = dialog.findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"));
     printWidgetDiagnostics(modeText, "tabs", tabs);
-    printWidgetDiagnostics(modeText, "tabBar", tabs != nullptr ? tabs->tabBar() : nullptr);
+    printWidgetDiagnostics(modeText, "pageList", tabs != nullptr ? tabs->pageList() : nullptr);
     printWidgetDiagnostics(modeText, "firstPage",
-                           tabs != nullptr && tabs->count() > 0 ? tabs->widget(0) : nullptr);
+                           tabs != nullptr && tabs->count() > 0 ? tabs->page(0) : nullptr);
     QLabel *visibleLabel = nullptr;
     for (QLabel *label : dialog.findChildren<QLabel *>()) {
         if (label->isVisible()) {

@@ -219,6 +219,55 @@ int main(int argc, char **argv)
     ok &= check(!widget->isVisible(), "stop() hides the video view");
     ok &= check(!playing, "playingChanged(false) reported");
 
+    // A chosen decoder thread count restarts the player and wins over mpv.conf.
+    {
+        QFile mpvConf(config.filePath(QStringLiteral("mpv.conf")));
+        (void)mpvConf.open(QIODevice::Append);
+        mpvConf.write("vd-lavc-threads=7\n");
+    }
+    preferences.videoDecoderThreads = 2;
+    controller.applyPreferences(preferences);
+    ok &= check(controller.play(file, {}), "play() after changing decoder threads");
+    auto *threadedWidget = canvas->findChild<MpvVideoWidget *>();
+    ok &= check(threadedWidget != nullptr &&
+                    waitFor([&] { return threadedWidget->propertyString("vd-lavc-threads") == u"2"; },
+                            3000),
+                "the decoder thread preference overrides mpv.conf (" +
+                    (threadedWidget != nullptr
+                         ? threadedWidget->propertyString("vd-lavc-threads").toStdString()
+                         : std::string("no player")) +
+                    ")");
+
+    // Closing the idle player: kept while moving back to a video within the
+    // delay, closed once the delay passes without one.
+    preferences.unloadVideoPlayerWhenIdle = true;
+    preferences.videoPlayerUnloadDelaySeconds = 1;
+    controller.applyPreferences(preferences);
+    controller.stop();
+    ok &= check(controller.hasPlayer(), "the player stays open right after leaving a video");
+    QElapsedTimer pause;
+    pause.start();
+    while (pause.elapsed() < 400) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    }
+    ok &= check(controller.play(file, {}) &&
+                    canvas->findChild<MpvVideoWidget *>() == threadedWidget,
+                "returning to a video within the delay reuses the same player");
+    controller.stop();
+    ok &= check(waitFor([&] { return !controller.hasPlayer(); }, 4000) &&
+                    canvas->findChild<MpvVideoWidget *>() == nullptr,
+                "the idle player is closed after the delay");
+    ok &= check(controller.play(file, {}) && controller.hasPlayer() &&
+                    waitFor([&] {
+                        auto *reopened = canvas->findChild<MpvVideoWidget *>();
+                        return reopened != nullptr && timePosition(reopened) > 0.2;
+                    }, 15000),
+                "a closed player reopens for the next video");
+    controller.stop();
+    preferences.unloadVideoPlayerWhenIdle = false;
+    preferences.videoDecoderThreads = 0;
+    controller.applyPreferences(preferences);
+
     // Without a chosen folder, KetupaView's own folder is created and filled.
     preferences.mpvConfigDirectory.clear();
     controller.applyPreferences(preferences);

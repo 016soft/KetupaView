@@ -15,6 +15,7 @@
 
 #include <functional>
 
+class QTimer;
 class QWidget;
 
 namespace ketupaview::ui {
@@ -25,8 +26,11 @@ class MpvVideoWidget;
 //
 // The mpv widget is created on the first video, as a child of the canvas
 // below its overlays (toasts, loading indicator), and is recreated when the
-// mpv configuration folder or KetupaView's shortcuts change. Creating it
-// lazily keeps image-only sessions free of OpenGL window composition.
+// mpv configuration folder, decoder threads or KetupaView's shortcuts change.
+// Creating it lazily keeps image-only sessions free of OpenGL window
+// composition. When the preferences ask for it, the player is closed again
+// once no video has been shown for the configured delay; moving between
+// videos (or back to one within the delay) keeps it open.
 // Without libmpv in the build every call is a no-op.
 class VideoPlaybackController final : public QObject {
     Q_OBJECT
@@ -61,6 +65,8 @@ public:
     void stop();
     [[nodiscard]] bool isPlaying() const noexcept;
     [[nodiscard]] QSize videoSize() const;
+    // Whether an mpv player currently exists (playing or kept for reuse).
+    [[nodiscard]] bool hasPlayer() const noexcept;
     // Applies an image view command (zoom, fit, rotate, flip) to the playing
     // video. Returns false when no video plays or the command is not a view
     // command, so the caller applies it to the image instead.
@@ -80,6 +86,9 @@ private:
     [[nodiscard]] MpvVideoWidget *ensureWidget();
     void startCurrent();
     void setPlaying(bool playing);
+    // Closes an idle player and returns its memory.
+    void releaseIdlePlayer();
+    void scheduleIdleRelease();
 
     // The canvas is destroyed before its window, which may still deliver events.
     QPointer<QWidget> canvas_;
@@ -91,6 +100,10 @@ private:
     QString configDirectory_;
     QColor backgroundColor_{Qt::black};
     QMap<int, ketupaview::MouseAction> mouseActions_;
+    int decoderThreads_ = 0;
+    bool unloadWhenIdle_ = false;
+    int unloadDelayMilliseconds_ = 0;
+    QTimer *unloadTimer_ = nullptr;
     bool playing_ = false;
     // The current video, replayed when the widget has to be recreated.
     ImageReference currentSource_;

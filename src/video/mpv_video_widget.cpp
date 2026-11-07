@@ -1,6 +1,7 @@
 #include "mpv_video_widget.h"
 
 #include "mpv_input_filter.h"
+#include "mpv_library.h"
 #include "../image/canvas_mouse_mapping.h"
 
 #include <mpv/client.h>
@@ -108,10 +109,10 @@ void *openGlProcAddress(void *, const char *name)
     return context != nullptr ? reinterpret_cast<void *>(context->getProcAddress(name)) : nullptr;
 }
 
-void setOption(mpv_handle *mpv, const char *name, const QString &value)
+void setOption(mpv_handle *handle, const char *name, const QString &value)
 {
     const QByteArray utf8 = value.toUtf8();
-    if (mpv_set_option_string(mpv, name, utf8.constData()) < 0) {
+    if (mpv().setOptionString(handle, name, utf8.constData()) < 0) {
         qWarning("mpv: could not set option %s=%s", name, utf8.constData());
     }
 }
@@ -126,8 +127,12 @@ MpvVideoWidget::MpvVideoWidget(Configuration configuration, QWidget *parent)
     setObjectName(QStringLiteral("mpvVideoWidget"));
     setMouseTracking(true);
     setFocusPolicy(Qt::NoFocus);
+    // The first player in a session opens libmpv; nothing loads it earlier.
+    if (loadMpvLibrary(&initializationError_) == nullptr) {
+        return;
+    }
     if (!createPlayer() && mpv_ != nullptr) {
-        mpv_terminate_destroy(mpv_);
+        mpv().terminateDestroy(mpv_);
         mpv_ = nullptr;
     }
 }
@@ -141,10 +146,10 @@ MpvVideoWidget::~MpvVideoWidget()
     }
     destroyRenderContext();
     if (mpv_ != nullptr) {
-        mpv_set_wakeup_callback(mpv_, nullptr, nullptr);
+        mpv().setWakeupCallback(mpv_, nullptr, nullptr);
         // Waits for mpv's threads, which also closes any open memory stream
         // before memoryStreams_ is released.
-        mpv_terminate_destroy(mpv_);
+        mpv().terminateDestroy(mpv_);
         mpv_ = nullptr;
     }
 }
@@ -155,13 +160,13 @@ bool MpvVideoWidget::createPlayer()
     // QApplication has applied the user's locale. Qt formats numbers through
     // QLocale, so only C-library formatting (which mpv relies on) changes.
     std::setlocale(LC_NUMERIC, "C");
-    mpv_ = mpv_create();
+    mpv_ = mpv().create();
     if (mpv_ == nullptr) {
         initializationError_ = tr("The mpv player could not be created.");
         return false;
     }
     // libmpv ignores the user's configuration unless asked. Options set here
-    // are defaults: the user's mpv.conf, loaded by mpv_initialize(), wins.
+    // are defaults: the user's mpv.conf, loaded by initialize, wins.
     setOption(mpv_, "config", QStringLiteral("yes"));
     setOption(mpv_, "config-dir", configuration_.configDirectory);
     setOption(mpv_, "input-default-bindings", QStringLiteral("yes"));
@@ -184,8 +189,8 @@ bool MpvVideoWidget::createPlayer()
         }
     }
 
-    mpv_request_log_messages(mpv_, "warn");
-    mpv_set_wakeup_callback(
+    mpv().requestLogMessages(mpv_, "warn");
+    mpv().setWakeupCallback(
         mpv_,
         [](void *context) {
             auto *widget = static_cast<MpvVideoWidget *>(context);
@@ -193,22 +198,27 @@ bool MpvVideoWidget::createPlayer()
                                       Qt::QueuedConnection);
         },
         this);
-    if (mpv_initialize(mpv_) < 0) {
+    if (mpv().initialize(mpv_) < 0) {
         initializationError_ = tr("The mpv player could not be initialized.");
         return false;
     }
     // Embedding needs these whatever the user's mpv.conf says: rendering
     // into this widget, and a player that stays alive between files.
-    mpv_set_property_string(mpv_, "vo", "libmpv");
-    mpv_set_property_string(mpv_, "idle", "yes");
-    mpv_observe_property(mpv_, 0, "dwidth", MPV_FORMAT_INT64);
-    mpv_observe_property(mpv_, 0, "dheight", MPV_FORMAT_INT64);
-    mpv_observe_property(mpv_, 0, "time-pos", MPV_FORMAT_DOUBLE);
-    mpv_observe_property(mpv_, 0, "duration", MPV_FORMAT_DOUBLE);
-    mpv_observe_property(mpv_, 0, "pause", MPV_FORMAT_FLAG);
-    mpv_observe_property(mpv_, 0, "volume", MPV_FORMAT_DOUBLE);
-    mpv_observe_property(mpv_, 0, "mute", MPV_FORMAT_FLAG);
-    if (mpv_stream_cb_add_ro(mpv_, MemoryProtocol, memoryStreams_.get(), openMemoryStream) < 0) {
+    mpv().setPropertyString(mpv_, "vo", "libmpv");
+    mpv().setPropertyString(mpv_, "idle", "yes");
+    if (configuration_.decoderThreads > 0) {
+        // Set after initialize, so it wins over vd-lavc-threads in mpv.conf.
+        const QByteArray threads = QByteArray::number(configuration_.decoderThreads);
+        mpv().setPropertyString(mpv_, "vd-lavc-threads", threads.constData());
+    }
+    mpv().observeProperty(mpv_, 0, "dwidth", MPV_FORMAT_INT64);
+    mpv().observeProperty(mpv_, 0, "dheight", MPV_FORMAT_INT64);
+    mpv().observeProperty(mpv_, 0, "time-pos", MPV_FORMAT_DOUBLE);
+    mpv().observeProperty(mpv_, 0, "duration", MPV_FORMAT_DOUBLE);
+    mpv().observeProperty(mpv_, 0, "pause", MPV_FORMAT_FLAG);
+    mpv().observeProperty(mpv_, 0, "volume", MPV_FORMAT_DOUBLE);
+    mpv().observeProperty(mpv_, 0, "mute", MPV_FORMAT_FLAG);
+    if (mpv().streamCbAddRo(mpv_, MemoryProtocol, memoryStreams_.get(), openMemoryStream) < 0) {
         qWarning("mpv: could not register the archive memory stream");
     }
     return true;
@@ -217,6 +227,25 @@ bool MpvVideoWidget::createPlayer()
 bool MpvVideoWidget::isValid() const noexcept
 {
     return mpv_ != nullptr;
+}
+
+QString MpvVideoWidget::playbackErrorText(int error)
+{
+    switch (error) {
+    case MPV_ERROR_UNKNOWN_FORMAT:
+    case MPV_ERROR_UNSUPPORTED:
+        return tr("This video format is not supported.");
+    case MPV_ERROR_NOTHING_TO_PLAY:
+        return tr("The file has no video or audio that can be played.");
+    case MPV_ERROR_AO_INIT_FAILED:
+        return tr("The audio output could not be opened.");
+    case MPV_ERROR_VO_INIT_FAILED:
+        return tr("The video output could not be opened.");
+    case MPV_ERROR_LOADING_FAILED:
+        return tr("The video could not be loaded. The file may be damaged or unreadable.");
+    default:
+        return tr("The video could not be played.");
+    }
 }
 
 QString MpvVideoWidget::initializationError() const
@@ -256,12 +285,12 @@ void MpvVideoWidget::initializeGL()
     }
 #endif
     parameters.push_back({MPV_RENDER_PARAM_INVALID, nullptr});
-    if (mpv_render_context_create(&renderContext_, mpv_, parameters.data()) < 0) {
+    if (mpv().renderContextCreate(&renderContext_, mpv_, parameters.data()) < 0) {
         renderContext_ = nullptr;
         emit playbackFailed(tr("mpv could not render into the KetupaView window."));
         return;
     }
-    mpv_render_context_set_update_callback(
+    mpv().renderContextSetUpdateCallback(
         renderContext_,
         [](void *context) {
             auto *widget = static_cast<MpvVideoWidget *>(context);
@@ -282,8 +311,8 @@ void MpvVideoWidget::destroyRenderContext()
         return;
     }
     makeCurrent();
-    mpv_render_context_set_update_callback(renderContext_, nullptr, nullptr);
-    mpv_render_context_free(renderContext_);
+    mpv().renderContextSetUpdateCallback(renderContext_, nullptr, nullptr);
+    mpv().renderContextFree(renderContext_);
     renderContext_ = nullptr;
     doneCurrent();
 }
@@ -307,7 +336,7 @@ void MpvVideoWidget::paintGL()
         {MPV_RENDER_PARAM_FLIP_Y, &flipY},
         {MPV_RENDER_PARAM_INVALID, nullptr},
     };
-    mpv_render_context_render(renderContext_, parameters);
+    mpv().renderContextRender(renderContext_, parameters);
 }
 
 void MpvVideoWidget::playFile(const QString &path)
@@ -358,7 +387,7 @@ void MpvVideoWidget::setBackgroundColor(const QColor &color)
         // An option since mpv 0.38 (formerly "background"); set at runtime so
         // it also overrides the user's mpv.conf.
         const QByteArray value = backgroundColor_.name(QColor::HexRgb).toLatin1();
-        mpv_set_property_string(mpv_, "background-color", value.constData());
+        mpv().setPropertyString(mpv_, "background-color", value.constData());
     }
     update();
 }
@@ -379,7 +408,7 @@ void MpvVideoWidget::command(std::initializer_list<const char *> arguments)
     }
     std::vector<const char *> list(arguments);
     list.push_back(nullptr);
-    mpv_command_async(mpv_, 0, list.data());
+    mpv().commandAsync(mpv_, 0, list.data());
 }
 
 QSize MpvVideoWidget::videoSize() const noexcept
@@ -440,7 +469,7 @@ void MpvVideoWidget::handlePropertyChange(const mpv_event_property &property)
 void MpvVideoWidget::processEvents()
 {
     while (mpv_ != nullptr) {
-        mpv_event *event = mpv_wait_event(mpv_, 0);
+        mpv_event *event = mpv().waitEvent(mpv_, 0);
         if (event->event_id == MPV_EVENT_NONE) {
             break;
         }
@@ -460,7 +489,10 @@ void MpvVideoWidget::processEvents()
         case MPV_EVENT_END_FILE: {
             const auto *endFile = static_cast<mpv_event_end_file *>(event->data);
             if (endFile->reason == MPV_END_FILE_REASON_ERROR) {
-                emit playbackFailed(QString::fromUtf8(mpv_error_string(endFile->error)));
+                // mpv's own text is English only; it goes to the log and the
+                // user sees a translated explanation.
+                qWarning("mpv could not play the file: %s", mpv().errorString(endFile->error));
+                emit playbackFailed(playbackErrorText(endFile->error));
             }
             break;
         }
@@ -489,9 +521,9 @@ QString MpvVideoWidget::propertyString(const char *name) const
     if (mpv_ == nullptr) {
         return {};
     }
-    char *value = mpv_get_property_string(mpv_, name);
+    char *value = mpv().getPropertyString(mpv_, name);
     const QString result = value != nullptr ? QString::fromUtf8(value) : QString();
-    mpv_free(value);
+    mpv().free(value);
     return result;
 }
 

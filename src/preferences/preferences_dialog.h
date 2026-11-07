@@ -11,12 +11,14 @@ class QComboBox;
 class QLabel;
 class QLineEdit;
 class QSpinBox;
-class QTabWidget;
 class ImageProcessingPage;
 class KeyboardBindingsPage;
+class MediaControlsPreferencesPage;
 class MouseBindingsPage;
 class SlideshowPreferencesPage;
+class ThemeSelector;
 class OsIntegrationPage;
+class PreferencesPageNavigator;
 class VideoPreferencesPage;
 
 class PreferencesDialog final : public QDialog {
@@ -24,16 +26,19 @@ class PreferencesDialog final : public QDialog {
 
 public:
     // `defaultMpvConfigDirectory` is the mpv folder used when none is chosen
-    // (KetupaView's own folder next to its settings file).
+    // (KetupaView's own folder next to its settings file);
+    // `themeFile` is theme.ini beside the settings file.
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                QWidget *parent = nullptr,
-                               QString defaultMpvConfigDirectory = {});
+                               QString defaultMpvConfigDirectory = {},
+                               QString themeFile = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
 private:
     void createGeneralPage(const ketupaview::ViewerPreferences &preferences);
-    void createViewPage(const ketupaview::ViewerPreferences &preferences);
+    void createViewPage(const ketupaview::ViewerPreferences &preferences,
+                        const QString &themeFile);
     void createMediaControlsPage(const ketupaview::ViewerPreferences &preferences);
     void createSlideshowPage(const ketupaview::ViewerPreferences &preferences);
     void createKeyboardPage();
@@ -46,7 +51,7 @@ private:
     void acceptIfValid();
 
     ketupaview::ViewerPreferences result_;
-    QTabWidget *tabs_ = nullptr;
+    PreferencesPageNavigator *pages_ = nullptr;
     QCheckBox *rememberDirectory_ = nullptr;
     QCheckBox *rememberCollectionPosition_ = nullptr;
     QCheckBox *alwaysOnTop_ = nullptr;
@@ -64,16 +69,12 @@ private:
     QSpinBox *imageOverlayOpacityPercent_ = nullptr;
     QLineEdit *windowBorderColor_ = nullptr;
     QComboBox *appearanceMode_ = nullptr;
+    ThemeSelector *theme_ = nullptr;
     QCheckBox *keepMenuBarVisible_ = nullptr;
     QSpinBox *menuBarHideDelaySeconds_ = nullptr;
     QCheckBox *hideTitleBarWithMenuBar_ = nullptr;
     QCheckBox *hideStatusBarWithMenuBar_ = nullptr;
     QCheckBox *showCompactImageCounter_ = nullptr;
-    QCheckBox *showNavigationControls_ = nullptr;
-    QCheckBox *enableNotifications_ = nullptr;
-    QSpinBox *navigationControlHideDelaySeconds_ = nullptr;
-    QSpinBox *mediaControlOpacityPercent_ = nullptr;
-    QSpinBox *notificationOpacityPercent_ = nullptr;
     QComboBox *compactCounterPosition_ = nullptr;
     QComboBox *imageInformationPosition_ = nullptr;
     QCheckBox *showStatusBar_ = nullptr;
@@ -90,4 +91,5 @@ private:
     MouseBindingsPage *mousePage_ = nullptr;
     ImageProcessingPage *imageProcessingPage_ = nullptr;
     VideoPreferencesPage *videoPage_ = nullptr;
+    MediaControlsPreferencesPage *mediaControlsPage_ = nullptr;
 };

@@ -34,6 +34,7 @@ namespace ketupaview::ui {
 [[nodiscard]] std::optional<ViewerPreferences> editPreferences(
     QWidget *parent, const ViewerPreferences &current,
     ketupaview::i18n::ApplicationLanguageManager *languageManager,
-    const QString &defaultMpvConfigDirectory = {});
+    const QString &defaultMpvConfigDirectory = {},
+    const QString &themeFile = {});
 
 } // namespace ketupaview::ui

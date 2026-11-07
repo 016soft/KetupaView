@@ -136,6 +136,10 @@ add_library(ketupaview_ui
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
     src/window/media_control_style.cpp
+    src/theme/notification_style.cpp
+    src/theme/theme_file.cpp
+    src/theme/theme_store.cpp
+    src/theme/viewer_theme.cpp
     src/window/toast_notification.cpp
     src/window/loading_indicator.cpp
     src/image/background_task.cpp
@@ -181,9 +185,13 @@ add_library(ketupaview_ui
     src/preferences/preferences_dialog.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
+    src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/preferences/preferences_page_navigator.cpp
     src/preferences/slideshow_preferences_page.cpp
+    src/preferences/theme_selector.cpp
+    src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/video/mpv_config_location.cpp
     src/video/mpv_default_config.cpp
@@ -213,7 +221,7 @@ elseif(KETUPAVIEW_REQUIRE_MPV)
     message(FATAL_ERROR "KETUPAVIEW_REQUIRE_MPV requires KETUPAVIEW_ENABLE_MPV=ON")
 endif()
 if(KETUPAVIEW_MPV_FOUND)
-    target_sources(ketupaview_ui PRIVATE src/video/mpv_video_widget.cpp)
+    target_sources(ketupaview_ui PRIVATE src/video/mpv_library.cpp src/video/mpv_video_widget.cpp)
     target_link_libraries(ketupaview_ui PRIVATE ketupaview_mpv Qt6::OpenGL Qt6::OpenGLWidgets)
     target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_MPV=1)
 endif()
@@ -443,12 +451,18 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/preferences_dialog.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
+    src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/preferences/preferences_page_navigator.cpp
     src/preferences/slideshow_preferences_page.cpp
+    src/preferences/theme_selector.cpp
+    src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/video/mpv_config_location.cpp
     src/video/video_formats.cpp
+    src/theme/theme_file.cpp
+    src/theme/viewer_theme.cpp
     src/ui/application_theme.cpp
 )
 target_include_directories(ketupaview_preferences_dialog_tests PRIVATE src)
@@ -460,12 +474,18 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/preferences_dialog.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
+    src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/preferences/preferences_page_navigator.cpp
     src/preferences/slideshow_preferences_page.cpp
+    src/preferences/theme_selector.cpp
+    src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/video/mpv_config_location.cpp
     src/video/video_formats.cpp
+    src/theme/theme_file.cpp
+    src/theme/viewer_theme.cpp
     src/ui/application_theme.cpp
 )
 target_include_directories(ketupaview_preferences_theme_parity_tests PRIVATE src)
@@ -486,6 +506,12 @@ qt_add_translations(
     LUPDATE_OPTIONS -no-obsolete
     MERGE_QT_TRANSLATIONS
 )
+add_executable(ketupaview_theme_tests tests/theme_tests.cpp)
+target_include_directories(ketupaview_theme_tests PRIVATE src)
+target_link_libraries(ketupaview_theme_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_theme_tests COMMAND ketupaview_theme_tests)
+set_tests_properties(ketupaview_theme_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_window_helpers_tests tests/window_helpers_tests.cpp)
 target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
 target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
@@ -506,6 +532,12 @@ set_tests_properties(ketupaview_video_transport_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 if(KETUPAVIEW_MPV_FOUND)
     # Needs a real OpenGL display, so it is a manual check, not a CTest test.
+    add_executable(ketupaview_video_library_tests tests/video_library_tests.cpp)
+    target_include_directories(ketupaview_video_library_tests PRIVATE src)
+    target_link_libraries(ketupaview_video_library_tests PRIVATE ketupaview_ui ketupaview_mpv)
+    add_test(NAME ketupaview_video_library_tests COMMAND ketupaview_video_library_tests)
+    set_tests_properties(ketupaview_video_library_tests PROPERTIES
+        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
     add_executable(ketupaview_video_playback_check tests/video_playback_check.cpp)
     target_include_directories(ketupaview_video_playback_check PRIVATE src)
     target_link_libraries(ketupaview_video_playback_check PRIVATE ketupaview_ui Qt6::OpenGLWidgets)

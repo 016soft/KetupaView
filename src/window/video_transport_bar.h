@@ -1,11 +1,13 @@
 #pragma once
 
+#include "theme/viewer_theme.h"
 #include "video/video_playback_state.h"
 
 #include <QWidget>
 
 #include <functional>
 
+class QHBoxLayout;
 class QLabel;
 class QSlider;
 class QToolButton;
@@ -30,14 +32,19 @@ public:
 
     void setState(const ketupaview::ui::VideoPlaybackState &state);
     void retranslate();
+    void setTheme(const ketupaview::ui::themes::MediaControlTheme &theme);
 
     [[nodiscard]] static QString formatTime(double seconds, double durationSeconds);
 
 private:
     void updateIcons();
+    void arrangeRows(bool fullWidthSeekBar);
 
     Callbacks callbacks_;
+    ketupaview::ui::themes::MediaControlTheme theme_;
     ketupaview::ui::VideoPlaybackState state_;
+    QHBoxLayout *seekRow_ = nullptr;
+    QHBoxLayout *controlsRow_ = nullptr;
     QToolButton *playPause_ = nullptr;
     QLabel *elapsed_ = nullptr;
     QSlider *position_ = nullptr;

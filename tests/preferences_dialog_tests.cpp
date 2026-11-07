@@ -1,4 +1,5 @@
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 #include "ui/application_theme.h"
 
 #include <QApplication>
@@ -20,6 +21,7 @@
 #include <QTableWidget>
 #include <QStyleHints>
 
+#include <algorithm>
 #include <iostream>
 
 namespace {
@@ -52,6 +54,97 @@ void setDarkAppearance()
 #endif
     QApplication::setPalette(ketupaview::ui::themeColors(ketupaview::AppearanceMode::Dark)
                                  .applicationPalette());
+}
+
+// Wrapped information and status texts must get the height their text needs
+// under the current style and font, also when a desktop uses larger text.
+bool wrappedLabelsFitWithLargeFont(const ketupaview::ViewerPreferences &preferences,
+                                   QApplication &app)
+{
+    // A realistic, long theme.ini path: the note under the theme list shows
+    // it, and a path has no spaces to wrap at.
+    const QString themeFile =
+        QDir::homePath() +
+        QStringLiteral("/.config/KetupaView-portable-settings-folder/profiles/default/theme.ini");
+    PreferencesDialog dialog(preferences, nullptr, {}, themeFile);
+    QFont large = dialog.font();
+    large.setPointSizeF(std::max(16.0, large.pointSizeF() * 1.6));
+    dialog.setFont(large);
+    dialog.show();
+    app.processEvents();
+    auto *pages = dialog.findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"));
+    if (pages == nullptr) {
+        return false;
+    }
+    bool fits = true;
+    int checked = 0;
+    const QString screenshotDirectory = qEnvironmentVariable("KETUPAVIEW_TEST_SCREENSHOT_DIR");
+    for (int index = 0; index < pages->count(); ++index) {
+        pages->setCurrentIndex(index);
+        // Layout requests can chain (page, scroll area, labels); let them settle.
+        for (int pass = 0; pass < 5; ++pass) {
+            app.processEvents();
+        }
+        if (!screenshotDirectory.isEmpty()) {
+            dialog.grab().save(QDir(screenshotDirectory)
+                                   .filePath(QStringLiteral("preferences-large-%1.png").arg(index)));
+        }
+        for (QLabel *label : pages->page(index)->findChildren<QLabel *>()) {
+            if (!label->wordWrap() || !label->isVisible() || label->text().isEmpty()) {
+                continue;
+            }
+            ++checked;
+            QWidget *page = pages->page(index);
+            const QRect area(label->mapTo(page, QPoint(0, 0)), label->size());
+            const int needed = label->heightForWidth(label->width());
+            bool overlaps = false;
+            for (QWidget *other : page->findChildren<QWidget *>()) {
+                if (other == label || !other->isVisible() || other->isAncestorOf(label) ||
+                    label->isAncestorOf(other) || other->isWindow()) {
+                    continue;
+                }
+                const QRect otherArea(other->mapTo(page, QPoint(0, 0)), other->size());
+                // Only leaf controls: containers legitimately enclose the label.
+                if (other->findChildren<QWidget *>().isEmpty() && otherArea.intersects(area)) {
+                    overlaps = true;
+                }
+            }
+            // Text wider than the label (an unbreakable path) is cut off.
+            const bool tooWide = label->minimumSizeHint().width() > label->width();
+            // Nor much taller than its text: a stale minimum height leaves a gap.
+            const bool tooTall = label->height() > needed + label->fontMetrics().height();
+            if (label->height() < needed || !page->rect().contains(area) || overlaps ||
+                tooWide || tooTall) {
+                fits = false;
+                std::cout << "  clipped: " << pages->pageTitle(index).toStdString() << " / "
+                          << label->text().left(30).toStdString() << " height "
+                          << label->height() << " needed " << needed << " area "
+                          << area.y() << "+" << area.height() << " page " << page->height()
+                          << " minimum " << label->minimumHeight() << " width "
+                          << label->width() << " hint "
+                          << label->minimumSizeHint().width() << " page " << page->width()
+                          << (overlaps ? " overlaps" : "") << '\n';
+            }
+        }
+    }
+    // A note whose text changes later (Reload, an integration error) grows too.
+    pages->setCurrentIndex(1);
+    app.processEvents();
+    auto *status = pages->page(1)->findChild<QLabel *>(QStringLiteral("themeStatus"));
+    if (status == nullptr) {
+        return false;
+    }
+    status->setText(status->text() + QStringLiteral(" ") + status->text() +
+                    QStringLiteral(" ") + status->text());
+    for (int pass = 0; pass < 5; ++pass) {
+        app.processEvents();
+    }
+    const int needed = status->heightForWidth(status->width());
+    if (status->height() != needed) {
+        std::cout << "  changed text: height " << status->height() << " needed " << needed << '\n';
+        fits = false;
+    }
+    return fits && checked > 0;
 }
 
 } // namespace
@@ -95,7 +188,7 @@ int main(int argc, char **argv)
 
     // An OS integration error can contain several lines. Verify the actual
     // label geometry under the selected Qt style, not just its size hint.
-    if (auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"))) {
+    if (auto *tabs = dialog.findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"))) {
         tabs->setCurrentIndex(tabs->count() - 1);
         app.processEvents();
         const auto statuses = dialog.findChildren<QLabel *>();
@@ -127,6 +220,9 @@ int main(int argc, char **argv)
         tabs->setCurrentIndex(0);
         app.processEvents();
     }
+
+    ok &= check(wrappedLabelsFitWithLargeFont(defaults, app),
+                "wrapped Preferences notes grow to their text height with a large font");
 
     auto *nextPage = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("nextPageActionShortcutEditor"));

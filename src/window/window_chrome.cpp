@@ -191,6 +191,14 @@ int WindowChrome::imageInformationTopInset() const noexcept
     return titleHeight + menuBar_->sizeHint().height();
 }
 
+int WindowChrome::statusBarOverlayInset() const noexcept
+{
+    if (!chromeOverlayMode_ || !preferences_.showStatusBar) {
+        return 0;
+    }
+    return overlayStatusBar_->sizeHint().height();
+}
+
 QWidget *WindowChrome::titleBar() const noexcept
 {
     return titleBar_;

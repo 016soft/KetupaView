@@ -22,10 +22,41 @@ Windows VM while keeping its build cache persistent. It does not modify CI.
 
 | Platform | Required tools and dependencies |
 | --- | --- |
-| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. Optional: a libmpv development package for video playback (see below). |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; optionally libmpv for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
 | Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
 | macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
+
+### Optional video playback (libmpv)
+
+Video playback is an optional feature (see
+[formats and archives](formats-and-archives.md#video-playback-optional)). It
+needs libmpv plus Qt OpenGL/OpenGLWidgets:
+
+| CMake option | Default | Effect |
+| --- | --- | --- |
+| `KETUPAVIEW_ENABLE_MPV` | `ON` | Look for libmpv; without it the build has no video player and says so in configure output |
+| `KETUPAVIEW_REQUIRE_MPV` | `OFF` | Fail configure when libmpv is missing |
+
+KetupaView does not link libmpv. The build only needs its headers;
+`src/video/mpv_library.cpp` opens the library the first time a video is
+played. Startup, image viewing and builds with playback turned off in
+Preferences never load it, and a machine where libmpv or one of its own
+dependencies (on Windows, for example, `vulkan-1.dll`) is missing still starts
+normally and reports that video playback is unavailable.
+
+- **Linux**: headers through pkg-config module `mpv` (Arch: `mpv`;
+  Debian/Ubuntu: `libmpv-dev`). At run time `libmpv.so.2` is opened from
+  `../lib` next to the executable (a bundled copy) or the system library path.
+- **Windows**: set `KETUPAVIEW_MPV_ROOT` (environment or CMake cache) to an
+  extracted libmpv development package laid out as `include/mpv/*.h` and
+  `libmpv-2.dll`, for example the `mpv-dev-x86_64` builds from
+  shinchiro/mpv-winbuild-cmake. No import library is needed. The DLL is
+  copied next to the built executables and is only ever loaded from the
+  application directory.
+
+Release packages do not bundle libmpv yet; see the
+[roadmap](roadmap.md#video-playback-in-packages).
 
 Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
 KImageFormats, KArchive, and Extra CMake Modules are different projects; CMake

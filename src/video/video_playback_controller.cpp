@@ -14,9 +14,14 @@
 #include <QEvent>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QTimer>
 #include <QWidget>
 
 #include <algorithm>
+
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 namespace ketupaview::ui {
 namespace {
@@ -29,21 +34,22 @@ QString fromUtf8Path(const std::string &path)
 #ifdef KETUPAVIEW_HAS_MPV
 MpvVideoWidget::Configuration desiredConfiguration(
     QWidget *window, const QString &configDirectory,
-    const QMap<int, ketupaview::MouseAction> &mouseActions)
+    const QMap<int, ketupaview::MouseAction> &mouseActions, int decoderThreads)
 {
     // Every window shortcut, including fixed ones such as Quit, is reserved.
     QList<QKeySequence> shortcuts;
     for (const QAction *action : window->findChildren<QAction *>()) {
         shortcuts.append(action->shortcuts());
     }
-    return {configDirectory, reservedMpvKeys(shortcuts), mouseActions};
+    return {configDirectory, reservedMpvKeys(shortcuts), mouseActions, decoderThreads};
 }
 
 bool sameConfiguration(const MpvVideoWidget::Configuration &left,
                        const MpvVideoWidget::Configuration &right)
 {
     return left.configDirectory == right.configDirectory &&
-           left.reservedKeys == right.reservedKeys && left.mouseActions == right.mouseActions;
+           left.reservedKeys == right.reservedKeys && left.mouseActions == right.mouseActions &&
+           left.decoderThreads == right.decoderThreads;
 }
 
 // KetupaView's image view commands expressed with mpv's video properties.
@@ -95,7 +101,10 @@ VideoPlaybackController::VideoPlaybackController(QWidget *canvas, QString settin
     , window_(canvas->window())
     , defaultConfigDirectory_(ketupaViewMpvConfigDirectory(settingsFilePath))
     , callbacks_(std::move(callbacks))
+    , unloadTimer_(new QTimer(this))
 {
+    unloadTimer_->setSingleShot(true);
+    connect(unloadTimer_, &QTimer::timeout, this, &VideoPlaybackController::releaseIdlePlayer);
     canvas_->installEventFilter(this);
     // Key presses that no KetupaView shortcut consumed propagate up to the
     // window, where they are offered to mpv.
@@ -126,6 +135,16 @@ void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferenc
     configDirectory_ =
         effectiveMpvConfigDirectory(preferences.mpvConfigDirectory, defaultConfigDirectory_);
     mouseActions_ = preferences.mouseActions;
+    decoderThreads_ = std::max(0, preferences.videoDecoderThreads);
+    unloadWhenIdle_ = preferences.unloadVideoPlayerWhenIdle;
+    unloadDelayMilliseconds_ =
+        std::clamp(preferences.videoPlayerUnloadDelaySeconds, 0,
+                   ketupaview::MaximumVideoPlayerUnloadDelaySeconds) * 1000;
+    if (!unloadWhenIdle_) {
+        unloadTimer_->stop();
+    } else if (!playing_) {
+        scheduleIdleRelease();
+    }
     if (!enabled_) {
         stop();
 #ifdef KETUPAVIEW_HAS_MPV
@@ -143,7 +162,7 @@ void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferenc
     // current video restarts in it.
     if (playing_ && widget_ != nullptr &&
         !sameConfiguration(widget_->configuration(),
-                           desiredConfiguration(window_, configDirectory_, mouseActions_))) {
+                           desiredConfiguration(window_, configDirectory_, mouseActions_, decoderThreads_))) {
         startCurrent();
     }
 #endif
@@ -155,6 +174,8 @@ bool VideoPlaybackController::play(const ImageReference &source, QByteArray memo
         callbacks_.reportError(tr("Video playback is turned off in Preferences."));
         return false;
     }
+    // Another video within the delay keeps the existing player.
+    unloadTimer_->stop();
     currentSource_ = source;
     currentMemoryData_ = std::move(memoryData);
     setPlaying(true);
@@ -196,6 +217,41 @@ void VideoPlaybackController::stop()
     }
 #endif
     setPlaying(false);
+    scheduleIdleRelease();
+}
+
+void VideoPlaybackController::scheduleIdleRelease()
+{
+#ifdef KETUPAVIEW_HAS_MPV
+    if (unloadWhenIdle_ && widget_ != nullptr && !playing_) {
+        unloadTimer_->start(unloadDelayMilliseconds_);
+    }
+#endif
+}
+
+void VideoPlaybackController::releaseIdlePlayer()
+{
+#ifdef KETUPAVIEW_HAS_MPV
+    if (playing_ || widget_ == nullptr) {
+        return;
+    }
+    // Destroying the player stops mpv's threads and frees its decoders and
+    // frames. The libmpv library itself stays loaded; reopening it is cheap.
+    delete widget_;
+#if defined(__GLIBC__)
+    // glibc keeps freed memory in its arenas; hand it back to the system.
+    malloc_trim(0);
+#endif
+#endif
+}
+
+bool VideoPlaybackController::hasPlayer() const noexcept
+{
+#ifdef KETUPAVIEW_HAS_MPV
+    return widget_ != nullptr;
+#else
+    return false;
+#endif
 }
 
 void VideoPlaybackController::setPlaying(bool playing)
@@ -281,7 +337,7 @@ MpvVideoWidget *VideoPlaybackController::ensureWidget()
 {
 #ifdef KETUPAVIEW_HAS_MPV
     MpvVideoWidget::Configuration configuration =
-        desiredConfiguration(window_, configDirectory_, mouseActions_);
+        desiredConfiguration(window_, configDirectory_, mouseActions_, decoderThreads_);
     if (widget_ != nullptr) {
         if (sameConfiguration(widget_->configuration(), configuration)) {
             return widget_;
@@ -316,7 +372,7 @@ MpvVideoWidget *VideoPlaybackController::ensureWidget()
         widget->hide();
         widget->deleteLater();
         setPlaying(false);
-        callbacks_.reportError(tr("the player was closed. Open the video again to replay it."));
+        callbacks_.reportError(tr("The player was closed. Open the video again to replay it."));
     });
     widget_ = widget;
     return widget;

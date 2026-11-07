@@ -9,6 +9,7 @@
 #include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/core/viewer_command.h>
 #include "../performance/navigation_performance.h"
+#include "../theme/viewer_theme.h"
 
 #include <QColor>
 #include <QMap>
@@ -61,6 +62,8 @@ public:
     void setImageInformationOverlay(QString text, bool visible,
                                     ketupaview::ImageInformationPosition position,
                                     int backgroundOpacityPercent = 70, int topInset = 0);
+    // Colors, corners, padding and margin of the information box.
+    void setImageInformationTheme(const ketupaview::ui::themes::OverlayBoxTheme &theme);
     void setWarningOverlayMessage(QString message);
     [[nodiscard]] QString warningOverlayMessage() const;
     void setScalingMode(ketupaview::ImageScalingMode mode) noexcept;
@@ -113,6 +116,7 @@ private:
     QMap<int, ketupaview::MouseAction> mouseActions_;
     QColor backgroundColor_;
     ketupaview::AppearanceMode appearanceMode_ = ketupaview::AppearanceMode::Dark;
+    ketupaview::ui::themes::OverlayBoxTheme imageInformationTheme_;
     Qt::MouseButton draggingButton_ = Qt::LeftButton;
     ketupaview::ImageScalingMode scalingMode_ = ketupaview::ImageScalingMode::HighQuality;
     bool dragging_ = false;

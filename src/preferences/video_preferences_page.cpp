@@ -1,9 +1,12 @@
 #include "video_preferences_page.h"
 
+#include "wrapped_note.h"
+
 #include "video/mpv_config_location.h"
 #include "video/video_formats.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
@@ -14,6 +17,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -41,7 +45,7 @@ VideoPreferencesPage::VideoPreferencesPage(const ketupaview::ViewerPreferences &
         auto *unavailable = new QLabel(
             tr("This build of KetupaView was made without libmpv, so videos cannot be played."),
             this);
-        unavailable->setWordWrap(true);
+        makeWrappedNote(unavailable);
         layout->addWidget(unavailable);
     }
 
@@ -68,7 +72,7 @@ VideoPreferencesPage::VideoPreferencesPage(const ketupaview::ViewerPreferences &
     form->addRow(buttonRow);
     configStatus_ = new QLabel(configGroup);
     configStatus_->setObjectName(QStringLiteral("mpvConfigStatus"));
-    configStatus_->setWordWrap(true);
+    makeWrappedNote(configStatus_);
     configStatus_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     form->addRow(configStatus_);
     auto *help = new QLabel(
@@ -78,12 +82,46 @@ VideoPreferencesPage::VideoPreferencesPage(const ketupaview::ViewerPreferences &
            "uses are skipped, so its shortcuts keep working while a video plays; zoom, fit, "
            "rotate and flip apply to the video."),
         configGroup);
-    help->setWordWrap(true);
+    makeWrappedNote(help);
     form->addRow(help);
     layout->addWidget(configGroup);
+
+    auto *memoryGroup = new QGroupBox(tr("Memory use"), this);
+    auto *memoryForm = new QFormLayout(memoryGroup);
+    memoryForm->setLabelAlignment(Qt::AlignLeft);
+    decoderThreads_ = new QComboBox(memoryGroup);
+    decoderThreads_->setObjectName(QStringLiteral("videoDecoderThreads"));
+    for (const int threads : ketupaview::VideoDecoderThreadChoices) {
+        decoderThreads_->addItem(threads == 0 ? tr("Automatic (mpv default)")
+                                              : tr("%n thread(s)", nullptr, threads),
+                                 threads);
+    }
+    memoryForm->addRow(tr("Video decoder threads"), decoderThreads_);
+    memoryForm->addRow(createWrappedNote(
+        tr("Each decoder thread keeps its own video frames, so fewer threads use much less "
+           "memory with high-resolution video; a 4K video can need several hundred megabytes "
+           "more with many threads. Demanding videos may stutter with too few. Automatic "
+           "leaves the choice to mpv and your mpv.conf; a number here overrides it."),
+        memoryGroup));
+    unloadPlayer_ = new QCheckBox(tr("Close the video player when leaving videos"), memoryGroup);
+    unloadPlayer_->setObjectName(QStringLiteral("unloadVideoPlayer"));
+    memoryForm->addRow(unloadPlayer_);
+    unloadDelaySeconds_ = new QSpinBox(memoryGroup);
+    unloadDelaySeconds_->setObjectName(QStringLiteral("videoPlayerUnloadDelaySeconds"));
+    unloadDelaySeconds_->setRange(0, ketupaview::MaximumVideoPlayerUnloadDelaySeconds);
+    unloadDelaySeconds_->setSpecialValueText(tr("Immediately"));
+    unloadDelaySeconds_->setSuffix(tr(" s"));
+    memoryForm->addRow(tr("Close after"), unloadDelaySeconds_);
+    memoryForm->addRow(createWrappedNote(
+        tr("Frees the player's memory once no video has been shown for this long. Moving "
+           "between videos, or back to one within this time, keeps the player open; after it "
+           "closes, the next video takes a moment longer to start."),
+        memoryGroup));
+    layout->addWidget(memoryGroup);
     layout->addStretch(1);
 
     connect(enablePlayback_, &QCheckBox::toggled, this, &VideoPreferencesPage::updateState);
+    connect(unloadPlayer_, &QCheckBox::toggled, this, &VideoPreferencesPage::updateState);
     connect(configDirectory_, &QLineEdit::textChanged, this, &VideoPreferencesPage::updateState);
     connect(browse_, &QPushButton::clicked, this,
             &VideoPreferencesPage::browseForConfigDirectory);
@@ -99,6 +137,10 @@ void VideoPreferencesPage::setPreferences(const ketupaview::ViewerPreferences &p
     enablePlayback_->setChecked(preferences.enableVideoPlayback);
     hideMediaControls_->setChecked(preferences.hideMediaControlsDuringVideo);
     configDirectory_->setText(QDir::toNativeSeparators(preferences.mpvConfigDirectory));
+    const int threads = decoderThreads_->findData(preferences.videoDecoderThreads);
+    decoderThreads_->setCurrentIndex(threads >= 0 ? threads : 0);
+    unloadPlayer_->setChecked(preferences.unloadVideoPlayerWhenIdle);
+    unloadDelaySeconds_->setValue(preferences.videoPlayerUnloadDelaySeconds);
     updateState();
 }
 
@@ -108,6 +150,9 @@ void VideoPreferencesPage::applyTo(ketupaview::ViewerPreferences &preferences) c
     preferences.hideMediaControlsDuringVideo = hideMediaControls_->isChecked();
     const QString folder = configDirectory_->text().trimmed();
     preferences.mpvConfigDirectory = folder.isEmpty() ? QString() : QDir::fromNativeSeparators(folder);
+    preferences.videoDecoderThreads = decoderThreads_->currentData().toInt();
+    preferences.unloadVideoPlayerWhenIdle = unloadPlayer_->isChecked();
+    preferences.videoPlayerUnloadDelaySeconds = unloadDelaySeconds_->value();
 }
 
 QString VideoPreferencesPage::effectiveDirectory() const
@@ -141,9 +186,11 @@ void VideoPreferencesPage::updateState()
     enablePlayback_->setEnabled(available);
     const bool editable = available && enablePlayback_->isChecked();
     for (QWidget *control : std::initializer_list<QWidget *>{
-             hideMediaControls_, configDirectory_, browse_, useStandardFolder_}) {
+             hideMediaControls_, configDirectory_, browse_, useStandardFolder_,
+             decoderThreads_, unloadPlayer_}) {
         control->setEnabled(editable);
     }
+    unloadDelaySeconds_->setEnabled(editable && unloadPlayer_->isChecked());
 
     const QString path = effectiveDirectory();
     const QDir folder(path);

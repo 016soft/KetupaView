@@ -13,6 +13,7 @@
 #include <QStyle>
 #include <QStyleOptionSlider>
 #include <QToolButton>
+#include <QVBoxLayout>
 #include <QWheelEvent>
 
 #include <algorithm>
@@ -78,7 +79,7 @@ protected:
 
 enum class TransportGlyph { Play, Pause, Volume, Muted };
 
-QIcon transportIcon(TransportGlyph glyph, qreal devicePixelRatio)
+QIcon transportIcon(TransportGlyph glyph, const QColor &color, qreal devicePixelRatio)
 {
     QPixmap pixmap(QSize(IconSize, IconSize) * devicePixelRatio);
     pixmap.setDevicePixelRatio(devicePixelRatio);
@@ -86,7 +87,7 @@ QIcon transportIcon(TransportGlyph glyph, qreal devicePixelRatio)
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(MediaControlStyle::IconColor);
+    painter.setBrush(color);
     switch (glyph) {
     case TransportGlyph::Play: {
         QPainterPath triangle;
@@ -112,7 +113,7 @@ QIcon transportIcon(TransportGlyph glyph, qreal devicePixelRatio)
         speaker.lineTo(1.5, 10);
         speaker.closeSubpath();
         painter.drawPath(speaker);
-        QPen pen(MediaControlStyle::IconColor, 1.6, Qt::SolidLine, Qt::RoundCap);
+        QPen pen(color, 1.6, Qt::SolidLine, Qt::RoundCap);
         painter.setPen(pen);
         painter.setBrush(Qt::NoBrush);
         if (glyph == TransportGlyph::Muted) {
@@ -136,10 +137,16 @@ VideoTransportBar::VideoTransportBar(QWidget *parent, Callbacks callbacks)
 {
     setObjectName(QStringLiteral("videoTransportBar"));
     setAttribute(Qt::WA_TranslucentBackground);
-    setStyleSheet(QStringLiteral("QLabel { color: #f3f4f6; background: transparent; border: 0; }"));
-    auto *layout = new QHBoxLayout(this);
+    // Rows are filled by arrangeRows(): the seek bar row is used only by
+    // themes with full-width sliders.
+    auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(MediaControlStyle::CenterRowSpacing + 2);
+    seekRow_ = new QHBoxLayout;
+    seekRow_->setContentsMargins(0, 0, 0, 0);
+    controlsRow_ = new QHBoxLayout;
+    controlsRow_->setContentsMargins(0, 0, 0, 0);
+    layout->addLayout(seekRow_);
+    layout->addLayout(controlsRow_);
 
     playPause_ = makeButton(this, QStringLiteral("videoPlayPauseButton"), tr("Play/pause"));
     elapsed_ = new QLabel(this);
@@ -148,8 +155,6 @@ VideoTransportBar::VideoTransportBar(QWidget *parent, Callbacks callbacks)
     elapsed_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     position_ = new JumpSlider(this);
     position_->setObjectName(QStringLiteral("videoPositionSlider"));
-    position_->setFixedHeight(MediaControlStyle::ScrubberHeight);
-    position_->setStyleSheet(QString::fromLatin1(MediaControlStyle::ScrubberStyle));
     position_->setTracking(false);
     duration_ = new QLabel(this);
     duration_->setObjectName(QStringLiteral("videoDuration"));
@@ -158,15 +163,7 @@ VideoTransportBar::VideoTransportBar(QWidget *parent, Callbacks callbacks)
     volume_ = new JumpSlider(this);
     volume_->setObjectName(QStringLiteral("videoVolumeSlider"));
     volume_->setRange(0, 100);
-    volume_->setFixedSize(VolumeSliderWidth, MediaControlStyle::ScrubberHeight);
-    volume_->setStyleSheet(QString::fromLatin1(MediaControlStyle::ScrubberStyle));
 
-    layout->addWidget(playPause_);
-    layout->addWidget(elapsed_);
-    layout->addWidget(position_, 1);
-    layout->addWidget(duration_);
-    layout->addWidget(mute_);
-    layout->addWidget(volume_);
 
     connect(playPause_, &QToolButton::clicked, this,
             [this] { if (callbacks_.togglePause) callbacks_.togglePause(); });
@@ -192,7 +189,48 @@ VideoTransportBar::VideoTransportBar(QWidget *parent, Callbacks callbacks)
         }
     });
     retranslate();
+    setTheme(ketupaview::ui::themes::builtInThemes().constFirst().controls);
     setState({});
+}
+
+void VideoTransportBar::arrangeRows(bool fullWidthSeekBar)
+{
+    for (QHBoxLayout *row : {seekRow_, controlsRow_}) {
+        // Deleting a layout item never deletes its widget, only the item
+        // (or the spacer) that held it.
+        while (QLayoutItem *item = row->takeAt(0)) {
+            delete item;
+        }
+    }
+    controlsRow_->addWidget(playPause_);
+    controlsRow_->addWidget(elapsed_);
+    if (fullWidthSeekBar) {
+        seekRow_->addWidget(position_, 1);
+        controlsRow_->addStretch(1);
+    } else {
+        controlsRow_->addWidget(position_, 1);
+    }
+    controlsRow_->addWidget(duration_);
+    controlsRow_->addWidget(mute_);
+    controlsRow_->addWidget(volume_);
+}
+
+void VideoTransportBar::setTheme(const MediaControlTheme &theme)
+{
+    theme_ = theme;
+    setStyleSheet(labelStyleSheet(theme_));
+    layout()->setSpacing(theme_.rowSpacing);
+    seekRow_->setSpacing(theme_.rowSpacing + 2);
+    controlsRow_->setSpacing(theme_.rowSpacing + 2);
+    arrangeRows(theme_.fullWidthSliders);
+    applyButtonTheme(playPause_, theme_, theme_.utilityButton);
+    applyButtonTheme(mute_, theme_, theme_.utilityButton);
+    const QString sliderStyle = sliderStyleSheet(theme_);
+    position_->setFixedHeight(theme_.sliderHeight);
+    position_->setStyleSheet(sliderStyle);
+    volume_->setFixedSize(VolumeSliderWidth, theme_.sliderHeight);
+    volume_->setStyleSheet(sliderStyle);
+    updateIcons();
 }
 
 QString VideoTransportBar::formatTime(double seconds, double durationSeconds)
@@ -250,7 +288,7 @@ void VideoTransportBar::updateIcons()
 {
     const qreal ratio = devicePixelRatioF();
     playPause_->setIcon(transportIcon(state_.paused ? TransportGlyph::Play : TransportGlyph::Pause,
-                                      ratio));
+                                      theme_.iconColor, ratio));
     mute_->setIcon(transportIcon(state_.muted ? TransportGlyph::Muted : TransportGlyph::Volume,
-                                 ratio));
+                                 theme_.iconColor, ratio));
 }

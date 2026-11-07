@@ -86,12 +86,7 @@ MediaControlPanel::MediaControlPanel(QWidget *canvas, Callbacks callbacks)
     setObjectName(QStringLiteral("mediaControlPanel"));
     setAttribute(Qt::WA_StyledBackground);
     setMouseTracking(true);
-    setFixedHeight(MediaControlStyle::PanelHeight);
-    setStyleSheet(
-        QString::fromLatin1(MediaControlStyle::PanelStyleTemplate)
-            .arg(QString::fromLatin1(MediaControlStyle::PanelBackground))
-            .arg(QString::fromLatin1(MediaControlStyle::PanelBorder))
-            .arg(MediaControlStyle::PanelHeight / 2));
+    theme_ = ketupaview::ui::themes::builtInThemes().constFirst().controls;
     navigationOpacityEffect_ = new QGraphicsOpacityEffect(this);
     navigationOpacityEffect_->setObjectName(QStringLiteral("mediaNavigationOpacityEffect"));
     setGraphicsEffect(navigationOpacityEffect_);
@@ -113,60 +108,41 @@ MediaControlPanel::MediaControlPanel(QWidget *canvas, Callbacks callbacks)
         }
     });
 
-    auto *outerLayout = new QVBoxLayout(this);
-    outerLayout->setContentsMargins(MediaControlStyle::PanelHorizontalPadding,
-                                    MediaControlStyle::PanelVerticalPadding,
-                                    MediaControlStyle::PanelHorizontalPadding,
-                                    MediaControlStyle::PanelVerticalPadding);
-    outerLayout->setSpacing(MediaControlStyle::CenterRowSpacing);
+    // Sizes, spacing, colors and icons are set by applyTheme().
+    outerLayout_ = new QVBoxLayout(this);
     videoBar_ = new VideoTransportBar(this, callbacks_.video);
     videoBar_->hide();
-    outerLayout->addWidget(videoBar_);
-    auto *layout = new QHBoxLayout();
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(MediaControlStyle::PanelItemSpacing);
-    outerLayout->addLayout(layout);
+    outerLayout_->addWidget(videoBar_);
+    mainRow_ = new QHBoxLayout();
+    mainRow_->setContentsMargins(0, 0, 0, 0);
+    outerLayout_->addLayout(mainRow_);
 
-    auto *centerLayout = new QVBoxLayout();
-    centerLayout->setContentsMargins(0, 0, 0, 0);
-    centerLayout->setSpacing(MediaControlStyle::CenterRowSpacing);
+    centerLayout_ = new QVBoxLayout();
+    centerLayout_->setContentsMargins(0, 0, 0, 0);
 
     scrubber_ = new ImageSequenceSlider(this);
     scrubber_->setObjectName(QStringLiteral("mediaImageScrubber"));
     scrubber_->setRange(0, 0);
     scrubber_->setTracking(true);
-    scrubber_->setMinimumWidth(MediaControlStyle::ScrubberMinimumWidth);
-    scrubber_->setMaximumWidth(MediaControlStyle::ScrubberMaximumWidth);
-    scrubber_->setFixedHeight(MediaControlStyle::ScrubberHeight);
     scrubber_->setToolTip(tr("Click or drag to seek through images"));
-    scrubber_->setStyleSheet(QString::fromLatin1(MediaControlStyle::ScrubberStyle));
-    centerLayout->addWidget(scrubber_);
+    // Centred when the column is wider than the slider's maximum width.
+    centerLayout_->addWidget(scrubber_, 0, Qt::AlignHCenter);
 
-    auto *openImageButton = makeGlyphButton(this, QStringLiteral("mediaOpenImageButton"),
-                                            tr("Open image"), ControlGlyph::OpenImage,
-                                            MediaControlStyle::PrimaryButton);
-    auto *openFolderButton = makeGlyphButton(this, QStringLiteral("mediaOpenFolderButton"),
-                                             tr("Open folder"), ControlGlyph::OpenFolder,
-                                             MediaControlStyle::PrimaryButton);
-    auto *zoomOutButton = makeGlyphButton(this, QStringLiteral("mediaZoomOutButton"),
-                                          tr("Zoom out"), ControlGlyph::ZoomOut);
-    auto *zoomInButton = makeGlyphButton(this, QStringLiteral("mediaZoomInButton"),
-                                         tr("Zoom in"), ControlGlyph::ZoomIn);
-    auto *rotateLeftButton = makeButton(this, QStringLiteral("mediaRotateLeftButton"),
-                                        tr("Rotate left"));
-    auto *rotateRightButton = makeButton(this, QStringLiteral("mediaRotateRightButton"),
-                                         tr("Rotate right"));
-    rotateLeftButton->setIcon(rotationIcon(this, true));
-    rotateRightButton->setIcon(rotationIcon(this, false));
-    auto *previousButton = makeGlyphButton(this, QStringLiteral("mediaPreviousImageButton"),
-                                           tr("Previous image"), ControlGlyph::Previous,
-                                           MediaControlStyle::PrimaryButton);
-    auto *nextButton = makeGlyphButton(this, QStringLiteral("mediaNextImageButton"),
-                                       tr("Next image"), ControlGlyph::Next,
-                                       MediaControlStyle::PrimaryButton);
+    openImageButton_ = makeButton(this, QStringLiteral("mediaOpenImageButton"), tr("Open image"));
+    openFolderButton_ =
+        makeButton(this, QStringLiteral("mediaOpenFolderButton"), tr("Open folder"));
+    zoomOutButton_ = makeButton(this, QStringLiteral("mediaZoomOutButton"), tr("Zoom out"));
+    zoomInButton_ = makeButton(this, QStringLiteral("mediaZoomInButton"), tr("Zoom in"));
+    rotateLeftButton_ =
+        makeButton(this, QStringLiteral("mediaRotateLeftButton"), tr("Rotate left"));
+    rotateRightButton_ =
+        makeButton(this, QStringLiteral("mediaRotateRightButton"), tr("Rotate right"));
+    previousButton_ =
+        makeButton(this, QStringLiteral("mediaPreviousImageButton"), tr("Previous image"));
+    nextButton_ = makeButton(this, QStringLiteral("mediaNextImageButton"), tr("Next image"));
 
-    lockButton_ = makeGlyphButton(this, QStringLiteral("mediaControlLockButton"),
-                                  tr("Keep controls visible"), ControlGlyph::Unlocked);
+    lockButton_ = makeButton(this, QStringLiteral("mediaControlLockButton"),
+                             tr("Keep controls visible"));
     lockButton_->setCheckable(true);
     connect(lockButton_, &QToolButton::toggled, this, [this](bool locked) {
         updateLockIcon(locked);
@@ -179,51 +155,52 @@ MediaControlPanel::MediaControlPanel(QWidget *canvas, Callbacks callbacks)
         }
     });
 
-    connect(openImageButton, &QToolButton::clicked, this,
+    connect(openImageButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.openImage) callbacks_.openImage(); });
-    connect(openFolderButton, &QToolButton::clicked, this,
+    connect(openFolderButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.openFolder) callbacks_.openFolder(); });
-    connect(zoomInButton, &QToolButton::clicked, this,
+    connect(zoomInButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.zoom) callbacks_.zoom(true); });
-    connect(zoomOutButton, &QToolButton::clicked, this,
+    connect(zoomOutButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.zoom) callbacks_.zoom(false); });
-    connect(rotateLeftButton, &QToolButton::clicked, this,
+    connect(rotateLeftButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.rotate) callbacks_.rotate(false); });
-    connect(rotateRightButton, &QToolButton::clicked, this,
+    connect(rotateRightButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.rotate) callbacks_.rotate(true); });
-    connect(previousButton, &QToolButton::clicked, this,
+    connect(previousButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.navigatePage) callbacks_.navigatePage(false); });
-    connect(nextButton, &QToolButton::clicked, this,
+    connect(nextButton_, &QToolButton::clicked, this,
             [this] { if (callbacks_.navigatePage) callbacks_.navigatePage(true); });
 
     imageCounter_ = new QLabel(QStringLiteral("0/0"), this);
     imageCounter_->setObjectName(QStringLiteral("mediaImageCounter"));
     imageCounter_->setAlignment(Qt::AlignCenter);
-    imageCounter_->setMinimumWidth(MediaControlStyle::ImageCounterMinimumWidth);
+    imageCounter_->setMinimumWidth(ImageCounterMinimumWidth);
     imageCounter_->setAccessibleName(tr("Current image and image count"));
 
     // Pair the large controls horizontally at either end of the central strip.
-    auto *openButtonRow = makeHorizontalButtonRow(openImageButton, openFolderButton);
-    auto *navigationButtonRow = makeHorizontalButtonRow(previousButton, nextButton);
+    openButtonRow_ = makeHorizontalButtonRow(openImageButton_, openFolderButton_);
+    navigationButtonRow_ = makeHorizontalButtonRow(previousButton_, nextButton_);
 
-    auto *secondaryControlsLayout = new QHBoxLayout();
-    secondaryControlsLayout->setContentsMargins(0, 0, 0, 0);
-    secondaryControlsLayout->setSpacing(MediaControlStyle::CenterRowSpacing);
-    secondaryControlsLayout->addStretch(1);
-    secondaryControlsLayout->addWidget(zoomInButton);
-    secondaryControlsLayout->addWidget(zoomOutButton);
-    secondaryControlsLayout->addWidget(rotateLeftButton);
-    secondaryControlsLayout->addWidget(rotateRightButton);
-    secondaryControlsLayout->addWidget(lockButton_);
-    secondaryControlsLayout->addWidget(imageCounter_);
-    secondaryControlsLayout->addStretch(1);
-    centerLayout->addLayout(secondaryControlsLayout);
+    secondaryRow_ = new QHBoxLayout();
+    secondaryRow_->setContentsMargins(0, 0, 0, 0);
+    secondaryRow_->addStretch(1);
+    secondaryRow_->addWidget(zoomInButton_);
+    secondaryRow_->addWidget(zoomOutButton_);
+    secondaryRow_->addWidget(rotateLeftButton_);
+    secondaryRow_->addWidget(rotateRightButton_);
+    secondaryRow_->addWidget(lockButton_);
+    secondaryRow_->addWidget(imageCounter_);
+    secondaryRow_->addStretch(1);
+    centerLayout_->addLayout(secondaryRow_);
 
-    layout->addLayout(openButtonRow);
-    layout->addWidget(makeSeparator(this));
-    layout->addLayout(centerLayout, 1);
-    layout->addWidget(makeSeparator(this));
-    layout->addLayout(navigationButtonRow);
+    leadingSeparator_ = makeSeparator(this);
+    trailingSeparator_ = makeSeparator(this);
+    mainRow_->addLayout(openButtonRow_);
+    mainRow_->addWidget(leadingSeparator_);
+    mainRow_->addLayout(centerLayout_, 1);
+    mainRow_->addWidget(trailingSeparator_);
+    mainRow_->addLayout(navigationButtonRow_);
 
     connect(scrubber_, &QSlider::valueChanged, this, [this](int index) {
         if (scrubber_->isSliderDown() && callbacks_.seek && index >= 0) {
@@ -232,8 +209,108 @@ MediaControlPanel::MediaControlPanel(QWidget *canvas, Callbacks callbacks)
     });
 
     canvas_->installEventFilter(this);
-    positionControls();
+    applyTheme();
     raiseControls();
+}
+
+void MediaControlPanel::setTheme(const ketupaview::ui::themes::MediaControlTheme &theme)
+{
+    if (theme == theme_) {
+        return;
+    }
+    theme_ = theme;
+    applyTheme();
+}
+
+const ketupaview::ui::themes::MediaControlTheme &MediaControlPanel::theme() const noexcept
+{
+    return theme_;
+}
+
+void MediaControlPanel::setWindowBarInsets(int top, int bottom)
+{
+    top = std::max(0, top);
+    bottom = std::max(0, bottom);
+    if (top == windowBarTopInset_ && bottom == windowBarBottomInset_) {
+        return;
+    }
+    windowBarTopInset_ = top;
+    windowBarBottomInset_ = bottom;
+    positionControls();
+}
+
+void MediaControlPanel::applyTheme()
+{
+    setStyleSheet(panelStyleSheet(theme_));
+    outerLayout_->setContentsMargins(theme_.horizontalPadding, theme_.verticalPadding,
+                                     theme_.horizontalPadding, theme_.verticalPadding);
+    outerLayout_->setSpacing(theme_.rowSpacing);
+    mainRow_->setSpacing(theme_.itemSpacing);
+    centerLayout_->setSpacing(theme_.rowSpacing);
+    secondaryRow_->setSpacing(theme_.rowSpacing);
+    openButtonRow_->setSpacing(theme_.buttonSpacing);
+    navigationButtonRow_->setSpacing(theme_.buttonSpacing);
+
+    placeScrubber(theme_.fullWidthSliders);
+    scrubber_->setMinimumWidth(theme_.sliderMinimumWidth);
+    scrubber_->setMaximumWidth(theme_.fullWidthSliders
+                                   ? QWIDGETSIZE_MAX
+                                   : std::max(theme_.sliderMinimumWidth, theme_.sliderMaximumWidth));
+    scrubber_->setFixedHeight(theme_.sliderHeight);
+    scrubber_->setStyleSheet(sliderStyleSheet(theme_));
+
+    const std::pair<QToolButton *, ControlGlyph> primaryButtons[] = {
+        {openImageButton_, ControlGlyph::OpenImage},
+        {openFolderButton_, ControlGlyph::OpenFolder},
+        {previousButton_, ControlGlyph::Previous},
+        {nextButton_, ControlGlyph::Next}};
+    for (const auto &[button, glyph] : primaryButtons) {
+        applyButtonTheme(button, theme_, theme_.primaryButton);
+        button->setIcon(makeControlIcon(glyph, theme_.iconColor));
+    }
+    const std::pair<QToolButton *, ControlGlyph> utilityButtons[] = {
+        {zoomInButton_, ControlGlyph::ZoomIn}, {zoomOutButton_, ControlGlyph::ZoomOut}};
+    for (const auto &[button, glyph] : utilityButtons) {
+        applyButtonTheme(button, theme_, theme_.utilityButton);
+        button->setIcon(makeControlIcon(glyph, theme_.iconColor));
+    }
+    // The refresh glyph has no margin of its own, so it is drawn a little
+    // larger than the painted glyphs to look the same size.
+    const int rotationSize = theme_.utilityButton.iconDiameter + 2;
+    applyButtonTheme(rotateLeftButton_, theme_, theme_.utilityButton);
+    applyButtonTheme(rotateRightButton_, theme_, theme_.utilityButton);
+    rotateLeftButton_->setIcon(rotationIcon(this, true, theme_.iconColor, rotationSize));
+    rotateRightButton_->setIcon(rotationIcon(this, false, theme_.iconColor, rotationSize));
+    applyButtonTheme(lockButton_, theme_, theme_.utilityButton);
+    updateLockIcon(lockButton_->isChecked());
+
+    applySeparatorTheme(leadingSeparator_, theme_);
+    applySeparatorTheme(trailingSeparator_, theme_);
+    videoBar_->setTheme(theme_);
+    setFixedHeight(panelHeight());
+    positionControls();
+}
+
+void MediaControlPanel::placeScrubber(bool fullWidth)
+{
+    // The same slider moves between the two places, so its state and
+    // connections stay as they are.
+    centerLayout_->removeWidget(scrubber_);
+    outerLayout_->removeWidget(scrubber_);
+    if (fullWidth) {
+        // Below the video row (index 0), above the buttons.
+        outerLayout_->insertWidget(1, scrubber_);
+    } else {
+        centerLayout_->insertWidget(0, scrubber_, 0, Qt::AlignHCenter);
+    }
+}
+
+int MediaControlPanel::panelHeight() const
+{
+    const bool video = videoBar_->isVisibleTo(this);
+    const int configured = theme_.height + (video ? theme_.videoRowHeight : 0);
+    // Never shorter than the controls themselves, whatever the theme says.
+    return std::max(configured, outerLayout_->minimumSize().height());
 }
 
 void MediaControlPanel::updateSequenceState(std::size_t imageCount,
@@ -338,8 +415,7 @@ void MediaControlPanel::setVideoMode(bool video)
         return;
     }
     videoBar_->setVisible(video);
-    setFixedHeight(MediaControlStyle::PanelHeight +
-                   (video ? MediaControlStyle::VideoRowHeight : 0));
+    setFixedHeight(panelHeight());
     positionControls();
 }
 
@@ -391,13 +467,28 @@ void MediaControlPanel::positionControls()
     if (canvas_ == nullptr) {
         return;
     }
-    const int panelWidth = std::min(
-        MediaControlStyle::PanelMaximumWidth,
-        std::max(0, canvas_->width() - 2 * MediaControlStyle::CanvasEdgeMargin));
+    const int panelWidth = std::min(theme_.maximumWidth,
+                                    std::max(0, canvas_->width() - 2 * theme_.edgeMargin));
     setFixedWidth(panelWidth);
-    move((canvas_->width() - width()) / 2,
-         std::max(MediaControlStyle::PanelTopInset,
-                  canvas_->height() - height() - MediaControlStyle::PanelBottomInset));
+    int x = (canvas_->width() - width()) / 2;
+    switch (theme_.position) {
+    case PanelPosition::BottomLeft:
+    case PanelPosition::TopLeft: x = theme_.edgeMargin; break;
+    case PanelPosition::BottomRight:
+    case PanelPosition::TopRight: x = canvas_->width() - width() - theme_.edgeMargin; break;
+    case PanelPosition::BottomCenter:
+    case PanelPosition::TopCenter: break;
+    }
+    const bool top = theme_.position == PanelPosition::TopCenter ||
+                     theme_.position == PanelPosition::TopLeft ||
+                     theme_.position == PanelPosition::TopRight;
+    const int barInset = theme_.avoidWindowBars
+                             ? (top ? windowBarTopInset_ : windowBarBottomInset_)
+                             : 0;
+    const int y = top ? barInset + theme_.verticalInset
+                      : std::max(PanelTopInset,
+                                 canvas_->height() - height() - theme_.verticalInset - barInset);
+    move(std::max(0, x), y);
     raiseControls();
     if (layout() != nullptr) {
         layout()->activate();
@@ -412,7 +503,7 @@ void MediaControlPanel::raiseControls()
 void MediaControlPanel::updateLockIcon(bool locked)
 {
     lockButton_->setIcon(makeControlIcon(locked ? ControlGlyph::Locked : ControlGlyph::Unlocked,
-                                         MediaControlStyle::IconColor));
+                                         theme_.iconColor));
     lockButton_->setToolTip(locked ? tr("Controls pinned — click to auto-hide")
                                    : tr("Keep controls visible"));
 }

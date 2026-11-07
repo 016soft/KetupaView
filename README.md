@@ -131,7 +131,21 @@ macOS is not supported yet.
 - HEIC / HEIF / HIF (read-only), JPEG 2000, camera RAW (via LibRaw), PSD, XCF,
   KRA/ORA, TGA, HDR, PFM/PHM, IFF/ILBM, ANI, Sun Raster, and more through
   KDE KImageFormats.
-- Videos (MKV, WebM, etc.) are not supported.
+
+**Videos (optional)**
+- KetupaView is an image viewer, not a video player. When a folder or archive
+  also holds the odd clip (MP4, MKV, WebM and other common formats), it can
+  play it in place with a built-in [mpv](https://mpv.io) player, so you do not
+  have to leave the viewer.
+- Basic controls only: play/pause, a seek bar with elapsed time and length,
+  volume and mute. Zoom, fit, rotate and flip apply to the video too.
+- Uses your own mpv configuration if you want it: point **Preferences → Video**
+  at a folder with `mpv.conf`, `input.conf` and scripts. KetupaView's shortcuts
+  keep working while a video plays.
+- Can be turned off in **Preferences → Video**. KetupaView does not register
+  itself for video files with your OS.
+- Needs a build with libmpv. The current official downloads do not include it
+  yet; see the [roadmap](docs/roadmap.md#video-playback-in-packages).
 
 **Archives**
 - ZIP, CBZ, 7z, RAR (RAR3 and RAR5) and CBR.
@@ -146,6 +160,10 @@ macOS is not supported yet.
   buttons, wheel and clicks.
 - Window border, chrome opacity, overlay positions, auto-hide delays and
   tooltips.
+- Themes for everything drawn over the image (media controls, notifications,
+  the loading indicator, EXIF box and page counter): Compact (default), Plain
+  black, Light, Glass and Ocean, plus your own positions, colours, sizes and
+  borders in `theme.ini`. See [themes](docs/themes.md).
 - Image scaling quality (Fast / Smooth / High quality), automatic EXIF
   orientation, and cache sizes.
 - Interface languages: English, Magyar, Deutsch, Italiano, 日本語.

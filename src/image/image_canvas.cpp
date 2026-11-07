@@ -227,6 +227,17 @@ void ImageCanvas::setImageInformationOverlay(
     update();
 }
 
+void ImageCanvas::setImageInformationTheme(const ketupaview::ui::themes::OverlayBoxTheme &theme)
+{
+    if (theme == imageInformationTheme_) {
+        return;
+    }
+    imageInformationTheme_ = theme;
+    if (showImageInformationOverlay_) {
+        update();
+    }
+}
+
 void ImageCanvas::setScalingMode(ketupaview::ImageScalingMode mode) noexcept
 {
     scalingMode_ = mode;
@@ -391,7 +402,7 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
             ketupaview::ui::detail::paintImageInformationOverlay(
                 painter, rect(), font(), imageInformationText_, imageInformationPosition_,
                 imageInformationOverlayOpacityPercent_, imageInformationOverlayTopInset_,
-                appearanceMode_);
+                appearanceMode_, imageInformationTheme_);
         }
     }
     ketupaview::ui::detail::paintImageWarningOverlay(painter, rect(), font(),

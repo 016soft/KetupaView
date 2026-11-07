@@ -46,6 +46,8 @@ public:
         // Canonical mpv key names (see mpv_input_filter.h).
         QSet<QString> reservedKeys;
         QMap<int, ketupaview::MouseAction> mouseActions;
+        // Decoder threads forced after mpv.conf is read; 0 leaves them to mpv.
+        int decoderThreads = 0;
     };
 
     explicit MpvVideoWidget(Configuration configuration, QWidget *parent = nullptr);
@@ -94,6 +96,8 @@ protected:
     void leaveEvent(QEvent *event) override;
 
 private:
+    // A translated explanation for an mpv error code.
+    [[nodiscard]] static QString playbackErrorText(int error);
     [[nodiscard]] bool createPlayer();
     void destroyRenderContext();
     void loadPending();

@@ -6,13 +6,16 @@
 #include <QWidget>
 
 class QCheckBox;
+class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
+class QSpinBox;
 
 // Preferences → Video: turns the embedded mpv player on or off, selects the
-// mpv configuration folder it loads and whether KetupaView's media controls
-// stay visible during playback.
+// mpv configuration folder it loads, whether KetupaView's media controls stay
+// visible during playback, and the player's memory options (decoder threads,
+// closing the player when leaving videos).
 class VideoPreferencesPage final : public QWidget {
     Q_OBJECT
 
@@ -39,4 +42,7 @@ private:
     QPushButton *useStandardFolder_ = nullptr;
     QPushButton *openFolder_ = nullptr;
     QLabel *configStatus_ = nullptr;
+    QComboBox *decoderThreads_ = nullptr;
+    QCheckBox *unloadPlayer_ = nullptr;
+    QSpinBox *unloadDelaySeconds_ = nullptr;
 };
