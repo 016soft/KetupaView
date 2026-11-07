@@ -158,7 +158,7 @@ void WindowStatusDisplay::updateImageInformation(
     if (format.isEmpty() && source != nullptr) {
         format = ketupaview::ui::imageFormatFromSource(*source);
     }
-    const QSize dimensions = canvas_->imageSize();
+    const QSize dimensions = videoSize_.value_or(canvas_->imageSize());
     const QString dimensionsAndType = QStringLiteral("%1×%2 (%3)")
                                          .arg(dimensions.width())
                                          .arg(dimensions.height())
@@ -204,6 +204,11 @@ void WindowStatusDisplay::positionCompactCounter(ketupaview::CompactCounterPosit
     compactCounter_->move(counterPosition);
 }
 
+void WindowStatusDisplay::setVideoSize(std::optional<QSize> size)
+{
+    videoSize_ = size;
+}
+
 void WindowStatusDisplay::updateStatusBar(const ketupaview::ViewerPreferences &preferences,
                                           const ketupaview::ImageSequence &sequence)
 {
@@ -212,11 +217,12 @@ void WindowStatusDisplay::updateStatusBar(const ketupaview::ViewerPreferences &p
         return;
     }
     QStringList information;
-    if (preferences.showImageInformation) {
-        information.append(QCoreApplication::translate("MainWindow", "%1 × %2").arg(canvas_->imageSize().width())
-                               .arg(canvas_->imageSize().height()));
+    const QSize dimensions = videoSize_.value_or(canvas_->imageSize());
+    if (preferences.showImageInformation && !dimensions.isEmpty()) {
+        information.append(QCoreApplication::translate("MainWindow", "%1 × %2").arg(dimensions.width())
+                               .arg(dimensions.height()));
     }
-    if (preferences.showZoomInformation) {
+    if (preferences.showZoomInformation && !videoSize_) {
         information.append(QCoreApplication::translate("MainWindow", "%1%").arg(qRound(canvas_->zoomScale() * 100.0)));
     }
     if (sequence.count() > 0) {

@@ -48,13 +48,14 @@ bool promptForArchivePassword(QWidget *parent, const QString &archivePath, bool 
 
 std::optional<ViewerPreferences> editPreferences(
     QWidget *parent, const ViewerPreferences &current,
-    ketupaview::i18n::ApplicationLanguageManager *languageManager)
+    ketupaview::i18n::ApplicationLanguageManager *languageManager,
+    const QString &defaultMpvConfigDirectory)
 {
     std::optional<ViewerPreferences> accepted;
     {
         // The dialog is destroyed before the language changes, so it never
         // retranslates itself while closing.
-        PreferencesDialog dialog(current, parent);
+        PreferencesDialog dialog(current, parent, defaultMpvConfigDirectory);
         if (dialog.exec() == QDialog::Accepted) {
             accepted = dialog.preferences();
         }

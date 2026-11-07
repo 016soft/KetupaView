@@ -5,6 +5,7 @@
 #include "mouse_bindings_page.h"
 #include "slideshow_preferences_page.h"
 #include "os_integration_page.h"
+#include "video_preferences_page.h"
 #include "ui/application_theme.h"
 
 #include <ketupaview/core/supported_languages.h>
@@ -32,7 +33,7 @@ QFormLayout *createPreferencesForm(QWidget *page)
 } // namespace
 
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
-                                     QWidget *parent)
+                                     QWidget *parent, QString defaultMpvConfigDirectory)
     : QDialog(parent)
     , result_(preferences)
 {
@@ -51,6 +52,7 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     createKeyboardPage();
     createMousePage();
     createImageProcessingPage(preferences);
+    createVideoPage(preferences, defaultMpvConfigDirectory);
     createOsIntegrationPage();
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -388,6 +390,13 @@ void PreferencesDialog::createSlideshowPage(const ketupaview::ViewerPreferences 
     tabs_->addTab(slideshowPage_, tr("Slideshow"));
 }
 
+void PreferencesDialog::createVideoPage(const ketupaview::ViewerPreferences &preferences,
+                                        const QString &defaultMpvConfigDirectory)
+{
+    videoPage_ = new VideoPreferencesPage(preferences, defaultMpvConfigDirectory, tabs_);
+    tabs_->addTab(videoPage_, tr("Video"));
+}
+
 void PreferencesDialog::createMousePage()
 {
     mousePage_ = new MouseBindingsPage(result_, tabs_);
@@ -467,6 +476,7 @@ void PreferencesDialog::restoreDefaults()
     slideshowPage_->setPreferences(result_);
     keyboardPage_->setPreferences(result_);
     mousePage_->setPreferences(result_);
+    videoPage_->setPreferences(result_);
 }
 
 void PreferencesDialog::acceptIfValid()
@@ -530,6 +540,7 @@ void PreferencesDialog::acceptIfValid()
     slideshowPage_->applyTo(updated);
     keyboardPage_->applyTo(updated);
     mousePage_->applyTo(updated);
+    videoPage_->applyTo(updated);
     result_ = std::move(updated);
     accept();
 }

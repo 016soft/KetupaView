@@ -1,0 +1,605 @@
+#include "mpv_video_widget.h"
+
+#include "mpv_input_filter.h"
+#include "../image/canvas_mouse_mapping.h"
+
+#include <mpv/client.h>
+#include <mpv/render_gl.h>
+#include <mpv/stream_cb.h>
+
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <QUrl>
+#include <QWheelEvent>
+#include <QtGui/qguiapplication_platform.h>
+
+#include <algorithm>
+#include <clocale>
+#include <cstring>
+#include <map>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace ketupaview::ui {
+
+// Archive members played from memory, by their ketupa-memory:// URL. mpv
+// opens and reads streams on its own threads; each open stream keeps its
+// buffer alive, so replacing the current entry never frees data in use.
+struct MpvMemoryStreams final {
+    std::mutex mutex;
+    std::map<std::string, std::shared_ptr<const QByteArray>> buffers;
+    quint64 nextId = 1;
+};
+
+namespace {
+
+constexpr const char *MemoryProtocol = "ketupa-memory";
+
+struct MemoryStreamCursor final {
+    std::shared_ptr<const QByteArray> data;
+    std::int64_t position = 0;
+};
+
+std::int64_t readMemoryStream(void *cookie, char *buffer, std::uint64_t byteCount)
+{
+    auto *cursor = static_cast<MemoryStreamCursor *>(cookie);
+    const std::int64_t remaining = cursor->data->size() - cursor->position;
+    const auto count = static_cast<std::int64_t>(
+        std::min<std::uint64_t>(byteCount, static_cast<std::uint64_t>(std::max<std::int64_t>(remaining, 0))));
+    if (count > 0) {
+        std::memcpy(buffer, cursor->data->constData() + cursor->position,
+                    static_cast<std::size_t>(count));
+        cursor->position += count;
+    }
+    return count;
+}
+
+std::int64_t seekMemoryStream(void *cookie, std::int64_t offset)
+{
+    auto *cursor = static_cast<MemoryStreamCursor *>(cookie);
+    if (offset < 0 || offset > cursor->data->size()) {
+        return MPV_ERROR_GENERIC;
+    }
+    cursor->position = offset;
+    return offset;
+}
+
+std::int64_t memoryStreamSize(void *cookie)
+{
+    return static_cast<MemoryStreamCursor *>(cookie)->data->size();
+}
+
+void closeMemoryStream(void *cookie)
+{
+    delete static_cast<MemoryStreamCursor *>(cookie);
+}
+
+int openMemoryStream(void *userData, char *uri, mpv_stream_cb_info *info)
+{
+    auto *streams = static_cast<MpvMemoryStreams *>(userData);
+    std::shared_ptr<const QByteArray> data;
+    {
+        const std::lock_guard lock(streams->mutex);
+        if (const auto found = streams->buffers.find(uri); found != streams->buffers.end()) {
+            data = found->second;
+        }
+    }
+    if (!data) {
+        return MPV_ERROR_LOADING_FAILED;
+    }
+    info->cookie = new MemoryStreamCursor{std::move(data)};
+    info->read_fn = readMemoryStream;
+    info->seek_fn = seekMemoryStream;
+    info->size_fn = memoryStreamSize;
+    info->close_fn = closeMemoryStream;
+    return 0;
+}
+
+void *openGlProcAddress(void *, const char *name)
+{
+    QOpenGLContext *context = QOpenGLContext::currentContext();
+    return context != nullptr ? reinterpret_cast<void *>(context->getProcAddress(name)) : nullptr;
+}
+
+void setOption(mpv_handle *mpv, const char *name, const QString &value)
+{
+    const QByteArray utf8 = value.toUtf8();
+    if (mpv_set_option_string(mpv, name, utf8.constData()) < 0) {
+        qWarning("mpv: could not set option %s=%s", name, utf8.constData());
+    }
+}
+
+} // namespace
+
+MpvVideoWidget::MpvVideoWidget(Configuration configuration, QWidget *parent)
+    : QOpenGLWidget(parent)
+    , configuration_(std::move(configuration))
+    , memoryStreams_(std::make_shared<MpvMemoryStreams>())
+{
+    setObjectName(QStringLiteral("mpvVideoWidget"));
+    setMouseTracking(true);
+    setFocusPolicy(Qt::NoFocus);
+    if (!createPlayer() && mpv_ != nullptr) {
+        mpv_terminate_destroy(mpv_);
+        mpv_ = nullptr;
+    }
+}
+
+MpvVideoWidget::~MpvVideoWidget()
+{
+    // ~QOpenGLWidget destroys the context afterwards; its aboutToBeDestroyed
+    // must not call back into this already destroyed part of the object.
+    if (QOpenGLContext *glContext = context()) {
+        disconnect(glContext, nullptr, this, nullptr);
+    }
+    destroyRenderContext();
+    if (mpv_ != nullptr) {
+        mpv_set_wakeup_callback(mpv_, nullptr, nullptr);
+        // Waits for mpv's threads, which also closes any open memory stream
+        // before memoryStreams_ is released.
+        mpv_terminate_destroy(mpv_);
+        mpv_ = nullptr;
+    }
+}
+
+bool MpvVideoWidget::createPlayer()
+{
+    // libmpv refuses to start unless numbers are formatted the "C" way, and
+    // QApplication has applied the user's locale. Qt formats numbers through
+    // QLocale, so only C-library formatting (which mpv relies on) changes.
+    std::setlocale(LC_NUMERIC, "C");
+    mpv_ = mpv_create();
+    if (mpv_ == nullptr) {
+        initializationError_ = tr("The mpv player could not be created.");
+        return false;
+    }
+    // libmpv ignores the user's configuration unless asked. Options set here
+    // are defaults: the user's mpv.conf, loaded by mpv_initialize(), wins.
+    setOption(mpv_, "config", QStringLiteral("yes"));
+    setOption(mpv_, "config-dir", configuration_.configDirectory);
+    setOption(mpv_, "input-default-bindings", QStringLiteral("yes"));
+    setOption(mpv_, "terminal", QStringLiteral("no"));
+
+    QFile inputConf(QDir(configuration_.configDirectory).filePath(QStringLiteral("input.conf")));
+    if (inputConf.exists() && inputConf.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const MpvInputConfFilterResult filtered = filterMpvInputConf(
+            QString::fromUtf8(inputConf.readAll()), configuration_.reservedKeys);
+        filteredInputKeys_ = filtered.removedKeys;
+        QFile filteredFile(inputConfDirectory_.filePath(QStringLiteral("input.conf")));
+        if (inputConfDirectory_.isValid() &&
+            filteredFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            filteredFile.write(filtered.content.toUtf8());
+            filteredFile.close();
+            setOption(mpv_, "input-conf", filteredFile.fileName());
+        } else {
+            // KetupaView shortcuts still never reach mpv (see forwardKeyPress).
+            qWarning("mpv: could not write the filtered input.conf; mpv loads the original");
+        }
+    }
+
+    mpv_request_log_messages(mpv_, "warn");
+    mpv_set_wakeup_callback(
+        mpv_,
+        [](void *context) {
+            auto *widget = static_cast<MpvVideoWidget *>(context);
+            QMetaObject::invokeMethod(widget, [widget] { widget->processEvents(); },
+                                      Qt::QueuedConnection);
+        },
+        this);
+    if (mpv_initialize(mpv_) < 0) {
+        initializationError_ = tr("The mpv player could not be initialized.");
+        return false;
+    }
+    // Embedding needs these whatever the user's mpv.conf says: rendering
+    // into this widget, and a player that stays alive between files.
+    mpv_set_property_string(mpv_, "vo", "libmpv");
+    mpv_set_property_string(mpv_, "idle", "yes");
+    mpv_observe_property(mpv_, 0, "dwidth", MPV_FORMAT_INT64);
+    mpv_observe_property(mpv_, 0, "dheight", MPV_FORMAT_INT64);
+    mpv_observe_property(mpv_, 0, "time-pos", MPV_FORMAT_DOUBLE);
+    mpv_observe_property(mpv_, 0, "duration", MPV_FORMAT_DOUBLE);
+    mpv_observe_property(mpv_, 0, "pause", MPV_FORMAT_FLAG);
+    mpv_observe_property(mpv_, 0, "volume", MPV_FORMAT_DOUBLE);
+    mpv_observe_property(mpv_, 0, "mute", MPV_FORMAT_FLAG);
+    if (mpv_stream_cb_add_ro(mpv_, MemoryProtocol, memoryStreams_.get(), openMemoryStream) < 0) {
+        qWarning("mpv: could not register the archive memory stream");
+    }
+    return true;
+}
+
+bool MpvVideoWidget::isValid() const noexcept
+{
+    return mpv_ != nullptr;
+}
+
+QString MpvVideoWidget::initializationError() const
+{
+    return initializationError_;
+}
+
+const MpvVideoWidget::Configuration &MpvVideoWidget::configuration() const noexcept
+{
+    return configuration_;
+}
+
+QStringList MpvVideoWidget::filteredInputKeys() const
+{
+    return filteredInputKeys_;
+}
+
+void MpvVideoWidget::initializeGL()
+{
+    if (mpv_ == nullptr || renderContext_ != nullptr) {
+        return;
+    }
+    mpv_opengl_init_params glInit{openGlProcAddress, nullptr};
+    std::vector<mpv_render_param> parameters{
+        {MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
+        {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &glInit},
+    };
+    // The native display lets mpv use hardware-decoding interop (VA-API).
+#if QT_CONFIG(xcb)
+    if (auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()) {
+        parameters.push_back({MPV_RENDER_PARAM_X11_DISPLAY, x11->display()});
+    }
+#endif
+#if QT_CONFIG(wayland)
+    if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
+        parameters.push_back({MPV_RENDER_PARAM_WL_DISPLAY, wayland->display()});
+    }
+#endif
+    parameters.push_back({MPV_RENDER_PARAM_INVALID, nullptr});
+    if (mpv_render_context_create(&renderContext_, mpv_, parameters.data()) < 0) {
+        renderContext_ = nullptr;
+        emit playbackFailed(tr("mpv could not render into the KetupaView window."));
+        return;
+    }
+    mpv_render_context_set_update_callback(
+        renderContext_,
+        [](void *context) {
+            auto *widget = static_cast<MpvVideoWidget *>(context);
+            QMetaObject::invokeMethod(widget, [widget] { widget->update(); },
+                                      Qt::QueuedConnection);
+        },
+        this);
+    // The GL context goes away with the native window (for example when the
+    // window is re-parented); the render context must be freed before that.
+    connect(context(), &QOpenGLContext::aboutToBeDestroyed, this,
+            &MpvVideoWidget::destroyRenderContext, Qt::DirectConnection);
+    loadPending();
+}
+
+void MpvVideoWidget::destroyRenderContext()
+{
+    if (renderContext_ == nullptr) {
+        return;
+    }
+    makeCurrent();
+    mpv_render_context_set_update_callback(renderContext_, nullptr, nullptr);
+    mpv_render_context_free(renderContext_);
+    renderContext_ = nullptr;
+    doneCurrent();
+}
+
+void MpvVideoWidget::paintGL()
+{
+    if (renderContext_ == nullptr) {
+        QOpenGLFunctions *functions = context()->functions();
+        functions->glClearColor(backgroundColor_.redF(), backgroundColor_.greenF(),
+                                backgroundColor_.blueF(), 1.0F);
+        functions->glClear(GL_COLOR_BUFFER_BIT);
+        return;
+    }
+    const qreal ratio = devicePixelRatioF();
+    mpv_opengl_fbo framebuffer{static_cast<int>(defaultFramebufferObject()),
+                               static_cast<int>(width() * ratio),
+                               static_cast<int>(height() * ratio), 0};
+    int flipY = 1;
+    mpv_render_param parameters[]{
+        {MPV_RENDER_PARAM_OPENGL_FBO, &framebuffer},
+        {MPV_RENDER_PARAM_FLIP_Y, &flipY},
+        {MPV_RENDER_PARAM_INVALID, nullptr},
+    };
+    mpv_render_context_render(renderContext_, parameters);
+}
+
+void MpvVideoWidget::playFile(const QString &path)
+{
+    {
+        const std::lock_guard lock(memoryStreams_->mutex);
+        memoryStreams_->buffers.clear();
+    }
+    pendingUrl_ = QDir::toNativeSeparators(path);
+    loadPending();
+}
+
+void MpvVideoWidget::playMemory(QByteArray data, const QString &displayName)
+{
+    QString url;
+    {
+        const std::lock_guard lock(memoryStreams_->mutex);
+        memoryStreams_->buffers.clear();
+        // The name keeps mpv's media-title and format probing meaningful.
+        url = QStringLiteral("%1://%2/%3")
+                  .arg(QLatin1StringView(MemoryProtocol))
+                  .arg(memoryStreams_->nextId++)
+                  .arg(QString::fromLatin1(QUrl::toPercentEncoding(displayName)));
+        memoryStreams_->buffers.emplace(url.toStdString(),
+                                        std::make_shared<const QByteArray>(std::move(data)));
+    }
+    pendingUrl_ = url;
+    loadPending();
+}
+
+void MpvVideoWidget::loadPending()
+{
+    // Without a render context the libmpv video output cannot start, so the
+    // file waits until the widget's GL context is initialized.
+    if (mpv_ == nullptr || renderContext_ == nullptr || !pendingUrl_) {
+        return;
+    }
+    const QByteArray url = pendingUrl_->toUtf8();
+    pendingUrl_.reset();
+    command({"loadfile", url.constData(), "replace"});
+    command({"set", "pause", "no"});
+}
+
+void MpvVideoWidget::setBackgroundColor(const QColor &color)
+{
+    backgroundColor_ = color.isValid() ? color : QColor(Qt::black);
+    if (mpv_ != nullptr) {
+        // An option since mpv 0.38 (formerly "background"); set at runtime so
+        // it also overrides the user's mpv.conf.
+        const QByteArray value = backgroundColor_.name(QColor::HexRgb).toLatin1();
+        mpv_set_property_string(mpv_, "background-color", value.constData());
+    }
+    update();
+}
+
+void MpvVideoWidget::stop()
+{
+    pendingUrl_.reset();
+    forwardedButtons_ = {};
+    command({"stop"});
+    const std::lock_guard lock(memoryStreams_->mutex);
+    memoryStreams_->buffers.clear();
+}
+
+void MpvVideoWidget::command(std::initializer_list<const char *> arguments)
+{
+    if (mpv_ == nullptr) {
+        return;
+    }
+    std::vector<const char *> list(arguments);
+    list.push_back(nullptr);
+    mpv_command_async(mpv_, 0, list.data());
+}
+
+QSize MpvVideoWidget::videoSize() const noexcept
+{
+    return videoSize_;
+}
+
+VideoPlaybackState MpvVideoWidget::playbackState() const noexcept
+{
+    return playbackState_;
+}
+
+void MpvVideoWidget::handlePropertyChange(const mpv_event_property &property)
+{
+    // Unavailable properties (no file loaded) arrive with MPV_FORMAT_NONE.
+    const auto integer = [&property] {
+        return property.format == MPV_FORMAT_INT64 ? *static_cast<std::int64_t *>(property.data)
+                                                   : 0;
+    };
+    const auto number = [&property] {
+        return property.format == MPV_FORMAT_DOUBLE ? *static_cast<double *>(property.data) : 0.0;
+    };
+    const auto flag = [&property] {
+        return property.format == MPV_FORMAT_FLAG && *static_cast<int *>(property.data) != 0;
+    };
+    const std::string_view name(property.name);
+    if (name == "dwidth" || name == "dheight") {
+        QSize size = videoSize_;
+        if (name == "dwidth") {
+            size.setWidth(static_cast<int>(integer()));
+        } else {
+            size.setHeight(static_cast<int>(integer()));
+        }
+        if (size != videoSize_) {
+            videoSize_ = size;
+            emit videoSizeChanged(videoSize_);
+        }
+        return;
+    }
+    VideoPlaybackState state = playbackState_;
+    if (name == "time-pos") {
+        state.positionSeconds = number();
+    } else if (name == "duration") {
+        state.durationSeconds = number();
+    } else if (name == "pause") {
+        state.paused = flag();
+    } else if (name == "volume") {
+        state.volumePercent = qRound(number());
+    } else if (name == "mute") {
+        state.muted = flag();
+    }
+    if (state != playbackState_) {
+        playbackState_ = state;
+        emit playbackStateChanged(playbackState_);
+    }
+}
+
+void MpvVideoWidget::processEvents()
+{
+    while (mpv_ != nullptr) {
+        mpv_event *event = mpv_wait_event(mpv_, 0);
+        if (event->event_id == MPV_EVENT_NONE) {
+            break;
+        }
+        switch (event->event_id) {
+        case MPV_EVENT_SHUTDOWN:
+            emit playerShutDown();
+            return;
+        case MPV_EVENT_LOG_MESSAGE: {
+            const auto *message = static_cast<mpv_event_log_message *>(event->data);
+            qWarning("mpv [%s] %s: %s", message->prefix, message->level,
+                     QByteArray(message->text).trimmed().constData());
+            break;
+        }
+        case MPV_EVENT_PROPERTY_CHANGE:
+            handlePropertyChange(*static_cast<mpv_event_property *>(event->data));
+            break;
+        case MPV_EVENT_END_FILE: {
+            const auto *endFile = static_cast<mpv_event_end_file *>(event->data);
+            if (endFile->reason == MPV_END_FILE_REASON_ERROR) {
+                emit playbackFailed(QString::fromUtf8(mpv_error_string(endFile->error)));
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+bool MpvVideoWidget::forwardKeyPress(const QKeyEvent &event)
+{
+    if (mpv_ == nullptr) {
+        return false;
+    }
+    const QString name = mpvKeyName(event.key(), event.modifiers(), event.text());
+    if (name.isEmpty() || configuration_.reservedKeys.contains(canonicalMpvKey(name))) {
+        return false;
+    }
+    const QByteArray utf8 = name.toUtf8();
+    command({"keypress", utf8.constData()});
+    return true;
+}
+
+QString MpvVideoWidget::propertyString(const char *name) const
+{
+    if (mpv_ == nullptr) {
+        return {};
+    }
+    char *value = mpv_get_property_string(mpv_, name);
+    const QString result = value != nullptr ? QString::fromUtf8(value) : QString();
+    mpv_free(value);
+    return result;
+}
+
+bool MpvVideoWidget::ketupaViewOwnsMouseInput(int input) const
+{
+    // The right button opens KetupaView's context menu.
+    if (input == static_cast<int>(ketupaview::MouseInput::RightButton)) {
+        return true;
+    }
+    const auto action = configuration_.mouseActions.value(input, ketupaview::MouseAction::None);
+    // Panning has nothing to move on a video, so the left button goes to mpv
+    // (its on-screen controller) unless it is bound to a real command.
+    return action != ketupaview::MouseAction::None && action != ketupaview::MouseAction::Pan;
+}
+
+const char *MpvVideoWidget::mpvButtonName(Qt::MouseButton button)
+{
+    switch (button) {
+    case Qt::LeftButton: return "MBTN_LEFT";
+    case Qt::MiddleButton: return "MBTN_MID";
+    case Qt::RightButton: return "MBTN_RIGHT";
+    case Qt::BackButton: return "MBTN_BACK";
+    case Qt::ForwardButton: return "MBTN_FORWARD";
+    default: return nullptr;
+    }
+}
+
+namespace {
+
+std::optional<ketupaview::MouseInput> mouseInputForButton(Qt::MouseButton button, double x,
+                                                          double width)
+{
+    switch (button) {
+    case Qt::LeftButton: return leftClickInput(x, width);
+    case Qt::MiddleButton: return ketupaview::MouseInput::MiddleButton;
+    case Qt::RightButton: return ketupaview::MouseInput::RightButton;
+    case Qt::BackButton: return ketupaview::MouseInput::BackButton;
+    case Qt::ForwardButton: return ketupaview::MouseInput::ForwardButton;
+    default: return std::nullopt;
+    }
+}
+
+} // namespace
+
+void MpvVideoWidget::mousePressEvent(QMouseEvent *event)
+{
+    const auto input = mouseInputForButton(event->button(), event->position().x(), width());
+    const char *name = mpvButtonName(event->button());
+    // Ignored events propagate to the canvas, which runs the KetupaView action.
+    if (!input || name == nullptr || ketupaViewOwnsMouseInput(static_cast<int>(*input))) {
+        event->ignore();
+        return;
+    }
+    forwardedButtons_ |= event->button();
+    command({"keydown", name});
+    event->accept();
+}
+
+void MpvVideoWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    const char *name = mpvButtonName(event->button());
+    if (name == nullptr || !forwardedButtons_.testFlag(event->button())) {
+        event->ignore();
+        return;
+    }
+    forwardedButtons_.setFlag(event->button(), false);
+    command({"keyup", name});
+    event->accept();
+}
+
+void MpvVideoWidget::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    if (event->button() != Qt::LeftButton ||
+        ketupaViewOwnsMouseInput(static_cast<int>(ketupaview::MouseInput::DoubleClick))) {
+        event->ignore();
+        return;
+    }
+    command({"keypress", "MBTN_LEFT_DBL"});
+    event->accept();
+}
+
+void MpvVideoWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    const qreal ratio = devicePixelRatioF();
+    const QByteArray x = QByteArray::number(qRound(event->position().x() * ratio));
+    const QByteArray y = QByteArray::number(qRound(event->position().y() * ratio));
+    command({"mouse", x.constData(), y.constData()});
+    // The window still tracks the pointer (auto-hiding chrome and controls).
+    event->ignore();
+}
+
+void MpvVideoWidget::wheelEvent(QWheelEvent *event)
+{
+    const int delta = event->angleDelta().y();
+    const auto input = delta > 0 ? ketupaview::MouseInput::WheelUp
+                                 : ketupaview::MouseInput::WheelDown;
+    if (delta == 0 || ketupaViewOwnsMouseInput(static_cast<int>(input))) {
+        event->ignore();
+        return;
+    }
+    command({"keypress", delta > 0 ? "WHEEL_UP" : "WHEEL_DOWN"});
+    event->accept();
+}
+
+void MpvVideoWidget::leaveEvent(QEvent *event)
+{
+    command({"keypress", "MOUSE_LEAVE"});
+    QOpenGLWidget::leaveEvent(event);
+}
+
+} // namespace ketupaview::ui

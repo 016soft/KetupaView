@@ -33,6 +33,7 @@ namespace ketupaview::ui {
 // effective one; nullopt when cancelled.
 [[nodiscard]] std::optional<ViewerPreferences> editPreferences(
     QWidget *parent, const ViewerPreferences &current,
-    ketupaview::i18n::ApplicationLanguageManager *languageManager);
+    ketupaview::i18n::ApplicationLanguageManager *languageManager,
+    const QString &defaultMpvConfigDirectory = {});
 
 } // namespace ketupaview::ui

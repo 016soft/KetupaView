@@ -146,6 +146,14 @@ struct ViewerPreferences final {
     QString backgroundColor = QStringLiteral("#202020");
     QMap<QString, QString> keyboardShortcuts;
     QMap<int, MouseAction> mouseActions;
+    // Video files open in the embedded mpv player (when the build has libmpv).
+    bool enableVideoPlayback = true;
+    // mpv configuration folder (mpv.conf, input.conf, scripts/...). Empty
+    // selects KetupaView's own "mpv" folder next to its settings file.
+    QString mpvConfigDirectory;
+    // For mpv configurations that turn on mpv's own on-screen controller,
+    // which KetupaView's media controls would cover.
+    bool hideMediaControlsDuringVideo = false;
 
     [[nodiscard]] static ViewerPreferences defaults();
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);

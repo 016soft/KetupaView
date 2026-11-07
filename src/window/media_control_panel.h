@@ -1,5 +1,7 @@
 #pragma once
 
+#include "video_transport_bar.h"
+
 #include <QPoint>
 #include <QWidget>
 
@@ -23,6 +25,7 @@ public:
         std::function<void(bool)> rotate;
         std::function<void(bool)> zoom;
         std::function<void(std::size_t)> seek;
+        VideoTransportBar::Callbacks video;
     };
 
     explicit MediaControlPanel(QWidget *canvas, Callbacks callbacks);
@@ -33,6 +36,9 @@ public:
     void setControlPreferences(bool showNavigationControls, int hideDelaySeconds,
                                int opacityPercent);
     void updatePointerPosition(const QPoint &canvasPosition);
+    // Shows the video row (play/pause, seek bar, volume) above the controls.
+    void setVideoMode(bool video);
+    void updateVideoState(const ketupaview::ui::VideoPlaybackState &state);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -46,6 +52,7 @@ private:
     QSlider *scrubber_ = nullptr;
     QLabel *imageCounter_ = nullptr;
     QToolButton *lockButton_ = nullptr;
+    VideoTransportBar *videoBar_ = nullptr;
     QTimer *hideTimer_ = nullptr;
     QGraphicsOpacityEffect *navigationOpacityEffect_ = nullptr;
     Callbacks callbacks_;

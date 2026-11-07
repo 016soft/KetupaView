@@ -3,7 +3,10 @@
 #include <ketupaview/core/image_sequence.h>
 #include <ketupaview/core/viewer_preferences.h>
 
+#include <optional>
+
 #include <QObject>
+#include <QSize>
 #include <QString>
 
 class ImageCanvas;
@@ -27,6 +30,9 @@ public:
                                  const QString &currentPath, const QString &currentEntryPath,
                                  const QString &imageFormat, int imageInformationTopInset);
     void positionCompactCounter(ketupaview::CompactCounterPosition position);
+    // While a video plays the canvas holds only a placeholder, so the status
+    // shows the video's size (when known) and no zoom; nullopt for images.
+    void setVideoSize(std::optional<QSize> size);
 
 private:
     void updateStatusBar(const ketupaview::ViewerPreferences &preferences,
@@ -36,6 +42,7 @@ private:
     ImageCanvas *canvas_ = nullptr;
     QMenuBar *menuBar_ = nullptr;
     QLabel *compactCounter_ = nullptr;
+    std::optional<QSize> videoSize_;
     int compactCounterOpacityPercent_ = -1;
     int compactCounterAppearanceMode_ = -1;
 };

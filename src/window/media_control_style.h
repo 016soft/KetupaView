@@ -24,6 +24,8 @@ struct ButtonMetrics final {
 };
 
 inline constexpr int PanelHeight = 84;
+// Extra panel height for the video transport row.
+inline constexpr int VideoRowHeight = 30;
 inline constexpr int PanelMaximumWidth = 520;
 inline constexpr int CanvasEdgeMargin = 10;
 inline constexpr int PanelBottomInset = 18;

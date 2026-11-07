@@ -17,13 +17,17 @@ class KeyboardBindingsPage;
 class MouseBindingsPage;
 class SlideshowPreferencesPage;
 class OsIntegrationPage;
+class VideoPreferencesPage;
 
 class PreferencesDialog final : public QDialog {
     Q_OBJECT
 
 public:
+    // `defaultMpvConfigDirectory` is the mpv folder used when none is chosen
+    // (KetupaView's own folder next to its settings file).
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
-                               QWidget *parent = nullptr);
+                               QWidget *parent = nullptr,
+                               QString defaultMpvConfigDirectory = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
@@ -35,6 +39,8 @@ private:
     void createKeyboardPage();
     void createMousePage();
     void createImageProcessingPage(const ketupaview::ViewerPreferences &preferences);
+    void createVideoPage(const ketupaview::ViewerPreferences &preferences,
+                         const QString &defaultMpvConfigDirectory);
     void createOsIntegrationPage();
     void restoreDefaults();
     void acceptIfValid();
@@ -83,4 +89,5 @@ private:
     KeyboardBindingsPage *keyboardPage_ = nullptr;
     MouseBindingsPage *mousePage_ = nullptr;
     ImageProcessingPage *imageProcessingPage_ = nullptr;
+    VideoPreferencesPage *videoPage_ = nullptr;
 };

@@ -113,12 +113,19 @@ MediaControlPanel::MediaControlPanel(QWidget *canvas, Callbacks callbacks)
         }
     });
 
-    auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(MediaControlStyle::PanelHorizontalPadding,
-                               MediaControlStyle::PanelVerticalPadding,
-                               MediaControlStyle::PanelHorizontalPadding,
-                               MediaControlStyle::PanelVerticalPadding);
+    auto *outerLayout = new QVBoxLayout(this);
+    outerLayout->setContentsMargins(MediaControlStyle::PanelHorizontalPadding,
+                                    MediaControlStyle::PanelVerticalPadding,
+                                    MediaControlStyle::PanelHorizontalPadding,
+                                    MediaControlStyle::PanelVerticalPadding);
+    outerLayout->setSpacing(MediaControlStyle::CenterRowSpacing);
+    videoBar_ = new VideoTransportBar(this, callbacks_.video);
+    videoBar_->hide();
+    outerLayout->addWidget(videoBar_);
+    auto *layout = new QHBoxLayout();
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(MediaControlStyle::PanelItemSpacing);
+    outerLayout->addLayout(layout);
 
     auto *centerLayout = new QVBoxLayout();
     centerLayout->setContentsMargins(0, 0, 0, 0);
@@ -292,6 +299,7 @@ void MediaControlPanel::retranslate()
     lockButton_->setAccessibleName(tr("Keep controls visible"));
     updateLockIcon(lockButton_->isChecked());
     imageCounter_->setAccessibleName(tr("Current image and image count"));
+    videoBar_->retranslate();
     scrubber_->setToolTip(hasCurrentImage_
                               ? tr("Image %1 of %2 — click or drag to seek")
                                     .arg(static_cast<qulonglong>(currentIndex_ + 1))
@@ -322,6 +330,22 @@ void MediaControlPanel::setControlPreferences(bool showNavigationControls,
         updatePointerPosition(canvas_->mapFromGlobal(QCursor::pos()));
     }
     updateSequenceState(imageCount_, currentIndex_, hasCurrentImage_);
+}
+
+void MediaControlPanel::setVideoMode(bool video)
+{
+    if (videoBar_->isVisibleTo(this) == video) {
+        return;
+    }
+    videoBar_->setVisible(video);
+    setFixedHeight(MediaControlStyle::PanelHeight +
+                   (video ? MediaControlStyle::VideoRowHeight : 0));
+    positionControls();
+}
+
+void MediaControlPanel::updateVideoState(const ketupaview::ui::VideoPlaybackState &state)
+{
+    videoBar_->setState(state);
 }
 
 void MediaControlPanel::updatePointerPosition(const QPoint &canvasPosition)

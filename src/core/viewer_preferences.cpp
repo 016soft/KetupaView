@@ -194,6 +194,12 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     preferences.enableImagePanningAfterZoom =
         settings.value(QStringLiteral("view/enableImagePanningAfterZoom"), true).toBool();
     preferences.autoOrientation = settings.value(QStringLiteral("image/autoOrientation"), true).toBool();
+    preferences.enableVideoPlayback =
+        settings.value(QStringLiteral("video/enabled"), true).toBool();
+    preferences.mpvConfigDirectory =
+        settings.value(QStringLiteral("video/mpvConfigDirectory")).toString().trimmed();
+    preferences.hideMediaControlsDuringVideo =
+        settings.value(QStringLiteral("video/hideMediaControls"), false).toBool();
     bool archiveLimitValid = false;
     const int archiveImageEntryLimitMiB =
         settings.value(QStringLiteral("image/archiveImageEntryLimitMiB"),
@@ -376,6 +382,9 @@ QVariantMap ViewerPreferences::settingsValues() const
     values.insert(QStringLiteral("view/useCustomCanvasBackgroundColor"),
                       useCustomCanvasBackgroundColor);
     values.insert(QStringLiteral("image/autoOrientation"), autoOrientation);
+    values.insert(QStringLiteral("video/enabled"), enableVideoPlayback);
+    values.insert(QStringLiteral("video/mpvConfigDirectory"), mpvConfigDirectory.trimmed());
+    values.insert(QStringLiteral("video/hideMediaControls"), hideMediaControlsDuringVideo);
     values.insert(
         QStringLiteral("image/archiveImageEntryLimitMiB"),
         archiveImageEntryLimitMiB < 0
