@@ -179,6 +179,33 @@ function Assert-KetupaViewVideoPackage {
     }
 }
 
+# Release guards, checked before anything is staged: a pinned video package
+# always runs the packaged self-checks and ships the input's notices. The
+# relaxations stay available for unpinned local test packages.
+function Assert-KetupaViewVideoPackageOptions {
+    param(
+        [Parameter(Mandatory = $true)] $Plan,
+        [switch] $SkipVideoSelfCheck,
+        [string] $NoticeDirectory
+    )
+    if ($Plan.Mode -ne 'required') { return }
+    if ($NoticeDirectory -and !(Test-Path -LiteralPath $NoticeDirectory -PathType Container)) {
+        throw "-VideoRuntimeNotices is not a directory: $NoticeDirectory"
+    }
+    if (!$Plan.Pinned) { return }
+    if ($SkipVideoSelfCheck) {
+        throw '-SkipVideoSelfCheck is only for unpinned local test packages; a pinned video ' +
+              'package must pass the packaged self-checks.'
+    }
+    if (!$NoticeDirectory) {
+        throw 'A pinned video package needs -VideoRuntimeNotices with the license notices of ' +
+              'the libmpv/FFmpeg input.'
+    }
+    if (@(Get-ChildItem -LiteralPath $NoticeDirectory -Recurse -File).Count -eq 0) {
+        throw "-VideoRuntimeNotices contains no files: $NoticeDirectory"
+    }
+}
+
 # Copies notices supplied with the verified input; returns the BUILD-INFO line.
 function Copy-KetupaViewVideoNotices {
     param(
@@ -187,6 +214,9 @@ function Copy-KetupaViewVideoNotices {
         [string] $NoticeDirectory
     )
     if ($Plan.Mode -ne 'required') { return $null }
+    if (!$NoticeDirectory -and $Plan.Pinned) {
+        throw 'A pinned video package needs -VideoRuntimeNotices.'
+    }
     if (!$NoticeDirectory) {
         return 'mpv/FFmpeg notices: NOT STAGED (no -VideoRuntimeNotices); release blocker'
     }

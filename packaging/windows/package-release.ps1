@@ -51,6 +51,8 @@ $videoPlan = Get-KetupaViewVideoPackagePlan -BuildDirectory $BuildDirectory `
     -LockFile (Join-Path $projectRoot 'packaging\video-runtime.lock') `
     -RequireVideo:$RequireVideo -AllowUnpinnedVideoRuntime:$AllowUnpinnedVideoRuntime `
     -AllowVulkanLoaderImport:$AllowVulkanLoaderImport
+Assert-KetupaViewVideoPackageOptions -Plan $videoPlan -SkipVideoSelfCheck:$SkipVideoSelfCheck `
+    -NoticeDirectory $VideoRuntimeNotices
 Write-Host "Video playback in this package: $($videoPlan.Mode)"
 $excludedDlls = @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll')
 if ($videoPlan.Mode -ne 'required') {

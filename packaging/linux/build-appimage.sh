@@ -149,7 +149,8 @@ if [[ "$video_mode" == required ]]; then
             ;;
         *) echo "Invalid linux-x86_64.status in $video_lock" >&2; exit 1 ;;
     esac
-    [[ -z "$video_notices" || -d "$video_notices" ]] || { echo "Not a directory: $video_notices" >&2; exit 1; }
+    source "${source_dir}/packaging/linux/video-package-policy.sh"
+    ketupaview_check_video_package_policy "$video_pinned" "$skip_video_check" "$video_notices" || exit 1
     video_check_file=${video_check_file:-"${source_dir}/tests/fixtures/video_clip.mp4"}
 fi
 echo "Video playback in this package: ${video_mode}"

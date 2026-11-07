@@ -42,9 +42,11 @@ Both platforms need the same things.
 - **Input:** local files and `mpv_stream_cb_add_ro` (videos inside archives
   are streamed from memory by KetupaView itself, so mpv's libarchive support is
   not needed).
-- **Scripting:** Lua (LuaJIT or Lua 5.1/5.2). The documentation tells users
-  that their mpv folder may contain scripts and that `osc=yes` works; both need
-  Lua. JavaScript (mujs) is not needed.
+- **Scripting: not supported.** KetupaView does not use Lua, and mpv scripts
+  and mpv's on-screen controller (OSC, which is a Lua script) are not
+  supported features of the packaged player. Build libmpv without Lua and
+  without JavaScript (mpv: `-Dlua=disabled -Djavascript=disabled`); the
+  release self-checks do not test scripting.
 - **Subtitles:** libass with FreeType, FriBidi and HarfBuzz (mpv requires
   libass).
 - **libplacebo:** mpv's renderer requires it. Build it with OpenGL only:
@@ -62,8 +64,8 @@ Both platforms need the same things.
   (PNG, MJPEG; optionally libwebp/libjxl). FFmpeg:
   `--disable-encoders --enable-encoder=png,mjpeg`, and no
   `--enable-libx264/libx265/libsvtav1/libaom` etc.
-- **Not needed** (disable explicitly so the closure stays small): VapourSynth,
-  JavaScript, libarchive, CD/DVD/Blu-ray, SDL2, JACK, PipeWire, Vulkan,
+- **Not needed** (disable explicitly so the closure stays small): Lua,
+  VapourSynth, JavaScript, libarchive, CD/DVD/Blu-ray, SDL2, JACK, PipeWire, Vulkan,
   shaderc/glslang/SPIRV-Cross, CUDA/NVDEC, libavdevice capture devices
   (x11grab, V4L2, …) that add host dependencies, and network protocols
   beyond `file` (KetupaView
@@ -91,7 +93,7 @@ patent review stays a release blocker
   same recipe must produce the same `libmpv-2.dll` digest when run twice.
 - **Output:** a development package with `include/mpv/*.h` and a
   **self-contained** `libmpv-2.dll`. Link FFmpeg, libplacebo, libass and its
-  dependencies, Lua and the C/C++ runtime statically. The DLL may import only
+  dependencies and the C/C++ runtime statically. The DLL may import only
   Windows system DLLs (including `api-ms-win-crt-*`) and `opengl32.dll`. The
   packager only stages `libmpv-2.dll` from `KETUPAVIEW_MPV_ROOT` and fails on
   any other non-system import.
@@ -153,5 +155,7 @@ pass on the exact binary:
    package.
 
 Once pinned, the packagers refuse the local-test relaxations
-(`-AllowVulkanLoaderImport`, `--allow-optional-host-libraries`) and always run
-the self-check with `--require-decoder-only`.
+(`-AllowVulkanLoaderImport`, `--allow-optional-host-libraries`,
+`-SkipVideoSelfCheck`, `--skip-video-self-check`), require a non-empty notices
+directory, and always run the self-check with `--require-bundled-mpv
+--require-decoder-only`.

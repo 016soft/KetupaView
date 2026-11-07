@@ -88,8 +88,9 @@ packaging tool finds it on its own: every step names it explicitly.
 - [x] Release-input rules enforced by the packagers: no Vulkan loader import
       or copy (Windows), no required `not-needed` host library (Linux),
       decoder-only builds (`--video-library-check --require-decoder-only`),
-      and a Linux closure inventory with digests (`VIDEO-LIBRARIES.txt`).
-      Local-test relaxations are refused for pinned inputs.
+      required non-empty notices, and a Linux closure inventory with digests
+      (`VIDEO-LIBRARIES.txt`). Local-test relaxations, including skipping the
+      self-check, are refused for pinned inputs.
 - [x] Codec fixtures for package checks: H.264/MP4, HEVC+AAC/MKV,
       VP9+Opus/WebM and AV1+Opus/MP4 in `tests/fixtures`.
 - [x] Windows packager: `libmpv-2.dll` is a dynamic pruning root with its

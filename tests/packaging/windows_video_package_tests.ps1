@@ -234,6 +234,47 @@ Test-Case 'pruning forbids the Vulkan loader unless a local test allows it' {
     Assert-True ([bool]((Get-KetupaViewVideoBuildInfoLines $local) -match 'local test only')) 'BUILD-INFO local Vulkan line'
     Assert-True ((Get-KetupaViewVideoPruneArguments (Get-Plan (New-BuildTree '0' '0'))).Count -eq 0) 'image-only pruning changed'
 }
+$notices = Join-Path $work 'notices'
+New-Item -ItemType Directory -Path (Join-Path $notices 'FFmpeg') | Out-Null
+Set-Content -LiteralPath (Join-Path $notices 'FFmpeg\COPYING.LGPLv2.1') -Value 'LGPL notice'
+$emptyNotices = Join-Path $work 'empty-notices'
+New-Item -ItemType Directory -Path $emptyNotices | Out-Null
+$pinnedPlan = Get-Plan (New-BuildTree '1' '1' -WithDll) -Lock (New-Lock $pinned)
+$unpinnedPlan = Get-Plan (New-BuildTree '1' '1' -WithDll) -Allow
+Test-Case 'a pinned package with notices and the self-check passes the release guards' {
+    Assert-KetupaViewVideoPackageOptions -Plan $pinnedPlan -NoticeDirectory $notices
+}
+Test-Case 'a pinned package cannot skip the packaged self-check' {
+    Assert-KetupaViewVideoPackageOptions -Plan $pinnedPlan -NoticeDirectory $notices -SkipVideoSelfCheck
+} '-SkipVideoSelfCheck is only for unpinned local test packages'
+Test-Case 'a pinned package needs notices' {
+    Assert-KetupaViewVideoPackageOptions -Plan $pinnedPlan
+} 'needs -VideoRuntimeNotices'
+Test-Case 'a pinned package rejects an empty notices directory' {
+    Assert-KetupaViewVideoPackageOptions -Plan $pinnedPlan -NoticeDirectory $emptyNotices
+} 'contains no files'
+Test-Case 'a missing notices directory is rejected' {
+    Assert-KetupaViewVideoPackageOptions -Plan $unpinnedPlan -NoticeDirectory (Join-Path $work 'no-notices')
+} 'is not a directory'
+Test-Case 'an unpinned test package may skip the self-check without notices' {
+    Assert-KetupaViewVideoPackageOptions -Plan $unpinnedPlan -SkipVideoSelfCheck
+    $licenses = Join-Path $work 'licenses-unpinned'
+    New-Item -ItemType Directory -Path $licenses | Out-Null
+    $line = Copy-KetupaViewVideoNotices -Plan $unpinnedPlan -LicenseDirectory $licenses
+    Assert-True ($line -like '*NOT STAGED*release blocker') "notice line: $line"
+}
+Test-Case 'a pinned package copies its notices into licenses/mpv' {
+    $licenses = Join-Path $work 'licenses-pinned'
+    New-Item -ItemType Directory -Path $licenses | Out-Null
+    $line = Copy-KetupaViewVideoNotices -Plan $pinnedPlan -LicenseDirectory $licenses -NoticeDirectory $notices
+    Assert-True (Test-Path (Join-Path $licenses 'mpv\FFmpeg\COPYING.LGPLv2.1')) 'notice not copied'
+    Assert-True ($line -like '*1 file(s)*completeness not verified*') "notice line: $line"
+}
+Test-Case 'copying notices for a pinned package without notices fails' {
+    $licenses = Join-Path $work 'licenses-pinned-missing'
+    New-Item -ItemType Directory -Path $licenses | Out-Null
+    Copy-KetupaViewVideoNotices -Plan $pinnedPlan -LicenseDirectory $licenses
+} 'needs -VideoRuntimeNotices'
 Test-Case 'a build configured with KETUPAVIEW_REQUIRE_MPV=ON is video-required without -RequireVideo' {
     $plan = Get-Plan (New-BuildTree '1' '1' -WithDll) -Allow
     Assert-True ($plan.Mode -eq 'required') "mode $($plan.Mode)"

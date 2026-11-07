@@ -608,6 +608,11 @@ if(WIN32)
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/windows_video_package_tests.ps1"
             -WorkDirectory "${CMAKE_CURRENT_BINARY_DIR}/test-state/windows-video-package")
 endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME ketupaview_linux_video_package_policy_tests
+        COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/linux_video_package_policy_tests.sh"
+            "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/test-state")
+endif()
 add_test(NAME ketupaview_mpv_feature_tests
     COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
         "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-state" "-DGENERATOR=${CMAKE_GENERATOR}"

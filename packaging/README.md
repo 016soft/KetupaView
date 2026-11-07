@@ -436,12 +436,15 @@ For a video-required build the packager additionally:
    records the runtime, its digest, the lock identity, the notices and the
    self-check result in `licenses/BUILD-INFO.txt`;
 4. copies `-VideoRuntimeNotices <dir>` (the notices delivered with the
-   verified input) to `licenses/mpv/`; without it, BUILD-INFO records the
-   notices as not staged, a release blocker;
+   verified input) to `licenses/mpv/`. A pinned input needs a non-empty notices
+   directory, otherwise packaging fails; an unpinned local test package may
+   omit it, and BUILD-INFO then records the notices as not staged, a release
+   blocker. Staged notices do not by themselves establish license compliance;
 5. runs the strict self-check on the finished folder with a `PATH` that only
    contains Windows (`-VideoSelfCheckFile`, default
    `tests/fixtures/video_clip.mp4`; `-SkipVideoSelfCheck` records that it did
-   not run). For a pinned input it adds `--require-decoder-only`.
+   not run; refused for a pinned input). For a pinned input it adds
+   `--require-decoder-only`.
 
 ```powershell
 & .\packaging\windows\package-release.ps1 -BuildDirectory $build -OutputDirectory $output `
@@ -496,9 +499,11 @@ the ALSA client (`host`), the driver stack (`host-only`, never bundled) and the
 optional host libraries (`not-needed`, never bundled or required). The
 self-check embeds the same file. Options:
 `--require-video`, `--allow-unpinned-video-runtime`,
-`--allow-optional-host-libraries`, `--video-notices <dir>`
+`--allow-optional-host-libraries`, `--video-notices <dir>` (required and
+non-empty for a pinned input)
 (copied to `usr/share/doc/ketupaview/licenses/mpv`),
-`--video-self-check-file <file>` and `--skip-video-self-check`. The AppDir
+`--video-self-check-file <file>` and `--skip-video-self-check` (refused for a
+pinned input). The AppDir
 gains `usr/share/doc/ketupaview/VIDEO-RUNTIME.txt` with the same facts as the
 Windows BUILD-INFO lines. Libraries that FFmpeg or its dependencies open with
 `dlopen` (for example SDL3 behind an SDL2 compatibility library) are not in
