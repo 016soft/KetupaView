@@ -19,8 +19,10 @@
 KetupaView opens an image, a folder or a ZIP/CBZ/7z/RAR/CBR archive and lets
 you page through it with one key. Another key jumps to the next folder or
 archive next to it. Archive pages are read on demand and are never extracted to
-disk. The app is written in C++20 with Qt 6 Widgets and runs natively on Windows
-and Linux from a single codebase.
+disk. The odd video clip in a folder or archive can play in place with an
+optional built-in mpv player, and themes let you restyle everything drawn over
+the image. The app is written in C++20 with Qt 6 Widgets and runs natively on
+Windows and Linux from a single codebase.
 
 | Platform | Status |
 | --- | --- |
@@ -136,16 +138,36 @@ macOS is not supported yet.
 - KetupaView is an image viewer, not a video player. When a folder or archive
   also holds the odd clip (MP4, MKV, WebM and other common formats), it can
   play it in place with a built-in [mpv](https://mpv.io) player, so you do not
-  have to leave the viewer.
-- Basic controls only: play/pause, a seek bar with elapsed time and length,
-  volume and mute. Zoom, fit, rotate and flip apply to the video too.
+  have to leave the viewer. Videos inside archives play straight from memory
+  and are never extracted to disk.
+- Basic controls only: play/pause, a full-width seek bar with elapsed time and
+  length, volume and mute. Zoom, fit, rotate and flip apply to the video too,
+  and paging with **Left/Right** works as for images.
 - Uses your own mpv configuration if you want it: point **Preferences → Video**
-  at a folder with `mpv.conf`, `input.conf` and scripts. KetupaView's shortcuts
-  keep working while a video plays.
+  at a folder with `mpv.conf`, `input.conf` and scripts, or edit the minimal
+  configuration KetupaView creates for itself. KetupaView's shortcuts keep
+  working while a video plays.
+- The player is only loaded when you open a video, and never while video
+  playback is turned off. To keep memory use down, you can limit the decoder
+  threads and let the player close a while after you leave videos.
 - Can be turned off in **Preferences → Video**. KetupaView does not register
   itself for video files with your OS.
 - Needs a build with libmpv. The current official downloads do not include it
   yet; see the [roadmap](docs/roadmap.md#video-playback-in-packages).
+
+**Themes**
+- Restyle everything KetupaView draws over the image: the media controls,
+  notifications and the loading indicator, the EXIF information box and the
+  compact page counter. A theme only changes the look; every theme has the
+  same buttons and shortcuts.
+- Five built-in themes: Compact (the default), Plain black (the original look),
+  Light, Glass and Ocean. Pick one in **Preferences → View → Theme**.
+- Make your own in `theme.ini` next to the settings file: position, colours,
+  sizes, corner radius, borders, padding and slider style for each part, either
+  as a new theme or as changes to a built-in one. **Edit theme file** creates it
+  with every option documented, and saved changes apply right away. Mistakes
+  are listed in Preferences and never break the window.
+- See [themes](docs/themes.md) for every setting.
 
 **Archives**
 - ZIP, CBZ, 7z, RAR (RAR3 and RAR5) and CBR.
@@ -155,15 +177,11 @@ macOS is not supported yet.
   per-image size limit (256 MiB by default) guards against archive bombs.
 
 **Customisation**
-- Dark and Light themes, with an optional custom canvas background colour.
+- Dark and Light appearance, with an optional custom canvas background colour.
 - Remappable keyboard shortcuts with conflict checking, and configurable mouse
   buttons, wheel and clicks.
 - Window border, chrome opacity, overlay positions, auto-hide delays and
   tooltips.
-- Themes for everything drawn over the image (media controls, notifications,
-  the loading indicator, EXIF box and page counter): Compact (default), Plain
-  black, Light, Glass and Ocean, plus your own positions, colours, sizes and
-  borders in `theme.ini`. See [themes](docs/themes.md).
 - Image scaling quality (Fast / Smooth / High quality), automatic EXIF
   orientation, and cache sizes.
 - Interface languages: English, Magyar, Deutsch, Italiano, 日本語.
@@ -171,7 +189,7 @@ macOS is not supported yet.
   Explorer, Dolphin and Nautilus. KetupaView never changes your default apps.
 
 See [formats and archives](docs/formats-and-archives.md) for exact format
-coverage and limits.
+coverage, video playback details and limits.
 
 ## Developing KetupaView
 
