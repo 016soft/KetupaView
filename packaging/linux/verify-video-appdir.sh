@@ -5,21 +5,44 @@
 #     documented host-library list (external-libraries.txt);
 #   - no graphics driver library ("host-only") is inside the AppDir;
 #   - Qt's OpenGL modules and XCB GL integration plugins are present;
+#   - the libmpv closure does not require a "not-needed" host library (the
+#     Vulkan loader, VA-API/VDPAU/CUDA, JACK, PipeWire: often missing, so only
+#     optional run-time use is allowed), unless --allow-optional-host-libraries
+#     is given for a local test package;
 #   - optionally, the bundled executable passes its strict video self-check
-#     with a sanitized environment (no host library path, no user config).
+#     with a sanitized environment (no host library path, no user config);
+#     --require-decoder-only also refuses a libmpv build with encoders;
+#   - optionally, writes an inventory of the closure (origin, SONAME, SHA-256).
 #
 # Usage: verify-video-appdir.sh <AppDir> [--self-check <video-file>]
+#            [--require-decoder-only] [--allow-optional-host-libraries] [--inventory <file>]
 set -euo pipefail
 
-usage() { echo 'Usage: verify-video-appdir.sh <AppDir> [--self-check <video-file>]' >&2; exit 2; }
-(( $# == 1 || $# == 3 )) || usage
+usage() {
+    echo 'Usage: verify-video-appdir.sh <AppDir> [--self-check <video-file>] [--require-decoder-only] [--allow-optional-host-libraries] [--inventory <file>]' >&2
+    exit 2
+}
+(( $# >= 1 )) || usage
 appdir=$(realpath "$1")
+shift
 self_check_file=''
-if (( $# == 3 )); then
-    [[ "$2" == --self-check ]] || usage
-    self_check_file=$(realpath "$3")
-    [[ -r "$self_check_file" ]] || { echo "Self-check video not readable: $3" >&2; exit 2; }
-fi
+self_check_options=(--require-bundled-mpv)
+allow_optional=0
+inventory=''
+while (( $# > 0 )); do
+    case "$1" in
+        --self-check)
+            (( $# > 1 )) || usage
+            self_check_file=$(realpath "$2")
+            [[ -r "$self_check_file" ]] || { echo "Self-check video not readable: $2" >&2; exit 2; }
+            shift ;;
+        --require-decoder-only) self_check_options+=(--require-decoder-only) ;;
+        --allow-optional-host-libraries) allow_optional=1 ;;
+        --inventory) (( $# > 1 )) || usage; inventory=$2; shift ;;
+        *) usage ;;
+    esac
+    shift
+done
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 external_list="${script_dir}/external-libraries.txt"
 [[ -r "$external_list" ]] || { echo "Missing $external_list" >&2; exit 1; }
@@ -33,12 +56,14 @@ fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
 # Pattern classes from the shared list.
 host_patterns=()
 host_only_patterns=()
+not_needed_patterns=()
 while read -r class pattern rest; do
     [[ -z "${class:-}" || "$class" == \#* ]] && continue
     [[ -n "${pattern:-}" && -z "${rest:-}" ]] || { echo "Malformed line in $external_list: $class $pattern $rest" >&2; exit 1; }
     case "$class" in
         host) host_patterns+=("$pattern") ;;
         host-only) host_only_patterns+=("$pattern") ;;
+        not-needed) host_only_patterns+=("$pattern"); not_needed_patterns+=("$pattern") ;;
         *) echo "Unknown class '$class' in $external_list" >&2; exit 1 ;;
     esac
 done < "$external_list"
@@ -67,6 +92,7 @@ else
     }
     bundled=0
     host=0
+    inventory_lines=()
     while read -r name arrow resolved _; do
         if [[ "$name" == /* && "$arrow" != '=>' ]]; then
             # A DT_NEEDED entry with an absolute path is always loaded from
@@ -78,6 +104,9 @@ else
             continue
         fi
         [[ "$arrow" == '=>' ]] || continue  # the loader and vdso lines
+        if (( allow_optional == 0 )) && matches_any "$name" "${not_needed_patterns[@]}"; then
+            fail "the libmpv closure requires $name, which may only be used optionally (KetupaView renders through OpenGL; many hosts lack it)"
+        fi
         if [[ "$resolved" == 'not' ]]; then
             fail "libmpv dependency is missing: $name"
         elif [[ "$resolved" == "${appdir}/"* ]]; then
@@ -85,13 +114,22 @@ else
                 fail "graphics driver library is bundled: $resolved"
             fi
             bundled=$((bundled + 1))
+            inventory_lines+=("bundled ${name} $(sha256sum "$resolved" | cut -d ' ' -f 1) ${resolved#"${appdir}/"}")
         elif matches_any "$name" "${host_patterns[@]}" "${host_only_patterns[@]}"; then
             host=$((host + 1))
+            inventory_lines+=("host ${name} - ${resolved}")
         else
             fail "libmpv dependency resolves from the host instead of the AppDir: $name => $resolved"
         fi
     done <<< "$linkage"
     echo "libmpv closure: ${bundled} bundled, ${host} host libraries"
+    if [[ -n "$inventory" ]]; then
+        {
+            echo '# libmpv.so.2 dependency closure: origin soname sha256 path'
+            echo "bundled libmpv.so.2 $(sha256sum "$mpv_library" | cut -d ' ' -f 1) usr/lib/libmpv.so.2"
+            if (( ${#inventory_lines[@]} > 0 )); then printf '%s\n' "${inventory_lines[@]}" | sort -u; fi
+        } > "$inventory"
+    fi
 fi
 
 # No driver-stack library anywhere in the AppDir.
@@ -116,7 +154,7 @@ if (( failures == 0 )) && [[ -n "$self_check_file" ]]; then
     env -i HOME="$home" PATH=/usr/bin:/bin LD_LIBRARY_PATH="$lib_dir" \
         XDG_CONFIG_HOME="$home/config" XDG_CACHE_HOME="$home/cache" \
         "${appdir}/usr/bin/ketupaview" --video-library-check "$self_check_file" \
-        --require-bundled-mpv || status=$?
+        "${self_check_options[@]}" || status=$?
     rmdir "$home" 2>/dev/null || true
     (( status == 0 )) || fail "packaged video self-check failed with exit code $status"
 fi

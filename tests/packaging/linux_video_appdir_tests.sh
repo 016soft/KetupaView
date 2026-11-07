@@ -13,7 +13,7 @@
 set -euo pipefail
 (( $# == 6 )) || { echo 'wrong arguments' >&2; exit 2; }
 executable=$1 build_info=$2 qt_plugins=$3 source_dir=$4 video=$5 parent=$6
-verify="${source_dir}/packaging/linux/verify-video-appdir.sh"
+verify_script="${source_dir}/packaging/linux/verify-video-appdir.sh"
 runtime=$(sed -n 's/^mpv_runtime_path=//p' "$build_info")
 [[ -r "$runtime" ]] || { echo "SKIP: the build recorded no libmpv runtime" >&2; exit 77; }
 
@@ -33,7 +33,7 @@ ln "$executable" "${appdir}/usr/bin/ketupaview" 2>/dev/null ||
 
 host_only=()
 while read -r class pattern _; do
-    [[ "$class" == host-only ]] && host_only+=("$pattern")
+    [[ "$class" == host-only || "$class" == not-needed ]] && host_only+=("$pattern")
 done < "${source_dir}/packaging/linux/external-libraries.txt"
 is_host_only() {
     local pattern
@@ -68,6 +68,27 @@ while read -r name arrow resolved _; do
 done < <(ldd "$executable")
 ln -s "${qt_plugins}/xcbglintegrations" "${appdir}/usr/plugins/xcbglintegrations"
 
+# A libmpv whose closure requires optional host libraries (Arch's needs
+# libvulkan through libplacebo, VA-API/VDPAU through FFmpeg) is only
+# acceptable with --allow-optional-host-libraries, as for a local test package.
+optional_options=()
+not_needed=()
+while read -r class pattern _; do
+    [[ "$class" == not-needed ]] && not_needed+=("$pattern")
+done < "${source_dir}/packaging/linux/external-libraries.txt"
+required_optional=''
+while read -r name arrow _; do
+    [[ "$arrow" == '=>' ]] || continue
+    for pattern in "${not_needed[@]}"; do
+        # shellcheck disable=SC2053
+        [[ "$name" == $pattern ]] && required_optional+="$name "
+    done
+done < <(ldd "$runtime")
+if [[ -n "$required_optional" ]]; then
+    optional_options=(--allow-optional-host-libraries)
+fi
+verify() { bash "$verify_script" "$appdir" ${optional_options[@]+"${optional_options[@]}"} "$@"; }
+
 failures=0
 expect() {
     local description=$1 expected=$2
@@ -88,7 +109,7 @@ check() {
 }
 if [[ -n "$absolute_needed" ]]; then
     expect "verification rejects an absolute DT_NEEDED path ($absolute_needed)" 1 \
-        bash "$verify" "$appdir"
+        verify
     rm -f -- "${lib}/libmpv.so.2"
     cp "$runtime" "${lib}/libmpv.so.2"
     for needed in $absolute_needed; do
@@ -105,7 +126,7 @@ if data.count(old) < 1: sys.exit("needed entry not found")
 open(path, "wb").write(data.replace(old, new))' "${lib}/libmpv.so.2" "$needed"
         fi
     done
-    expect 'verification accepts the rewritten DT_NEEDED entries' 0 bash "$verify" "$appdir"
+    expect 'verification accepts the rewritten DT_NEEDED entries' 0 verify
 fi
 # Libraries opened with dlopen at run time (for example SDL3 behind Arch's
 # SDL2 compatibility library) are not in any ldd closure; take the ones the
@@ -123,28 +144,49 @@ dependency=$(find "$lib" -maxdepth 1 -name 'libavcodec.so.*' -printf '%f\n' | he
 [[ -n "$dependency" ]] || { echo 'libmpv does not link libavcodec dynamically' >&2; exit 1; }
 
 expect 'complete AppDir passes verification and the strict self-check' 0 \
-    bash "$verify" "$appdir" --self-check "$video"
+    verify --self-check "$video"
 expect 'strict self-check passes in the complete AppDir' 0 check --require-bundled-mpv
+expect 'verification writes a closure inventory' 0 verify --inventory "${work}/inventory.txt"
+if grep -q "^bundled ${dependency} " "${work}/inventory.txt" &&
+   grep -q '^bundled libmpv.so.2 [0-9a-f]\{64\} usr/lib/libmpv.so.2$' "${work}/inventory.txt"; then
+    echo 'PASS: the inventory lists libmpv and its bundled closure with digests'
+else
+    echo 'FAIL: the inventory lacks libmpv or its closure'; sed 's/^/    /' "${work}/inventory.txt"
+    failures=$((failures + 1))
+fi
+if [[ -n "$required_optional" ]]; then
+    expect "verification rejects a libmpv that requires optional host libraries (${required_optional% })" 1 \
+        bash "$verify_script" "$appdir"
+fi
+if check --require-bundled-mpv 2>&1 | grep -q '^video-library-check: encoders beyond screenshots: 0$'; then
+    expect 'a decoder-only build passes --require-decoder-only' 0 \
+        verify --self-check "$video" --require-decoder-only
+else
+    expect 'a build with encoders fails --require-decoder-only' 1 \
+        verify --self-check "$video" --require-decoder-only
+    expect 'the self-check reports encoders with exit code 11' 11 \
+        check --require-bundled-mpv --require-decoder-only
+fi
 
 mv "${lib}/${dependency}" "${work}/${dependency}"
-expect "verification rejects $dependency resolving from the host" 1 bash "$verify" "$appdir"
+expect "verification rejects $dependency resolving from the host" 1 verify
 expect "strict self-check reports $dependency loaded from the host" 7 check --require-bundled-mpv
 mv "${work}/${dependency}" "${lib}/${dependency}"
 
 driver=$(ldd "$runtime" | awk '$1 ~ /^libdrm\.so|^libva\.so|^libvulkan\.so|^libEGL\.so/ && $3 ~ /^\// {print $1 " " $3; exit}') || true
 if [[ -n "$driver" ]]; then
     ln -s "${driver#* }" "${lib}/${driver%% *}"
-    expect "verification rejects a bundled driver library (${driver%% *})" 1 bash "$verify" "$appdir"
+    expect "verification rejects a bundled driver library (${driver%% *})" 1 verify
     expect "strict self-check rejects a bundled driver library (${driver%% *})" 7 check --require-bundled-mpv
     mv "${lib}/${driver%% *}" "${work}/removed-driver-link"
 fi
 
 mv "${appdir}/usr/plugins/xcbglintegrations" "${work}/xcbglintegrations"
-expect 'verification requires the XCB GL integration plugins' 1 bash "$verify" "$appdir"
+expect 'verification requires the XCB GL integration plugins' 1 verify
 mv "${work}/xcbglintegrations" "${appdir}/usr/plugins/xcbglintegrations"
 
 mv "${lib}/libmpv.so.2" "${work}/libmpv-link"
-expect 'verification rejects an AppDir without libmpv' 1 bash "$verify" "$appdir"
+expect 'verification rejects an AppDir without libmpv' 1 verify
 expect 'strict self-check never falls back to the system libmpv' 4 check --require-bundled-mpv
 
 printf 'not a library\n' > "${lib}/libmpv.so.2"

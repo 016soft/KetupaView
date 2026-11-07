@@ -13,6 +13,7 @@ param(
     # -RequireVideo additionally refuses a build that is not.
     [switch] $RequireVideo,
     [switch] $AllowUnpinnedVideoRuntime,
+    [switch] $AllowVulkanLoaderImport,
     [string] $VideoRuntimeNotices,
     [string] $VideoSelfCheckFile,
     [switch] $SkipVideoSelfCheck
@@ -48,7 +49,8 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $videoPlan = Get-KetupaViewVideoPackagePlan -BuildDirectory $BuildDirectory `
     -DeploymentDirectory $deploymentDirectory `
     -LockFile (Join-Path $projectRoot 'packaging\video-runtime.lock') `
-    -RequireVideo:$RequireVideo -AllowUnpinnedVideoRuntime:$AllowUnpinnedVideoRuntime
+    -RequireVideo:$RequireVideo -AllowUnpinnedVideoRuntime:$AllowUnpinnedVideoRuntime `
+    -AllowVulkanLoaderImport:$AllowVulkanLoaderImport
 Write-Host "Video playback in this package: $($videoPlan.Mode)"
 $excludedDlls = @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll')
 if ($videoPlan.Mode -ne 'required') {
@@ -112,12 +114,8 @@ Remove-Item (Join-Path $packagedImageFormats 'qtgad.dll') -Force -ErrorAction Si
 Remove-Item (Join-Path $packagedImageFormats 'qwebp.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebpd.dll') -Force -ErrorAction SilentlyContinue
 
-$pruneArguments = @{ PackageDirectory = $OutputDirectory }
-if ($videoPlan.Mode -eq 'required') {
-    # libmpv-2.dll is opened with LoadLibrary, so no import table names it.
-    $pruneArguments.DynamicRootDlls = @($videoPlan.DllName)
-    $pruneArguments.AllowedExternalDlls = $script:KetupaViewVideoAllowedExternalDlls
-}
+$pruneArguments = Get-KetupaViewVideoPruneArguments -Plan $videoPlan
+$pruneArguments.PackageDirectory = $OutputDirectory
 & (Join-Path $PSScriptRoot 'prune-runtime.ps1') @pruneArguments
 Assert-KetupaViewVideoPackage -PackageDirectory $OutputDirectory -Plan $videoPlan
 
@@ -218,7 +216,9 @@ if ($videoPlan.Mode -eq 'required') {
     $selfCheck = if ($SkipVideoSelfCheck) {
         'Packaged video self-check: NOT RUN (-SkipVideoSelfCheck)'
     } else {
-        Invoke-KetupaViewVideoSelfCheck -PackageDirectory $OutputDirectory -VideoFile $VideoSelfCheckFile
+        # Pinned release inputs must also be decoder-only builds.
+        Invoke-KetupaViewVideoSelfCheck -PackageDirectory $OutputDirectory -VideoFile $VideoSelfCheckFile `
+            -RequireDecoderOnly:$videoPlan.Pinned
     }
     Add-Content -LiteralPath (Join-Path $licenseDirectory 'BUILD-INFO.txt') -Value $selfCheck -Encoding UTF8
 }

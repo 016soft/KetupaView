@@ -15,6 +15,12 @@
 #              kernel, so it must never be inside the bundle. linuxdeploy does
 #              not exclude all of these by default (libvulkan, libva, libvdpau),
 #              so build-appimage.sh passes them as --exclude-library.
+#   not-needed Host libraries that are often missing (the Vulkan loader,
+#              hardware-decoding drivers, JACK, PipeWire). Never bundled, and
+#              the libmpv dependency closure must not require them (DT_NEEDED):
+#              FFmpeg/mpv may only open them optionally at run time.
+#              verify-video-appdir.sh --allow-optional-host-libraries relaxes
+#              this for local test packages only.
 
 # glibc, the dynamic loader and the compiler runtime
 host ld-linux.so.2
@@ -57,14 +63,16 @@ host libz.so.1
 host libgmp.so.10
 
 # Audio servers: their client library must match the running server.
-# Other audio client libraries (for example libpulse) are bundled.
+# ALSA may be required; JACK and PipeWire may only be optional. Other audio
+# client libraries (for example libpulse) are bundled.
 host libasound.so.2
-host libjack.so.0
-host libpipewire-0.3.so.0
+not-needed libjack.so.0
+not-needed libpipewire-0.3.so.0
 # PipeWire's own SPA plugins, opened by the host libpipewire by absolute path
 host libspa-*.so
 
-# Graphics driver stack (never bundled)
+# Graphics driver stack (never bundled; the not-needed entries must also not
+# be required by libmpv, KetupaView renders through Qt OpenGL)
 host-only libGL.so.*
 host-only libGLX.so.*
 host-only libGLX_*.so.*
@@ -77,11 +85,11 @@ host-only libglapi.so.*
 host-only libgbm.so.*
 host-only libdrm.so.*
 host-only libdrm_*.so.*
-host-only libvulkan.so.*
-host-only libva.so.*
-host-only libva-*.so.*
-host-only libvdpau.so.*
+not-needed libvulkan.so.*
+not-needed libva.so.*
+not-needed libva-*.so.*
+not-needed libvdpau.so.*
 host-only libwayland-egl.so.*
-host-only libnvidia-*.so*
-host-only libcuda.so.*
-host-only libOpenCL.so.*
+not-needed libnvidia-*.so*
+not-needed libcuda.so.*
+not-needed libOpenCL.so.*

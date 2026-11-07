@@ -22,6 +22,7 @@ def pinned(text, platform="windows-x64"):
     values = {
         "status": "pinned", "mpv_version": "0.41.0", "ffmpeg_version": "8.0",
         "build_identity": "example-build-20260101", "archive_sha256": DIGEST,
+        "build_recipe": "https://github.com/example/ci/blob/0123abc/build-libmpv.sh",
         "archive_url": "https://github.com/example/mpv/releases/download/2026-01-01/mpv-dev.7z",
         "library_sha256": DIGEST, "license": "GPL-2.0-or-later",
         "corresponding_source": "https://example.org/source.tar.xz", "notices": "COPYING",
@@ -80,6 +81,10 @@ def main():
                           "linux-x86_64.library_file=libmpv.so.1"), False)
     case("an unknown key is rejected", original + "macos-arm64.status=unresolved\n", False)
     case("a duplicate key is rejected", original + "windows-x64.status=unresolved\n", False)
+    case("a pinned platform without a build recipe is rejected",
+         pinned(original).replace(
+             "windows-x64.build_recipe=https://github.com/example/ci/blob/0123abc/build-libmpv.sh",
+             "windows-x64.build_recipe="), False)
     case("a missing key is rejected", original.replace("linux-x86_64.notices=\n", ""), False)
     return 1 if failures else 0
 

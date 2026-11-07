@@ -13,13 +13,16 @@
 # "latest"/"continuous" download, and never record the mpv source version as
 # if it identified an exact binary build: `build_identity` names the exact
 # build (for example the dated release asset or the conda package build
-# string), and both digests are measured from the reviewed files.
+# string), `build_recipe` the immutable build script and its pinned inputs
+# (for a custom build: repository, commit and path of the recipe and of its
+# source/toolchain lock), and both digests are measured from the reviewed files.
 format=1
 
 windows-x64.status=unresolved
 windows-x64.mpv_version=
 windows-x64.ffmpeg_version=
 windows-x64.build_identity=
+windows-x64.build_recipe=
 windows-x64.archive_url=
 windows-x64.archive_sha256=
 windows-x64.library_file=libmpv-2.dll
@@ -32,6 +35,7 @@ linux-x86_64.status=unresolved
 linux-x86_64.mpv_version=
 linux-x86_64.ffmpeg_version=
 linux-x86_64.build_identity=
+linux-x86_64.build_recipe=
 linux-x86_64.archive_url=
 linux-x86_64.archive_sha256=
 linux-x86_64.library_file=libmpv.so.2

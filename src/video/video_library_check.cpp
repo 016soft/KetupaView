@@ -128,8 +128,9 @@ QList<HostLibraryRule> hostLibraryRules()
         if (fields.size() != 2) {
             continue;
         }
+        // host-only and not-needed libraries must both come from the host.
         rules.append({QRegularExpression::fromWildcard(fields.at(1), Qt::CaseSensitive),
-                      fields.at(0) == QStringLiteral("host-only")});
+                      fields.at(0) != QStringLiteral("host")});
     }
     return rules;
 }
@@ -236,7 +237,36 @@ struct DecodeOutcome final {
     QString message;
 };
 
-DecodeOutcome decodeFile(const QString &path, int timeoutSeconds)
+// Encoders mpv itself uses for screenshots (PNG, JPEG, WebP, JPEG XL).
+// Everything else is unnecessary in a player and, for H.264/HEVC encoders
+// such as x264/x265, a licensing and patent burden.
+bool isScreenshotEncoder(const QString &driver)
+{
+    static const QStringList allowed{QStringLiteral("png"), QStringLiteral("mjpeg"),
+                                     QStringLiteral("libwebp"),
+                                     QStringLiteral("libwebp_anim"),
+                                     QStringLiteral("libjxl")};
+    return allowed.contains(driver);
+}
+
+// The libavcodec encoders compiled into this libmpv build that mpv does not
+// need for screenshots.
+QStringList unnecessaryEncoders(mpv_handle *handle)
+{
+    QStringList encoders;
+    const int count = property(handle, "encoder-list/count").toInt();
+    for (int index = 0; index < count; ++index) {
+        const QByteArray name = "encoder-list/" + QByteArray::number(index) + "/driver";
+        const QString driver = property(handle, name.constData());
+        if (!driver.isEmpty() && !isScreenshotEncoder(driver)) {
+            encoders.append(driver);
+        }
+    }
+    encoders.removeDuplicates();
+    return encoders;
+}
+
+DecodeOutcome decodeFile(const QString &path, int timeoutSeconds, bool requireDecoderOnly)
 {
     // libmpv refuses to start unless numbers are formatted the "C" way.
     std::setlocale(LC_NUMERIC, "C");
@@ -271,6 +301,23 @@ DecodeOutcome decodeFile(const QString &path, int timeoutSeconds)
     }
     print(QStringLiteral("mpv %1, FFmpeg %2")
               .arg(property(handle, "mpv-version"), property(handle, "ffmpeg-version")));
+    const QStringList encoders = unnecessaryEncoders(handle);
+    print(QStringLiteral("encoders beyond screenshots: %1%2")
+              .arg(encoders.size())
+              .arg(encoders.isEmpty() ? QString()
+                                      : QStringLiteral(" (") +
+                                            QStringList(encoders.mid(0, 12)).join(
+                                                QStringLiteral(", ")) +
+                                            (encoders.size() > 12 ? QStringLiteral(", ...)")
+                                                                  : QStringLiteral(")"))));
+    if (requireDecoderOnly && !encoders.isEmpty()) {
+        return {VideoLibraryCheckResult::EncodersPresent,
+                QStringLiteral("this libmpv build contains %1 encoders, but release inputs must "
+                               "be decoder-only builds: %2")
+                    .arg(encoders.size())
+                    .arg(QStringList(encoders.mid(0, 20)).join(QStringLiteral(", ")) +
+                         (encoders.size() > 20 ? QStringLiteral(", ...") : QString()))};
+    }
     mpv().observeProperty(handle, 1, "eof-reached", MPV_FORMAT_FLAG);
 
     const QByteArray file = path.toUtf8();
@@ -397,14 +444,17 @@ int runVideoLibraryCheck(int argc, char **argv)
     const QStringList arguments = application.arguments();
     const QString usage = QStringLiteral(
         "usage: ketupaview --video-library-check <video-file> [--require-bundled-mpv] "
-        "[--timeout-seconds <1-600>]");
+        "[--require-decoder-only] [--timeout-seconds <1-600>]");
     QString file;
     bool requireBundled = false;
+    bool requireDecoderOnly = false;
     int timeoutSeconds = 30;
     for (qsizetype index = 2; index < arguments.size(); ++index) {
         const QString &argument = arguments.at(index);
         if (argument == QStringLiteral("--require-bundled-mpv")) {
             requireBundled = true;
+        } else if (argument == QStringLiteral("--require-decoder-only")) {
+            requireDecoderOnly = true;
         } else if (argument == QStringLiteral("--timeout-seconds") &&
                    index + 1 < arguments.size()) {
             bool valid = false;
@@ -429,6 +479,7 @@ int runVideoLibraryCheck(int argc, char **argv)
 
 #if !defined(KETUPAVIEW_HAS_MPV)
     Q_UNUSED(requireBundled);
+    Q_UNUSED(requireDecoderOnly);
     Q_UNUSED(timeoutSeconds);
     return fail(VideoLibraryCheckResult::BuiltWithoutVideo,
                 QStringLiteral("this KetupaView was built without libmpv, so it cannot play "
@@ -473,7 +524,7 @@ int runVideoLibraryCheck(int argc, char **argv)
         }
     }
 
-    const DecodeOutcome outcome = decodeFile(fileInfo.absoluteFilePath(), timeoutSeconds);
+    const DecodeOutcome outcome = decodeFile(fileInfo.absoluteFilePath(), timeoutSeconds, requireDecoderOnly);
     // After decoding, so libraries the decoders open late are included.
     const QStringList outside = checkModuleOrigins(modulesBefore, requireBundled);
     if (!outside.isEmpty()) {

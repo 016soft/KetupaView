@@ -3,7 +3,7 @@
 // Strict, headless check of the video runtime of the *delivered* executable:
 //
 //   ketupaview --video-library-check <video-file> [--require-bundled-mpv]
-//              [--timeout-seconds <1-600>]
+//              [--require-decoder-only] [--timeout-seconds <1-600>]
 //
 // It loads libmpv the same way playback does, checks its client API, then
 // decodes the given file completely with mpv's null video and audio outputs
@@ -13,6 +13,9 @@
 // system fallback, and every library it pulls in must come from the package
 // or from the documented host-library list
 // (packaging/linux/external-libraries.txt; on Windows: the Windows directory).
+// With --require-decoder-only, the libmpv build may contain no encoders
+// except the image encoders mpv uses for screenshots (release inputs are
+// decoder-only builds).
 //
 // It runs before QApplication is created, so it needs no display server.
 // Exit codes are listed in VideoLibraryCheckResult; 0 is the only success.
@@ -30,6 +33,7 @@ enum class VideoLibraryCheckResult : int {
     PlayerFailed = 8,         // mpv could not be created or initialized
     DecodeFailed = 9,         // the file could not be opened or decoded
     TimedOut = 10,
+    EncodersPresent = 11,     // --require-decoder-only: the build has encoders
 };
 
 // The check is requested with --video-library-check as the first argument.

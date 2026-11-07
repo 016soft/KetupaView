@@ -565,6 +565,13 @@ add_test(NAME ketupaview_video_check_usage
 if(KETUPAVIEW_MPV_FOUND)
     add_test(NAME ketupaview_video_check
         COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}")
+    # The codecs a video-enabled package must decode (tests/fixtures/README.md).
+    foreach(clip hevc_aac.mkv vp9_opus.webm av1_opus.mp4)
+        string(REGEX REPLACE "\\.[a-z0-9]+$" "" clip_name "${clip}")
+        add_test(NAME ketupaview_video_check_formats_${clip_name}
+            COMMAND ketupaview --video-library-check
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip_${clip}")
+    endforeach()
     add_test(NAME ketupaview_video_check_rejects_non_video
         COMMAND "${CMAKE_COMMAND}" -DEXPECTED=9 -P "${KETUPAVIEW_EXPECT_EXIT}" --
             $<TARGET_FILE:ketupaview> --video-library-check

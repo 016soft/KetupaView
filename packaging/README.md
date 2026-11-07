@@ -400,14 +400,17 @@ cmake --preset windows-release -B $build -DKETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW
 
 The lock file is the single source of truth for the libmpv/FFmpeg input of
 each platform: status (`unresolved` or `pinned`), mpv and FFmpeg versions, the
-exact build identity, an immutable download URL with its SHA-256, the SHA-256
-of the library file itself, the license, the corresponding source and the
-notices. KetupaView-CI is expected to download and verify from it; the
+exact build identity, the build recipe (for the custom builds: the immutable
+build script and its source/toolchain lock), an immutable download URL with
+its SHA-256, the SHA-256 of the library file itself, the license, the
+corresponding source and the notices. What a build must contain and how it is
+accepted before it may be pinned is specified in
+[`docs/libmpv-runtime-builds.md`](../docs/libmpv-runtime-builds.md). KetupaView-CI is expected to download and verify from it; the
 packagers compare the staged library with `library_sha256`.
 `python3 scripts/check-video-runtime-lock.py` validates it (`--require-pinned
 <platform>` and `--get <platform>.<field>` are for CI scripts). Both platforms
-are `unresolved` because the libmpv source decision is still open; their
-values stay empty until then. A video-required package from an unresolved
+are `unresolved` until the custom decoder-only builds exist and pass their
+acceptance criteria; their values stay empty until then. A video-required package from an unresolved
 platform is refused unless `-AllowUnpinnedVideoRuntime` /
 `--allow-unpinned-video-runtime` is passed, and such a package is marked as an
 unpinned local test, not a release candidate, in its build information.
@@ -421,9 +424,13 @@ For a video-required build the packager additionally:
    lock file's input;
 2. keeps `libmpv-2.dll` as an explicit dynamic root in `prune-runtime.ps1`
    (no import table names it, so it was previously pruned), keeps its staged
-   imports, and fails if an import is neither staged, a Windows system DLL,
-   nor the Vulkan loader `vulkan-1.dll` (installed with the graphics driver,
-   never shipped);
+   imports, and fails if an import is neither staged nor a Windows system DLL.
+   It also fails if libmpv or its imports need the Vulkan loader
+   `vulkan-1.dll`, or if a `vulkan-1.dll` is staged: KetupaView renders
+   through OpenGL, and the loader is missing on many machines.
+   `-AllowVulkanLoaderImport` accepts the import for an unpinned local test
+   package (for example with a shinchiro DLL) and is recorded in BUILD-INFO;
+   it is refused for a pinned input;
 3. requires `libmpv-2.dll`, `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` after
    pruning, lists the libmpv root and its closure in `RUNTIME-DLLS.txt`, and
    records the runtime, its digest, the lock identity, the notices and the
@@ -434,7 +441,7 @@ For a video-required build the packager additionally:
 5. runs the strict self-check on the finished folder with a `PATH` that only
    contains Windows (`-VideoSelfCheckFile`, default
    `tests/fixtures/video_clip.mp4`; `-SkipVideoSelfCheck` records that it did
-   not run).
+   not run). For a pinned input it adds `--require-decoder-only`.
 
 ```powershell
 & .\packaging\windows\package-release.ps1 -BuildDirectory $build -OutputDirectory $output `
@@ -443,7 +450,7 @@ For a video-required build the packager additionally:
 ```
 
 The video-required ZIP contains everything the image-only one does, plus
-`libmpv-2.dll` (the shinchiro builds are a single self-contained DLL), and
+`libmpv-2.dll` (which must be a single self-contained DLL), and
 `Qt6OpenGL.dll`/`Qt6OpenGLWidgets.dll`, which `ketupaview.exe` imports in
 every libmpv build. `opengl32sw.dll` stays excluded (see `THIRD_PARTY.md`),
 so a machine without a usable OpenGL driver shows the "video unavailable"
@@ -467,17 +474,29 @@ runs `packaging/linux/verify-video-appdir.sh`, which fails unless:
   `/usr/lib/libmujs.so`);
 - no driver-stack library (`libGL`, `libEGL`, `libvulkan`, `libdrm`, `libva`,
   `libvdpau`, …) is anywhere in the AppDir;
+- the closure does not *require* an often missing host library of the
+  `not-needed` class (the Vulkan loader, VA-API, VDPAU, CUDA, OpenCL, JACK,
+  PipeWire); those may only be opened optionally at run time.
+  `--allow-optional-host-libraries` relaxes this for an unpinned local test
+  package (Arch's libmpv, for example, requires nine of them) and is refused
+  for a pinned input;
 - `libQt6OpenGL.so.6`, `libQt6OpenGLWidgets.so.6` and the
   `plugins/xcbglintegrations` plugins are present (Wayland is checked by
   `qt-wayland.sh`);
 - the bundled executable passes the strict self-check in an environment
-  without host library paths or user configuration.
+  without host library paths or user configuration, with
+  `--require-decoder-only` for a pinned input.
+
+The closure, with the SHA-256 of every bundled library, is written to
+`usr/share/doc/ketupaview/VIDEO-LIBRARIES.txt`.
 
 `external-libraries.txt` is the one list of libraries a bundle may take from
 the host: glibc and the compiler runtime, linuxdeploy's default exclusions,
-the ALSA/JACK/PipeWire clients, and the driver stack (which must not be
-bundled). The self-check embeds the same file. Options:
-`--require-video`, `--allow-unpinned-video-runtime`, `--video-notices <dir>`
+the ALSA client (`host`), the driver stack (`host-only`, never bundled) and the
+optional host libraries (`not-needed`, never bundled or required). The
+self-check embeds the same file. Options:
+`--require-video`, `--allow-unpinned-video-runtime`,
+`--allow-optional-host-libraries`, `--video-notices <dir>`
 (copied to `usr/share/doc/ketupaview/licenses/mpv`),
 `--video-self-check-file <file>` and `--skip-video-self-check`. The AppDir
 gains `usr/share/doc/ketupaview/VIDEO-RUNTIME.txt` with the same facts as the
@@ -489,7 +508,8 @@ any `ldd` closure; the self-check reports them, and they need explicit
 ### Packaged self-check
 
 ```text
-ketupaview --video-library-check <video-file> [--require-bundled-mpv] [--timeout-seconds <1-600>]
+ketupaview --video-library-check <video-file> [--require-bundled-mpv] [--require-decoder-only]
+           [--timeout-seconds <1-600>]
 ```
 
 It runs before any GUI object is created (no display, window or OpenGL
@@ -499,7 +519,10 @@ decoding. It does not read the user's mpv configuration, write settings, or
 use the network. `--require-bundled-mpv` only accepts the packaged copy
 (Windows: next to the executable; Linux: `../lib/libmpv.so.2`) and fails if
 libmpv or anything it loaded came from outside the package, apart from the
-Windows directory or the host-library list. On Windows the output goes to the
+Windows directory or the host-library list. It always prints how many
+encoders the libmpv build contains beyond mpv's screenshot encoders (PNG,
+MJPEG, WebP, JPEG XL); `--require-decoder-only` fails if there are any. On
+Windows the output goes to the
 console the check was started from, or to redirected handles
 (`Start-Process -Wait -RedirectStandardOutput`); the exit code is what counts.
 
@@ -515,6 +538,7 @@ console the check was started from, or to redirected handles
 | 8 | The player could not be created or initialized |
 | 9 | The file could not be opened or decoded, or has no decodable video |
 | 10 | Timed out |
+| 11 | `--require-decoder-only`: the build contains encoders |
 
 It complements, not replaces, `ketupaview_video_playback_check`, which renders
 through OpenGL and reports skipped (77) without a display.
@@ -523,7 +547,9 @@ through OpenGL and reports skipped (77) without a display.
 
 On each platform's finished package, in addition to the general checklist:
 
-1. Play MP4 (H.264), MKV and WebM (VP9/Opus) files from a folder.
+1. Play MP4 (H.264), MKV and WebM (VP9/Opus) files from a folder; the
+   fixtures `tests/fixtures/video_clip*.{mp4,mkv,webm}` cover H.264, HEVC/AAC,
+   VP9/Opus and AV1/Opus.
 2. Play a video stored inside a ZIP/CBZ and a 7z archive.
 3. Seek with the bar and keys, pause/resume, change volume and mute.
 4. Rotate, flip and zoom a playing video.
@@ -534,8 +560,9 @@ On each platform's finished package, in addition to the general checklist:
 8. Windows without a usable OpenGL driver (for example a VM without GPU
    acceleration) and without `vulkan-1.dll`: the "video unavailable" message
    appears and image viewing keeps working; no crash.
-9. Run the packaged self-check from a clean `PATH` (CI does this
-   automatically).
+9. Run the packaged self-check with `--require-bundled-mpv
+   --require-decoder-only` on all four fixtures from a clean `PATH` and,
+   on Windows, a machine without `vulkan-1.dll`.
 
 ## HEIC/HEIF (new feature)
 

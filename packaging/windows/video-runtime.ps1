@@ -22,9 +22,12 @@ machine had":
 
 
 $script:KetupaViewMpvDll = 'libmpv-2.dll'
-# Imports libmpv may take from the machine instead of the package: the Vulkan
-# loader is installed with the graphics driver and must never be shipped.
-$script:KetupaViewVideoAllowedExternalDlls = @('vulkan-1.dll')
+# The Vulkan loader comes with the graphics driver and is missing on many
+# machines (and CI runners) where OpenGL works; KetupaView renders video
+# through Qt OpenGL. A release libmpv must not import it, and it is never
+# shipped. Local tests with a Vulkan-enabled build (for example the shinchiro
+# DLLs) pass -AllowVulkanLoaderImport, which is recorded in BUILD-INFO.
+$script:KetupaViewVulkanLoaderDll = 'vulkan-1.dll'
 
 function Read-KetupaViewKeyValueFile {
     param([Parameter(Mandatory = $true)] [string] $Path)
@@ -55,7 +58,8 @@ function Get-KetupaViewVideoPackagePlan {
         [Parameter(Mandatory = $true)] [string] $DeploymentDirectory,
         [Parameter(Mandatory = $true)] [string] $LockFile,
         [switch] $RequireVideo,
-        [switch] $AllowUnpinnedVideoRuntime
+        [switch] $AllowUnpinnedVideoRuntime,
+        [switch] $AllowVulkanLoaderImport
     )
     $infoPath = Join-Path $BuildDirectory 'ketupaview-video-build.txt'
     if (!(Test-Path -LiteralPath $infoPath -PathType Leaf)) {
@@ -73,6 +77,7 @@ function Get-KetupaViewVideoPackagePlan {
         Sha256 = ''
         Pinned = $false
         Lock = $null
+        AllowVulkanLoaderImport = [bool]$AllowVulkanLoaderImport
     }
     if (!$compiled) {
         if ($required) {
@@ -115,6 +120,10 @@ function Get-KetupaViewVideoPackagePlan {
                   "$LockFile ($($lock["$platform.library_sha256"]), $($lock["$platform.build_identity"]))."
         }
         $plan.Pinned = $true
+        if ($AllowVulkanLoaderImport) {
+            throw '-AllowVulkanLoaderImport is only for unpinned local test packages; ' +
+                  'a pinned release input must not require the Vulkan loader.'
+        }
     } elseif ($status -eq 'unresolved') {
         if (!$AllowUnpinnedVideoRuntime) {
             throw "The Windows video runtime is not pinned in $LockFile yet. Pass " +
@@ -125,6 +134,20 @@ function Get-KetupaViewVideoPackagePlan {
     }
     $plan.Lock = $lock
     return $plan
+}
+
+# prune-runtime.ps1 arguments for the video part of the package.
+function Get-KetupaViewVideoPruneArguments {
+    param([Parameter(Mandatory = $true)] $Plan)
+    if ($Plan.Mode -ne 'required') { return @{} }
+    # libmpv-2.dll is opened with LoadLibrary, so no import table names it.
+    $arguments = @{ DynamicRootDlls = @($Plan.DllName) }
+    if ($Plan.AllowVulkanLoaderImport) {
+        $arguments.AllowedExternalDlls = @($script:KetupaViewVulkanLoaderDll)
+    } else {
+        $arguments.ForbiddenDlls = @($script:KetupaViewVulkanLoaderDll)
+    }
+    return $arguments
 }
 
 # Checks the finished, pruned package against the plan.
@@ -192,9 +215,15 @@ function Get-KetupaViewVideoBuildInfoLines {
                   "FFmpeg $($lock['windows-x64.ffmpeg_version']))"
         $lines += "libmpv input archive: $($lock['windows-x64.archive_url']), SHA-256 $($lock['windows-x64.archive_sha256'])"
         $lines += "libmpv license: $($lock['windows-x64.license']); corresponding source: $($lock['windows-x64.corresponding_source'])"
+        $lines += "libmpv build recipe: $($lock['windows-x64.build_recipe'])"
     } else {
         $lines += 'libmpv input: UNPINNED local test input from KETUPAVIEW_MPV_ROOT; ' +
                   'packaging/video-runtime.lock is unresolved, so this package is not a release candidate'
+    }
+    if ($Plan.AllowVulkanLoaderImport) {
+        $lines += 'Vulkan loader: libmpv-2.dll may import vulkan-1.dll (-AllowVulkanLoaderImport; local test only)'
+    } else {
+        $lines += 'Vulkan loader: not required (libmpv-2.dll and its staged imports do not import vulkan-1.dll)'
     }
     return $lines
 }
@@ -204,7 +233,8 @@ function Get-KetupaViewVideoBuildInfoLines {
 function Invoke-KetupaViewVideoSelfCheck {
     param(
         [Parameter(Mandatory = $true)] [string] $PackageDirectory,
-        [Parameter(Mandatory = $true)] [string] $VideoFile
+        [Parameter(Mandatory = $true)] [string] $VideoFile,
+        [switch] $RequireDecoderOnly
     )
     $video = (Resolve-Path -LiteralPath $VideoFile).Path
     $exe = Join-Path $PackageDirectory 'ketupaview.exe'
@@ -213,8 +243,10 @@ function Invoke-KetupaViewVideoSelfCheck {
     $savedPath = $env:PATH
     try {
         $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+        $checkArguments = @('--video-library-check', "`"$video`"", '--require-bundled-mpv')
+        if ($RequireDecoderOnly) { $checkArguments += '--require-decoder-only' }
         $process = Start-Process -FilePath $exe -Wait -PassThru -NoNewWindow `
-            -ArgumentList @('--video-library-check', "`"$video`"", '--require-bundled-mpv') `
+            -ArgumentList $checkArguments `
             -RedirectStandardOutput $stdout -RedirectStandardError $stderr
         $output = "$(Get-Content -LiteralPath $stdout -Raw)$(Get-Content -LiteralPath $stderr -Raw)"
     } finally {
@@ -225,5 +257,6 @@ function Invoke-KetupaViewVideoSelfCheck {
     if ($process.ExitCode -ne 0) {
         throw "The packaged video self-check failed with exit code $($process.ExitCode)."
     }
-    return "Packaged video self-check: passed (ketupaview.exe --video-library-check $(Split-Path -Leaf $video) --require-bundled-mpv)"
+    $shown = @($checkArguments | ForEach-Object { if ($_ -eq "`"$video`"") { Split-Path -Leaf $video } else { $_ } })
+    return "Packaged video self-check: passed (ketupaview.exe $($shown -join ' '))"
 }

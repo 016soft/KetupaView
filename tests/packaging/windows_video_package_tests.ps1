@@ -136,6 +136,17 @@ if (!(Test-Path (Join-Path ([Environment]::SystemDirectory) 'vulkan-1.dll'))) {
     Write-Host 'SKIP: this machine has vulkan-1.dll, so the not-allowed external case cannot be shown'
 }
 
+Test-Case 'a release runtime that imports the Vulkan loader is refused' {
+    & $prune -PackageDirectory (New-StagedPackage) -DynamicRootDlls 'libmpv-2.dll' `
+        -ForbiddenDlls 'vulkan-1.dll' | Out-Null
+} 'libmpv-2.dll needs vulkan-1.dll (through libmpv-2.dll), which a release runtime must not require'
+Test-Case 'a Vulkan loader copied into the package is refused' {
+    $package = New-StagedPackage
+    Copy-Item -LiteralPath (Join-Path $sources 'unrelated.dll') -Destination (Join-Path $package 'vulkan-1.dll')
+    & $prune -PackageDirectory $package -DynamicRootDlls 'libmpv-2.dll' -AllowedExternalDlls 'vulkan-1.dll' `
+        -ForbiddenDlls 'vulkan-1.dll' | Out-Null
+} 'vulkan-1.dll must not be shipped'
+
 # --- Package plan and validation ---------------------------------------------
 $fakeDll = Join-Path $work 'fake-libmpv-2.dll'
 Set-Content -LiteralPath $fakeDll -Value 'fake libmpv'
@@ -205,6 +216,24 @@ Test-Case 'a pinned runtime with the matching digest is accepted and recorded' {
 Test-Case 'a pinned runtime with another digest is rejected' {
     Get-Plan (New-BuildTree '1' '1' -WithDll) -Lock (New-Lock ($pinned -replace $fakeSha, ('f' * 64)))
 } 'does not match the pinned input'
+Test-Case 'a pinned runtime cannot be packaged with -AllowVulkanLoaderImport' {
+    Get-KetupaViewVideoPackagePlan -BuildDirectory ($b = New-BuildTree '1' '1' -WithDll) -DeploymentDirectory $b `
+        -LockFile (New-Lock $pinned) -AllowVulkanLoaderImport
+} 'only for unpinned local test packages'
+Test-Case 'pruning forbids the Vulkan loader unless a local test allows it' {
+    $plan = Get-Plan (New-BuildTree '1' '1' -WithDll) -Allow
+    $arguments = Get-KetupaViewVideoPruneArguments $plan
+    Assert-True (($arguments.DynamicRootDlls -join ',') -eq 'libmpv-2.dll') 'dynamic root'
+    Assert-True (($arguments.ForbiddenDlls -join ',') -eq 'vulkan-1.dll') 'vulkan not forbidden'
+    Assert-True (!$arguments.ContainsKey('AllowedExternalDlls')) 'vulkan allowed by default'
+    Assert-True ([bool]((Get-KetupaViewVideoBuildInfoLines $plan) -match '^Vulkan loader: not required')) 'BUILD-INFO Vulkan line'
+    $local = Get-KetupaViewVideoPackagePlan -BuildDirectory ($b = New-BuildTree '1' '1' -WithDll) -DeploymentDirectory $b `
+        -LockFile $unresolvedLock -AllowUnpinnedVideoRuntime -AllowVulkanLoaderImport
+    $arguments = Get-KetupaViewVideoPruneArguments $local
+    Assert-True (($arguments.AllowedExternalDlls -join ',') -eq 'vulkan-1.dll') 'local test cannot allow vulkan'
+    Assert-True ([bool]((Get-KetupaViewVideoBuildInfoLines $local) -match 'local test only')) 'BUILD-INFO local Vulkan line'
+    Assert-True ((Get-KetupaViewVideoPruneArguments (Get-Plan (New-BuildTree '0' '0'))).Count -eq 0) 'image-only pruning changed'
+}
 Test-Case 'a build configured with KETUPAVIEW_REQUIRE_MPV=ON is video-required without -RequireVideo' {
     $plan = Get-Plan (New-BuildTree '1' '1' -WithDll) -Allow
     Assert-True ($plan.Mode -eq 'required') "mode $($plan.Mode)"

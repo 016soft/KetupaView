@@ -74,7 +74,9 @@ the CMake option tests (`ketupaview_mpv_feature_tests`), the lock file tests,
 a synthetic AppDir test on Linux (`ketupaview_video_appdir_tests`) and the
 Windows pruning tests (`ketupaview_windows_video_package_tests`).
 
-Release packages do not bundle libmpv yet. The packaging contract is in
+Release packages do not bundle libmpv yet. Their libmpv is a custom
+decoder-only build, specified in [libmpv runtime builds](libmpv-runtime-builds.md);
+local builds may use any libmpv. The packaging contract is in
 [`packaging/README.md`](../packaging/README.md#video-playback-in-release-packages);
 the remaining work is in the [roadmap](roadmap.md#video-playback-in-packages).
 

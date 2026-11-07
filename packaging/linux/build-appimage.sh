@@ -11,6 +11,8 @@ Video options (see packaging/README.md, "Video playback in release packages"):
                                    always packaged with video)
   --allow-unpinned-video-runtime   local test packages only: accept a libmpv
                                    that packaging/video-runtime.lock does not pin
+  --allow-optional-host-libraries  local test packages only: accept a libmpv
+                                   that requires libvulkan, VA-API, JACK, ...
   --video-notices <dir>            license notices of the libmpv/FFmpeg input
   --video-self-check-file <file>   video for the packaged self-check
                                    (default: tests/fixtures/video_clip.mp4)
@@ -20,6 +22,7 @@ USAGE
 }
 require_video=0
 allow_unpinned_video=0
+allow_optional_host_libraries=0
 video_notices=''
 video_check_file=''
 skip_video_check=0
@@ -28,6 +31,7 @@ while (( $# > 0 )); do
     case "$1" in
         --require-video) require_video=1 ;;
         --allow-unpinned-video-runtime) allow_unpinned_video=1 ;;
+        --allow-optional-host-libraries) allow_optional_host_libraries=1 ;;
         --video-notices) (( $# > 1 )) || usage; video_notices=$2; shift ;;
         --video-self-check-file) (( $# > 1 )) || usage; video_check_file=$2; shift ;;
         --skip-video-self-check) skip_video_check=1 ;;
@@ -104,6 +108,7 @@ fi
 mpv_runtime=''
 mpv_runtime_sha256=''
 video_lock_line=''
+video_pinned=0
 if [[ "$video_mode" == required ]]; then
     [[ "$(video_info mpv_library_name)" == libmpv.so.2 ]] || {
         echo "The build loads '$(video_info mpv_library_name)', expected libmpv.so.2" >&2
@@ -127,7 +132,12 @@ if [[ "$video_mode" == required ]]; then
                 echo "libmpv (SHA-256 $mpv_runtime_sha256) does not match the pinned input in $video_lock" >&2
                 exit 1
             }
-            video_lock_line="libmpv input: $(video_lock_value build_identity) (mpv $(video_lock_value mpv_version), FFmpeg $(video_lock_value ffmpeg_version)); license $(video_lock_value license); corresponding source $(video_lock_value corresponding_source)"
+            video_lock_line="libmpv input: $(video_lock_value build_identity) (mpv $(video_lock_value mpv_version), FFmpeg $(video_lock_value ffmpeg_version)); build recipe $(video_lock_value build_recipe); license $(video_lock_value license); corresponding source $(video_lock_value corresponding_source)"
+            (( allow_optional_host_libraries == 0 )) || {
+                echo '--allow-optional-host-libraries is only for unpinned local test packages; a pinned release input must not require them.' >&2
+                exit 1
+            }
+            video_pinned=1
             ;;
         unresolved)
             (( allow_unpinned_video == 1 )) || {
@@ -299,7 +309,8 @@ if [[ "$video_mode" == required ]]; then
     # does not exclude libvulkan, libva or libvdpau by default).
     deploy_args+=(--library "$mpv_runtime")
     while read -r class pattern _; do
-        [[ "$class" == host-only ]] && deploy_args+=(--exclude-library "$pattern")
+        [[ "$class" == host-only || "$class" == not-needed ]] &&
+            deploy_args+=(--exclude-library "$pattern")
     done < "${source_dir}/packaging/linux/external-libraries.txt"
 fi
 deploy_args+=(--plugin qt)
@@ -385,18 +396,31 @@ if [[ "$video_mode" == required ]]; then
     else
         notice_line='mpv/FFmpeg notices: NOT STAGED (no --video-notices); release blocker'
     fi
+    verify_options=(--inventory "${appdir}/usr/share/doc/ketupaview/VIDEO-LIBRARIES.txt")
+    optional_line='Optional host libraries (Vulkan loader, VA-API, VDPAU, CUDA, JACK, PipeWire): not required by the libmpv closure'
+    if (( allow_optional_host_libraries == 1 )); then
+        verify_options+=(--allow-optional-host-libraries)
+        optional_line='Optional host libraries: the libmpv closure may require them (--allow-optional-host-libraries; local test only)'
+    fi
     if (( skip_video_check == 1 )); then
-        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir"
+        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir" "${verify_options[@]}"
         check_line='Packaged video self-check: NOT RUN (--skip-video-self-check)'
     else
-        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir" \
+        # Pinned release inputs must also be decoder-only builds.
+        check_flags='--require-bundled-mpv'
+        if (( video_pinned == 1 )); then
+            verify_options+=(--require-decoder-only)
+            check_flags+=' --require-decoder-only'
+        fi
+        bash "${source_dir}/packaging/linux/verify-video-appdir.sh" "$appdir" "${verify_options[@]}" \
             --self-check "$video_check_file"
-        check_line="Packaged video self-check: passed (ketupaview --video-library-check $(basename "$video_check_file") --require-bundled-mpv)"
+        check_line="Packaged video self-check: passed (ketupaview --video-library-check $(basename "$video_check_file") ${check_flags})"
     fi
     printf '%s\n' \
         'Video playback: included; libmpv.so.2 is opened at run time from usr/lib' \
         "libmpv runtime: libmpv.so.2 from $(basename "$mpv_runtime"), SHA-256 ${mpv_runtime_sha256}, client API headers $(video_info mpv_client_api_headers)" \
-        "$video_lock_line" "$notice_line" "$check_line" > "$video_doc"
+        "$video_lock_line" "$optional_line" "$notice_line" "$check_line" \
+        'Dependency closure with digests: VIDEO-LIBRARIES.txt' > "$video_doc"
 else
     if compgen -G "${appdir}/usr/lib/libmpv.so*" >/dev/null; then
         echo 'An image-only AppDir must not contain libmpv' >&2

@@ -10,12 +10,16 @@ table mentions them, so without this they would be pruned. Each one is kept,
 its staged imports are kept recursively, and every import it needs must be
 either staged, a Windows system DLL, or listed in -AllowedExternalDlls
 (driver-provided DLLs such as vulkan-1.dll that are never shipped).
+-ForbiddenDlls names DLLs that a dynamic root must not need at all (the
+release libmpv must not require the Vulkan loader) and that must never be
+staged in the package.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)] [string] $PackageDirectory,
     [string[]] $DynamicRootDlls = @(),
-    [string[]] $AllowedExternalDlls = @()
+    [string[]] $AllowedExternalDlls = @(),
+    [string[]] $ForbiddenDlls = @()
 )
 
 Set-StrictMode -Version Latest
@@ -33,6 +37,10 @@ foreach ($dll in @(Get-ChildItem -LiteralPath $PackageDirectory -File -Filter '*
     $rootDlls[$key] = $dll.FullName
 }
 if ($rootDlls.Count -lt 10) { throw 'Staged runtime is unexpectedly small; refusing to prune.' }
+$forbidden = @($ForbiddenDlls | ForEach-Object { $_.ToLowerInvariant() })
+foreach ($name in $forbidden) {
+    if ($rootDlls.ContainsKey($name)) { throw "$name must not be shipped in the package." }
+}
 
 $importCache = @{}
 function Get-PeImports([string] $Path) {
@@ -95,6 +103,9 @@ foreach ($root in $dynamicRoots) {
         foreach ($name in @(Get-PeImports $rootDlls[$current])) {
             if ($seen.ContainsKey($name)) { continue }
             $seen[$name] = $true
+            if ($forbidden -contains $name) {
+                throw "$root needs $name (through $current), which a release runtime must not require."
+            }
             if ($rootDlls.ContainsKey($name)) {
                 $closure[$name] = $true
                 $pending.Enqueue($name)

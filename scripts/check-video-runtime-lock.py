@@ -23,7 +23,7 @@ from pathlib import Path
 
 PLATFORMS = {"windows-x64": "libmpv-2.dll", "linux-x86_64": "libmpv.so.2"}
 FIELDS = (
-    "status", "mpv_version", "ffmpeg_version", "build_identity", "archive_url",
+    "status", "mpv_version", "ffmpeg_version", "build_identity", "build_recipe", "archive_url",
     "archive_sha256", "library_file", "library_sha256", "license",
     "corresponding_source", "notices",
 )
