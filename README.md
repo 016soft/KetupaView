@@ -6,7 +6,8 @@
 
 <p align="center">
   A fast, free and open-source image and comic viewer for single pictures,
-  whole folders, and images inside archives.
+  whole folders and archives, that can also play the videos you come across
+  along the way.
 </p>
 
 <p align="center">
@@ -17,12 +18,16 @@
 </p>
 
 KetupaView opens an image, a folder or a ZIP/CBZ/7z/RAR/CBR archive and lets
-you page through it with one key. Another key jumps to the next folder or
-archive next to it. Archive pages are read on demand and are never extracted to
-disk. The odd video clip in a folder or archive can play in place with an
-optional built-in mpv player, and themes let you restyle everything drawn over
-the image. The app is written in C++20 with Qt 6 Widgets and runs natively on
-Windows and Linux from a single codebase.
+you page through it with one key; another key jumps to the neighbouring folder
+or archive. Pages are read straight from archives on demand and are never
+extracted to disk. When a folder or archive also holds video clips, KetupaView
+can play them in place with an optional built-in [mpv](https://mpv.io) player
+that uses your own mpv configuration if you like, so you never have to leave
+the viewer. It stays an image viewer first: video playback can be turned off,
+and the player is only loaded when you open a video (it is not yet part of the
+official downloads). Themes restyle everything drawn over the image. The app
+is written in C++20 with Qt 6 Widgets and runs natively on Windows and Linux
+from a single codebase.
 
 | Platform | Status |
 | --- | --- |
