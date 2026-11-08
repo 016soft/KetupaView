@@ -57,60 +57,16 @@ try {
     } 'missing prebuilt DLL'
 
     $info = Join-Path $build 'ketupaview-video-build.txt'
-    # First verify inconsistent build metadata fails closed: compilation is
-    # disabled but the build still declares video as mandatory.
-    (Get-Content -LiteralPath $info) -replace '^video_compiled=1
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'video_compiled=0' |
+    # A video-required build with no compiled video must fail closed.
+    (Get-Content -LiteralPath $info) -replace '^video_compiled=1$', 'video_compiled=0' |
         Set-Content -LiteralPath $info
     Assert-Throws {
         Get-KetupaViewVideoPackagePlan -BuildDirectory $build -DeploymentDirectory $missing
-    } 'video required in metadata but not compiled'
+    } 'required video without compiled video'
 
-    # Now model an actual image-only CMake build: both compilation and the
-    # build-time requirement are off. Do not relax the production plan validator.
-    (Get-Content -LiteralPath $info) |
-        ForEach-Object {
-            $_ -replace '^video_enabled=1
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'video_enabled=0' `
-               -replace '^video_required=1
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'video_required=0' `
-               -replace '^mpv_library_name=libmpv-2.dll
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'mpv_library_name=' `
-               -replace '^mpv_runtime_path=.*
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'mpv_runtime_path=' `
-               -replace '^mpv_runtime_sha256=.*
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'mpv_runtime_sha256=' `
-               -replace '^mpv_client_api_headers=.*
-    Write-Host 'PASS: prebuilt DLL integrity, notices, pruning and no-video packaging contracts.'
-} finally {
-    Remove-Item -LiteralPath $work -Force -Recurse -ErrorAction SilentlyContinue
-}
-, 'mpv_client_api_headers='
-        } | Set-Content -LiteralPath $info
+    # A true image-only build disables the requirement as well.
+    (Get-Content -LiteralPath $info) -replace '^video_required=1$', 'video_required=0' |
+        Set-Content -LiteralPath $info
     $image = Get-KetupaViewVideoPackagePlan -BuildDirectory $build -DeploymentDirectory $missing
     if ($image.Mode -ne 'image-only') { throw 'No-video build should remain image-only.' }
     Assert-Throws {
