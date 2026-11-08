@@ -17,7 +17,7 @@ while (( $# > 0 )); do
     esac
     shift
 done
-set -- ${positional[@]+"${positional[@]}"}
+set -- "${positional[@]}"
 [[ $# -ge 2 && $# -le 3 ]] || usage
 build_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")

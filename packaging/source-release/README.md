@@ -22,7 +22,6 @@ Windows video-enabled packages include a verified upstream prebuilt
 review its precise licenses, corresponding source, notices, DLL dependencies
 and codec obligations. Linux AppImages do not ship libmpv or FFmpeg:
 users install the compatible system `libmpv.so.2` separately.
-source completeness does not settle.
 
 An optional compliance-review file must be a human review of these exact source
 inputs and redistribution terms, and contain `REVIEW-STATUS: APPROVED`. The
