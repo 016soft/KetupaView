@@ -7,6 +7,8 @@
 
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QEvent>
+#include <QObject>
 #include <QEventLoop>
 #include <QImage>
 #include <QSemaphore>
@@ -59,6 +61,23 @@ bool waitUntil(const std::function<bool()> &predicate, int timeoutMs = 5000)
 
 constexpr LoadingIndicatorTiming TestTiming{150, 300, 400};
 
+// Measure the indicator's actual Show event, not when setIdle() was called.
+// On a heavily loaded CI runner it may already have been visible for most
+// of its minimum duration before the test reaches the idle assertion.
+class IndicatorShowClock final : public QObject {
+public:
+    QElapsedTimer sinceShown;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::Show && !sinceShown.isValid()) {
+            sinceShown.start();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
+
 bool indicatorTimingTests()
 {
     bool ok = true;
@@ -79,6 +98,8 @@ bool indicatorTimingTests()
 
     {
         LoadingIndicator indicator(&canvas, nullptr, TestTiming);
+        IndicatorShowClock shownClock;
+        indicator.installEventFilter(&shownClock);
         bool shownEarly = false;
         QElapsedTimer busyFor;
         busyFor.start();
@@ -86,6 +107,7 @@ bool indicatorTimingTests()
         pumpEvents(60, [&] { shownEarly = shownEarly || !indicator.isHidden(); });
         ok &= check(!shownEarly, "the indicator stays hidden during the show delay");
         ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 2000) &&
+                        shownClock.sinceShown.isValid() &&
                         busyFor.elapsed() >= TestTiming.showDelayMilliseconds - 20,
                     "a long busy period shows the indicator after the delay");
         ok &= check(indicator.titleText() == QStringLiteral("Loading image…") &&
@@ -95,13 +117,14 @@ bool indicatorTimingTests()
         ok &= check(geometry.right() >= canvas.width() - 40 && geometry.top() < 40,
                     "the indicator sits in the canvas's top-right corner like the toast");
 
-        QElapsedTimer visibleFor;
-        visibleFor.start();
+        const qint64 visibleBeforeIdle = shownClock.sinceShown.elapsed();
         indicator.setIdle();
-        ok &= check(!indicator.isHidden(),
-                    "the indicator does not vanish the moment loading finishes");
+        ok &= check(visibleBeforeIdle >= TestTiming.minimumVisibleMilliseconds ||
+                        !indicator.isHidden(),
+                    "the indicator does not vanish before its minimum visible time");
         ok &= check(waitUntil([&] { return indicator.isHidden(); }, 2000) &&
-                        visibleFor.elapsed() >= TestTiming.minimumVisibleMilliseconds - 120,
+                        shownClock.sinceShown.elapsed() >=
+                            TestTiming.minimumVisibleMilliseconds - 120,
                     "the indicator hides after its minimum visible time");
     }
 

@@ -384,10 +384,15 @@ void MpvVideoWidget::setBackgroundColor(const QColor &color)
 {
     backgroundColor_ = color.isValid() ? color : QColor(Qt::black);
     if (mpv_ != nullptr) {
-        // An option since mpv 0.38 (formerly "background"); set at runtime so
-        // it also overrides the user's mpv.conf.
+        // mpv 0.38 renamed "background" to "background-color".
+        // Linux users supply their distro's libmpv at runtime; Ubuntu 24.04
+        // ships 0.37, so use the legacy property only when the modern one
+        // is unavailable. Do not override a successful modern setting.
         const QByteArray value = backgroundColor_.name(QColor::HexRgb).toLatin1();
-        mpv().setPropertyString(mpv_, "background-color", value.constData());
+        if (mpv().setPropertyString(mpv_, "background-color", value.constData()) < 0 &&
+            mpv().setPropertyString(mpv_, "background", value.constData()) < 0) {
+            qWarning("mpv: could not set video background on this libmpv version");
+        }
     }
     update();
 }

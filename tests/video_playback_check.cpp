@@ -132,11 +132,15 @@ int main(int argc, char **argv)
     ok &= check(advanced, "playback advances (time-pos " +
                               widget->propertyString("time-pos").toStdString() + ")");
     controller.setBackgroundColor(QColor(0x12, 0x34, 0x56));
-    // mpv reports the color as #AARRGGBB.
-    ok &= check(widget->propertyString("background-color").contains(u"123456",
-                                                                     Qt::CaseInsensitive),
-                "the canvas color becomes mpv's background-color (" +
-                    widget->propertyString("background-color").toStdString() + ")");
+    // mpv 0.37 (Ubuntu 24.04) uses "background"; mpv >= 0.38 renamed
+    // it to "background-color". Both must honor the canvas color.
+    QString reportedBackground = widget->propertyString("background-color");
+    if (reportedBackground.isEmpty()) {
+        reportedBackground = widget->propertyString("background");
+    }
+    ok &= check(reportedBackground.contains(u"123456", Qt::CaseInsensitive),
+                "canvas background follows the system libmpv version (" +
+                    reportedBackground.toStdString() + ")");
     ok &= check(widget->propertyString("vo-configured") == u"yes",
                 "video output is configured (vo-configured)");
     QFile filtered(widget->propertyString("input-conf"));
