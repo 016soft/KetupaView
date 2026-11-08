@@ -140,15 +140,24 @@ for _ in 1 2 3; do
     done
 done
 
+# System libmpv may link libavcodec dynamically. Our custom runtime embeds
+# FFmpeg statically; this is intentional, not an AppDir packaging failure.
 dependency=$(find "$lib" -maxdepth 1 -name 'libavcodec.so.*' -printf '%f\n' | head -n 1)
-[[ -n "$dependency" ]] || { echo 'libmpv does not link libavcodec dynamically' >&2; exit 1; }
+if [[ -z "$dependency" ]]; then
+    if readelf -d "$runtime" | grep -E '\(NEEDED\).*\[libavcodec\.so\.' >/dev/null; then
+        echo 'FAIL: libmpv needs shared libavcodec but the test AppDir lacks it' >&2
+        exit 1
+    fi
+    echo 'PASS: no external libavcodec required by statically linked FFmpeg'
+fi
 
 expect 'complete AppDir passes verification and the strict self-check' 0 \
     verify --self-check "$video"
 expect 'strict self-check passes in the complete AppDir' 0 check --require-bundled-mpv
 expect 'verification writes a closure inventory' 0 verify --inventory "${work}/inventory.txt"
-if grep -q "^bundled ${dependency} " "${work}/inventory.txt" &&
-   grep -q '^bundled libmpv.so.2 [0-9a-f]\{64\} usr/lib/libmpv.so.2$' "${work}/inventory.txt"; then
+if grep -q '^bundled libmpv.so.2 [0-9a-f]\{64\} usr/lib/libmpv.so.2$' "${work}/inventory.txt" &&
+   { [[ -z "$dependency" ]] ||
+     grep -Fq "bundled ${dependency} " "${work}/inventory.txt"; }; then
     echo 'PASS: the inventory lists libmpv and its bundled closure with digests'
 else
     echo 'FAIL: the inventory lacks libmpv or its closure'; sed 's/^/    /' "${work}/inventory.txt"
@@ -168,10 +177,40 @@ else
         check --require-bundled-mpv --require-decoder-only
 fi
 
-mv "${lib}/${dependency}" "${work}/${dependency}"
-expect "verification rejects $dependency resolving from the host" 1 verify
-expect "strict self-check reports $dependency loaded from the host" 7 check --require-bundled-mpv
-mv "${work}/${dependency}" "${lib}/${dependency}"
+if [[ -n "$dependency" ]]; then
+    # Dynamically linked codec: removing it must be detected as host fallback.
+    mv "${lib}/${dependency}" "${work}/${dependency}"
+    expect "verification rejects $dependency resolving from the host" 1 verify
+    expect "strict self-check reports $dependency loaded from the host" 7 check --require-bundled-mpv
+    mv "${work}/${dependency}" "${lib}/${dependency}"
+else
+    # No external codec .so to remove. Inject a deliberately missing DT_NEEDED
+    # into a PRIVATE COPY, retaining the original libmpv and restoring it.
+    # This exercises both the ELF verifier and bundled-only dlopen.
+    command -v patchelf >/dev/null || {
+        echo 'FAIL: patchelf required for static-runtime missing-dependency test' >&2
+        exit 1
+    }
+    synthetic='libketupaview-test-missing.so.1'
+    original="${work}/libmpv-original"
+    mv "${lib}/libmpv.so.2" "$original"
+    cp -L "$original" "${lib}/libmpv.so.2"
+    patchelf --add-needed "$synthetic" "${lib}/libmpv.so.2"
+    readelf -d "${lib}/libmpv.so.2" | grep -Fq "[$synthetic]" || {
+        echo 'FAIL: synthetic missing-dependency fixture was not installed' >&2
+        exit 1
+    }
+    expect 'verification rejects missing libmpv dependency' 1 verify
+    if ! grep -Fq "libmpv dependency is missing: $synthetic" "${work}/output.log"; then
+        echo "FAIL: verifier did not identify missing dependency $synthetic" >&2
+        cat "${work}/output.log" >&2
+        failures=$((failures + 1))
+    fi
+    expect 'strict self-check refuses libmpv with missing dependency' 5 \
+        check --require-bundled-mpv
+    rm -f "${lib}/libmpv.so.2"
+    mv "$original" "${lib}/libmpv.so.2"
+fi
 
 driver=$(ldd "$runtime" | awk '$1 ~ /^libdrm\.so|^libva\.so|^libvulkan\.so|^libEGL\.so/ && $3 ~ /^\// {print $1 " " $3; exit}') || true
 if [[ -n "$driver" ]]; then
@@ -193,7 +232,14 @@ printf 'not a library\n' > "${lib}/libmpv.so.2"
 expect 'strict self-check reports an unloadable libmpv' 5 check --require-bundled-mpv
 mv "${lib}/libmpv.so.2" "${work}/libmpv-text"
 
-ln -s "$(ldd "$runtime" | awk '$1 == "libz.so.1" {print $3}')" "${lib}/libmpv.so.2"
+# The static codec build need not depend on libz. libc is a loadable,
+# but API-incompatible, substitute for the negative test.
+incompatible=$(ldd "$runtime" | awk '$1 == "libz.so.1" && $3 ~ /^\// {print $3; exit}')
+if [[ -z "$incompatible" ]]; then
+    incompatible=$(ldd "$runtime" | awk '$1 == "libc.so.6" && $3 ~ /^\// {print $3; exit}')
+fi
+[[ -f "$incompatible" ]] || { echo 'FAIL: missing incompatible ELF fixture' >&2; exit 1; }
+ln -s "$incompatible" "${lib}/libmpv.so.2"
 expect 'strict self-check reports an incompatible libmpv' 6 check --require-bundled-mpv
 
 if (( failures > 0 )); then
