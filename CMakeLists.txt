@@ -34,7 +34,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewDependencies.cmake")
 option(KETUPAVIEW_ENABLE_ARCHIVES "Enable archive browsing when archive libraries are available" ON)
 option(KETUPAVIEW_REQUIRE_ARCHIVES "Fail unless libarchive and libzip are available" ON)
 option(KETUPAVIEW_ENABLE_MPV "Play video files with an embedded libmpv player when available" ON)
-option(KETUPAVIEW_REQUIRE_MPV "Fail unless libmpv is available" OFF)
+option(KETUPAVIEW_REQUIRE_MPV "Fail unless libmpv development headers are available at build time" OFF)
 option(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS
     "Build opt-in generated-fixture archive listing and member-read benchmarks" OFF)
 if(KETUPAVIEW_REQUIRE_ARCHIVES AND NOT KETUPAVIEW_ENABLE_ARCHIVES)
@@ -213,8 +213,8 @@ ketupaview_resolve_mpv_feature(KETUPAVIEW_ENABLE_MPV KETUPAVIEW_REQUIRE_MPV)
 if(KETUPAVIEW_MPV_FOUND)
     find_package(Qt6 6.12 REQUIRED COMPONENTS OpenGL OpenGLWidgets)
 endif()
-# The packagers read this to know whether the build is image-only or must ship
-# a working libmpv; see packaging/README.md#video-playback-in-release-packages.
+# Packagers distinguish compiled video support from shipped runtime libraries.
+# Linux installs NO libmpv shared library in the AppImage.
 set(KETUPAVIEW_VIDEO_BUILD_INFO "${CMAKE_CURRENT_BINARY_DIR}/ketupaview-video-build.txt")
 ketupaview_write_video_build_info("${KETUPAVIEW_VIDEO_BUILD_INFO}"
     "${KETUPAVIEW_ENABLE_MPV}" "${KETUPAVIEW_REQUIRE_MPV}" "${KETUPAVIEW_MPV_FOUND}")
@@ -424,9 +424,6 @@ if(Python3_Interpreter_FOUND)
                     "${KETUPAVIEW_GENERATED_DESKTOP}")
         endif()
     endif()
-    add_test(NAME ketupaview_video_runtime_lock_tests
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/video_runtime_lock_tests.py")
     add_test(NAME ketupaview_navigation_trace_summarizer_tests
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/navigation_trace_summarizer_tests.py"
@@ -562,7 +559,7 @@ add_test(NAME ketupaview_video_check_usage
     COMMAND "${CMAKE_COMMAND}" -DEXPECTED=2 -P "${KETUPAVIEW_EXPECT_EXIT}" --
         $<TARGET_FILE:ketupaview> --video-library-check
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/no-such-video.mp4")
-if(KETUPAVIEW_MPV_FOUND)
+if(KETUPAVIEW_MPV_FOUND AND WIN32)
     add_test(NAME ketupaview_video_check
         COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}")
     # The codecs a video-enabled package must decode (tests/fixtures/README.md).
@@ -576,25 +573,17 @@ if(KETUPAVIEW_MPV_FOUND)
         COMMAND "${CMAKE_COMMAND}" -DEXPECTED=9 -P "${KETUPAVIEW_EXPECT_EXIT}" --
             $<TARGET_FILE:ketupaview> --video-library-check
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/README.md")
-    if(WIN32)
-        # The build tree has libmpv-2.dll next to the executable, as a package does.
-        add_test(NAME ketupaview_video_check_bundled
-            COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
-                --require-bundled-mpv)
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        # The build tree has no ../lib/libmpv.so.2: the strict mode must fail
-        # instead of using the system libmpv.
-        add_test(NAME ketupaview_video_check_no_system_fallback
-            COMMAND "${CMAKE_COMMAND}" -DEXPECTED=4 -P "${KETUPAVIEW_EXPECT_EXIT}" --
-                $<TARGET_FILE:ketupaview> --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
-                --require-bundled-mpv)
-        add_test(NAME ketupaview_video_appdir_tests
-            COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/linux_video_appdir_tests.sh"
-                $<TARGET_FILE:ketupaview> "${KETUPAVIEW_VIDEO_BUILD_INFO}"
-                "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}" "${CMAKE_CURRENT_SOURCE_DIR}"
-                "${KETUPAVIEW_VIDEO_FIXTURE}" "${CMAKE_CURRENT_BINARY_DIR}/test-state")
-        set_tests_properties(ketupaview_video_appdir_tests PROPERTIES SKIP_RETURN_CODE 77)
-    endif()
+    # The Windows build tree contains the verified prebuilt DLL.
+    add_test(NAME ketupaview_video_check_bundled
+        COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
+            --require-bundled-mpv)
+elseif(KETUPAVIEW_MPV_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # No bundled libmpv is allowed on Linux. The host library is optional;
+    # it is tested separately inside a supported distro with libmpv2 installed.
+    add_test(NAME ketupaview_video_check_no_system_fallback
+        COMMAND "${CMAKE_COMMAND}" -DEXPECTED=4 -P "${KETUPAVIEW_EXPECT_EXIT}" --
+            $<TARGET_FILE:ketupaview> --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
+            --require-bundled-mpv)
 else()
     add_test(NAME ketupaview_video_check_without_mpv
         COMMAND "${CMAKE_COMMAND}" -DEXPECTED=3 -P "${KETUPAVIEW_EXPECT_EXIT}" --
@@ -607,11 +596,6 @@ if(WIN32)
         COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/windows_video_package_tests.ps1"
             -WorkDirectory "${CMAKE_CURRENT_BINARY_DIR}/test-state/windows-video-package")
-endif()
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    add_test(NAME ketupaview_linux_video_package_policy_tests
-        COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/linux_video_package_policy_tests.sh"
-            "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/test-state")
 endif()
 add_test(NAME ketupaview_mpv_feature_tests
     COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"

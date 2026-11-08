@@ -137,26 +137,20 @@ The draft workflow does not certify or replace those checks.
 
 ## Video playback in a release
 
-Current releases are image-only. Once KetupaView-CI provides the pinned
-libmpv input, a release states its video status explicitly:
-
-- The source revision's `packaging/video-runtime.lock` must have the
-  platform `pinned` (`python3 scripts/check-video-runtime-lock.py
-  --require-pinned windows-x64`, likewise `linux-x86_64`). Packages built with
-  `-AllowUnpinnedVideoRuntime` / `--allow-unpinned-video-runtime` are local
-  tests and are never release assets.
-- Both builds configure with `-DKETUPAVIEW_ENABLE_MPV=ON
-  -DKETUPAVIEW_REQUIRE_MPV=ON` (an image-only release uses
-  `-DKETUPAVIEW_ENABLE_MPV=OFF`), and the packaged
-  `--video-library-check --require-bundled-mpv` must have passed.
-- The draft notes say whether video playback is included, with the mpv and
-  FFmpeg versions and build identity from the lock file (also in the Windows
-  `licenses/BUILD-INFO.txt` and the AppImage's
-  `usr/share/doc/ketupaview/VIDEO-RUNTIME.txt`).
-- The corresponding source of libmpv, FFmpeg and every codec library inside
-  the shipped binaries is part of the source-release bundle, and the codec
-  patent review is complete; see
-  [`packaging/source-release/README.md`](../packaging/source-release/README.md).
+- **Windows:** a video-enabled release uses the exact SHA-256-verified
+  prebuilt LGPL-oriented libmpv development archive selected by CI. The DLL
+  goes beside `ketupaview.exe`, and its complete non-system import closure,
+  Qt OpenGL rendering, decoding and redistribution notices must be verified.
+  A separate libmpv/FFmpeg source build is **not** part of the release process.
+- **Linux:** build with mpv **headers only**. The AppImage never bundles
+  `libmpv.so.2`; users install a compatible system libmpv2 package if they
+  want video playback. Verify image viewing on an older distro without it,
+  and actual decoding and OpenGL playback on a distro that provides it.
+- Video is optional **at execution time** on both platforms: a missing or
+  incompatible libmpv must not prevent image viewing.
+- Before publishing a Windows binary, review the upstream binary's actual
+  licensing, notices, corresponding source, imported DLLs and codec obligations.
+  Experimental archives are **not** automatically approved for release.
 
 ## Focused validation
 

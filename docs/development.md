@@ -29,88 +29,37 @@ Windows VM while keeping its build cache persistent. It does not modify CI.
 
 ### Optional video playback (libmpv)
 
-Video playback is an optional feature (see
-[formats and archives](formats-and-archives.md#video-playback-optional)). It
-needs libmpv plus Qt OpenGL/OpenGLWidgets:
+KetupaView uses **dynamic loading**: image browsing never depends on libmpv.
+Only the mpv C headers are required to **compile** video support; no
+libmpv runtime library is linked into the Linux AppImage.
 
 | CMake option | Default | Effect |
 | --- | --- | --- |
-| `KETUPAVIEW_ENABLE_MPV` | `ON` | Look for libmpv; without it the build has no video player and says so in configure output |
-| `KETUPAVIEW_REQUIRE_MPV` | `OFF` | Fail configure when the libmpv headers or runtime library are missing; release packagers then ship video |
+| `KETUPAVIEW_ENABLE_MPV` | ON | Compile video when mpv headers are available |
+| `KETUPAVIEW_REQUIRE_MPV` | OFF | Require video compilation; fail if development headers are absent |
+| `KETUPAVIEW_MPV_HEADER_ROOT` | empty | Optional Linux/macOS include prefix containing `mpv/client.h` |
+| `KETUPAVIEW_MPV_ROOT` | empty | Windows prebuilt package with `include/mpv/client.h` and `libmpv-2.dll` |
 
-KetupaView does not link libmpv. The build only needs its headers;
-`src/video/mpv_library.cpp` opens the library the first time a video is
-played. Startup, image viewing and builds with playback turned off in
-Preferences never load it, and a machine where libmpv or one of its own
-dependencies (on Windows, for example, `vulkan-1.dll`) is missing still starts
-normally and reports that video playback is unavailable.
+**Windows:** obtain the pinned prebuilt development archive in
+KetupaView-CI. The DLL is copied beside `ketupaview.exe` and preserved
+in the portable ZIP and installer, with its imports checked by the packager.
 
-- **Linux**: headers through pkg-config module `mpv` (Arch: `mpv`;
-  Debian/Ubuntu: `libmpv-dev`). At run time `libmpv.so.2` is opened from
-  `../lib` next to the executable (a bundled copy) or the system library path.
-- **Windows**: set `KETUPAVIEW_MPV_ROOT` (environment or CMake cache) to an
-  extracted libmpv development package laid out as `include/mpv/*.h` and
-  `libmpv-2.dll`, for example the `mpv-dev-x86_64` builds from
-  shinchiro/mpv-winbuild-cmake. No import library is needed. The DLL is
-  copied next to the built executables and is only ever loaded from the
-  application directory.
+**Linux:** install headers for development (e.g. `libmpv-dev` or the
+distribution's equivalent). At runtime install the distribution's **libmpv2**
+package, which provides `libmpv.so.2` on supported distros. The executable
+looks for the system SONAME if there is no bundled copy; the AppImage does
+**not** bundle libmpv. Ubuntu 18.04/22.04 stock packages do not provide
+libmpv2, so video may remain unavailable on those systems even though
+KetupaView and image browsing work.
 
-With `KETUPAVIEW_ENABLE_MPV=OFF` the build is image-only and never looks for
-libmpv; this keeps working for every developer workflow. The defaults (enable
-when found, not required) suit development, but release packagers refuse such
-a build because its contents would depend on the machine: a release is either
-`ENABLE_MPV=OFF` or `REQUIRE_MPV=ON`. CMake records the decision, the selected
-runtime and its SHA-256 in `ketupaview-video-build.txt` in the build tree.
+The Ubuntu 18.04 AppImage CI obtains **headers only** from a pinned upstream
+mpv source revision to build the video code. No mpv or FFmpeg source build
+is part of the workflow.
 
-Runtime search order: Windows only opens `libmpv-2.dll` from the application
-directory. Linux tries `../lib/libmpv.so.2` next to the executable (the
-AppImage layout), then the application directory, then the system library
-path, so distribution and developer builds keep using the system libmpv.
-
-`ketupaview --video-library-check <video-file> [--require-bundled-mpv]` loads
-libmpv and decodes a file headlessly; it is how CI tests a finished package.
-CTest runs it on the build tree (`ketupaview_video_check*`), together with
-the CMake option tests (`ketupaview_mpv_feature_tests`), the lock file tests,
-a synthetic AppDir test on Linux (`ketupaview_video_appdir_tests`) and the
-Windows pruning tests (`ketupaview_windows_video_package_tests`).
-
-Release packages do not bundle libmpv yet. Their libmpv is a custom
-decoder-only build, specified in [libmpv runtime builds](libmpv-runtime-builds.md);
-local builds may use any libmpv. The packaging contract is in
-[`packaging/README.md`](../packaging/README.md#video-playback-in-release-packages);
-the remaining work is in the [roadmap](roadmap.md#video-playback-in-packages).
-
-Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
-KImageFormats, KArchive, and Extra CMake Modules are different projects; CMake
-fetches and builds their pinned KDE Frameworks 6.31.0 sources. A first build
-needs Git/network access unless those sources are already cached in that build
-tree.
-
-`.github/workflows/cmake-build.yml` is manually dispatched from `main` and runs
-the shared Debug presets and full CTest on Windows x64 and Ubuntu 24.04. Agents
-should use local build/test results and must not wait for hosted Actions. The
-separate release workflow is also manual-only on `main` and requires an existing
-GitHub Release tag; ordinary builds do not create or publish release packages.
-
-Before configuring, run the read-only diagnostic from the repository root:
-
-```powershell
-./scripts/check-deps.ps1
-```
-
-```sh
-# Native Linux developer build (recommended):
-bash scripts/check-linux-dev.sh
-# Legacy prefix/CI build checks:
-bash scripts/check-deps.sh
-```
-
-The legacy checks report `PASS`, `WARN`, or `FAIL`; they do not install software,
-change global settings, or write user presets. If an image-format test executable
-already exists in the IDE build tree, the check runs it to verify actual Qt and
-KImageFormats decoding. Otherwise it explains how to run the decode test after
-building. Set `KETUPAVIEW_BUILD_DIR` to check an existing isolated agent build
-instead of the IDE tree.
+`ketupaview --video-library-check <video-file>` tests a host library and
+its decoders. On Windows, `--require-bundled-mpv` ensures the packaged DLL
+was loaded. CTest covers compile-time feature states, optional missing
+runtime behavior, and Windows DLL packaging.
 
 ## SDK environment
 

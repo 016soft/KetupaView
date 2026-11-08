@@ -1,6 +1,6 @@
 # CMake feature-state tests for the optional libmpv dependency: disabled,
 # optional and missing, required and present, required but missing (headers
-# or runtime), and an impossible combination. Each case configures
+# or, on Windows, a missing DLL), and an impossible combination. Each case configures
 # tests/cmake/mpv_feature in its own build directory with a fake libmpv
 # package, isolated from any libmpv installed on the machine.
 #
@@ -40,7 +40,7 @@ set(failures 0)
 # configure(<name> <expect: success|failure> <with-fake: yes|no> <cmake args...>)
 function(configure name expect with_fake)
     set(build "${work}/${name}")
-    # The real AppImage build exports CMAKE_PREFIX_PATH with staged libmpv.
+    # Isolate this fake development-header fixture from the host machine.
     # CMake's FindPkgConfig adds those prefixes to PKG_CONFIG_PATH by default,
     # even when we set PKG_CONFIG_LIBDIR to a fake/empty fixture below.
     # Limit this nested test project to its explicit fixture without changing
@@ -52,10 +52,12 @@ function(configure name expect with_fake)
     endif()
     if(with_fake)
         set(pkg_dir "${fake}/lib/pkgconfig")
-        list(APPEND arguments "-DKETUPAVIEW_MPV_ROOT=${fake}")
+        list(APPEND arguments "-DKETUPAVIEW_MPV_ROOT=${fake}"
+            "-DKETUPAVIEW_MPV_HEADER_ROOT=${fake}/include")
     else()
         set(pkg_dir "${work}/empty-pkgconfig")
-        list(APPEND arguments "-DKETUPAVIEW_MPV_ROOT=${work}/no-such-mpv")
+        list(APPEND arguments "-DKETUPAVIEW_MPV_ROOT=${work}/no-such-mpv"
+            "-DKETUPAVIEW_MPV_HEADER_ROOT=${work}/no-such-mpv")
     endif()
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E env --unset=KETUPAVIEW_MPV_ROOT
@@ -105,7 +107,7 @@ report("disabled: no video even when libmpv is present")
 
 configure(optional-missing success no)
 expect_info(optional-missing "video_enabled=1" "video_compiled=0")
-expect_output(optional-missing "Video playback is disabled: libmpv was not found.")
+expect_output(optional-missing "Video playback is disabled: mpv headers were not found.")
 report("optional and missing: an image-only build that says so")
 
 configure(optional-present success yes)
@@ -113,19 +115,31 @@ expect_info(optional-present "video_required=0" "video_compiled=1")
 report("optional and present: video compiled, not required")
 
 configure(required-present success yes -DKETUPAVIEW_REQUIRE_MPV=ON)
-file(REAL_PATH "${runtime}" real_runtime)
-expect_info(required-present "video_enabled=1" "video_required=1" "video_compiled=1"
-    "mpv_runtime_path=${real_runtime}" "mpv_runtime_sha256=${runtime_sha256}"
-    "mpv_client_api_headers=2.5")
-report("required and present: runtime path and digest recorded")
+if(WIN32)
+    file(REAL_PATH "${runtime}" real_runtime)
+    expect_info(required-present "video_enabled=1" "video_required=1" "video_compiled=1"
+        "mpv_runtime_path=${real_runtime}" "mpv_runtime_sha256=${runtime_sha256}"
+        "mpv_client_api_headers=2.5")
+else()
+    # Linux compiles video support from headers *without* shipping libmpv.
+    expect_info(required-present "video_enabled=1" "video_required=1" "video_compiled=1"
+        "mpv_library_name=libmpv.so.2" "mpv_runtime_path=" "mpv_runtime_sha256="
+        "mpv_client_api_headers=2.5")
+endif()
+report("required and present: compile-time headers are enough on Linux")
 
 configure(required-missing failure no -DKETUPAVIEW_REQUIRE_MPV=ON)
 report("required and missing: configure error")
 
 file(RENAME "${runtime}" "${runtime}.moved")
-configure(required-no-runtime failure yes -DKETUPAVIEW_REQUIRE_MPV=ON)
-expect_output(required-no-runtime "KETUPAVIEW_REQUIRE_MPV is ON")
-report("required with headers but no runtime library: configure error")
+if(WIN32)
+    configure(required-no-runtime failure yes -DKETUPAVIEW_REQUIRE_MPV=ON)
+    report("Windows requires the staged prebuilt DLL")
+else()
+    configure(required-no-runtime success yes -DKETUPAVIEW_REQUIRE_MPV=ON)
+    expect_info(required-no-runtime "video_compiled=1" "mpv_runtime_path=")
+    report("Linux compiles video support with headers alone")
+endif()
 file(RENAME "${runtime}.moved" "${runtime}")
 
 configure(required-not-enabled failure yes -DKETUPAVIEW_ENABLE_MPV=OFF -DKETUPAVIEW_REQUIRE_MPV=ON)

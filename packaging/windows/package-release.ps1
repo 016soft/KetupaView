@@ -12,11 +12,9 @@ param(
     # configured with KETUPAVIEW_REQUIRE_MPV=ON is always packaged with video;
     # -RequireVideo additionally refuses a build that is not.
     [switch] $RequireVideo,
-    [switch] $AllowUnpinnedVideoRuntime,
     [switch] $AllowVulkanLoaderImport,
     [string] $VideoRuntimeNotices,
-    [string] $VideoSelfCheckFile,
-    [switch] $SkipVideoSelfCheck
+    [string] $VideoSelfCheckFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -48,11 +46,8 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'video-runtime.ps1')
 $videoPlan = Get-KetupaViewVideoPackagePlan -BuildDirectory $BuildDirectory `
     -DeploymentDirectory $deploymentDirectory `
-    -LockFile (Join-Path $projectRoot 'packaging\video-runtime.lock') `
-    -RequireVideo:$RequireVideo -AllowUnpinnedVideoRuntime:$AllowUnpinnedVideoRuntime `
-    -AllowVulkanLoaderImport:$AllowVulkanLoaderImport
-Assert-KetupaViewVideoPackageOptions -Plan $videoPlan -SkipVideoSelfCheck:$SkipVideoSelfCheck `
-    -NoticeDirectory $VideoRuntimeNotices
+    -RequireVideo:$RequireVideo -AllowVulkanLoaderImport:$AllowVulkanLoaderImport
+Assert-KetupaViewVideoPackageOptions -Plan $videoPlan -NoticeDirectory $VideoRuntimeNotices
 Write-Host "Video playback in this package: $($videoPlan.Mode)"
 $excludedDlls = @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll')
 if ($videoPlan.Mode -ne 'required') {
@@ -214,14 +209,9 @@ foreach ($relative in $requiredFiles) {
 }
 
 if ($videoPlan.Mode -eq 'required') {
-    # The finished package itself must decode a video with its own libmpv.
-    $selfCheck = if ($SkipVideoSelfCheck) {
-        'Packaged video self-check: NOT RUN (-SkipVideoSelfCheck)'
-    } else {
-        # Pinned release inputs must also be decoder-only builds.
-        Invoke-KetupaViewVideoSelfCheck -PackageDirectory $OutputDirectory -VideoFile $VideoSelfCheckFile `
-            -RequireDecoderOnly:$videoPlan.Pinned
-    }
+    # Always exercise the packaged DLL, not the developer's mpv installation.
+    $selfCheck = Invoke-KetupaViewVideoSelfCheck -PackageDirectory $OutputDirectory `
+        -VideoFile $VideoSelfCheckFile
     Add-Content -LiteralPath (Join-Path $licenseDirectory 'BUILD-INFO.txt') -Value $selfCheck -Encoding UTF8
 }
 

@@ -157,8 +157,9 @@ macOS is not supported yet.
   threads and let the player close a while after you leave videos.
 - Can be turned off in **Preferences → Video**. KetupaView does not register
   itself for video files with your OS.
-- Needs a build with libmpv. The current official downloads do not include it
-  yet; see the [roadmap](docs/roadmap.md#video-playback-in-packages).
+- On Windows, video-enabled downloads ship a verified prebuilt libmpv DLL;
+  on Linux, video support needs a compatible system `libmpv.so.2`. Without it,
+  image viewing continues normally. See the [roadmap](docs/roadmap.md#video-playback-in-packages).
 
 **Themes**
 - Restyle everything KetupaView draws over the image: the media controls,

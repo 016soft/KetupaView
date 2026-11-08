@@ -54,9 +54,19 @@ int main(int argc, char **argv)
 
     QString error;
     const ketupaview::ui::MpvApi *api = ketupaview::ui::loadMpvLibrary(&error);
-    ok &= check(api != nullptr && error.isEmpty() && ketupaview::ui::mpvLibraryLoaded() &&
-                    (api->clientApiVersion() >> 16) == (MPV_CLIENT_API_VERSION >> 16),
-                "loading on demand resolves a compatible libmpv");
-    ok &= check(ketupaview::ui::loadMpvLibrary() == api, "libmpv is loaded only once");
+    if (api != nullptr) {
+        ok &= check(error.isEmpty() && ketupaview::ui::mpvLibraryLoaded() &&
+                        (api->clientApiVersion() >> 16) == (MPV_CLIENT_API_VERSION >> 16),
+                    "compatible host libmpv loads on demand when installed");
+        ok &= check(ketupaview::ui::loadMpvLibrary() == api,
+                    "libmpv is loaded only once");
+    } else {
+#if defined(Q_OS_WIN)
+        ok &= check(false, "Windows video builds must stage their prebuilt libmpv DLL");
+#else
+        ok &= check(!error.isEmpty() && !ketupaview::ui::mpvLibraryLoaded(),
+                    "Linux image and player remain usable without system libmpv");
+#endif
+    }
     return ok ? 0 : 1;
 }

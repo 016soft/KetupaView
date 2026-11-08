@@ -29,7 +29,7 @@ These pages are for contributors and maintainers.
 | --- | --- |
 | [Packaging](../packaging/README.md) | Windows ZIP/installer and Linux AppImage packaging, acceptance checklist |
 | [Releasing](releasing.md) | Version number, tags, preparing a draft GitHub Release |
-| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, libmpv in packages, update checks, signing, 7z/RAR passwords |
+| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, system libmpv on Linux, update checks, signing, 7z/RAR passwords |
 
 Keep each fact in one place. When planned work ships, move it out of the
 roadmap and into the guide it belongs in.

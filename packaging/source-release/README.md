@@ -17,14 +17,11 @@ inspect the exact package being matched. Older artifact inspections recorded in
 [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) are not a substitute for matching
 the target binary. Include source packages, not just URLs.
 
-A video-enabled binary adds libmpv, FFmpeg and every codec and support
-library compiled into or shipped beside them. For a GPL build of libmpv (for
-example the shinchiro Windows builds, which also contain x264, x265, SVT-AV1
-and aom), the bundle must contain the exact sources and build scripts of that
-binary, identified by `build_identity` in `packaging/video-runtime.lock`, not
-just the upstream mpv release. Until the inputs are pinned and those sources
-are collected, video-enabled binaries are **blocked** for distribution; the
-codec patent review (H.264, HEVC, AAC and others) is a separate blocker that
+Windows video-enabled packages include a verified upstream prebuilt
+`libmpv-2.dll`, not a locally built multimedia stack. Before distribution,
+review its precise licenses, corresponding source, notices, DLL dependencies
+and codec obligations. Linux AppImages do not ship libmpv or FFmpeg:
+users install the compatible system `libmpv.so.2` separately.
 source completeness does not settle.
 
 An optional compliance-review file must be a human review of these exact source
