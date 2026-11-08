@@ -67,12 +67,16 @@ constexpr LoadingIndicatorTiming TestTiming{150, 300, 400};
 class IndicatorShowClock final : public QObject {
 public:
     QElapsedTimer sinceShown;
+    qint64 elapsedWhenHidden = -1;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         if (event->type() == QEvent::Show && !sinceShown.isValid()) {
             sinceShown.start();
+        } else if (event->type() == QEvent::Hide && sinceShown.isValid() &&
+                   elapsedWhenHidden < 0) {
+            elapsedWhenHidden = sinceShown.elapsed();
         }
         return QObject::eventFilter(watched, event);
     }
@@ -122,9 +126,16 @@ bool indicatorTimingTests()
         ok &= check(visibleBeforeIdle >= TestTiming.minimumVisibleMilliseconds ||
                         !indicator.isHidden(),
                     "the indicator does not vanish before its minimum visible time");
-        ok &= check(waitUntil([&] { return indicator.isHidden(); }, 2000) &&
-                        shownClock.sinceShown.elapsed() >=
-                            TestTiming.minimumVisibleMilliseconds - 120,
+        const bool hiddenInTime = waitUntil([&] { return indicator.isHidden(); }, 2000);
+        const qint64 actualVisibleTime = shownClock.elapsedWhenHidden;
+        if (!hiddenInTime ||
+            actualVisibleTime < TestTiming.minimumVisibleMilliseconds - 30) {
+            std::cerr << "Indicator timing: elapsed before idle=" << visibleBeforeIdle
+                      << " ms, actual show-to-hide=" << actualVisibleTime
+                      << " ms, hidden=" << hiddenInTime << std::endl;
+        }
+        ok &= check(hiddenInTime &&
+                        actualVisibleTime >= TestTiming.minimumVisibleMilliseconds - 30,
                     "the indicator hides after its minimum visible time");
     }
 

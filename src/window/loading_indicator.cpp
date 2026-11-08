@@ -111,6 +111,9 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
     connect(showTimer_, &QTimer::timeout, this, &LoadingIndicator::showNow);
     hideTimer_ = new QTimer(this);
     hideTimer_->setSingleShot(true);
+    // A minimum visible duration must never be shortened by Qt's coarse
+    // timer early-wakeup tolerance on Windows CI or under load.
+    hideTimer_->setTimerType(Qt::PreciseTimer);
     connect(hideTimer_, &QTimer::timeout, this, &LoadingIndicator::hideNow);
     elapsedTimer_ = new QTimer(this);
     elapsedTimer_->setInterval(ElapsedRefreshMilliseconds);
@@ -215,8 +218,10 @@ void LoadingIndicator::showNow()
     if (!busy_) {
         return;
     }
-    visibleClock_.start();
     show();
+    // Start after show() completes: its synchronous platform events can be
+    // costly, and time spent there is not yet visible to the user.
+    visibleClock_.start();
     raise();
     updateTexts();
     spinner_->start();

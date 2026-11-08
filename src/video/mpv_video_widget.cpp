@@ -125,6 +125,12 @@ MpvVideoWidget::MpvVideoWidget(Configuration configuration, QWidget *parent)
     , memoryStreams_(std::make_shared<MpvMemoryStreams>())
 {
     setObjectName(QStringLiteral("mpvVideoWidget"));
+    // The default NoPartialUpdate invalidates framebuffer attachments between
+    // frames. Mesa software GLX rejects its depth-attachment invalidation,
+    // leaving GL_INVALID_ENUM for libmpv to consume on the next render.
+    // mpv renders the complete FBO each frame; retaining it is safe and
+    // avoids this driver-sensitive Qt invalidation path.
+    setUpdateBehavior(QOpenGLWidget::PartialUpdate);
     setMouseTracking(true);
     setFocusPolicy(Qt::NoFocus);
     // The first player in a session opens libmpv; nothing loads it earlier.

@@ -125,6 +125,9 @@ int main(int argc, char **argv)
     bool ok = check(controller.play(file, {}), "play() accepts the file");
     auto *widget = canvas->findChild<MpvVideoWidget *>();
     ok &= check(widget != nullptr && widget->isVisible(), "video view is shown in the canvas");
+    ok &= check(widget != nullptr &&
+                    widget->updateBehavior() == QOpenGLWidget::PartialUpdate,
+                "libmpv widget preserves its framebuffer instead of invalidating it");
     if (widget == nullptr) {
         return 1;
     }
