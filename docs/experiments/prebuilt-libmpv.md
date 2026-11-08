@@ -31,3 +31,11 @@ library is linked into the application.
    builders are part of this experimental branch.
 4. License and corresponding-source compliance for any redistributed Windows
    binary must be reviewed separately; the experiment is not a release.
+
+## Verification status and release boundary (2026-11-08)
+
+Both experimental platform jobs passed in [KetupaView-CI run #42493655161](https://github.com/016soft/KetupaView-CI/actions/runs/42493655161): Windows 39/39 CTests, prebuilt libmpv playback, portable ZIP and unsigned installer; Ubuntu 18.04 AppImage without bundled libmpv, fallback without the system library, and Ubuntu 24.04 system-libmpv decoding plus X11 and Wayland real Qt/OpenGL playback.
+
+**Do not treat this as approval to publish binaries.** The Windows package currently contains an explicit experimental placeholder instead of a complete verified libmpv license/source inventory. Existing Qt and other binary redistribution obligations remain noted in `THIRD_PARTY.md`. The regular CI/release workflows have not yet been integrated with this new dependency strategy; the green tests came from a dedicated `NOT RELEASE` workflow. See the [CI-side promotion checklist](https://github.com/016soft/KetupaView-CI/blob/experiment/prebuilt-libmpv-runtime/docs/prebuilt-libmpv-experiment.md) for concrete outstanding tasks.
+
+The Wayland workaround omits the optional libmpv Wayland native-display interop parameter to avoid a VA-API initialization crash in nested Weston; software-decoded Qt/OpenGL playback has been verified, while native GPU testing is still needed. Do not merge or publish until the wider application feature/UI diff and normal build workflows have also been reviewed.
