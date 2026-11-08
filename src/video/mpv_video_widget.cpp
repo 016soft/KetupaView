@@ -279,17 +279,18 @@ void MpvVideoWidget::initializeGL()
         {MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
         {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &glInit},
     };
-    // The native display lets mpv use hardware-decoding interop (VA-API).
+    // X11 can provide its native display for VA-API hardware-decoding interop.
 #if QT_CONFIG(xcb)
     if (auto *x11 = qGuiApp->nativeInterface<QNativeInterface::QX11Application>()) {
         parameters.push_back({MPV_RENDER_PARAM_X11_DISPLAY, x11->display()});
     }
 #endif
-#if QT_CONFIG(wayland)
-    if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
-        parameters.push_back({MPV_RENDER_PARAM_WL_DISPLAY, wayland->display()});
-    }
-#endif
+    // Do not pass MPV_RENDER_PARAM_WL_DISPLAY on Wayland. It is optional,
+    // needed only for some hardware-decoding interop, not for OpenGL video
+    // presentation. Ubuntu 24.04's system libmpv 0.37.0 follows this hint
+    // into libva-wayland during render_context_create and can segfault when
+    // no working Wayland VA-API driver exists (e.g. nested Weston on llvmpipe).
+    // Omitting it allows software-decoded video to render via Qt/OpenGL.
     parameters.push_back({MPV_RENDER_PARAM_INVALID, nullptr});
     if (mpv().renderContextCreate(&renderContext_, mpv_, parameters.data()) < 0) {
         renderContext_ = nullptr;
