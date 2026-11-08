@@ -40,7 +40,13 @@ set(failures 0)
 # configure(<name> <expect: success|failure> <with-fake: yes|no> <cmake args...>)
 function(configure name expect with_fake)
     set(build "${work}/${name}")
-    set(arguments -S "${SOURCE_DIR}/tests/cmake/mpv_feature" -B "${build}" -G "${GENERATOR}")
+    # The real AppImage build exports CMAKE_PREFIX_PATH with staged libmpv.
+    # CMake's FindPkgConfig adds those prefixes to PKG_CONFIG_PATH by default,
+    # even when we set PKG_CONFIG_LIBDIR to a fake/empty fixture below.
+    # Limit this nested test project to its explicit fixture without changing
+    # dependency discovery in the real application configuration.
+    set(arguments -S "${SOURCE_DIR}/tests/cmake/mpv_feature" -B "${build}" -G "${GENERATOR}"
+        -DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=FALSE)
     if(MAKE_PROGRAM)
         list(APPEND arguments "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
     endif()
