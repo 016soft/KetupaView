@@ -1,5 +1,7 @@
 #pragma once
 
+#include "theme/viewer_theme.h"
+
 #include <QWidget>
 
 class QLabel;
@@ -11,6 +13,7 @@ public:
 
     void setPreferences(bool enabled, int opacityPercent);
     void showToast(const QString &message);
+    void setTheme(const ketupaview::ui::themes::NotificationTheme &theme);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -22,6 +25,7 @@ private:
     QWidget *canvas_ = nullptr;
     QLabel *messageLabel_ = nullptr;
     QTimer *hideTimer_ = nullptr;
+    ketupaview::ui::themes::NotificationTheme theme_;
     int opacityPercent_ = 90;
     bool enabled_ = true;
 };

@@ -22,6 +22,7 @@ class ImageCanvas;
 class WindowStatusDisplay;
 class WindowChrome;
 class MediaControlPanel;
+class ThemeStore;
 class ToastNotification;
 class LoadingIndicator;
 class ViewerActions;
@@ -36,6 +37,7 @@ class SlideshowController;
 class ImageDropController;
 class ImageLoadingController;
 class ImageNavigationController;
+class VideoPlaybackController;
 }
 class QCloseEvent;
 class QLabel;
@@ -103,6 +105,10 @@ private:
                          std::optional<QPointF> pointerPosition = std::nullopt,
                          const QString &input = QStringLiteral("unknown"));
     void applyPreferences();
+    void applyMediaControlPreferences();
+    // Restyles the overlays (controls, notifications, EXIF box, counter).
+    void applyTheme();
+    void updateMediaControlInsets();
     void savePreferences();
     void updateCompactImageCounter();
     void positionCompactImageCounter();
@@ -112,7 +118,7 @@ private:
     void displayImage(const ketupaview::ImageReference &source, QImage image,
                       QByteArray animationData, bool animated, bool resetSequence,
                       QString imageFormat = {},
-                      quint64 operationId = 0);
+                      quint64 operationId = 0, bool video = false);
     void prefetchNeighbors();
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
     void updateWindowTitle();
@@ -136,6 +142,8 @@ private:
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;
     ketupaview::ui::ImageNavigationController *navigationController_ = nullptr;
     ketupaview::ui::SlideshowController *slideshowController_ = nullptr;
+    ketupaview::ui::VideoPlaybackController *videoPlayback_ = nullptr;
+    ThemeStore *themes_ = nullptr;
 #if defined(Q_OS_WIN)
     WindowsSnapController *windowsSnapController_ = nullptr;
 #endif

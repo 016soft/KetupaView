@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-    echo "Usage: $0 <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+usage() {
+    echo "Usage: $0 [--require-video] <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+    echo "Video requires compile-time mpv headers, but system libmpv.so.2 is NOT bundled." >&2
     exit 2
-fi
-
+}
+require_video=0
+positional=()
+while (( $# > 0 )); do
+    case "$1" in
+        --require-video) require_video=1 ;;
+        --) shift; positional+=("$@"); break ;;
+        -*) usage ;;
+        *) positional+=("$1") ;;
+    esac
+    shift
+done
+set -- "${positional[@]}"
+[[ $# -ge 2 && $# -le 3 ]] || usage
 build_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")
 source_dir=$(cd "$(dirname "$0")/../.." && pwd)
@@ -42,6 +55,25 @@ else
     echo "Missing Release executable in the requested build tree: ${build_dir}" >&2
     exit 1
 fi
+# Video compiled from headers does not imply a bundled libmpv on Linux.
+video_info_file="${build_dir}/ketupaview-video-build.txt"
+[[ -r "$video_info_file" ]] || { echo "Missing video build metadata" >&2; exit 1; }
+video_info() { sed -n "s/^$1=//p" "$video_info_file" | tail -n 1; }
+[[ "$(video_info format)" == 1 ]] || { echo "Invalid video build contract" >&2; exit 1; }
+video_mode=image-only
+if [[ "$(video_info video_compiled)" == 1 ]]; then
+    [[ "$(video_info mpv_library_name)" == libmpv.so.2 ]] || {
+        echo "Linux video build is not configured for libmpv.so.2" >&2; exit 1;
+    }
+    [[ -z "$(video_info mpv_runtime_path)" ]] || {
+        echo "Linux must not package a build-time libmpv runtime" >&2; exit 1;
+    }
+    video_mode=system-optional
+elif [[ "$(video_info video_required)" == 1 || $require_video == 1 ]]; then
+    echo "Video compilation was requested but mpv headers were not available" >&2; exit 1
+fi
+echo "Video playback in this package: ${video_mode}"
+
 plugin_dir="$(dirname "$app_executable")/imageformats"
 [[ -r /usr/lib/x86_64-linux-gnu/libarchive.so.13 ]] || { echo "libarchive runtime not found" >&2; exit 1; }
 [[ -d "$plugin_dir" ]] || { echo "KImageFormats plugins were not staged beside the Release executable: $plugin_dir" >&2; exit 1; }
@@ -191,6 +223,13 @@ deploy_args=(
 for library in "${runtime_libraries[@]}"; do
     deploy_args+=(--library "$library")
 done
+if [[ "$video_mode" == system-optional ]]; then
+    # Ship only Qt video rendering: libmpv.so.2 is supplied by the user.
+    for name in libQt6OpenGL.so.6 libQt6OpenGLWidgets.so.6; do
+        [[ -r "${qt_root}/lib/${name}" ]] || { echo "Missing Qt OpenGL: ${name}" >&2; exit 1; }
+        deploy_args+=(--library "${qt_root}/lib/${name}")
+    done
+fi
 deploy_args+=(--plugin qt)
 "${tools_dir}/linuxdeploy-x86_64.AppImage" "${deploy_args[@]}"
 ketupaview_stage_wayland_integrations "$appdir"
@@ -264,6 +303,31 @@ while read -r library arrow resolved remaining; do
             ;;
     esac
 done <<< "$heif_linkage"
+
+video_doc="${appdir}/usr/share/doc/ketupaview/VIDEO-RUNTIME.txt"
+# Never package libmpv from the builder, even when it is installed locally.
+if find "${appdir}/usr" -name "libmpv.so*" -print -quit | grep -q .; then
+    echo "Linux AppImage accidentally bundled libmpv; this is a system dependency" >&2
+    exit 1
+fi
+if [[ "$video_mode" == system-optional ]]; then
+    for module in libQt6OpenGL.so.6 libQt6OpenGLWidgets.so.6; do
+        [[ -s "${appdir}/usr/lib/${module}" ]] || { echo "Missing packaged Qt OpenGL ${module}" >&2; exit 1; }
+    done
+    qt_plugins="${qt_root}/plugins"
+    mkdir -p "${appdir}/usr/plugins/xcbglintegrations"
+    for gl_plugin in "${qt_plugins}"/xcbglintegrations/libqxcb-*-integration.so; do
+        [[ -f "$gl_plugin" ]] || continue
+        cp -L "$gl_plugin" "${appdir}/usr/plugins/xcbglintegrations/"
+    done
+    compgen -G "${appdir}/usr/plugins/xcbglintegrations/libqxcb-*-integration.so" >/dev/null || {
+        echo "Video-enabled AppImage needs Qt XCB GL integration plugins" >&2; exit 1;
+    }
+    printf "%s\n" "Video playback: optional; install system libmpv.so.2 (not bundled)" \
+        "Compiled against mpv headers (client API $(video_info mpv_client_api_headers))" > "$video_doc"
+else
+    echo "Video playback: not included (built without mpv headers)" > "$video_doc"
+fi
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

@@ -121,3 +121,39 @@ KetupaView's portable ZIP, Windows installer or AppImage. KDE KImageFormats
 is LGPL-licensed; retain upstream credits and licensing for this test
 artifact. The HEIC is an actual HEVC-compressed sample, allowing the test to
 detect a libheif build that advertises HEIC but has no functional HEVC decoder.
+
+## Video fixture
+
+`video_clip.mp4` is a 6-second, 320×180, 15 fps H.264 clip without audio,
+generated from FFmpeg's synthetic `testsrc2` pattern (no third-party content):
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 6 -c:v libx264 \
+  -preset veryslow -crf 40 -pix_fmt yuv420p -movflags +faststart video_clip.mp4
+```
+
+It is used by `ketupaview_video_playback_check` and the packaged video
+self-check (`ketupaview --video-library-check`), and is not distributed in
+packages.
+
+Three 2-second, 160×90, 10 fps clips with a 440 Hz sine tone cover the other
+codecs a video-enabled package must decode. They are generated the same way,
+from `testsrc2` and `sine` (no third-party content), and are used by the
+`ketupaview_video_check_formats_*` tests and by CI's packaged self-checks:
+
+```sh
+src='-f lavfi -i testsrc2=size=160x90:rate=10 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 2'
+ffmpeg $src -c:v libx265 -preset veryslow -crf 40 -pix_fmt yuv420p \
+  -x265-params log-level=error -c:a aac -b:a 32k video_clip_hevc_aac.mkv
+ffmpeg $src -c:v libvpx-vp9 -crf 50 -b:v 0 -deadline good -pix_fmt yuv420p \
+  -c:a libopus -b:a 24k video_clip_vp9_opus.webm
+ffmpeg $src -c:v libaom-av1 -crf 55 -cpu-used 8 -pix_fmt yuv420p \
+  -c:a libopus -b:a 24k -movflags +faststart video_clip_av1_opus.mp4
+```
+
+| File | Container | Video | Audio |
+| --- | --- | --- | --- |
+| `video_clip.mp4` | MP4 | H.264 | none |
+| `video_clip_hevc_aac.mkv` | Matroska | HEVC | AAC |
+| `video_clip_vp9_opus.webm` | WebM | VP9 | Opus |
+| `video_clip_av1_opus.mp4` | MP4 | AV1 | Opus |

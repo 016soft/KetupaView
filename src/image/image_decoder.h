@@ -15,6 +15,9 @@ struct ImageDecodeResult final {
     QByteArray animationData;
     QString format;
     bool animated = false;
+    // A video page: `image` is only a placeholder frame and, for archive
+    // members, `animationData` holds the encoded video for the player.
+    bool video = false;
     bool archiveSizeLimitExceeded = false;
     bool archivePasswordRequired = false;
     QString error;

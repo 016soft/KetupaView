@@ -6,7 +6,8 @@
 
 <p align="center">
   A fast, free and open-source image and comic viewer for single pictures,
-  whole folders, and images inside archives.
+  whole folders and archives, that can also play the videos you come across
+  along the way.
 </p>
 
 <p align="center">
@@ -17,10 +18,16 @@
 </p>
 
 KetupaView opens an image, a folder or a ZIP/CBZ/7z/RAR/CBR archive and lets
-you page through it with one key. Another key jumps to the next folder or
-archive next to it. Archive pages are read on demand and are never extracted to
-disk. The app is written in C++20 with Qt 6 Widgets and runs natively on Windows
-and Linux from a single codebase.
+you page through it with one key; another key jumps to the neighbouring folder
+or archive. Pages are read straight from archives on demand and are never
+extracted to disk. When a folder or archive also holds video clips, KetupaView
+can play them in place with an optional built-in [mpv](https://mpv.io) player
+that uses your own mpv configuration if you like, so you never have to leave
+the viewer. It stays an image viewer first: video playback can be turned off,
+and the player is only loaded when you open a video (it is not yet part of the
+official downloads). Themes restyle everything drawn over the image. The app
+is written in C++20 with Qt 6 Widgets and runs natively on Windows and Linux
+from a single codebase.
 
 | Platform | Status |
 | --- | --- |
@@ -131,7 +138,42 @@ macOS is not supported yet.
 - HEIC / HEIF / HIF (read-only), JPEG 2000, camera RAW (via LibRaw), PSD, XCF,
   KRA/ORA, TGA, HDR, PFM/PHM, IFF/ILBM, ANI, Sun Raster, and more through
   KDE KImageFormats.
-- Videos (MKV, WebM, etc.) are not supported.
+
+**Videos (optional)**
+- KetupaView is an image viewer, not a video player. When a folder or archive
+  also holds the odd clip (MP4, MKV, WebM and other common formats), it can
+  play it in place with a built-in [mpv](https://mpv.io) player, so you do not
+  have to leave the viewer. Videos inside archives play straight from memory
+  and are never extracted to disk.
+- Basic controls only: play/pause, a full-width seek bar with elapsed time and
+  length, volume and mute. Zoom, fit, rotate and flip apply to the video too,
+  and paging with **Left/Right** works as for images.
+- Uses your own mpv configuration if you want it: point **Preferences → Video**
+  at a folder with `mpv.conf`, `input.conf` and scripts, or edit the minimal
+  configuration KetupaView creates for itself. KetupaView's shortcuts keep
+  working while a video plays.
+- The player is only loaded when you open a video, and never while video
+  playback is turned off. To keep memory use down, you can limit the decoder
+  threads and let the player close a while after you leave videos.
+- Can be turned off in **Preferences → Video**. KetupaView does not register
+  itself for video files with your OS.
+- On Windows, video-enabled downloads ship a verified prebuilt libmpv DLL;
+  on Linux, video support needs a compatible system `libmpv.so.2`. Without it,
+  image viewing continues normally. See the [roadmap](docs/roadmap.md#video-playback-in-packages).
+
+**Themes**
+- Restyle everything KetupaView draws over the image: the media controls,
+  notifications and the loading indicator, the EXIF information box and the
+  compact page counter. A theme only changes the look; every theme has the
+  same buttons and shortcuts.
+- Five built-in themes: Compact (the default), Plain black (the original look),
+  Light, Glass and Ocean. Pick one in **Preferences → View → Theme**.
+- Make your own in `theme.ini` next to the settings file: position, colours,
+  sizes, corner radius, borders, padding and slider style for each part, either
+  as a new theme or as changes to a built-in one. **Edit theme file** creates it
+  with every option documented, and saved changes apply right away. Mistakes
+  are listed in Preferences and never break the window.
+- See [themes](docs/themes.md) for every setting.
 
 **Archives**
 - ZIP, CBZ, 7z, RAR (RAR3 and RAR5) and CBR.
@@ -141,7 +183,7 @@ macOS is not supported yet.
   per-image size limit (256 MiB by default) guards against archive bombs.
 
 **Customisation**
-- Dark and Light themes, with an optional custom canvas background colour.
+- Dark and Light appearance, with an optional custom canvas background colour.
 - Remappable keyboard shortcuts with conflict checking, and configurable mouse
   buttons, wheel and clicks.
 - Window border, chrome opacity, overlay positions, auto-hide delays and
@@ -153,7 +195,7 @@ macOS is not supported yet.
   Explorer, Dolphin and Nautilus. KetupaView never changes your default apps.
 
 See [formats and archives](docs/formats-and-archives.md) for exact format
-coverage and limits.
+coverage, video playback details and limits.
 
 ## Developing KetupaView
 

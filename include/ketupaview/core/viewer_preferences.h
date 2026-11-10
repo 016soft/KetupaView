@@ -7,6 +7,7 @@
 #include <QVariantMap>
 
 #include <ketupaview/core/image_cache_budget.h>
+#include <ketupaview/core/logging_settings.h>
 // Keyboard command IDs, defaults and names; kept here for existing includers.
 #include <ketupaview/core/keyboard_commands.h>
 
@@ -22,6 +23,10 @@ inline constexpr int DefaultNavigationControlHideDelaySeconds = 3;
 inline constexpr int MaximumNavigationControlHideDelaySeconds = 60;
 inline constexpr int DefaultMediaControlOpacityPercent = 90;
 inline constexpr int DefaultNotificationOpacityPercent = DefaultMediaControlOpacityPercent;
+// Video decoder threads offered in Preferences; 0 leaves the count to mpv.
+inline constexpr std::array<int, 5> VideoDecoderThreadChoices{0, 1, 2, 4, 8};
+inline constexpr int DefaultVideoPlayerUnloadDelaySeconds = 30;
+inline constexpr int MaximumVideoPlayerUnloadDelaySeconds = 3600;
 inline constexpr std::array<int, 7> AdditionalSlideshowIntervalsSeconds{
     10, 15, 20, 25, 30, 60, 90};
 
@@ -112,6 +117,10 @@ struct ViewerPreferences final {
     bool showNavigationControls = true;
     int navigationControlHideDelaySeconds = DefaultNavigationControlHideDelaySeconds;
     int mediaControlOpacityPercent = DefaultMediaControlOpacityPercent;
+    // Look of the media controls, notifications, EXIF box and page counter:
+    // a built-in theme id or a section of theme.ini next to the settings
+    // file. Unknown ids fall back to the default theme when applied.
+    QString theme = QStringLiteral("compact");
     bool enableNotifications = true;
     int notificationOpacityPercent = DefaultNotificationOpacityPercent;
     bool alwaysShowMenuBar = true;
@@ -146,6 +155,24 @@ struct ViewerPreferences final {
     QString backgroundColor = QStringLiteral("#202020");
     QMap<QString, QString> keyboardShortcuts;
     QMap<int, MouseAction> mouseActions;
+    // Video files open in the embedded mpv player (when the build has libmpv).
+    bool enableVideoPlayback = true;
+    // mpv configuration folder (mpv.conf, input.conf, scripts/...). Empty
+    // selects KetupaView's own "mpv" folder next to its settings file.
+    QString mpvConfigDirectory;
+    // For mpv configurations that turn on mpv's own on-screen controller,
+    // which KetupaView's media controls would cover.
+    bool hideMediaControlsDuringVideo = false;
+    // Decoder threads forced on mpv; 0 (automatic) leaves it to mpv and the
+    // user's mpv.conf. Each thread keeps its own frames, so fewer threads use
+    // much less memory with high-resolution video.
+    int videoDecoderThreads = 0;
+    // Close the player (freeing its memory) once no video has been shown for
+    // videoPlayerUnloadDelaySeconds; moving between videos keeps it open.
+    bool unloadVideoPlayerWhenIdle = false;
+    int videoPlayerUnloadDelaySeconds = DefaultVideoPlayerUnloadDelaySeconds;
+    // The diagnostic log beside the settings file ([logging] group).
+    LoggingSettings logging;
 
     [[nodiscard]] static ViewerPreferences defaults();
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);

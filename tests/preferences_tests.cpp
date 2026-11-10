@@ -3,6 +3,7 @@
 #include <QTemporaryDir>
 
 #include <iostream>
+#include <utility>
 
 namespace {
 
@@ -239,6 +240,9 @@ int main()
         edited.showNavigationControls = false;
         edited.navigationControlHideDelaySeconds = 11;
         edited.mediaControlOpacityPercent = 54;
+        edited.videoDecoderThreads = 4;
+        edited.unloadVideoPlayerWhenIdle = true;
+        edited.videoPlayerUnloadDelaySeconds = 45;
         edited.enableNotifications = false;
         edited.notificationOpacityPercent = 61;
         edited.appearanceMode = ketupaview::AppearanceMode::Light;
@@ -300,6 +304,9 @@ int main()
                       !restored.showNavigationControls &&
                        restored.navigationControlHideDelaySeconds == 11 &&
                        restored.mediaControlOpacityPercent == 54 &&
+                       restored.videoDecoderThreads == 4 &&
+                       restored.unloadVideoPlayerWhenIdle &&
+                       restored.videoPlayerUnloadDelaySeconds == 45 &&
                        !restored.enableNotifications &&
                        restored.notificationOpacityPercent == 61 &&
                      restored.appearanceMode == ketupaview::AppearanceMode::Light &&
@@ -466,6 +473,20 @@ int main()
                     ketupaview::MaximumNavigationControlHideDelaySeconds,
                 "media control hide delay is clamped to its maximum");
 
+    QSettings invalidVideoSettings(
+        directory.filePath(QStringLiteral("invalid-video.ini")), QSettings::IniFormat);
+    invalidVideoSettings.setValue(QStringLiteral("video/decoderThreads"), 3);
+    invalidVideoSettings.setValue(QStringLiteral("video/unloadPlayerDelaySeconds"), 999999);
+    const auto invalidVideo = ketupaview::ViewerPreferences::load(invalidVideoSettings);
+    ok &= check(invalidVideo.videoDecoderThreads == 0 && !invalidVideo.unloadVideoPlayerWhenIdle &&
+                    invalidVideo.videoPlayerUnloadDelaySeconds ==
+                        ketupaview::MaximumVideoPlayerUnloadDelaySeconds,
+                "unoffered decoder thread counts fall back to automatic; the delay is clamped");
+    const auto videoDefaults = ketupaview::ViewerPreferences::defaults();
+    ok &= check(videoDefaults.videoDecoderThreads == 0 && !videoDefaults.unloadVideoPlayerWhenIdle &&
+                    videoDefaults.videoPlayerUnloadDelaySeconds == 30,
+                "video memory options default to mpv's threads and a kept player");
+
     QSettings legacyNotificationSettings(
         directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);
     legacyNotificationSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 54);
@@ -499,5 +520,43 @@ int main()
     ok &= check(ketupaview::mouseAction(invalid, ketupaview::MouseInput::BackButton) ==
                     ketupaview::MouseAction::PreviousCollection,
                 "invalid stored mouse action falls back to the safe default");
+
+    // [logging]: defaults, persistence, and malformed values.
+    ok &= check(defaults.logging.enabled && defaults.logging.level == ketupaview::LogLevel::Info &&
+                    defaults.logging.maxFileSizeMiB == 4 && defaults.logging.backupCount == 3,
+                "logging defaults: enabled, Info, 4 MiB files, 3 backups");
+    {
+        QSettings loggingSettings(directory.filePath(QStringLiteral("logging.ini")),
+                                  QSettings::IniFormat);
+        auto changed = defaults;
+        changed.logging = {false, ketupaview::LogLevel::Debug, 12, 7};
+        changed.save(loggingSettings);
+        loggingSettings.sync();
+        ok &= check(loggingSettings.value(QStringLiteral("logging/level")).toString() ==
+                            QStringLiteral("debug") &&
+                        loggingSettings.value(QStringLiteral("logging/maxFileSizeMiB")).toInt() == 12 &&
+                        loggingSettings.value(QStringLiteral("logging/backupCount")).toInt() == 7,
+                    "logging settings are stored under readable [logging] keys");
+        ok &= check(ketupaview::ViewerPreferences::load(loggingSettings).logging == changed.logging,
+                    "logging settings round-trip through the INI file");
+        for (const auto &[key, value] :
+             {std::pair{QStringLiteral("logging/enabled"), QStringLiteral("maybe")},
+              std::pair{QStringLiteral("logging/level"), QStringLiteral("loud")},
+              std::pair{QStringLiteral("logging/maxFileSizeMiB"), QStringLiteral("big")},
+              std::pair{QStringLiteral("logging/backupCount"), QStringLiteral("-1")}}) {
+            loggingSettings.setValue(key, value);
+        }
+        const auto malformed = ketupaview::ViewerPreferences::load(loggingSettings).logging;
+        ok &= check(malformed == ketupaview::LoggingSettings{},
+                    "malformed logging values fall back to the defaults");
+        loggingSettings.setValue(QStringLiteral("logging/maxFileSizeMiB"), 0);
+        loggingSettings.setValue(QStringLiteral("logging/backupCount"), 1000);
+        loggingSettings.setValue(QStringLiteral("logging/level"), QStringLiteral(" Warning "));
+        loggingSettings.setValue(QStringLiteral("logging/enabled"), QStringLiteral("false"));
+        const auto outOfRange = ketupaview::ViewerPreferences::load(loggingSettings).logging;
+        ok &= check(outOfRange.maxFileSizeMiB == 4 && outOfRange.backupCount == 3 &&
+                        outOfRange.level == ketupaview::LogLevel::Warning && !outOfRange.enabled,
+                    "out-of-range sizes use defaults; level spelling is lenient");
+    }
     return ok ? 0 : 2;
 }

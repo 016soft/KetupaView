@@ -14,8 +14,12 @@
 #include "main_window.h"
 #include "i18n/application_language_manager.h"
 #include "image/cancelled_decode_log_filter.h"
+#include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
 #include "ui/application_theme.h"
+#include "video/video_library_check.h"
+#include <ketupaview/core/application_log.h>
+#include <ketupaview/core/log_categories.h>
 #include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/archive/archive_format.h>
 #include <ketupaview/version.h>
@@ -160,6 +164,11 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
 
 int main(int argc, char *argv[])
 {
+    // The packaged video self-check runs without a GUI application, so it
+    // works without a display and never opens a window or touches settings.
+    if (ketupaview::ui::isVideoLibraryCheckRequested(argc, argv)) {
+        return ketupaview::ui::runVideoLibraryCheck(argc, argv);
+    }
     QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     // Hold the installer/uninstaller detection mutex until this process exits.
@@ -185,7 +194,6 @@ int main(int argc, char *argv[])
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, testSettingsRoot);
     }
     QImageReader::setAllocationLimit(512);
-    ketupaview::ui::installCancelledDecodeLogFilter();
     QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath());
     QCoreApplication::setOrganizationName(QStringLiteral("KetupaView"));
     QApplication::setApplicationName(QStringLiteral("KetupaView"));
@@ -201,6 +209,14 @@ int main(int argc, char *argv[])
     }
     const ketupaview::ViewerPreferences startupPreferences =
         ketupaview::ViewerPreferences::load(languageSettings);
+    // The log lives beside the settings file (respecting test/custom settings
+    // roots) and starts before anything else can fail. The JPEG cancellation
+    // filter is installed after it, so the messages it drops are not logged.
+    ketupaview::ApplicationLog::install(ketupaview::ApplicationLog::optionsFor(
+        ketupaview::logFilePathForSettingsFile(languageSettings.fileName()),
+        startupPreferences.logging));
+    ketupaview::ui::logStartupDiagnostics();
+    ketupaview::ui::installCancelledDecodeLogFilter();
     ketupaview::i18n::ApplicationLanguageManager languageManager(&app);
     const QString effectiveLanguage = languageManager.activate(startupPreferences.language);
     if (startupPreferences.language != QStringLiteral("system") &&
@@ -410,5 +426,7 @@ int main(int argc, char *argv[])
                          initialArchiveIndex, initialArchiveEntryPath);
     }
     window.show();
-    return app.exec();
+    const int exitCode = app.exec();
+    qCInfo(lcKetupaApp) << "KetupaView exiting with code" << exitCode;
+    return exitCode;
 }

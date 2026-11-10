@@ -1,6 +1,7 @@
 #include "preferences_dialog_smoke_support.h"
 
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -22,7 +23,7 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
                                      QWidget *parent)
 {
     PreferencesDialog dialog(preferences, parent);
-    const auto *tabs = dialog.findChild<QTabWidget *>();
+    const auto *tabs = dialog.findChild<PreferencesPageNavigator *>();
     const auto *shortcut = dialog.findChild<QKeySequenceEdit *>(
         QStringLiteral("nextCollectionActionShortcutEditor"));
     const auto *showExifInformationShortcut = dialog.findChild<QKeySequenceEdit *>(
@@ -76,7 +77,13 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         dialog.findChild<QCheckBox *>(QStringLiteral("enableNotifications"));
     const auto *notificationOpacity =
         dialog.findChild<QSpinBox *>(QStringLiteral("notificationOpacityPercent"));
-    return tabs != nullptr && tabs->count() == 8 && shortcut != nullptr &&
+    const auto *enableVideoPlayback =
+        dialog.findChild<QCheckBox *>(QStringLiteral("enableVideoPlayback"));
+    const auto *mpvConfigDirectory =
+        dialog.findChild<QLineEdit *>(QStringLiteral("mpvConfigDirectory"));
+    return tabs != nullptr && tabs->count() == 10 && shortcut != nullptr &&
+           enableVideoPlayback != nullptr && mpvConfigDirectory != nullptr &&
+           enableVideoPlayback->isChecked() == preferences.enableVideoPlayback &&
            showExifInformationShortcut != nullptr && deleteCurrentFileShortcut != nullptr &&
            openNewInstanceShortcut != nullptr && closeCurrentSourceShortcut != nullptr &&
             deleteCurrentFileShortcut->keySequence() ==

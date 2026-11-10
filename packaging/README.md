@@ -332,8 +332,14 @@ Also drag a local image, folder, and archive onto both the window and image area
    controls update immediately, and reopen Preferences in the selected language.
 9. Test fullscreen, zoom, pan, and ordinary page navigation.
 
-KetupaView is an image viewer and does not play video files such as MKV or WebM.
-WebP image support does not include WebM video playback.
+The current CI packages do not bundle libmpv yet, so they have no video
+playback even though source builds with libmpv do. The application side of
+video packaging is prepared (see
+[Video playback in release packages](#video-playback-in-release-packages));
+the CI side is still open, see the
+[roadmap](../docs/roadmap.md#video-playback-in-packages). WebP image support
+is unrelated to WebM video. When packages ship video, add the
+[video acceptance tests](#video-acceptance-tests) to this checklist.
 
 Collection discovery enumerates sibling directory and supported archive names
 from directory-entry metadata only. It does not inspect sibling image contents
@@ -347,6 +353,59 @@ access limitation rather than bypassing it.
 CTest and CLI smoke modes are automated/headless where configured. A separate
 VM, native Wayland/X11 sessions, macOS, and non-Ubuntu Linux compatibility are
 not implied by WSL/offscreen results.
+
+## Video playback in release packages
+
+KetupaView links **no libmpv runtime**. The feature is compiled from the
+libmpv client headers and only loads libmpv when video playback is requested.
+
+### Windows — verified prebuilt DLL
+
+KetupaView-CI downloads a **specific upstream GitHub Release asset** with a
+fixed archive SHA-256, then extracts the development headers and
+`libmpv-2.dll`. CMake receives `KETUPAVIEW_MPV_ROOT`, sets
+`KETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW_REQUIRE_MPV=ON`, and copies the
+selected DLL beside the executable.
+
+`packaging/windows/package-release.ps1` checks that the copied DLL SHA-256
+matches CMake's build contract, preserves it as a dynamic PE dependency root
+alongside its required non-system DLLs, includes upstream notices, and runs
+`--video-library-check --require-bundled-mpv` on the packaged executable.
+The Inno Setup installer takes the validated portable ZIP: it does not build
+or download its own libmpv.
+
+A package can only be considered releasable after reviewing the actual
+binary's dependencies, licenses, notices, corresponding source and codec
+obligations. A private experiment with incomplete notices is **not** a release.
+
+### Linux — install libmpv2 through the distribution
+
+The AppImage builds KetupaView **with libmpv headers only**. The shared
+library is neither linked nor packaged. It ships the Qt OpenGL components
+needed by the video widget but explicitly refuses any `libmpv.so*` inside
+the AppDir. Users who want video install a compatible system
+`libmpv.so.2` (typically packaged as `libmpv2`). When missing or
+incompatible, the optional loader reports video as unavailable and images
+continue to work.
+
+The Ubuntu 18.04 CI build obtains an immutable upstream set of header files
+for compilation; it does **not** build FFmpeg, mpv or other multimedia code.
+The finished AppImage is tested without libmpv on Ubuntu 18.04 and with a
+system libmpv on a supported newer distribution.
+
+The `ketupaview-video-build.txt` contract records whether video was compiled
+and the library name. Windows also records the SHA-256 of its selected DLL;
+Linux has an empty runtime path and digest **by design**. The package writes
+`VIDEO-RUNTIME.txt` with the optional system requirement.
+
+### Checking playback
+
+`ketupaview --video-library-check <file>` validates the loaded libmpv,
+client API compatibility and actual decoding. On Windows add
+`--require-bundled-mpv` to reject accidental fallback to host libraries.
+The decoder tests cover H.264, HEVC, VP9 and AV1; a separate integration
+test checks actual Qt OpenGL playback. A missing Linux libmpv is an expected
+optional state, **not** a reason to abort image browsing.
 
 ## HEIC/HEIF (new feature)
 

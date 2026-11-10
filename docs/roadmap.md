@@ -40,6 +40,28 @@ channels.
   KImageFormats plugins, and a `.dmg`. CMake already handles the macOS plugin
   suffixes and loader paths, but none of this has been verified.
 
+## Video playback in packages
+
+The player is implemented and uses dynamic loading. The chosen distribution
+model avoids building mpv or FFmpeg from source:
+
+- [x] **Windows:** checksum-pinned upstream prebuilt `libmpv-2.dll` plus
+  headers, DLL copied into the ZIP and installer, dependency closure verified
+  by the Windows packager and video smoke checks.
+- [x] **Linux:** compile with mpv headers; AppImage **does not** bundle
+  `libmpv.so.2` or a codec stack. Users install a compatible system libmpv2
+  package for video. Without it, images and archives keep working.
+- [ ] Pass native Windows playback and ZIP/installer smoke tests with the
+  selected upstream binary.
+- [ ] Pass Ubuntu 18.04 no-libmpv image smoke tests and modern Linux
+  system-libmpv decoding and OpenGL tests on both X11 and Wayland.
+- [ ] Finish Windows binary license and corresponding-source audit before
+  enabling public video-enabled releases.
+- [ ] Document optional system-libmpv installation for supported distributions.
+
+See [development](development.md#optional-video-playback-libmpv) and
+[packaging](../packaging/README.md#video-playback-in-release-packages).
+
 ## Update checks
 
 **Help → Check for updates** exists but is disabled. The plan:

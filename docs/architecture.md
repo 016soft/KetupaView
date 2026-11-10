@@ -23,6 +23,8 @@ owns the single command dispatcher.
 | Core | `include/ketupaview/core`, `src/core` | Plain models with no widgets: page sequence, sibling navigator, view transform, slideshow order, `ViewerPreferences`, cancellation, natural sort, command table, cache budgets |
 | Archive | `include/ketupaview/archive`, `src/archive` | Safe listing and member reads (libzip for ZIP/CBZ, libarchive for 7z/RAR/CBR), password session, RAR5 policy pre-check. No GUI |
 | Image | `src/image` | `ImageLoadingController` (async I/O hub, worker pools, request lifecycle), decoder, caches, prefetch, folder/sibling discovery, collection position memory, `ImageCanvas` and its helpers |
+| Theme | `src/theme` | Overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, `theme.ini` parsing and watching |
+| Video | `src/video` | Optional embedded libmpv player: `VideoPlaybackController` (play/stop, view commands, transport), `MpvVideoWidget` (render API, archive memory stream), `mpv_library` (opens libmpv on first use), config folder and `input.conf` filtering |
 | Navigation | `src/navigation` | Page and collection navigation state machines, collection catalog, slideshow timer. Talks to the UI only through callbacks |
 | Window / UI | `src/window`, `src/ui` | Frameless chrome, menus, context menu, overlays, toasts, dialogs, settings store, theme |
 | Preferences / i18n | `src/preferences`, `src/i18n` | Preference pages that edit a copy of `ViewerPreferences`; translation catalog installation |
@@ -87,6 +89,8 @@ cache in advanced mode in Image Processing preferences.
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |
 | Menus, chrome, preferences | `src/window/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` |
+| Video playback | `src/video/`, `src/window/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback-optional)) |
+| Themes (look of the overlays) | `src/theme/`, `src/window/media_control_style.cpp` (see [themes](themes.md)) |
 | Theme | `src/ui/` (follow the theme invariants in `AGENTS.md`) |
 | OS integration | `src/platform/os_integration/` (see [OS integration](os-integration.md)) |
 | Translations | `translations/` (see [internationalization](internationalization.md)) |

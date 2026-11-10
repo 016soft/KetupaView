@@ -1,5 +1,7 @@
 #include "main_window.h"
 
+#include <ketupaview/core/application_log.h>
+
 #include "image/image_canvas.h"
 #include "i18n/application_language_manager.h"
 #include "image/image_decoder.h"
@@ -10,6 +12,8 @@
 #include "image/image_source_catalog.h"
 #include "navigation/image_navigation_controller.h"
 #include "navigation/slideshow_controller.h"
+#include "video/video_playback_controller.h"
+#include "video/video_formats.h"
 #include "ui/application_theme.h"
 #include "platform/new_instance_launcher.h"
 #include "window/open_source_dialogs.h"
@@ -18,6 +22,8 @@
 #include "window/viewer_dialogs.h"
 #include "window/viewer_text.h"
 #include "window/media_control_panel.h"
+#include "theme/theme_file.h"
+#include "theme/theme_store.h"
 #include "window/loading_indicator.h"
 #include "window/toast_notification.h"
 #include "window/window_chrome.h"
@@ -80,8 +86,11 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     setMouseTracking(true);
     canvas_->setMouseTracking(true);
     canvas_->installEventFilter(this);
-    windowChrome_ = new WindowChrome(this, canvas_, statusBar(),
-                                     [this] { updateCompactImageCounter(); });
+    // Runs whenever the window bars change visibility or placement.
+    windowChrome_ = new WindowChrome(this, canvas_, statusBar(), [this] {
+        updateCompactImageCounter();
+        updateMediaControlInsets();
+    });
     toastNotification_ = new ToastNotification(canvas_);
     loadingIndicator_ = new LoadingIndicator(canvas_, toastNotification_);
 #if defined(Q_OS_WIN)
@@ -141,7 +150,40 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
             QStringLiteral("seek_page"), QStringLiteral("media_controls"));
         (void)navigationController_->navigateToIndex(index, operationId);
     };
+    mediaCallbacks.video.togglePause = [this] { videoPlayback_->togglePause(); };
+    mediaCallbacks.video.seek = [this](double seconds, bool exact) {
+        videoPlayback_->seek(seconds, exact);
+    };
+    mediaCallbacks.video.setVolume = [this](int percent) { videoPlayback_->setVolume(percent); };
+    mediaCallbacks.video.toggleMute = [this] { videoPlayback_->toggleMute(); };
     mediaControlPanel_ = new MediaControlPanel(canvas_, std::move(mediaCallbacks));
+    themes_ = new ThemeStore(ketupaview::ui::themes::themeFilePath(settingsStore_.filePath()), this);
+    // Saving theme.ini restyles the window right away.
+    connect(themes_, &ThemeStore::changed, this, &MainWindow::applyTheme);
+    ketupaview::ui::VideoPlaybackController::Callbacks videoCallbacks;
+    videoCallbacks.reportError = [this](const QString &message) {
+        statusBar()->showMessage(tr("Could not play video: %1").arg(message), 8000);
+        toastNotification_->showToast(tr("Could not play video"));
+    };
+    videoCallbacks.playingChanged = [this](bool playing) {
+        mediaControlPanel_->setVideoMode(playing);
+        statusDisplay_->setVideoSize(playing ? std::optional(videoPlayback_->videoSize())
+                                             : std::nullopt);
+        applyMediaControlPreferences();
+        updateStatus();
+    };
+    videoCallbacks.videoSizeChanged = [this](const QSize &size) {
+        if (videoPlayback_->isPlaying()) {
+            statusDisplay_->setVideoSize(size);
+            updateStatus();
+            updateExifInformationOverlay();
+        }
+    };
+    videoCallbacks.playbackStateChanged = [this](const ketupaview::ui::VideoPlaybackState &state) {
+        mediaControlPanel_->updateVideoState(state);
+    };
+    videoPlayback_ = new ketupaview::ui::VideoPlaybackController(
+        canvas_, settingsStore_.filePath(), std::move(videoCallbacks), this);
     navigationController_->setSequenceChangedCallback([this] { updateStatus(); });
     statusBar()->setSizeGripEnabled(false);
     statusBar()->setMouseTracking(true);
@@ -238,6 +280,14 @@ void MainWindow::updateCompactImageCounter()
     const ketupaview::ImageSequence &sequence = navigationController_->sequence();
     mediaControlPanel_->updateSequenceState(sequence.count(), sequence.currentIndex(),
                                             sequence.hasCurrent() && canvas_->hasImage());
+}
+
+void MainWindow::updateMediaControlInsets()
+{
+    if (mediaControlPanel_ != nullptr && windowChrome_ != nullptr) {
+        mediaControlPanel_->setWindowBarInsets(windowChrome_->imageInformationTopInset(),
+                                               windowChrome_->statusBarOverlayInset());
+    }
 }
 
 void MainWindow::updateExifInformationOverlay()
@@ -493,8 +543,10 @@ void MainWindow::deleteCurrentFile(quint64 operationId)
         navigationController_->adjacentCollectionLocation(true),
         navigationController_->adjacentCollectionLocation(false));
 
-    // Animated formats may still hold the source open, preventing deletion on Windows.
+    // Animated formats and the video player may still hold the source open,
+    // preventing deletion on Windows.
     canvas_->stopAnimation();
+    videoPlayback_->stop();
     QFile file(targetPath);
     if (!file.remove()) {
         QMessageBox::warning(this, tr("Could not delete file"),
@@ -527,6 +579,7 @@ void MainWindow::clearCurrentImage()
     currentImageError_.clear();
     currentImageErrorIsSizeLimit_ = false;
     navigationController_->clearCurrentSource();
+    videoPlayback_->stop();
     canvas_->setImage({});
     canvas_->setWarningOverlayMessage({});
     canvas_->setPlaceholderMessage(tr("Open an image to begin"));
@@ -593,6 +646,12 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
                                  ? 0
                                  : ketupaview::ui::NavigationTraceSession::beginCommand(
                                        ketupaview::ui::viewerCommandTraceName(command), input);
+    // While a video plays, zoom, fit, rotate and flip act on the video.
+    if (videoPlayback_->handleViewCommand(command)) {
+        ketupaview::ui::NavigationTraceSession::completeOperation(
+            operationId, ketupaview::ui::TraceOutcome::Success);
+        return;
+    }
     switch (command) {
     case ketupaview::ViewerCommand::OpenImage:
     case ketupaview::ViewerCommand::OpenFolder: {
@@ -619,9 +678,15 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         break;
     case ketupaview::ViewerCommand::OpenPreferences: {
         if (auto accepted =
-                ketupaview::ui::editPreferences(this, preferences_, languageManager_)) {
+                ketupaview::ui::editPreferences(this, preferences_, languageManager_,
+                                                videoPlayback_->defaultConfigDirectory(),
+                                                themes_->filePath(),
+                                                ketupaview::logFilePathForSettingsFile(
+                                                    settingsStore_.filePath()))) {
             preferences_ = std::move(*accepted);
             savePreferences();
+            // The theme file may have been edited from the dialog.
+            (void)themes_->reload();
             applyPreferences();
             updateTraceRunContext();
         }
@@ -683,6 +748,8 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
 
 void MainWindow::applyPreferences()
 {
+    // Logging changes apply at once; no-op when main() installed no log.
+    ketupaview::ApplicationLog::configure(preferences_.logging);
     Qt::WindowFlags flags = windowFlags();
     flags.setFlag(Qt::WindowStaysOnTopHint, preferences_.alwaysOnTop);
     if (flags != windowFlags()) {
@@ -719,13 +786,17 @@ void MainWindow::applyPreferences()
     canvas_->setEnableImagePanningAfterZoom(preferences_.enableImagePanningAfterZoom);
     canvas_->setScalingMode(preferences_.imageScalingMode);
     const QColor customCanvasColor(preferences_.backgroundColor);
-    canvas_->setBackgroundColor(
+    const QColor canvasColor =
         preferences_.useCustomCanvasBackgroundColor && customCanvasColor.isValid()
             ? customCanvasColor
-            : colors.surface);
+            : colors.surface;
+    canvas_->setBackgroundColor(canvasColor);
+    videoPlayback_->setBackgroundColor(canvasColor);
     updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
+    // After the actions: the player reserves the keys of their shortcuts.
+    videoPlayback_->applyPreferences(preferences_);
     if (slideshowController_ != nullptr) {
         slideshowController_->setRepeat(preferences_.slideshowRepeat);
         slideshowController_->setRandom(preferences_.slideshowRandom);
@@ -734,17 +805,38 @@ void MainWindow::applyPreferences()
     navigationController_->setCollectionBoundary(preferences_.collectionBoundary);
     navigationController_->setRememberCollectionPosition(
         preferences_.rememberCollectionPosition);
-    mediaControlPanel_->setControlPreferences(
-        preferences_.showNavigationControls,
-        preferences_.navigationControlHideDelaySeconds,
-        preferences_.mediaControlOpacityPercent);
+    applyMediaControlPreferences();
     toastNotification_->setPreferences(preferences_.enableNotifications,
                                        preferences_.notificationOpacityPercent);
     // A status display rather than a notification, so it ignores the
     // notifications switch but matches the toast's opacity.
     loadingIndicator_->setOpacityPercent(preferences_.notificationOpacityPercent);
+    applyTheme();
     updateWindowTitle();
     updateStatus();
+}
+
+void MainWindow::applyMediaControlPreferences()
+{
+    // mpv's own on-screen controller, when the mpv configuration enables it,
+    // sits where the media controls are.
+    const bool hiddenForVideo =
+        preferences_.hideMediaControlsDuringVideo && videoPlayback_->isPlaying();
+    mediaControlPanel_->setControlPreferences(
+        preferences_.showNavigationControls && !hiddenForVideo,
+        preferences_.navigationControlHideDelaySeconds,
+        preferences_.mediaControlOpacityPercent);
+}
+
+void MainWindow::applyTheme()
+{
+    const ketupaview::ui::themes::ViewerTheme theme =
+        themes_->catalog().theme(preferences_.theme);
+    mediaControlPanel_->setTheme(theme.controls);
+    toastNotification_->setTheme(theme.notifications);
+    loadingIndicator_->setTheme(theme.notifications);
+    statusDisplay_->setTheme(theme);
+    updateCompactImageCounter();
 }
 
 void MainWindow::updateCanvasToolTip()
@@ -849,7 +941,8 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
             }
             displayImage(loadedSource, std::move(result.image),
                           std::move(result.animationData), result.animated,
-                          resetCurrentSequence, std::move(result.format), operationId);
+                          resetCurrentSequence, std::move(result.format), operationId,
+                          result.video);
         }, operationId);
     // The loader reports busy-state changes itself; this refreshes the name
     // when one image request replaces another while the wait continues.
@@ -871,7 +964,7 @@ void MainWindow::updateLoadingIndicator()
 
 void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
                               QByteArray animationData, bool animated, bool resetSequence,
-                              QString imageFormat, quint64 operationId)
+                              QString imageFormat, quint64 operationId, bool video)
 {
     const QString archivePath = source.isArchiveEntry()
         ? fromUtf8Path(source.containerPath) : QString();
@@ -894,7 +987,13 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
         std::move(image), operationId,
         ketupaview::ui::imageDisplayCacheIdentity(source, preferences_.autoOrientation,
                                                   preferences_.archiveImageEntryLimitMiB));
-    if (animated) {
+    if (video) {
+        // The canvas keeps the placeholder frame below the video view.
+        (void)videoPlayback_->play(source, std::move(animationData));
+    } else {
+        videoPlayback_->stop();
+    }
+    if (animated && !video) {
         const QByteArray format = isWebPSource(source)
                                       ? QByteArrayLiteral("webp")
                                       : (isAniSource(source) ? QByteArrayLiteral("ani")
@@ -963,5 +1062,6 @@ void MainWindow::updateStatus()
 QStringList MainWindow::supportedNameFilters() const
 {
     return ketupaview::ui::imageOpenNameFilters(supportedImageExtensions(),
+                                                ketupaview::ui::supportedVideoExtensions(),
                                                 ketupaview::archive::isAvailable());
 }

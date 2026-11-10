@@ -1,10 +1,15 @@
 #include "preferences_dialog.h"
 
+#include "diagnostics_preferences_page.h"
 #include "image_processing_page.h"
 #include "keyboard_bindings_page.h"
+#include "media_controls_preferences_page.h"
 #include "mouse_bindings_page.h"
 #include "slideshow_preferences_page.h"
+#include "theme_selector.h"
 #include "os_integration_page.h"
+#include "preferences_page_navigator.h"
+#include "video_preferences_page.h"
 #include "ui/application_theme.h"
 
 #include <ketupaview/core/supported_languages.h>
@@ -17,7 +22,6 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
-#include <QTabWidget>
 #include <QVBoxLayout>
 
 namespace {
@@ -32,25 +36,28 @@ QFormLayout *createPreferencesForm(QWidget *page)
 } // namespace
 
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
-                                     QWidget *parent)
+                                     QWidget *parent, QString defaultMpvConfigDirectory,
+                                     QString themeFile, QString logFilePath)
     : QDialog(parent)
     , result_(preferences)
 {
     setObjectName(QStringLiteral("ketupaviewPreferencesDialog"));
     setWindowTitle(tr("Preferences"));
-    resize(760, 540);
+    resize(880, 560);
     auto *layout = new QVBoxLayout(this);
-    tabs_ = new QTabWidget(this);
-    tabs_->setObjectName(QStringLiteral("preferencesTabs"));
-    layout->addWidget(tabs_);
+    pages_ = new PreferencesPageNavigator(this);
+    layout->addWidget(pages_);
 
     createGeneralPage(preferences);
-    createViewPage(preferences);
+    createViewPage(preferences, themeFile);
     createMediaControlsPage(preferences);
     createSlideshowPage(preferences);
     createKeyboardPage();
     createMousePage();
     createImageProcessingPage(preferences);
+    createVideoPage(preferences, defaultMpvConfigDirectory);
+    // OS Integration stays last; it applies its changes on its own.
+    createDiagnosticsPage(preferences, logFilePath);
     createOsIntegrationPage();
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -63,13 +70,20 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
 
 void PreferencesDialog::createOsIntegrationPage()
 {
-    osIntegrationPage_ = new OsIntegrationPage(tabs_);
-    tabs_->addTab(osIntegrationPage_, tr("OS Integration"));
+    osIntegrationPage_ = new OsIntegrationPage(pages_);
+    pages_->addPage(osIntegrationPage_, tr("OS Integration"));
+}
+
+void PreferencesDialog::createDiagnosticsPage(const ketupaview::ViewerPreferences &preferences,
+                                              const QString &logFilePath)
+{
+    diagnosticsPage_ = new DiagnosticsPreferencesPage(preferences, logFilePath, pages_);
+    pages_->addPage(diagnosticsPage_, tr("Diagnostics"));
 }
 
 void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &preferences)
 {
-    auto *generalPage = new QWidget(tabs_);
+    auto *generalPage = new QWidget(pages_);
     auto *generalForm = createPreferencesForm(generalPage);
     rememberDirectory_ = new QCheckBox(tr("Remember the last opened directory"), generalPage);
     rememberDirectory_->setChecked(preferences.rememberLastDirectory);
@@ -128,12 +142,13 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
     generalForm->addRow(tr("Folder image boundary"), folderPageBoundary_);
     generalForm->addRow(tr("Archive page boundary"), archivePageBoundary_);
     generalForm->addRow(tr("First/last folder/archive"), collectionBoundary_);
-    tabs_->addTab(generalPage, tr("General"));
+    pages_->addPage(generalPage, tr("General"));
 }
 
-void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &preferences)
+void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &preferences,
+                                       const QString &themeFile)
 {
-    auto *viewPage = new QWidget(tabs_);
+    auto *viewPage = new QWidget(pages_);
     auto *viewForm = createPreferencesForm(viewPage);
     appearanceMode_ = new QComboBox(viewPage);
     appearanceMode_->setObjectName(QStringLiteral("appearanceMode"));
@@ -141,6 +156,8 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     appearanceMode_->addItem(tr("Light"), static_cast<int>(ketupaview::AppearanceMode::Light));
     appearanceMode_->setCurrentIndex(
         appearanceMode_->findData(static_cast<int>(preferences.appearanceMode)));
+    theme_ = new ThemeSelector(themeFile, viewPage);
+    theme_->setThemeId(preferences.theme);
     borderless_ = new QCheckBox(tr("Borderless main window"), viewPage);
     borderless_->setChecked(preferences.borderlessWindow);
     showWindowBorder_ = new QCheckBox(tr("Show a colored border around the main window"), viewPage);
@@ -285,6 +302,7 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     connect(useCustomCanvasBackgroundColor_, &QCheckBox::toggled,
             backgroundColor_, &QWidget::setEnabled);
     viewForm->addRow(tr("Appearance"), appearanceMode_);
+    theme_->addToForm(viewForm, tr("Theme"));
     viewForm->addRow(borderless_);
     viewForm->addRow(showWindowBorder_);
     viewForm->addRow(showBorderWhenUnfocused_);
@@ -308,96 +326,44 @@ void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &pref
     viewForm->addRow(enableImagePanningAfterZoom_);
     viewForm->addRow(useCustomCanvasBackgroundColor_);
     viewForm->addRow(tr("Image canvas color (name or #RRGGBB)"), backgroundColor_);
-    tabs_->addTab(viewPage, tr("View"));
+    pages_->addPage(viewPage, tr("View"));
 }
 
-void PreferencesDialog::createMediaControlsPage(
-    const ketupaview::ViewerPreferences &preferences)
+void PreferencesDialog::createMediaControlsPage(const ketupaview::ViewerPreferences &preferences)
 {
-    auto *controlsPage = new QWidget(tabs_);
-    auto *controlsForm = createPreferencesForm(controlsPage);
-
-    showNavigationControls_ =
-        new QCheckBox(tr("Show navigation controls"), controlsPage);
-    showNavigationControls_->setObjectName(QStringLiteral("showNavigationControls"));
-    showNavigationControls_->setChecked(preferences.showNavigationControls);
-    showNavigationControls_->setToolTip(
-        tr("Show or hide the shared navigation panel and image sequence slider."));
-
-    navigationControlHideDelaySeconds_ = new QSpinBox(controlsPage);
-    navigationControlHideDelaySeconds_->setObjectName(
-        QStringLiteral("navigationControlHideDelaySeconds"));
-    navigationControlHideDelaySeconds_->setRange(
-        0, ketupaview::MaximumNavigationControlHideDelaySeconds);
-    navigationControlHideDelaySeconds_->setSpecialValueText(tr("Immediately"));
-    navigationControlHideDelaySeconds_->setSuffix(tr(" s"));
-    navigationControlHideDelaySeconds_->setValue(
-        preferences.navigationControlHideDelaySeconds);
-    navigationControlHideDelaySeconds_->setToolTip(
-        tr("How long the pointer must remain outside both controls before they hide when unlocked."));
-
-    mediaControlOpacityPercent_ = new QSpinBox(controlsPage);
-    mediaControlOpacityPercent_->setObjectName(QStringLiteral("mediaControlOpacityPercent"));
-    mediaControlOpacityPercent_->setRange(0, 100);
-    mediaControlOpacityPercent_->setSuffix(tr("%"));
-    mediaControlOpacityPercent_->setValue(preferences.mediaControlOpacityPercent);
-    mediaControlOpacityPercent_->setToolTip(
-        tr("Opacity shared by the navigation controls and image sequence slider."));
-
-    enableNotifications_ = new QCheckBox(tr("Enable notifications"), controlsPage);
-    enableNotifications_->setObjectName(QStringLiteral("enableNotifications"));
-    enableNotifications_->setChecked(preferences.enableNotifications);
-    notificationOpacityPercent_ = new QSpinBox(controlsPage);
-    notificationOpacityPercent_->setObjectName(QStringLiteral("notificationOpacityPercent"));
-    notificationOpacityPercent_->setRange(0, 100);
-    notificationOpacityPercent_->setSuffix(tr("%"));
-    notificationOpacityPercent_->setValue(preferences.notificationOpacityPercent);
-    notificationOpacityPercent_->setToolTip(
-        tr("Sets the notification background opacity; the text remains fully opaque."));
-
-    const auto updateMediaControlOptions = [this] {
-        const bool enabled = showNavigationControls_->isChecked();
-        navigationControlHideDelaySeconds_->setEnabled(enabled);
-        mediaControlOpacityPercent_->setEnabled(enabled);
-    };
-    connect(showNavigationControls_, &QCheckBox::toggled, this,
-            [updateMediaControlOptions] { updateMediaControlOptions(); });
-    connect(enableNotifications_, &QCheckBox::toggled, notificationOpacityPercent_,
-            &QWidget::setEnabled);
-
-    controlsForm->addRow(showNavigationControls_);
-    controlsForm->addRow(tr("Delay before hiding both controls if unlocked"),
-                         navigationControlHideDelaySeconds_);
-    controlsForm->addRow(tr("Media control opacity"), mediaControlOpacityPercent_);
-    controlsForm->addRow(enableNotifications_);
-    controlsForm->addRow(tr("Notification opacity"), notificationOpacityPercent_);
-    notificationOpacityPercent_->setEnabled(preferences.enableNotifications);
-    updateMediaControlOptions();
-    tabs_->addTab(controlsPage, tr("Media Controls"));
+    mediaControlsPage_ = new MediaControlsPreferencesPage(preferences, pages_);
+    pages_->addPage(mediaControlsPage_, tr("Media Controls"));
 }
 
 void PreferencesDialog::createKeyboardPage()
 {
-    keyboardPage_ = new KeyboardBindingsPage(result_, tabs_);
-    tabs_->addTab(keyboardPage_, tr("Keyboard"));
+    keyboardPage_ = new KeyboardBindingsPage(result_, pages_);
+    pages_->addPage(keyboardPage_, tr("Keyboard"));
 }
 
 void PreferencesDialog::createSlideshowPage(const ketupaview::ViewerPreferences &preferences)
 {
-    slideshowPage_ = new SlideshowPreferencesPage(preferences, tabs_);
-    tabs_->addTab(slideshowPage_, tr("Slideshow"));
+    slideshowPage_ = new SlideshowPreferencesPage(preferences, pages_);
+    pages_->addPage(slideshowPage_, tr("Slideshow"));
+}
+
+void PreferencesDialog::createVideoPage(const ketupaview::ViewerPreferences &preferences,
+                                        const QString &defaultMpvConfigDirectory)
+{
+    videoPage_ = new VideoPreferencesPage(preferences, defaultMpvConfigDirectory, pages_);
+    pages_->addPage(videoPage_, tr("Video"));
 }
 
 void PreferencesDialog::createMousePage()
 {
-    mousePage_ = new MouseBindingsPage(result_, tabs_);
-    tabs_->addTab(mousePage_, tr("Mouse"));
+    mousePage_ = new MouseBindingsPage(result_, pages_);
+    pages_->addPage(mousePage_, tr("Mouse"));
 }
 
 void PreferencesDialog::createImageProcessingPage(const ketupaview::ViewerPreferences &preferences)
 {
-    imageProcessingPage_ = new ImageProcessingPage(preferences, tabs_);
-    tabs_->addTab(imageProcessingPage_, tr("Image Processing"));
+    imageProcessingPage_ = new ImageProcessingPage(preferences, pages_);
+    pages_->addPage(imageProcessingPage_, tr("Image Processing"));
 }
 
 ketupaview::ViewerPreferences PreferencesDialog::preferences() const
@@ -430,15 +396,7 @@ void PreferencesDialog::restoreDefaults()
     menuBarHideDelaySeconds_->setValue(result_.menuBarHideDelaySeconds);
     chromeOpacityPercent_->setValue(result_.chromeOpacityPercent);
     imageOverlayOpacityPercent_->setValue(result_.imageOverlayOpacityPercent);
-    showNavigationControls_->setChecked(result_.showNavigationControls);
-    navigationControlHideDelaySeconds_->setValue(
-        result_.navigationControlHideDelaySeconds);
-    mediaControlOpacityPercent_->setValue(result_.mediaControlOpacityPercent);
-    enableNotifications_->setChecked(result_.enableNotifications);
-    notificationOpacityPercent_->setValue(result_.notificationOpacityPercent);
-    notificationOpacityPercent_->setEnabled(result_.enableNotifications);
-    navigationControlHideDelaySeconds_->setEnabled(result_.showNavigationControls);
-    mediaControlOpacityPercent_->setEnabled(result_.showNavigationControls);
+    mediaControlsPage_->setPreferences(result_);
     hideTitleBarWithMenuBar_->setChecked(result_.hideTitleBarWithMenuBar);
     hideStatusBarWithMenuBar_->setChecked(result_.hideStatusBarWithMenuBar);
     showCompactImageCounter_->setChecked(result_.showCompactImageCounter);
@@ -459,6 +417,7 @@ void PreferencesDialog::restoreDefaults()
     enableImagePanningAfterZoom_->setEnabled(result_.moveWindowByDraggingImage);
     appearanceMode_->setCurrentIndex(
         appearanceMode_->findData(static_cast<int>(result_.appearanceMode)));
+    theme_->setThemeId(result_.theme);
     useCustomCanvasBackgroundColor_->setChecked(
         result_.useCustomCanvasBackgroundColor);
     backgroundColor_->setText(result_.backgroundColor);
@@ -467,16 +426,18 @@ void PreferencesDialog::restoreDefaults()
     slideshowPage_->setPreferences(result_);
     keyboardPage_->setPreferences(result_);
     mousePage_->setPreferences(result_);
+    videoPage_->setPreferences(result_);
+    diagnosticsPage_->setPreferences(result_);
 }
 
 void PreferencesDialog::acceptIfValid()
 {
     if (!keyboardPage_->validate()) {
-        tabs_->setCurrentIndex(tabs_->indexOf(keyboardPage_));
+        pages_->setCurrentPage(keyboardPage_);
         return;
     }
     if (osIntegrationPage_ != nullptr && !osIntegrationPage_->applyChanges()) {
-        tabs_->setCurrentWidget(osIntegrationPage_);
+        pages_->setCurrentPage(osIntegrationPage_);
         return;
     }
     ketupaview::ViewerPreferences updated = result_;
@@ -503,11 +464,7 @@ void PreferencesDialog::acceptIfValid()
     updated.menuBarHideDelaySeconds = menuBarHideDelaySeconds_->value();
     updated.chromeOpacityPercent = chromeOpacityPercent_->value();
     updated.imageOverlayOpacityPercent = imageOverlayOpacityPercent_->value();
-    updated.showNavigationControls = showNavigationControls_->isChecked();
-    updated.navigationControlHideDelaySeconds = navigationControlHideDelaySeconds_->value();
-    updated.mediaControlOpacityPercent = mediaControlOpacityPercent_->value();
-    updated.enableNotifications = enableNotifications_->isChecked();
-    updated.notificationOpacityPercent = notificationOpacityPercent_->value();
+    mediaControlsPage_->applyTo(updated);
     updated.hideTitleBarWithMenuBar = hideTitleBarWithMenuBar_->isChecked();
     updated.hideStatusBarWithMenuBar = hideStatusBarWithMenuBar_->isChecked();
     updated.showCompactImageCounter = showCompactImageCounter_->isChecked();
@@ -523,6 +480,7 @@ void PreferencesDialog::acceptIfValid()
     updated.enableImagePanningAfterZoom = enableImagePanningAfterZoom_->isChecked();
     updated.appearanceMode = static_cast<ketupaview::AppearanceMode>(
         appearanceMode_->currentData().toInt());
+    updated.theme = theme_->themeId();
     updated.useCustomCanvasBackgroundColor =
         useCustomCanvasBackgroundColor_->isChecked();
     updated.backgroundColor = backgroundColor_->text();
@@ -530,6 +488,8 @@ void PreferencesDialog::acceptIfValid()
     slideshowPage_->applyTo(updated);
     keyboardPage_->applyTo(updated);
     mousePage_->applyTo(updated);
+    videoPage_->applyTo(updated);
+    diagnosticsPage_->applyTo(updated);
     result_ = std::move(updated);
     accept();
 }

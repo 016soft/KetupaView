@@ -11,36 +11,51 @@ class QComboBox;
 class QLabel;
 class QLineEdit;
 class QSpinBox;
-class QTabWidget;
+class DiagnosticsPreferencesPage;
 class ImageProcessingPage;
 class KeyboardBindingsPage;
+class MediaControlsPreferencesPage;
 class MouseBindingsPage;
 class SlideshowPreferencesPage;
+class ThemeSelector;
 class OsIntegrationPage;
+class PreferencesPageNavigator;
+class VideoPreferencesPage;
 
 class PreferencesDialog final : public QDialog {
     Q_OBJECT
 
 public:
+    // `defaultMpvConfigDirectory` is the mpv folder used when none is chosen
+    // (KetupaView's own folder next to its settings file);
+    // `themeFile` is theme.ini beside the settings file;
+    // `logFilePath` is the application log shown on the Diagnostics page.
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
-                               QWidget *parent = nullptr);
+                               QWidget *parent = nullptr,
+                               QString defaultMpvConfigDirectory = {},
+                               QString themeFile = {}, QString logFilePath = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
 private:
     void createGeneralPage(const ketupaview::ViewerPreferences &preferences);
-    void createViewPage(const ketupaview::ViewerPreferences &preferences);
+    void createViewPage(const ketupaview::ViewerPreferences &preferences,
+                        const QString &themeFile);
     void createMediaControlsPage(const ketupaview::ViewerPreferences &preferences);
     void createSlideshowPage(const ketupaview::ViewerPreferences &preferences);
     void createKeyboardPage();
     void createMousePage();
     void createImageProcessingPage(const ketupaview::ViewerPreferences &preferences);
+    void createVideoPage(const ketupaview::ViewerPreferences &preferences,
+                         const QString &defaultMpvConfigDirectory);
     void createOsIntegrationPage();
+    void createDiagnosticsPage(const ketupaview::ViewerPreferences &preferences,
+                               const QString &logFilePath);
     void restoreDefaults();
     void acceptIfValid();
 
     ketupaview::ViewerPreferences result_;
-    QTabWidget *tabs_ = nullptr;
+    PreferencesPageNavigator *pages_ = nullptr;
     QCheckBox *rememberDirectory_ = nullptr;
     QCheckBox *rememberCollectionPosition_ = nullptr;
     QCheckBox *alwaysOnTop_ = nullptr;
@@ -58,16 +73,12 @@ private:
     QSpinBox *imageOverlayOpacityPercent_ = nullptr;
     QLineEdit *windowBorderColor_ = nullptr;
     QComboBox *appearanceMode_ = nullptr;
+    ThemeSelector *theme_ = nullptr;
     QCheckBox *keepMenuBarVisible_ = nullptr;
     QSpinBox *menuBarHideDelaySeconds_ = nullptr;
     QCheckBox *hideTitleBarWithMenuBar_ = nullptr;
     QCheckBox *hideStatusBarWithMenuBar_ = nullptr;
     QCheckBox *showCompactImageCounter_ = nullptr;
-    QCheckBox *showNavigationControls_ = nullptr;
-    QCheckBox *enableNotifications_ = nullptr;
-    QSpinBox *navigationControlHideDelaySeconds_ = nullptr;
-    QSpinBox *mediaControlOpacityPercent_ = nullptr;
-    QSpinBox *notificationOpacityPercent_ = nullptr;
     QComboBox *compactCounterPosition_ = nullptr;
     QComboBox *imageInformationPosition_ = nullptr;
     QCheckBox *showStatusBar_ = nullptr;
@@ -83,4 +94,7 @@ private:
     KeyboardBindingsPage *keyboardPage_ = nullptr;
     MouseBindingsPage *mousePage_ = nullptr;
     ImageProcessingPage *imageProcessingPage_ = nullptr;
+    VideoPreferencesPage *videoPage_ = nullptr;
+    DiagnosticsPreferencesPage *diagnosticsPage_ = nullptr;
+    MediaControlsPreferencesPage *mediaControlsPage_ = nullptr;
 };

@@ -13,6 +13,8 @@ Run this command explicitly if you agree to install system-wide packages:
 sudo pacman -S --needed base-devel cmake ninja git pkgconf gdb \
   qt6-base qt6-tools qt6-imageformats qt6-translations \
   libraw openjpeg2 libwebp libzip libarchive lcms2 libheif libde265
+# Optional, for the built-in video player:
+sudo pacman -S --needed mpv
 ```
 
 These packages are installed into Arch's normal system-managed locations and

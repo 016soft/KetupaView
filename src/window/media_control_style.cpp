@@ -10,8 +10,70 @@
 #include <QTransform>
 #include <QWidget>
 
-namespace ketupaview::ui::media_controls {
+#include <algorithm>
 
+namespace ketupaview::ui::media_controls {
+namespace {
+
+int effectiveRadius(int radius, int size)
+{
+    return radius == RoundRadius ? size / 2 : std::min(radius, size / 2);
+}
+
+} // namespace
+
+QString styleSheetColor(const QColor &color)
+{
+    return QStringLiteral("rgba(%1, %2, %3, %4)")
+        .arg(color.red())
+        .arg(color.green())
+        .arg(color.blue())
+        .arg(color.alpha());
+}
+
+QString panelStyleSheet(const MediaControlTheme &theme)
+{
+    // A round radius follows the image-only height, so the video row keeps
+    // the same corners.
+    return QStringLiteral("QWidget#mediaControlPanel { background-color: %1; "
+                          "border: %2px solid %3; border-radius: %4px; }"
+                          "QLabel#mediaImageCounter { color: %5; font-weight: 600; "
+                          "background: transparent; border: 0; padding: 0 3px; }")
+        .arg(styleSheetColor(theme.background))
+        .arg(theme.borderWidth)
+        .arg(styleSheetColor(theme.borderColor))
+        .arg(effectiveRadius(theme.cornerRadius, theme.height))
+        .arg(styleSheetColor(theme.textColor));
+}
+
+QString sliderStyleSheet(const MediaControlTheme &theme)
+{
+    const int groove = theme.grooveHeight;
+    const int handle = theme.handleSize;
+    // The handle's 1px border adds to its size; the negative margin centres
+    // it on the groove.
+    const int handleMargin = -std::max(0, (handle + 2 - groove) / 2);
+    return QStringLiteral(
+               "QSlider::groove:horizontal { height: %1px; background: %2; border-radius: %3px; }"
+               "QSlider::sub-page:horizontal { background: %4; border-radius: %3px; }"
+               "QSlider::handle:horizontal { width: %5px; height: %5px; margin: %6px 0; "
+               "background: %7; border: 1px solid %8; border-radius: %9px; }")
+        .arg(groove)
+        .arg(styleSheetColor(theme.grooveColor))
+        .arg(groove / 2)
+        .arg(styleSheetColor(theme.fillColor))
+        .arg(handle)
+        .arg(handleMargin)
+        .arg(styleSheetColor(theme.handleColor))
+        .arg(styleSheetColor(theme.handleBorderColor))
+        .arg(handle / 2);
+}
+
+QString labelStyleSheet(const MediaControlTheme &theme)
+{
+    return QStringLiteral("QLabel { color: %1; background: transparent; border: 0; }")
+        .arg(styleSheetColor(theme.textColor));
+}
 
 QIcon makeControlIcon(ControlGlyph glyph, const QColor &color)
 {
@@ -88,51 +150,50 @@ QIcon makeControlIcon(ControlGlyph glyph, const QColor &color)
     return QIcon(pixmap);
 }
 
-QToolButton *makeButton(QWidget *parent, const QString &name, const QString &description,
-                        MediaControlStyle::ButtonMetrics metrics)
+QToolButton *makeButton(QWidget *parent, const QString &name, const QString &description)
 {
     auto *button = new QToolButton(parent);
     button->setObjectName(name);
     button->setAccessibleName(description);
     button->setToolTip(description);
     button->setAutoRaise(true);
+    return button;
+}
+
+void applyButtonTheme(QToolButton *button, const MediaControlTheme &theme,
+                      const ButtonMetrics &metrics)
+{
     button->setFixedSize(metrics.diameter, metrics.diameter);
     button->setIconSize(QSize(metrics.iconDiameter, metrics.iconDiameter));
     button->setStyleSheet(
-        QString::fromLatin1(MediaControlStyle::ButtonStyleTemplate)
-            .arg(QString::fromLatin1(MediaControlStyle::ButtonBackground))
-            .arg(QString::fromLatin1(MediaControlStyle::ButtonBorder))
-            .arg(metrics.diameter / 2)
-            .arg(QString::fromLatin1(MediaControlStyle::ButtonHoverBackground))
-            .arg(QString::fromLatin1(MediaControlStyle::ButtonHoverBorder))
-            .arg(QString::fromLatin1(MediaControlStyle::ButtonPressedBackground)));
-    return button;
+        QStringLiteral("QToolButton { background-color: %1; border: %2px solid %3; "
+                       "border-radius: %4px; }"
+                       "QToolButton:hover { background-color: %5; border-color: %6; }"
+                       "QToolButton:pressed, QToolButton:checked { background-color: %7; }"
+                       "QToolButton:disabled { background-color: transparent; "
+                       "border-color: transparent; }")
+            .arg(styleSheetColor(theme.buttonBackground))
+            .arg(theme.buttonBorderWidth)
+            .arg(styleSheetColor(theme.buttonBorderColor))
+            .arg(effectiveRadius(theme.buttonRadius, metrics.diameter))
+            .arg(styleSheetColor(theme.buttonHoverBackground))
+            .arg(styleSheetColor(theme.buttonHoverBorderColor))
+            .arg(styleSheetColor(theme.buttonPressedBackground)));
 }
 
-QToolButton *makeGlyphButton(QWidget *parent, const QString &name,
-                             const QString &description, ControlGlyph glyph,
-                             MediaControlStyle::ButtonMetrics metrics)
+QIcon rotationIcon(QWidget *styleWidget, bool rotateLeft, const QColor &color, int size)
 {
-    auto *button = makeButton(parent, name, description, metrics);
-    button->setIcon(makeControlIcon(glyph, MediaControlStyle::IconColor));
-    return button;
-}
-
-QIcon rotationIcon(QWidget *styleWidget, bool rotateLeft)
-{
-    QPixmap pixmap = styleWidget->style()
-                         ->standardIcon(QStyle::SP_BrowserReload)
-                         .pixmap(QSize(MediaControlStyle::RotationIconSize,
-                                       MediaControlStyle::RotationIconSize));
+    QPixmap pixmap =
+        styleWidget->style()->standardIcon(QStyle::SP_BrowserReload).pixmap(QSize(size, size));
     if (pixmap.isNull()) {
         return {};
     }
 
-    // Use Qt's familiar refresh glyph, mirrored for the opposite rotation.
-    // Tint its mask to match the other light-on-dark media controls.
+    // Use Qt's familiar refresh glyph, mirrored for the opposite rotation,
+    // with its mask tinted to match the other glyphs.
     QPainter painter(&pixmap);
     painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    painter.fillRect(pixmap.rect(), MediaControlStyle::IconColor);
+    painter.fillRect(pixmap.rect(), color);
     painter.end();
     if (rotateLeft) {
         pixmap = pixmap.transformed(QTransform().scale(-1.0, 1.0));
@@ -144,16 +205,21 @@ QFrame *makeSeparator(QWidget *parent)
 {
     auto *separator = new QFrame(parent);
     separator->setFrameShape(QFrame::VLine);
-    separator->setFixedHeight(MediaControlStyle::SeparatorHeight);
-    separator->setStyleSheet(QStringLiteral("color: rgba(255,255,255,65);"));
     return separator;
+}
+
+void applySeparatorTheme(QFrame *separator, const MediaControlTheme &theme)
+{
+    separator->setFixedHeight(theme.separatorHeight);
+    separator->setStyleSheet(
+        QStringLiteral("color: %1;").arg(styleSheetColor(theme.separatorColor)));
+    separator->setVisible(theme.showSeparators);
 }
 
 QHBoxLayout *makeHorizontalButtonRow(QToolButton *leftButton, QToolButton *rightButton)
 {
     auto *row = new QHBoxLayout();
     row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(MediaControlStyle::SideButtonSpacing);
     row->addWidget(leftButton);
     row->addWidget(rightButton);
     return row;

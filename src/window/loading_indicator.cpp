@@ -1,5 +1,7 @@
 #include "loading_indicator.h"
 
+#include "theme/notification_style.h"
+
 #include <QCoreApplication>
 #include <QEvent>
 #include <QHBoxLayout>
@@ -13,10 +15,9 @@
 
 namespace {
 
-// Kept in step with ToastNotification so the two read as one family.
-constexpr int IndicatorMaximumWidth = 420;
+// Width, insets and colors come from the notification theme it shares with
+// ToastNotification, so the two read as one family.
 constexpr int IndicatorMinimumWidth = 200;
-constexpr int IndicatorEdgeInset = 18;
 constexpr int IndicatorStackGap = 8;
 constexpr int SpinnerSize = 18;
 constexpr int SpinnerFrameMilliseconds = 80;
@@ -43,6 +44,11 @@ public:
     }
 
     void start() { frameTimer_->start(); }
+    void setColor(const QColor &color)
+    {
+        color_ = color;
+        update();
+    }
     void stop() { frameTimer_->stop(); }
 
 protected:
@@ -52,10 +58,12 @@ protected:
         painter.setRenderHint(QPainter::Antialiasing);
         const qreal penWidth = 2.5;
         const QRectF arcRect = QRectF(rect()).adjusted(penWidth, penWidth, -penWidth, -penWidth);
-        QPen pen(QColor(243, 244, 246, 60), penWidth);
+        QColor track = color_;
+        track.setAlpha(color_.alpha() * 60 / 255);
+        QPen pen(track, penWidth);
         painter.setPen(pen);
         painter.drawEllipse(arcRect);
-        pen.setColor(QColor(243, 244, 246));
+        pen.setColor(color_);
         pen.setCapStyle(Qt::RoundCap);
         painter.setPen(pen);
         // Qt angles are in 1/16 degree, counter-clockwise; negate to turn clockwise.
@@ -64,6 +72,7 @@ protected:
 
 private:
     QTimer *frameTimer_ = nullptr;
+    QColor color_{243, 244, 246};
     int angle_ = 0;
 };
 
@@ -80,8 +89,8 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
     setFocusPolicy(Qt::NoFocus);
     setMinimumWidth(IndicatorMinimumWidth);
 
+    theme_ = ketupaview::ui::themes::builtInThemes().constFirst().notifications;
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(14, 10, 14, 10);
     layout->setSpacing(10);
     spinner_ = new Spinner(this);
     layout->addWidget(spinner_, 0, Qt::AlignVCenter);
@@ -102,6 +111,9 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
     connect(showTimer_, &QTimer::timeout, this, &LoadingIndicator::showNow);
     hideTimer_ = new QTimer(this);
     hideTimer_->setSingleShot(true);
+    // A minimum visible duration must never be shortened by Qt's coarse
+    // timer early-wakeup tolerance on Windows CI or under load.
+    hideTimer_->setTimerType(Qt::PreciseTimer);
     connect(hideTimer_, &QTimer::timeout, this, &LoadingIndicator::hideNow);
     elapsedTimer_ = new QTimer(this);
     elapsedTimer_->setInterval(ElapsedRefreshMilliseconds);
@@ -119,6 +131,18 @@ void LoadingIndicator::setOpacityPercent(int opacityPercent)
 {
     opacityPercent_ = std::clamp(opacityPercent, 0, 100);
     applyStyle();
+}
+
+void LoadingIndicator::setTheme(const ketupaview::ui::themes::NotificationTheme &theme)
+{
+    if (theme == theme_) {
+        return;
+    }
+    theme_ = theme;
+    applyStyle();
+    if (!isHidden()) {
+        updateTexts();
+    }
 }
 
 void LoadingIndicator::setBusy(const QString &title, const QString &detail)
@@ -194,8 +218,10 @@ void LoadingIndicator::showNow()
     if (!busy_) {
         return;
     }
-    visibleClock_.start();
     show();
+    // Start after show() completes: its synchronous platform events can be
+    // costly, and time spent there is not yet visible to the user.
+    visibleClock_.start();
     raise();
     updateTexts();
     spinner_->start();
@@ -221,8 +247,8 @@ void LoadingIndicator::updateTexts()
     }
     titleLabel_->setText(title);
 
-    const int availableWidth = std::max(0, canvas_->width() - 2 * IndicatorEdgeInset);
-    const int maximumWidth = std::min(IndicatorMaximumWidth, availableWidth);
+    const int availableWidth = std::max(0, canvas_->width() - 2 * theme_.edgeInset);
+    const int maximumWidth = std::min(theme_.maximumWidth, availableWidth);
     setMaximumWidth(std::max(IndicatorMinimumWidth, maximumWidth));
     const QMargins margins = layout()->contentsMargins();
     const int textWidth = maximumWidth - margins.left() - margins.right() - SpinnerSize -
@@ -238,26 +264,26 @@ void LoadingIndicator::updateTexts()
 
 void LoadingIndicator::applyStyle()
 {
-    const int alpha = (255 * opacityPercent_ + 50) / 100;
-    setStyleSheet(QStringLiteral(
-                      "QWidget#loadingIndicator { background-color: rgba(22, 25, 31, %1); "
-                      "border: 2px solid #000000; border-radius: 10px; }"
-                      "QLabel#loadingIndicatorTitle { color: #f3f4f6; font-weight: 600; "
-                      "background: transparent; border: 0; }"
-                      "QLabel#loadingIndicatorDetail { color: #c4c8cf; "
-                      "background: transparent; border: 0; }"
-                      // Keeps broad ancestor rules such as "QWidget { background }"
-                      // from painting a box behind the arc.
-                      "QWidget#loadingIndicatorSpinner { background: transparent; }")
-                      .arg(alpha));
+    using namespace ketupaview::ui::themes;
+    layout()->setContentsMargins(theme_.horizontalPadding, theme_.verticalPadding,
+                                 theme_.horizontalPadding, theme_.verticalPadding);
+    spinner_->setColor(theme_.spinnerColor);
+    setStyleSheet(notificationPanelStyleSheet(objectName(), theme_, opacityPercent_) +
+                  QStringLiteral("QLabel#loadingIndicatorTitle { color: %1; font-weight: 600; "
+                                 "background: transparent; border: 0; }"
+                                 "QLabel#loadingIndicatorDetail { color: %2; "
+                                 "background: transparent; border: 0; }"
+                                 // Keeps broad ancestor rules such as "QWidget { background }"
+                                 // from painting a box behind the arc.
+                                 "QWidget#loadingIndicatorSpinner { background: transparent; }")
+                      .arg(styleSheetRgba(theme_.textColor), styleSheetRgba(theme_.detailTextColor)));
 }
 
 void LoadingIndicator::positionIndicator()
 {
-    int top = IndicatorEdgeInset;
+    int top = theme_.edgeInset;
     if (stackBelow_ != nullptr && !stackBelow_->isHidden()) {
         top = stackBelow_->geometry().bottom() + 1 + IndicatorStackGap;
     }
-    move(std::max(IndicatorEdgeInset, canvas_->width() - width() - IndicatorEdgeInset + 1),
-         top);
+    move(ketupaview::ui::themes::notificationPosition(theme_, canvas_->size(), size(), top));
 }
