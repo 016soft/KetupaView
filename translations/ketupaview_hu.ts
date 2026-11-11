@@ -2723,37 +2723,37 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>ViewerTheme</name>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="418"/>
+        <location filename="../src/theme/theme_file.cpp" line="63"/>
         <source>Line %1: theme names may only use letters, digits, &apos;-&apos; and &apos;_&apos;; [%2] is ignored.</source>
         <translation>%1. sor: a témanevek csak betűket, számjegyeket, &apos;-&apos; és &apos;_&apos; karaktert tartalmazhatnak; a(z) [%2] figyelmen kívül marad.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="442"/>
+        <location filename="../src/theme/theme_file.cpp" line="87"/>
         <source>Line %1: expected &quot;key = value&quot;.</source>
         <translation>%1. sor: &quot;key = value&quot; formátum várható.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="448"/>
+        <location filename="../src/theme/theme_file.cpp" line="93"/>
         <source>Line %1: settings must follow a [theme] line.</source>
         <translation>%1. sor: a beállításoknak egy [theme] sor után kell következniük.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="495"/>
+        <location filename="../src/theme/theme_file.cpp" line="140"/>
         <source>Line %1: unknown base theme &quot;%2&quot;.</source>
         <translation>%1. sor: ismeretlen alaptéma: &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="518"/>
+        <location filename="../src/theme/theme_file.cpp" line="163"/>
         <source>Line %1: unknown setting &quot;%2&quot;.</source>
         <translation>%1. sor: ismeretlen beállítás: &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="522"/>
+        <location filename="../src/theme/theme_file.cpp" line="167"/>
         <source>Line %1: invalid value &quot;%2&quot; for %3.</source>
         <translation>%1. sor: érvénytelen érték (&quot;%2&quot;) ehhez: %3.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="547"/>
+        <location filename="../src/theme/theme_file.cpp" line="192"/>
         <source>The file could not be read: %1</source>
         <translation>A fájl nem olvasható: %1</translation>
     </message>

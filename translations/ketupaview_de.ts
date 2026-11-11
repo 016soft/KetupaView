@@ -2726,37 +2726,37 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
 <context>
     <name>ViewerTheme</name>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="418"/>
+        <location filename="../src/theme/theme_file.cpp" line="63"/>
         <source>Line %1: theme names may only use letters, digits, &apos;-&apos; and &apos;_&apos;; [%2] is ignored.</source>
         <translation>Zeile %1: Designnamen dürfen nur Buchstaben, Ziffern, &apos;-&apos; und &apos;_&apos; enthalten; [%2] wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="442"/>
+        <location filename="../src/theme/theme_file.cpp" line="87"/>
         <source>Line %1: expected &quot;key = value&quot;.</source>
         <translation>Zeile %1: &quot;key = value&quot; erwartet.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="448"/>
+        <location filename="../src/theme/theme_file.cpp" line="93"/>
         <source>Line %1: settings must follow a [theme] line.</source>
         <translation>Zeile %1: Einstellungen müssen auf eine [theme]-Zeile folgen.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="495"/>
+        <location filename="../src/theme/theme_file.cpp" line="140"/>
         <source>Line %1: unknown base theme &quot;%2&quot;.</source>
         <translation>Zeile %1: unbekanntes Basisdesign &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="518"/>
+        <location filename="../src/theme/theme_file.cpp" line="163"/>
         <source>Line %1: unknown setting &quot;%2&quot;.</source>
         <translation>Zeile %1: unbekannte Einstellung &quot;%2&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="522"/>
+        <location filename="../src/theme/theme_file.cpp" line="167"/>
         <source>Line %1: invalid value &quot;%2&quot; for %3.</source>
         <translation>Zeile %1: ungültiger Wert &quot;%2&quot; für %3.</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="547"/>
+        <location filename="../src/theme/theme_file.cpp" line="192"/>
         <source>The file could not be read: %1</source>
         <translation>Die Datei konnte nicht gelesen werden: %1</translation>
     </message>

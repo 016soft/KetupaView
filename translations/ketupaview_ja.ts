@@ -2723,37 +2723,37 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>ViewerTheme</name>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="418"/>
+        <location filename="../src/theme/theme_file.cpp" line="63"/>
         <source>Line %1: theme names may only use letters, digits, &apos;-&apos; and &apos;_&apos;; [%2] is ignored.</source>
         <translation>%1 行目: テーマ名に使用できるのは英数字、&apos;-&apos;、&apos;_&apos; のみです。[%2] は無視されます。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="442"/>
+        <location filename="../src/theme/theme_file.cpp" line="87"/>
         <source>Line %1: expected &quot;key = value&quot;.</source>
         <translation>%1 行目: &quot;key = value&quot; の形式が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="448"/>
+        <location filename="../src/theme/theme_file.cpp" line="93"/>
         <source>Line %1: settings must follow a [theme] line.</source>
         <translation>%1 行目: 設定は [theme] 行の後に記述してください。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="495"/>
+        <location filename="../src/theme/theme_file.cpp" line="140"/>
         <source>Line %1: unknown base theme &quot;%2&quot;.</source>
         <translation>%1 行目: 不明な基本テーマ &quot;%2&quot; です。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="518"/>
+        <location filename="../src/theme/theme_file.cpp" line="163"/>
         <source>Line %1: unknown setting &quot;%2&quot;.</source>
         <translation>%1 行目: 不明な設定 &quot;%2&quot; です。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="522"/>
+        <location filename="../src/theme/theme_file.cpp" line="167"/>
         <source>Line %1: invalid value &quot;%2&quot; for %3.</source>
         <translation>%1 行目: %3 の値 &quot;%2&quot; が無効です。</translation>
     </message>
     <message>
-        <location filename="../src/theme/theme_file.cpp" line="547"/>
+        <location filename="../src/theme/theme_file.cpp" line="192"/>
         <source>The file could not be read: %1</source>
         <translation>ファイルを読み取れませんでした: %1</translation>
     </message>

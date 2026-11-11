@@ -143,6 +143,7 @@ add_library(ketupaview_ui
     src/window/media_control_style.cpp
     src/theme/notification_style.cpp
     src/theme/theme_file.cpp
+    src/theme/theme_keys.cpp
     src/theme/theme_store.cpp
     src/theme/viewer_theme.cpp
     src/window/toast_notification.cpp
@@ -549,6 +550,7 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/diagnostics_preferences_page.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
+    src/theme/theme_keys.cpp
     src/theme/viewer_theme.cpp
     src/ui/application_theme.cpp
 )
@@ -573,6 +575,7 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/diagnostics_preferences_page.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
+    src/theme/theme_keys.cpp
     src/theme/viewer_theme.cpp
     src/ui/application_theme.cpp
 )
