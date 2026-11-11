@@ -28,9 +28,9 @@ struct ImageDecodeResult final {
 
 // Image suffixes only (no videos).
 [[nodiscard]] QStringList imageFileExtensions();
-[[nodiscard]] QStringList supportedImageExtensions();
-// Page formats with or without the video suffixes; revision 0 (the loading
-// layer numbers the values it is given).
+// Page formats: the image suffixes, plus the video suffixes (which share
+// folder and archive discovery and navigation with images) when video pages
+// are on. Revision 0; the loading layer numbers the values it is given.
 [[nodiscard]] PageFormats pageFormatsFor(bool videoPages);
 [[nodiscard]] QString imageFormatName(QString format);
 [[nodiscard]] QString imageFormatFromSource(const ImageReference &source);

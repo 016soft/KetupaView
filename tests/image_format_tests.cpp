@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    const QStringList advertisedExtensions = ketupaview::ui::supportedImageExtensions();
+    const QStringList advertisedExtensions = ketupaview::ui::imageFileExtensions();
     const QStringList requiredExtensions{
         "jpe", "jps", "pnm", "picon", "tga", "tiff", "jp2", "ani", "arw", "cr2",
         "cr3", "dcs", "dng", "ff", "xcf", "iff", "ilbm", "lbm", "kra", "ora", "pxr",

@@ -112,7 +112,7 @@ bool openDialogFilters()
     ok &= check(withoutArchives.size() == 2 &&
                     !withoutArchives.at(0).contains(QStringLiteral("*.zip")),
                 "open filters omit archives without the archive backend");
-    // The image list carries the video suffixes too, as supportedImageExtensions() does.
+    // The image list carries the video suffixes too, as PageFormats::extensions does.
     const QStringList withVideos = ketupaview::ui::imageOpenNameFilters(
         {QStringLiteral("png"), QStringLiteral("mp4")},
         {QStringLiteral("webm"), QStringLiteral("mp4")}, true);
@@ -153,10 +153,10 @@ bool traceVocabulary()
                         ViewerCommand::DeleteCurrentFile) &&
                     !ketupaview::ui::viewerCommandCompletesOwnTrace(ViewerCommand::ZoomIn),
                 "trace ownership matches the commands that finish their own operation");
-    ok &= check(ketupaview::ui::sourceFormatTraceCode(QStringLiteral("/x"), true) == 0 &&
-                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.cbr"), false) == 7 &&
-                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.png"), false) == 4 &&
-                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.txt"), false) == 5,
+    ok &= check(ketupaview::ui::sourceFormatTraceCode(QStringLiteral("/x"), true, {QStringLiteral("png")}) == 0 &&
+                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.cbr"), false, {QStringLiteral("png")}) == 7 &&
+                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.png"), false, {QStringLiteral("png")}) == 4 &&
+                    ketupaview::ui::sourceFormatTraceCode(QStringLiteral("a.txt"), false, {QStringLiteral("png")}) == 5,
                 "opened-source trace codes distinguish folders, archives and images");
     return ok;
 }

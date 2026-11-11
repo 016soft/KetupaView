@@ -286,15 +286,6 @@ QStringList imageFileExtensions()
     return extensions;
 }
 
-QStringList supportedImageExtensions()
-{
-    // Video pages share folder/archive discovery and navigation with images.
-    QStringList extensions = imageFileExtensions();
-    extensions.append(supportedVideoExtensions());
-    extensions.removeDuplicates();
-    return extensions;
-}
-
 PageFormats pageFormatsFor(bool videoPages)
 {
     PageFormats formats;

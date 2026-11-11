@@ -38,7 +38,8 @@ bool viewerCommandCompletesOwnTrace(ViewerCommand command) noexcept
            command == ViewerCommand::NextCollection;
 }
 
-qint64 sourceFormatTraceCode(const QString &path, bool directory)
+qint64 sourceFormatTraceCode(const QString &path, bool directory,
+                             const QStringList &pageExtensions)
 {
     if (directory) {
         return 0;
@@ -48,7 +49,7 @@ qint64 sourceFormatTraceCode(const QString &path, bool directory)
     if (ketupaview::archive::isArchiveFormat(archiveFormat)) {
         return ketupaview::archive::collectionFormatTraceCode(archiveFormat);
     }
-    if (supportedImageExtensions().contains(suffix)) {
+    if (pageExtensions.contains(suffix)) {
         return 4;
     }
     return 5;

@@ -3,14 +3,7 @@
 #include <QFileInfo>
 #include <QString>
 
-#include <atomic>
-
 namespace ketupaview::ui {
-namespace {
-
-std::atomic<bool> playbackEnabled{true};
-
-} // namespace
 
 const QStringList &videoFileExtensions()
 {
@@ -30,26 +23,6 @@ bool videoPlaybackAvailable() noexcept
 #else
     return false;
 #endif
-}
-
-void setVideoPlaybackEnabled(bool enabled) noexcept
-{
-    playbackEnabled.store(enabled, std::memory_order_relaxed);
-}
-
-bool videoPlaybackEnabled() noexcept
-{
-    return videoPlaybackAvailable() && playbackEnabled.load(std::memory_order_relaxed);
-}
-
-QStringList supportedVideoExtensions()
-{
-    return videoPlaybackEnabled() ? videoFileExtensions() : QStringList();
-}
-
-bool isVideoSource(const ImageReference &source)
-{
-    return videoPlaybackEnabled() && hasVideoFileExtension(source);
 }
 
 bool hasVideoFileExtension(const ImageReference &source)

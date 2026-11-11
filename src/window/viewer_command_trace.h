@@ -3,6 +3,7 @@
 #include <ketupaview/core/viewer_command.h>
 
 #include <QString>
+#include <QStringList>
 
 namespace ketupaview::ui {
 
@@ -22,6 +23,7 @@ namespace ketupaview::ui {
 
 // CollectionFormat trace code for an opened source: 0 folder, archive codes
 // from collectionFormatTraceCode(), 4 supported image, 5 anything else.
-[[nodiscard]] qint64 sourceFormatTraceCode(const QString &path, bool directory);
+[[nodiscard]] qint64 sourceFormatTraceCode(const QString &path, bool directory,
+                                           const QStringList &pageExtensions);
 
 } // namespace ketupaview::ui

@@ -7,6 +7,7 @@
 #include "viewer_canvas_transform_smoke_support.h"
 #include <ketupaview/archive/archive_backend.h>
 #include "video/video_formats.h"
+#include "video/video_playback_controller.h"
 #include "theme/notification_style.h"
 #include <QAction>
 #include <QAbstractButton>
@@ -92,7 +93,7 @@ bool MainWindow::viewerSmokeTest()
     }
     // With video playback on, videos get their own group after the images and
     // are part of "All supported", but not of "Supported images".
-    if (ketupaview::ui::videoPlaybackEnabled() &&
+    if (videoPlayback_->videoPagesEnabled() &&
         (filters.size() < 3 || !filters.at(2).contains(QStringLiteral("*.mp4")) ||
          !filters.first().contains(QStringLiteral("*.mp4")) ||
          filters.at(1).contains(QStringLiteral("*.mp4")))) {

@@ -67,7 +67,6 @@ void VideoPlaybackController::reportError(const QString &message)
 void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferences &preferences)
 {
     enabled_ = preferences.enableVideoPlayback && videoPlaybackAvailable();
-    setVideoPlaybackEnabled(enabled_);
     unloadWhenIdle_ = preferences.unloadVideoPlayerWhenIdle;
     unloadDelayMilliseconds_ =
         std::clamp(preferences.videoPlayerUnloadDelaySeconds, 0,

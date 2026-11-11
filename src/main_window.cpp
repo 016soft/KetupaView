@@ -67,7 +67,6 @@ using ketupaview::ui::imageFormatName;
 using ketupaview::ui::imageSourceDisplayName;
 using ketupaview::ui::isAniSource;
 using ketupaview::ui::isWebPSource;
-using ketupaview::ui::supportedImageExtensions;
 using ketupaview::ui::toUtf8Path;
 using ketupaview::ui::fromUtf8Path;
 
@@ -344,7 +343,8 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
     const QFileInfo inputInfo(absolutePath);
     ketupaview::ui::NavigationPerformance::instant(
         operationId, ketupaview::ui::NavigationPerfStage::CollectionFormat,
-        ketupaview::ui::sourceFormatTraceCode(absolutePath, inputInfo.isDir()));
+        ketupaview::ui::sourceFormatTraceCode(absolutePath, inputInfo.isDir(),
+                                              imageLoadingController_->pageFormats().extensions));
     if (inputInfo.isDir()) {
         const QDir directory(absolutePath);
         if (!directory.isReadable()) {
@@ -1098,7 +1098,7 @@ void MainWindow::updateStatus()
 
 QStringList MainWindow::supportedNameFilters() const
 {
-    return ketupaview::ui::imageOpenNameFilters(supportedImageExtensions(),
-                                                ketupaview::ui::supportedVideoExtensions(),
+    const ketupaview::ui::PageFormats &formats = imageLoadingController_->pageFormats();
+    return ketupaview::ui::imageOpenNameFilters(formats.extensions, formats.videoExtensions,
                                                 ketupaview::archive::isAvailable());
 }

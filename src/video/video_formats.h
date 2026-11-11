@@ -6,23 +6,16 @@
 
 namespace ketupaview::ui {
 
-// Which pages are videos. Video pages travel through the same listing,
-// navigation and loading path as images, so their extensions are appended
-// to supportedImageExtensions() while playback is enabled. The switch is
-// process-wide because listings and decodes query it from worker threads.
+// Which files are videos. Whether video files are pages at all is decided by
+// the video preference and travels as PageFormats (src/image/page_formats.h)
+// through the listing, navigation and loading path; nothing here changes at
+// run time.
 
 // True when this build has video playback (Qt Multimedia).
 [[nodiscard]] bool videoPlaybackAvailable() noexcept;
-// Set from the Video preference; ignored when playback is unavailable.
-void setVideoPlaybackEnabled(bool enabled) noexcept;
-[[nodiscard]] bool videoPlaybackEnabled() noexcept;
-
-// Lower-case suffixes without dots; empty while playback is disabled.
-[[nodiscard]] QStringList supportedVideoExtensions();
-// The video suffixes this viewer knows, whatever the preference says.
+// The video suffixes this viewer knows: lower case, without dots.
 [[nodiscard]] const QStringList &videoFileExtensions();
-// Whether the page has a video suffix, whatever the preference says.
+// Whether the page has a video suffix.
 [[nodiscard]] bool hasVideoFileExtension(const ImageReference &source);
-[[nodiscard]] bool isVideoSource(const ImageReference &source);
 
 } // namespace ketupaview::ui
