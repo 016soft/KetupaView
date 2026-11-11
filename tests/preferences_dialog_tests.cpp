@@ -749,5 +749,36 @@ int main(int argc, char **argv)
         ok &= check(resetLoggingDialog.preferences().logging == ketupaview::LoggingSettings{},
                     "Restore defaults resets the logging settings");
     }
+    // The reading-position expiry is edited on the General page and the
+    // clear button needs access to the stored positions.
+    {
+        ketupaview::ViewerPreferences expiryPreferences = ketupaview::ViewerPreferences::defaults();
+        expiryPreferences.rememberedPositionExpiryDays = 30;
+        PreferencesDialog withoutAccess(expiryPreferences);
+        auto *expiryBox =
+            withoutAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionExpiryDays"));
+        auto *clearWithoutAccess =
+            withoutAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
+        ok &= check(expiryBox != nullptr && expiryBox->value() == 30 &&
+                        clearWithoutAccess != nullptr && !clearWithoutAccess->isEnabled(),
+                    "the expiry shows the preference; clearing needs position access");
+        RememberedPositionsAccess access;
+        access.count = [](std::function<void(int)> done) { done(0); };
+        access.clear = [](std::function<void(int)> done) { done(0); };
+        PreferencesDialog withAccess(expiryPreferences, nullptr, {}, {}, std::move(access));
+        auto *clearWithAccess =
+            withAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
+        auto *editedExpiry =
+            withAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionExpiryDays"));
+        auto *buttons = withAccess.findChild<QDialogButtonBox *>();
+        if (clearWithAccess != nullptr && editedExpiry != nullptr && buttons != nullptr) {
+            editedExpiry->setValue(0);
+            buttons->button(QDialogButtonBox::Ok)->click();
+        }
+        ok &= check(clearWithAccess != nullptr && clearWithAccess->isEnabled() &&
+                        withAccess.preferences().rememberedPositionExpiryDays == 0,
+                    "an edited position expiry is returned with the preferences");
+    }
+
     return ok ? 0 : 2;
 }

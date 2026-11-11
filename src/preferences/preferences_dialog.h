@@ -1,5 +1,7 @@
 #pragma once
 
+#include "remembered_positions_controls.h"
+
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <QDialog>
@@ -28,14 +30,18 @@ class PreferencesDialog final : public QDialog {
 public:
     // `themeFile` is theme.ini beside the settings file;
     // `logFilePath` is the application log shown on the Diagnostics page.
+    // `rememberedPositions` lets the General page count and forget the
+    // remembered reading positions.
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                QWidget *parent = nullptr,
-                               QString themeFile = {}, QString logFilePath = {});
+                               QString themeFile = {}, QString logFilePath = {},
+                               RememberedPositionsAccess rememberedPositions = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
 private:
-    void createGeneralPage(const ketupaview::ViewerPreferences &preferences);
+    void createGeneralPage(const ketupaview::ViewerPreferences &preferences,
+                           RememberedPositionsAccess rememberedPositions);
     void createViewPage(const ketupaview::ViewerPreferences &preferences,
                         const QString &themeFile);
     void createMediaControlsPage(const ketupaview::ViewerPreferences &preferences);
@@ -54,6 +60,7 @@ private:
     PreferencesPageNavigator *pages_ = nullptr;
     QCheckBox *rememberDirectory_ = nullptr;
     QCheckBox *rememberCollectionPosition_ = nullptr;
+    RememberedPositionsControls *rememberedPositions_ = nullptr;
     QCheckBox *alwaysOnTop_ = nullptr;
     QComboBox *language_ = nullptr;
     QComboBox *escapeBehavior_ = nullptr;

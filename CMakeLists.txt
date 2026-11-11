@@ -199,6 +199,7 @@ add_library(ketupaview_ui
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/preferences_page_navigator.cpp
+    src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp
@@ -515,6 +516,7 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/preferences_page_navigator.cpp
+    src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp
@@ -538,6 +540,7 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/preferences_page_navigator.cpp
+    src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp

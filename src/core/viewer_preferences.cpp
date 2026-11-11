@@ -85,6 +85,15 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
         settings.value(QStringLiteral("general/rememberLastDirectory"), true).toBool();
     preferences.rememberCollectionPosition =
         settings.value(QStringLiteral("general/rememberCollectionPosition"), false).toBool();
+    bool positionExpiryValid = false;
+    const int positionExpiryDays =
+        settings.value(QStringLiteral("general/rememberedPositionExpiryDays"),
+                       DefaultRememberedPositionExpiryDays)
+            .toInt(&positionExpiryValid);
+    preferences.rememberedPositionExpiryDays =
+        positionExpiryValid
+            ? std::clamp(positionExpiryDays, 0, MaximumRememberedPositionExpiryDays)
+            : DefaultRememberedPositionExpiryDays;
     preferences.slideshowRepeat =
         settings.value(QStringLiteral("slideshow/repeat"), false).toBool();
     preferences.slideshowRandom =
@@ -329,6 +338,9 @@ QVariantMap ViewerPreferences::settingsValues() const
     values.insert(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
     values.insert(QStringLiteral("general/rememberCollectionPosition"),
                       rememberCollectionPosition);
+    values.insert(QStringLiteral("general/rememberedPositionExpiryDays"),
+                  std::clamp(rememberedPositionExpiryDays, 0,
+                             MaximumRememberedPositionExpiryDays));
     values.insert(QStringLiteral("slideshow/repeat"), slideshowRepeat);
     values.insert(QStringLiteral("slideshow/random"), slideshowRandom);
     QVariantList additionalSlideshowIntervals;

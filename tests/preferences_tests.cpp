@@ -495,6 +495,31 @@ int main()
                     videoDefaults.videoPlayerUnloadDelaySeconds == 30,
                 "video defaults: playback on, click pauses and a kept player");
 
+    // Remembered reading positions expire after a year by default; 0 keeps
+    // them, other values are clamped and invalid ones fall back.
+    {
+        ok &= check(ketupaview::ViewerPreferences::defaults().rememberedPositionExpiryDays == 365,
+                    "remembered positions expire after a year by default");
+        QSettings expirySettings(directory.filePath(QStringLiteral("position-expiry.ini")),
+                                 QSettings::IniFormat);
+        ketupaview::ViewerPreferences edited = ketupaview::ViewerPreferences::defaults();
+        edited.rememberedPositionExpiryDays = 0;
+        edited.save(expirySettings);
+        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
+                            .rememberedPositionExpiryDays == 0,
+                    "a position expiry of 0 (never) is saved and loaded");
+        expirySettings.setValue(QStringLiteral("general/rememberedPositionExpiryDays"), 999999);
+        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
+                            .rememberedPositionExpiryDays ==
+                        ketupaview::MaximumRememberedPositionExpiryDays,
+                    "a too long position expiry is clamped");
+        expirySettings.setValue(QStringLiteral("general/rememberedPositionExpiryDays"),
+                                QStringLiteral("soon"));
+        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
+                            .rememberedPositionExpiryDays == 365,
+                    "an invalid position expiry falls back to the default");
+    }
+
     QSettings legacyNotificationSettings(
         directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);
     legacyNotificationSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 54);

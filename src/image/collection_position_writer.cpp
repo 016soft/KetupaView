@@ -1,5 +1,7 @@
 #include "collection_position_writer.h"
 
+#include "background_task.h"
+
 #include <ketupaview/core/collection_path.h>
 
 #include <QDeadlineTimer>
@@ -38,6 +40,12 @@ void CollectionPositionWriter::setDirectory(QString directory)
     // Positions recorded so far belong to the old directory.
     flush();
     store_.setDirectory(std::move(directory));
+    prunedThisSession_ = false;
+}
+
+void CollectionPositionWriter::setMaximumAgeDays(int days)
+{
+    store_.setMaximumAgeDays(days);
 }
 
 void CollectionPositionWriter::record(const QString &collectionLocation,
@@ -65,12 +73,34 @@ void CollectionPositionWriter::flush()
         positions.push_back(position);
     }
     pending_.clear();
-    pool_.start([store = store_, write = write_, positions = std::move(positions)] {
+    const bool prune = !prunedThisSession_;
+    prunedThisSession_ = true;
+    pool_.start([store = store_, write = write_, positions = std::move(positions), prune] {
+        bool wrote = false;
         for (const Position &position : positions) {
-            (void)write(store, position.collectionLocation, position.lastPageIndex,
-                        position.totalPages);
+            wrote = write(store, position.collectionLocation, position.lastPageIndex,
+                          position.totalPages) ||
+                    wrote;
+        }
+        if (prune && wrote) {
+            (void)store.prune();
         }
     });
+}
+
+void CollectionPositionWriter::countStored(std::function<void(int)> done)
+{
+    flush();
+    startBackgroundTask<int>(this, pool_, [store = store_] { return store.storedCount(); },
+                             [done = std::move(done)](int count) { done(count); });
+}
+
+void CollectionPositionWriter::clearStored(std::function<void(int)> done)
+{
+    delay_.stop();
+    pending_.clear();
+    startBackgroundTask<int>(this, pool_, [store = store_] { return store.clear(); },
+                             [done = std::move(done)](int removed) { done(removed); });
 }
 
 bool CollectionPositionWriter::flushAndWait(int timeoutMilliseconds)

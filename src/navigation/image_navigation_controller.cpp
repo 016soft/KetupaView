@@ -379,6 +379,21 @@ bool ImageNavigationController::flushPositions(int timeoutMilliseconds)
     return collectionState_.flushPagePositions(timeoutMilliseconds);
 }
 
+void ImageNavigationController::setPositionExpiryDays(int days)
+{
+    collectionState_.setPositionMaximumAgeDays(days);
+}
+
+void ImageNavigationController::countStoredPositions(std::function<void(int)> done)
+{
+    collectionState_.countStoredPositions(std::move(done));
+}
+
+void ImageNavigationController::clearStoredPositions(std::function<void(int)> done)
+{
+    collectionState_.clearStoredPositions(std::move(done));
+}
+
 void ImageNavigationController::restoreCurrentSequence(const ImageReference &source)
 {
     pageSequenceController_->restoreCurrentSequence(source,

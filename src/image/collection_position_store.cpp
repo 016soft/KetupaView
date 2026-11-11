@@ -8,8 +8,11 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <QTimeZone>
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -62,6 +65,11 @@ std::optional<qint64> jsonInteger(const QJsonValue &value)
 
 } // namespace
 
+void CollectionPositionStore::setMaximumAgeDays(int days)
+{
+    maximumAgeDays_ = std::max(0, days);
+}
+
 void CollectionPositionStore::setDirectory(QString directory)
 {
     if (directory.isEmpty()) {
@@ -90,6 +98,9 @@ std::optional<std::size_t> CollectionPositionStore::read(
     }
     const QString statePath = stateFilePath(collectionPath);
     if (statePath.isEmpty()) {
+        return std::nullopt;
+    }
+    if (expired(QFileInfo(statePath), QDateTime::currentDateTimeUtc())) {
         return std::nullopt;
     }
     const auto state = readStateObject(statePath);
@@ -152,6 +163,62 @@ bool CollectionPositionStore::write(const QString &collectionPath,
         return false;
     }
     return file.write(json) == json.size() && file.commit();
+}
+
+QFileInfoList CollectionPositionStore::storedFiles() const
+{
+    if (directory_.isEmpty()) {
+        return {};
+    }
+    QFileInfoList files;
+    const QFileInfoList candidates =
+        QDir(directory_).entryInfoList({QStringLiteral("*.json")}, QDir::Files, QDir::Time);
+    for (const QFileInfo &candidate : candidates) {
+        // Only names write() produces: 64 lower-case hex digits and ".json".
+        static const QRegularExpression stateName(QStringLiteral("^[0-9a-f]{64}\\.json$"));
+        if (stateName.match(candidate.fileName()).hasMatch()) {
+            files.append(candidate);
+        }
+    }
+    return files; // Newest first.
+}
+
+bool CollectionPositionStore::expired(const QFileInfo &file, const QDateTime &now) const
+{
+    if (maximumAgeDays_ <= 0) {
+        return false;
+    }
+    const QDateTime modified = file.lastModified(QTimeZone::UTC);
+    return modified.isValid() && modified.addDays(maximumAgeDays_) < now;
+}
+
+int CollectionPositionStore::storedCount() const
+{
+    return static_cast<int>(storedFiles().size());
+}
+
+int CollectionPositionStore::prune(const QDateTime &now) const
+{
+    const QFileInfoList files = storedFiles();
+    int removed = 0;
+    for (qsizetype index = 0; index < files.size(); ++index) {
+        if ((index >= MaximumStoredPositions || expired(files.at(index), now)) &&
+            QFile::remove(files.at(index).absoluteFilePath())) {
+            ++removed;
+        }
+    }
+    return removed;
+}
+
+int CollectionPositionStore::clear() const
+{
+    int removed = 0;
+    for (const QFileInfo &file : storedFiles()) {
+        if (QFile::remove(file.absoluteFilePath())) {
+            ++removed;
+        }
+    }
+    return removed;
 }
 
 } // namespace ketupaview::ui

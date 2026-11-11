@@ -9,8 +9,10 @@
 #include "video/video_formats.h"
 
 #include <ketupaview/core/cancellation.h>
+#include <ketupaview/core/collection_path.h>
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
@@ -1089,6 +1091,93 @@ bool positionsAreWrittenInTheBackground()
     return ok;
 }
 
+// Reading positions are bounded: at most MaximumStoredPositions files, none
+// older than the expiry, and they can all be forgotten. Only files named like
+// the store's own are ever removed.
+bool positionStoreLimitsAndExpiry()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    ketupaview::ui::CollectionPositionStore store;
+    store.setDirectory(positions);
+    constexpr int Extra = 3;
+    bool written = directory.isValid();
+    for (int index = 0;
+         index < ketupaview::ui::CollectionPositionStore::MaximumStoredPositions + Extra; ++index) {
+        written &= store.write(directory.filePath(QStringLiteral("book-%1").arg(index)), 0, 1);
+    }
+    const QString foreign = QDir(positions).filePath(QStringLiteral("notes.json"));
+    written &= writeFile(foreign);
+    // The first books written are the oldest by modification time.
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    for (int index = 0; index < Extra; ++index) {
+        QFile old(QDir(positions).filePath(
+            QString::fromLatin1(QCryptographicHash::hash(
+                                    ketupaview::normalizedCollectionPath(
+                                        QDir::cleanPath(directory.filePath(
+                                            QStringLiteral("book-%1").arg(index))))
+                                        .toUtf8(),
+                                    QCryptographicHash::Sha256)
+                                    .toHex()) +
+            QStringLiteral(".json")));
+        written &= old.open(QIODevice::ReadWrite) &&
+                   old.setFileTime(now.addDays(-10).toLocalTime(),
+                                   QFileDevice::FileModificationTime);
+    }
+    bool ok = check(written && store.storedCount() ==
+                                   ketupaview::ui::CollectionPositionStore::MaximumStoredPositions +
+                                       Extra,
+                    "position files are counted, ignoring other files");
+    ok &= check(store.prune(now) == Extra &&
+                    store.storedCount() ==
+                        ketupaview::ui::CollectionPositionStore::MaximumStoredPositions &&
+                    !store.read(directory.filePath(QStringLiteral("book-0")), 1) &&
+                    store.read(directory.filePath(QStringLiteral("book-%1").arg(Extra)), 1),
+                "pruning keeps the most recently written positions up to the limit");
+
+    const QString recent = directory.filePath(QStringLiteral("recent"));
+    const QString aged = directory.filePath(QStringLiteral("aged"));
+    written = store.write(recent, 0, 1) && store.write(aged, 0, 1);
+    for (const QFileInfo &file :
+         QDir(positions).entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
+        QFile stored(file.absoluteFilePath());
+        if (stored.open(QIODevice::ReadWrite)) {
+            const bool isAged = QString::fromUtf8(stored.readAll()).contains(aged);
+            if (isAged) {
+                written &= stored.setFileTime(now.addDays(-40).toLocalTime(),
+                                              QFileDevice::FileModificationTime);
+            }
+        }
+    }
+    store.setMaximumAgeDays(30);
+    ok &= check(written && !store.read(aged, 1) && store.read(recent, 1),
+                "an expired position is not restored");
+    (void)store.prune(now);
+    ok &= check(QFileInfo::exists(foreign) && !store.read(aged, 1) && store.read(recent, 1) &&
+                    store.storedCount() <=
+                        ketupaview::ui::CollectionPositionStore::MaximumStoredPositions,
+                "pruning removes expired positions and never other files");
+    store.setMaximumAgeDays(0);
+    ok &= check(store.clear() > 0 && store.storedCount() == 0 && QFileInfo::exists(foreign),
+                "clearing removes every position and nothing else");
+
+    ketupaview::ui::CollectionPositionWriter writer(60'000);
+    writer.setDirectory(positions);
+    writer.record(recent, 0, 1);
+    int counted = -1;
+    writer.countStored([&counted](int count) { counted = count; });
+    ok &= check(waitUntil([&] { return counted >= 0; }) && counted == 1,
+                "counting includes the positions still waiting to be written");
+    writer.record(aged, 0, 1);
+    int removed = -1;
+    writer.clearStored([&removed](int count) { removed = count; });
+    ok &= check(waitUntil([&] { return removed >= 0; }) && removed == 1 &&
+                    writer.pendingCount() == 0 && writer.flushAndWait(5000) &&
+                    store.storedCount() == 0,
+                "clearing also forgets the positions waiting to be written");
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -1110,5 +1199,6 @@ int main(int argc, char **argv)
     ok &= listingUsesFormatsFromItsRequest();
     ok &= openTargetsAreResolvedOffTheGuiThread();
     ok &= positionsAreWrittenInTheBackground();
+    ok &= positionStoreLimitsAndExpiry();
     return ok ? 0 : 1;
 }

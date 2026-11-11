@@ -713,11 +713,19 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         closeCurrentSource();
         break;
     case ketupaview::ViewerCommand::OpenPreferences: {
+        RememberedPositionsAccess positions;
+        positions.count = [this](std::function<void(int)> done) {
+            navigationController_->countStoredPositions(std::move(done));
+        };
+        positions.clear = [this](std::function<void(int)> done) {
+            navigationController_->clearStoredPositions(std::move(done));
+        };
         if (auto accepted =
                 ketupaview::ui::editPreferences(this, preferences_, languageManager_,
                                                 themes_->filePath(),
                                                 ketupaview::logFilePathForSettingsFile(
-                                                    settingsStore_.filePath()))) {
+                                                    settingsStore_.filePath()),
+                                                std::move(positions))) {
             preferences_ = std::move(*accepted);
             savePreferences();
             // The theme file may have been edited from the dialog.
@@ -846,6 +854,7 @@ void MainWindow::applyPreferences()
     navigationController_->setCollectionBoundary(preferences_.collectionBoundary);
     navigationController_->setRememberCollectionPosition(
         preferences_.rememberCollectionPosition);
+    navigationController_->setPositionExpiryDays(preferences_.rememberedPositionExpiryDays);
     applyMediaControlPreferences();
     toastNotification_->setPreferences(preferences_.enableNotifications,
                                        preferences_.notificationOpacityPercent);

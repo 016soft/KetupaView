@@ -18,7 +18,10 @@ namespace ketupaview::ui {
 // written by one background worker (so writes stay in order) after a short
 // delay, as soon as another collection is recorded, or on flush(). The
 // window flushes and waits, with a timeout, when it closes; the destructor
-// flushes and waits for the worker.
+// flushes and waits for the worker. After the first write of a session the
+// worker also prunes the store (count limit and age, see
+// CollectionPositionStore::prune). Counting and clearing the stored
+// positions run on the same worker and report back on the GUI thread.
 class CollectionPositionWriter final : public QObject {
 public:
     // Replaces CollectionPositionStore::write in tests.
@@ -30,6 +33,7 @@ public:
     ~CollectionPositionWriter() override;
 
     void setDirectory(QString directory);
+    void setMaximumAgeDays(int days);
     void record(const QString &collectionLocation, std::size_t lastPageIndex,
                 std::size_t totalPages);
     // Starts writing every pending position now.
@@ -37,6 +41,11 @@ public:
     // flush(), then waits for the worker. False when it did not finish in time.
     [[nodiscard]] bool flushAndWait(int timeoutMilliseconds);
     [[nodiscard]] int pendingCount() const noexcept;
+    // How many positions are stored, after the pending ones are written.
+    void countStored(std::function<void(int)> done);
+    // Forgets the pending positions and removes the stored ones; reports how
+    // many files were removed.
+    void clearStored(std::function<void(int)> done);
 
     static constexpr int DefaultDelayMilliseconds = 2000;
 
@@ -51,6 +60,7 @@ private:
     WriteOperation write_;
     QHash<QString, Position> pending_;
     QString lastCollectionKey_;
+    bool prunedThisSession_ = false;
     QTimer delay_;
     QThreadPool pool_;
 };

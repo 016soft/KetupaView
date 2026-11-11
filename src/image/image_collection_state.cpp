@@ -134,6 +134,24 @@ bool ImageCollectionState::flushPagePositions(int timeoutMilliseconds)
     return positionWriter_.flushAndWait(timeoutMilliseconds);
 }
 
+void ImageCollectionState::setPositionMaximumAgeDays(int days)
+{
+    positionStore_.setMaximumAgeDays(days);
+    positionWriter_.setMaximumAgeDays(days);
+}
+
+void ImageCollectionState::countStoredPositions(std::function<void(int)> done)
+{
+    positionWriter_.countStored(std::move(done));
+}
+
+void ImageCollectionState::clearStoredPositions(std::function<void(int)> done)
+{
+    // The positions remembered in this session go too.
+    rememberedPages_.clear();
+    positionWriter_.clearStored(std::move(done));
+}
+
 qint64 ImageCollectionState::listingCacheEstimatedBytes() const noexcept
 {
     return listingCache_.estimatedBytes();

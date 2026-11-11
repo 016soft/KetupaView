@@ -25,6 +25,10 @@ inline constexpr int DefaultMediaControlOpacityPercent = 90;
 inline constexpr int DefaultNotificationOpacityPercent = DefaultMediaControlOpacityPercent;
 inline constexpr int DefaultVideoPlayerUnloadDelaySeconds = 30;
 inline constexpr int MaximumVideoPlayerUnloadDelaySeconds = 3600;
+// Remembered reading positions not updated for this many days are forgotten;
+// 0 keeps them for ever.
+inline constexpr int DefaultRememberedPositionExpiryDays = 365;
+inline constexpr int MaximumRememberedPositionExpiryDays = 3650;
 inline constexpr std::array<int, 7> AdditionalSlideshowIntervalsSeconds{
     10, 15, 20, 25, 30, 60, 90};
 
@@ -100,6 +104,7 @@ struct ViewerPreferences final {
     QString language = QStringLiteral("system");
     bool rememberLastDirectory = true;
     bool rememberCollectionPosition = false;
+    int rememberedPositionExpiryDays = DefaultRememberedPositionExpiryDays;
     bool slideshowRepeat = false;
     bool slideshowRandom = false;
     QList<int> slideshowAdditionalIntervalsSeconds;
