@@ -203,6 +203,13 @@ and assets get 404):
 Releases are unsigned. Investigate free open-source signing (for example the
 SignPath Foundation) before shipping any automatic installer execution.
 
+## Windows 11 compact context menu
+
+Show **View with KetupaView** in Windows 11's first-level Explorer menu as
+well as under **Show more options**. This needs a signed sparse package, so it
+waits for free open-source signing (above). See the
+[Windows 11 context menu plan](windows11-context-menu.md).
+
 ## Archive passwords for 7z and RAR
 
 libarchive cannot decrypt 7z/RAR/CBR content. One candidate is
