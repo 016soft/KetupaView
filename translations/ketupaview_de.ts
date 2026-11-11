@@ -1865,11 +1865,6 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Zur Sammlung am anderen Ende wechseln</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
-        <source>Forget remembered images after</source>
-        <translation>Gemerkte Bilder vergessen nach</translation>
-    </message>
-    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
         <source>Language</source>
         <translation>Sprache</translation>
@@ -2098,6 +2093,11 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Deckkraft der Bildüberlagerung</translation>
     </message>
     <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
+        <source>Remembered folders and archives</source>
+        <translation>Gemerkte Ordner und Archive</translation>
+    </message>
+    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
         <source>Compact counter position</source>
         <translation>Position des kompakten Zählers</translation>
@@ -2290,42 +2290,37 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
     <name>RememberedPositionsControls</name>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="26"/>
-        <source>Never</source>
-        <translation>Nie</translation>
+        <source>Unlimited</source>
+        <translation>Unbegrenzt</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="27"/>
-        <source> days</source>
-        <translation> Tagen</translation>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="28"/>
+        <source>When more folders and archives are remembered, the ones viewed longest ago are forgotten.</source>
+        <translation>Werden mehr Ordner und Archive gemerkt, werden die am längsten nicht angesehenen vergessen.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="29"/>
-        <source>Folders and archives not revisited for this long are forgotten. At most %1 are remembered.</source>
-        <translation>Ordner und Archive, die so lange nicht erneut geöffnet wurden, werden vergessen. Es werden höchstens %1 gemerkt.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="34"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="32"/>
         <source>Forget remembered images…</source>
         <translation>Gemerkte Bilder vergessen…</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="79"/>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="89"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="77"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="87"/>
         <source>Remembered images</source>
         <translation>Gemerkte Bilder</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="80"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="78"/>
         <source>No folder or archive has a remembered image.</source>
         <translation>Für keinen Ordner und kein Archiv ist ein Bild gemerkt.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="85"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="83"/>
         <source>KetupaView remembers the last viewed image of %1 folders and archives. Forget them now?</source>
         <translation>KetupaView merkt sich das zuletzt angesehene Bild von %1 Ordnern und Archiven. Sollen sie jetzt vergessen werden?</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="88"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="86"/>
         <source>Forget the last viewed image of %1 folders and archives?</source>
         <translation>Soll das zuletzt angesehene Bild von %1 Ordnern und Archiven vergessen werden?</translation>
     </message>

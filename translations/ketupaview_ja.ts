@@ -1864,11 +1864,6 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>反対側のコレクションに移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
-        <source>Forget remembered images after</source>
-        <translation>記憶した画像を忘れるまでの期間</translation>
-    </message>
-    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
         <source>Language</source>
         <translation>言語</translation>
@@ -2097,6 +2092,11 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>画像オーバーレイの不透明度</translation>
     </message>
     <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
+        <source>Remembered folders and archives</source>
+        <translation>記憶するフォルダーとアーカイブ</translation>
+    </message>
+    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
         <source>Compact counter position</source>
         <translation>コンパクトカウンターの位置</translation>
@@ -2289,42 +2289,37 @@ Increase the archive image limit in Preferences to open it.</source>
     <name>RememberedPositionsControls</name>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="26"/>
-        <source>Never</source>
-        <translation>無期限</translation>
+        <source>Unlimited</source>
+        <translation>無制限</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="27"/>
-        <source> days</source>
-        <translation> 日</translation>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="28"/>
+        <source>When more folders and archives are remembered, the ones viewed longest ago are forgotten.</source>
+        <translation>これより多くのフォルダーとアーカイブを記憶すると、最も長く表示していないものから忘れます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="29"/>
-        <source>Folders and archives not revisited for this long are forgotten. At most %1 are remembered.</source>
-        <translation>この期間開かれなかったフォルダーとアーカイブは忘れられます。記憶されるのは最大 %1 件です。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="34"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="32"/>
         <source>Forget remembered images…</source>
         <translation>記憶した画像を忘れる…</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="79"/>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="89"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="77"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="87"/>
         <source>Remembered images</source>
         <translation>記憶した画像</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="80"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="78"/>
         <source>No folder or archive has a remembered image.</source>
         <translation>画像が記憶されているフォルダーやアーカイブはありません。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="85"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="83"/>
         <source>KetupaView remembers the last viewed image of %1 folders and archives. Forget them now?</source>
         <translation>KetupaView は %1 件のフォルダーとアーカイブで最後に表示した画像を記憶しています。今すぐ忘れますか？</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="88"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="86"/>
         <source>Forget the last viewed image of %1 folders and archives?</source>
         <translation>%1 件のフォルダーとアーカイブで最後に表示した画像を忘れますか？</translation>
     </message>

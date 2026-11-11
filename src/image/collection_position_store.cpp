@@ -65,9 +65,9 @@ std::optional<qint64> jsonInteger(const QJsonValue &value)
 
 } // namespace
 
-void CollectionPositionStore::setMaximumAgeDays(int days)
+void CollectionPositionStore::setMaximumEntries(int entries)
 {
-    maximumAgeDays_ = std::max(0, days);
+    maximumEntries_ = entries < 0 ? -1 : entries;
 }
 
 void CollectionPositionStore::setDirectory(QString directory)
@@ -98,9 +98,6 @@ std::optional<std::size_t> CollectionPositionStore::read(
     }
     const QString statePath = stateFilePath(collectionPath);
     if (statePath.isEmpty()) {
-        return std::nullopt;
-    }
-    if (expired(QFileInfo(statePath), QDateTime::currentDateTimeUtc())) {
         return std::nullopt;
     }
     const auto state = readStateObject(statePath);
@@ -183,27 +180,20 @@ QFileInfoList CollectionPositionStore::storedFiles() const
     return files; // Newest first.
 }
 
-bool CollectionPositionStore::expired(const QFileInfo &file, const QDateTime &now) const
-{
-    if (maximumAgeDays_ <= 0) {
-        return false;
-    }
-    const QDateTime modified = file.lastModified(QTimeZone::UTC);
-    return modified.isValid() && modified.addDays(maximumAgeDays_) < now;
-}
-
 int CollectionPositionStore::storedCount() const
 {
     return static_cast<int>(storedFiles().size());
 }
 
-int CollectionPositionStore::prune(const QDateTime &now) const
+int CollectionPositionStore::prune() const
 {
+    if (maximumEntries_ < 0) {
+        return 0;
+    }
     const QFileInfoList files = storedFiles();
     int removed = 0;
-    for (qsizetype index = 0; index < files.size(); ++index) {
-        if ((index >= MaximumStoredPositions || expired(files.at(index), now)) &&
-            QFile::remove(files.at(index).absoluteFilePath())) {
+    for (qsizetype index = maximumEntries_; index < files.size(); ++index) {
+        if (QFile::remove(files.at(index).absoluteFilePath())) {
             ++removed;
         }
     }

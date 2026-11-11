@@ -18,9 +18,9 @@ namespace ketupaview::ui {
 // written by one background worker (so writes stay in order) after a short
 // delay, as soon as another collection is recorded, or on flush(). The
 // window flushes and waits, with a timeout, when it closes; the destructor
-// flushes and waits for the worker. After the first write of a session the
-// worker also prunes the store (count limit and age, see
-// CollectionPositionStore::prune). Counting and clearing the stored
+// flushes and waits for the worker. After the first write of a session (and
+// after the limit changes) the worker also prunes the store to its maximum
+// number of entries (CollectionPositionStore::prune). Counting and clearing the stored
 // positions run on the same worker and report back on the GUI thread.
 class CollectionPositionWriter final : public QObject {
 public:
@@ -33,7 +33,9 @@ public:
     ~CollectionPositionWriter() override;
 
     void setDirectory(QString directory);
-    void setMaximumAgeDays(int days);
+    // Negative keeps every position. A changed limit is applied after the
+    // next write.
+    void setMaximumEntries(int entries);
     void record(const QString &collectionLocation, std::size_t lastPageIndex,
                 std::size_t totalPages);
     // Starts writing every pending position now.

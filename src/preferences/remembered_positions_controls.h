@@ -19,26 +19,27 @@ struct RememberedPositionsAccess final {
 };
 
 // The General page's controls for remembered reading positions, beside the
-// "Remember the last image" check box: how long a position is kept, a button
+// "Remember the last image" check box: how many are kept, a button
 // that forgets them all, and, when the user turns remembering off, an offer
 // to forget the stored ones.
 class RememberedPositionsControls final : public QObject {
     Q_OBJECT
 
 public:
-    RememberedPositionsControls(QCheckBox *rememberPositions, int expiryDays,
+    RememberedPositionsControls(QCheckBox *rememberPositions, int limit,
                                 RememberedPositionsAccess access, QWidget *page);
 
-    [[nodiscard]] QSpinBox *expiryDaysBox() const noexcept;
+    [[nodiscard]] QSpinBox *limitBox() const noexcept;
     [[nodiscard]] QPushButton *clearButton() const noexcept;
-    [[nodiscard]] int expiryDays() const;
-    void setExpiryDays(int days);
+    // Negative: unlimited.
+    [[nodiscard]] int limit() const;
+    void setLimit(int limit);
 
 private:
     void offerToClear(bool turnedOff);
 
     QPointer<QWidget> page_;
     RememberedPositionsAccess access_;
-    QSpinBox *expiryDays_ = nullptr;
+    QSpinBox *limit_ = nullptr;
     QPushButton *clear_ = nullptr;
 };

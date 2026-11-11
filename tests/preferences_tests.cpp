@@ -495,29 +495,32 @@ int main()
                     videoDefaults.videoPlayerUnloadDelaySeconds == 30,
                 "video defaults: playback on, click pauses and a kept player");
 
-    // Remembered reading positions expire after a year by default; 0 keeps
-    // them, other values are clamped and invalid ones fall back.
+    // Remembered reading positions are unlimited by default; any negative
+    // value means unlimited, large ones are clamped, invalid ones fall back.
     {
-        ok &= check(ketupaview::ViewerPreferences::defaults().rememberedPositionExpiryDays == 365,
-                    "remembered positions expire after a year by default");
-        QSettings expirySettings(directory.filePath(QStringLiteral("position-expiry.ini")),
-                                 QSettings::IniFormat);
+        ok &= check(ketupaview::ViewerPreferences::defaults().rememberedPositionLimit < 0,
+                    "remembered positions are unlimited by default");
+        QSettings limitSettings(directory.filePath(QStringLiteral("position-limit.ini")),
+                                QSettings::IniFormat);
         ketupaview::ViewerPreferences edited = ketupaview::ViewerPreferences::defaults();
-        edited.rememberedPositionExpiryDays = 0;
-        edited.save(expirySettings);
-        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
-                            .rememberedPositionExpiryDays == 0,
-                    "a position expiry of 0 (never) is saved and loaded");
-        expirySettings.setValue(QStringLiteral("general/rememberedPositionExpiryDays"), 999999);
-        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
-                            .rememberedPositionExpiryDays ==
-                        ketupaview::MaximumRememberedPositionExpiryDays,
-                    "a too long position expiry is clamped");
-        expirySettings.setValue(QStringLiteral("general/rememberedPositionExpiryDays"),
-                                QStringLiteral("soon"));
-        ok &= check(ketupaview::ViewerPreferences::load(expirySettings)
-                            .rememberedPositionExpiryDays == 365,
-                    "an invalid position expiry falls back to the default");
+        edited.rememberedPositionLimit = 500;
+        edited.save(limitSettings);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        500,
+                    "a position limit is saved and loaded");
+        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"), -42);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::UnlimitedRememberedPositions,
+                    "any negative position limit means unlimited");
+        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"), 999999999);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::MaximumRememberedPositionLimit,
+                    "a too large position limit is clamped");
+        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"),
+                               QStringLiteral("many"));
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::UnlimitedRememberedPositions,
+                    "an invalid position limit falls back to unlimited");
     }
 
     // The cache budget splits as the preferences say: the individual sizes

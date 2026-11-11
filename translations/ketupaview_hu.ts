@@ -1864,11 +1864,6 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Váltás az ellenkező oldali gyűjteményre</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
-        <source>Forget remembered images after</source>
-        <translation>Megjegyzett képek elfelejtése ennyi idő után</translation>
-    </message>
-    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
         <source>Language</source>
         <translation>Nyelv</translation>
@@ -2097,6 +2092,11 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Képinformációs réteg átlátszatlansága</translation>
     </message>
     <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
+        <source>Remembered folders and archives</source>
+        <translation>Megjegyzett mappák és archívumok</translation>
+    </message>
+    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
         <source>Compact counter position</source>
         <translation>Kompakt számláló pozíciója</translation>
@@ -2289,42 +2289,37 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     <name>RememberedPositionsControls</name>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="26"/>
-        <source>Never</source>
-        <translation>Soha</translation>
+        <source>Unlimited</source>
+        <translation>Korlátlan</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="27"/>
-        <source> days</source>
-        <translation> nap</translation>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="28"/>
+        <source>When more folders and archives are remembered, the ones viewed longest ago are forgotten.</source>
+        <translation>Ha ennél több mappát és archívumot jegyez meg a program, a legrégebben megtekintetteket elfelejti.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="29"/>
-        <source>Folders and archives not revisited for this long are forgotten. At most %1 are remembered.</source>
-        <translation>Az ennyi ideje újra meg nem nyitott mappákat és archívumokat a program elfelejti. Legfeljebb %1 marad megjegyezve.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="34"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="32"/>
         <source>Forget remembered images…</source>
         <translation>Megjegyzett képek elfelejtése…</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="79"/>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="89"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="77"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="87"/>
         <source>Remembered images</source>
         <translation>Megjegyzett képek</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="80"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="78"/>
         <source>No folder or archive has a remembered image.</source>
         <translation>Egyik mappához vagy archívumhoz sincs megjegyzett kép.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="85"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="83"/>
         <source>KetupaView remembers the last viewed image of %1 folders and archives. Forget them now?</source>
         <translation>A KetupaView %1 mappa és archívum utoljára megtekintett képét jegyezte meg. Elfelejti most ezeket?</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="88"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="86"/>
         <source>Forget the last viewed image of %1 folders and archives?</source>
         <translation>Elfelejti %1 mappa és archívum utoljára megtekintett képét?</translation>
     </message>

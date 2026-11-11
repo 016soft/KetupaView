@@ -379,9 +379,9 @@ bool ImageNavigationController::flushPositions(int timeoutMilliseconds)
     return collectionState_.flushPagePositions(timeoutMilliseconds);
 }
 
-void ImageNavigationController::setPositionExpiryDays(int days)
+void ImageNavigationController::setPositionLimit(int maximumEntries)
 {
-    collectionState_.setPositionMaximumAgeDays(days);
+    collectionState_.setPositionLimit(maximumEntries);
 }
 
 void ImageNavigationController::countStoredPositions(std::function<void(int)> done)

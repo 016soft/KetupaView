@@ -749,35 +749,35 @@ int main(int argc, char **argv)
         ok &= check(resetLoggingDialog.preferences().logging == ketupaview::LoggingSettings{},
                     "Restore defaults resets the logging settings");
     }
-    // The reading-position expiry is edited on the General page and the
-    // clear button needs access to the stored positions.
+    // The reading-position limit is edited on the General page (the minimum
+    // means unlimited) and the clear button needs access to the positions.
     {
-        ketupaview::ViewerPreferences expiryPreferences = ketupaview::ViewerPreferences::defaults();
-        expiryPreferences.rememberedPositionExpiryDays = 30;
-        PreferencesDialog withoutAccess(expiryPreferences);
-        auto *expiryBox =
-            withoutAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionExpiryDays"));
+        ketupaview::ViewerPreferences limitPreferences = ketupaview::ViewerPreferences::defaults();
+        PreferencesDialog withoutAccess(limitPreferences);
+        auto *limitBox =
+            withoutAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionLimit"));
         auto *clearWithoutAccess =
             withoutAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
-        ok &= check(expiryBox != nullptr && expiryBox->value() == 30 &&
+        ok &= check(limitBox != nullptr && limitBox->value() == limitBox->minimum() &&
+                        limitBox->text() == limitBox->specialValueText() &&
                         clearWithoutAccess != nullptr && !clearWithoutAccess->isEnabled(),
-                    "the expiry shows the preference; clearing needs position access");
+                    "the position limit starts unlimited; clearing needs position access");
         RememberedPositionsAccess access;
         access.count = [](std::function<void(int)> done) { done(0); };
         access.clear = [](std::function<void(int)> done) { done(0); };
-        PreferencesDialog withAccess(expiryPreferences, nullptr, {}, {}, std::move(access));
+        PreferencesDialog withAccess(limitPreferences, nullptr, {}, {}, std::move(access));
         auto *clearWithAccess =
             withAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
-        auto *editedExpiry =
-            withAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionExpiryDays"));
+        auto *editedLimit =
+            withAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionLimit"));
         auto *buttons = withAccess.findChild<QDialogButtonBox *>();
-        if (clearWithAccess != nullptr && editedExpiry != nullptr && buttons != nullptr) {
-            editedExpiry->setValue(0);
+        if (clearWithAccess != nullptr && editedLimit != nullptr && buttons != nullptr) {
+            editedLimit->setValue(250);
             buttons->button(QDialogButtonBox::Ok)->click();
         }
         ok &= check(clearWithAccess != nullptr && clearWithAccess->isEnabled() &&
-                        withAccess.preferences().rememberedPositionExpiryDays == 0,
-                    "an edited position expiry is returned with the preferences");
+                        withAccess.preferences().rememberedPositionLimit == 250,
+                    "an edited position limit is returned with the preferences");
     }
 
     return ok ? 0 : 2;

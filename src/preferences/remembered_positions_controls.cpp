@@ -2,8 +2,6 @@
 
 #include <ketupaview/core/viewer_preferences.h>
 
-#include "../image/collection_position_store.h"
-
 #include <QCheckBox>
 #include <QMessageBox>
 #include <QPushButton>
@@ -13,23 +11,23 @@
 #include <utility>
 
 RememberedPositionsControls::RememberedPositionsControls(QCheckBox *rememberPositions,
-                                                         int expiryDays,
+                                                         int limit,
                                                          RememberedPositionsAccess access,
                                                          QWidget *page)
     : QObject(page)
     , page_(page)
     , access_(std::move(access))
 {
-    expiryDays_ = new QSpinBox(page);
-    expiryDays_->setObjectName(QStringLiteral("rememberedPositionExpiryDays"));
-    expiryDays_->setRange(0, ketupaview::MaximumRememberedPositionExpiryDays);
-    expiryDays_->setSpecialValueText(tr("Never"));
-    expiryDays_->setSuffix(tr(" days"));
-    expiryDays_->setToolTip(
-        tr("Folders and archives not revisited for this long are forgotten. At most %1 are "
-           "remembered.")
-            .arg(ketupaview::ui::CollectionPositionStore::MaximumStoredPositions));
-    setExpiryDays(expiryDays);
+    limit_ = new QSpinBox(page);
+    limit_->setObjectName(QStringLiteral("rememberedPositionLimit"));
+    // The minimum, -1, is shown as "Unlimited".
+    limit_->setRange(ketupaview::UnlimitedRememberedPositions,
+                     ketupaview::MaximumRememberedPositionLimit);
+    limit_->setSpecialValueText(tr("Unlimited"));
+    limit_->setToolTip(
+        tr("When more folders and archives are remembered, the ones viewed longest ago are "
+           "forgotten."));
+    setLimit(limit);
 
     clear_ = new QPushButton(tr("Forget remembered images…"), page);
     clear_->setObjectName(QStringLiteral("clearRememberedPositions"));
@@ -43,9 +41,9 @@ RememberedPositionsControls::RememberedPositionsControls(QCheckBox *rememberPosi
     });
 }
 
-QSpinBox *RememberedPositionsControls::expiryDaysBox() const noexcept
+QSpinBox *RememberedPositionsControls::limitBox() const noexcept
 {
-    return expiryDays_;
+    return limit_;
 }
 
 QPushButton *RememberedPositionsControls::clearButton() const noexcept
@@ -53,14 +51,14 @@ QPushButton *RememberedPositionsControls::clearButton() const noexcept
     return clear_;
 }
 
-int RememberedPositionsControls::expiryDays() const
+int RememberedPositionsControls::limit() const
 {
-    return expiryDays_->value();
+    return limit_->value();
 }
 
-void RememberedPositionsControls::setExpiryDays(int days)
+void RememberedPositionsControls::setLimit(int limit)
 {
-    expiryDays_->setValue(days);
+    limit_->setValue(limit < 0 ? ketupaview::UnlimitedRememberedPositions : limit);
 }
 
 void RememberedPositionsControls::offerToClear(bool turnedOff)

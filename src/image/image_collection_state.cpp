@@ -134,10 +134,9 @@ bool ImageCollectionState::flushPagePositions(int timeoutMilliseconds)
     return positionWriter_.flushAndWait(timeoutMilliseconds);
 }
 
-void ImageCollectionState::setPositionMaximumAgeDays(int days)
+void ImageCollectionState::setPositionLimit(int maximumEntries)
 {
-    positionStore_.setMaximumAgeDays(days);
-    positionWriter_.setMaximumAgeDays(days);
+    positionWriter_.setMaximumEntries(maximumEntries);
 }
 
 void ImageCollectionState::countStoredPositions(std::function<void(int)> done)

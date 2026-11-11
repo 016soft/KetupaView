@@ -96,7 +96,7 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
         tr("When revisiting a folder or archive, reopen the image you last viewed there."));
     rememberCollectionPosition_->setChecked(preferences.rememberCollectionPosition);
     rememberedPositions_ = new RememberedPositionsControls(
-        rememberCollectionPosition_, preferences.rememberedPositionExpiryDays,
+        rememberCollectionPosition_, preferences.rememberedPositionLimit,
         std::move(rememberedPositions), generalPage);
     alwaysOnTop_ = new QCheckBox(tr("Keep KetupaView above other windows"), generalPage);
     alwaysOnTop_->setChecked(preferences.alwaysOnTop);
@@ -141,8 +141,8 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
         collectionBoundary_->findData(static_cast<int>(preferences.collectionBoundary)));
     generalForm->addRow(rememberDirectory_);
     generalForm->addRow(rememberCollectionPosition_);
-    generalForm->addRow(tr("Forget remembered images after"),
-                        rememberedPositions_->expiryDaysBox());
+    generalForm->addRow(tr("Remembered folders and archives"),
+                        rememberedPositions_->limitBox());
     generalForm->addRow(rememberedPositions_->clearButton());
     generalForm->addRow(alwaysOnTop_);
     generalForm->addRow(tr("Language"), language_);
@@ -383,7 +383,7 @@ void PreferencesDialog::restoreDefaults()
     result_ = ketupaview::ViewerPreferences::defaults();
     rememberDirectory_->setChecked(result_.rememberLastDirectory);
     rememberCollectionPosition_->setChecked(result_.rememberCollectionPosition);
-    rememberedPositions_->setExpiryDays(result_.rememberedPositionExpiryDays);
+    rememberedPositions_->setLimit(result_.rememberedPositionLimit);
     alwaysOnTop_->setChecked(result_.alwaysOnTop);
     language_->setCurrentIndex(language_->findData(result_.language));
     escapeBehavior_->setCurrentIndex(escapeBehavior_->findData(static_cast<int>(result_.escapeBehavior)));
@@ -451,7 +451,7 @@ void PreferencesDialog::acceptIfValid()
     ketupaview::ViewerPreferences updated = result_;
     updated.rememberLastDirectory = rememberDirectory_->isChecked();
     updated.rememberCollectionPosition = rememberCollectionPosition_->isChecked();
-    updated.rememberedPositionExpiryDays = rememberedPositions_->expiryDays();
+    updated.rememberedPositionLimit = rememberedPositions_->limit();
     updated.alwaysOnTop = alwaysOnTop_->isChecked();
     updated.language = language_->currentData().toString();
     updated.escapeBehavior = static_cast<ketupaview::EscapeBehavior>(

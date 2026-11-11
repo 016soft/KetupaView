@@ -705,7 +705,7 @@ void MainWindow::applyPreferences()
     navigationController_->setCollectionBoundary(preferences_.collectionBoundary);
     navigationController_->setRememberCollectionPosition(
         preferences_.rememberCollectionPosition);
-    navigationController_->setPositionExpiryDays(preferences_.rememberedPositionExpiryDays);
+    navigationController_->setPositionLimit(preferences_.rememberedPositionLimit);
     mediaControlPanel_->applyPreferences(preferences_);
     toastNotification_->applyPreferences(preferences_);
     loadingIndicator_->applyPreferences(preferences_);

@@ -44,7 +44,7 @@ public:
                             std::size_t totalPages, bool rememberCollectionPosition);
     // Writes queued positions now and waits for them, at most the timeout.
     [[nodiscard]] bool flushPagePositions(int timeoutMilliseconds);
-    void setPositionMaximumAgeDays(int days);
+    void setPositionLimit(int maximumEntries);
     // Asynchronous, reported on the GUI thread (see CollectionPositionWriter).
     void countStoredPositions(std::function<void(int)> done);
     void clearStoredPositions(std::function<void(int)> done);

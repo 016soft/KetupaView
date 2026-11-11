@@ -77,8 +77,8 @@ public:
                                 std::size_t totalPages, bool rememberCollectionPosition);
     // Writes the remembered positions now and waits, at most the timeout.
     [[nodiscard]] bool flushPositions(int timeoutMilliseconds);
-    // Positions older than this are not restored and get pruned; 0: never.
-    void setPositionExpiryDays(int days);
+    // How many reading positions are kept; negative keeps all of them.
+    void setPositionLimit(int maximumEntries);
     // Asynchronous, reported on the GUI thread with the number of positions.
     void countStoredPositions(std::function<void(int)> done);
     void clearStoredPositions(std::function<void(int)> done);

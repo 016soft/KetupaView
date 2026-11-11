@@ -1865,11 +1865,6 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Passa alla raccolta all&apos;estremità opposta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
-        <source>Forget remembered images after</source>
-        <translation>Dimentica le immagini ricordate dopo</translation>
-    </message>
-    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
         <source>Language</source>
         <translation>Lingua</translation>
@@ -2098,6 +2093,11 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Opacità della sovrapposizione sull&apos;immagine</translation>
     </message>
     <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
+        <source>Remembered folders and archives</source>
+        <translation>Cartelle e archivi ricordati</translation>
+    </message>
+    <message>
         <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
         <source>Compact counter position</source>
         <translation>Posizione del contatore compatto</translation>
@@ -2290,42 +2290,37 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     <name>RememberedPositionsControls</name>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="26"/>
-        <source>Never</source>
-        <translation>Mai</translation>
+        <source>Unlimited</source>
+        <translation>Illimitato</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="27"/>
-        <source> days</source>
-        <translation> giorni</translation>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="28"/>
+        <source>When more folders and archives are remembered, the ones viewed longest ago are forgotten.</source>
+        <translation>Quando vengono ricordati più cartelle e archivi, si dimenticano quelli visualizzati meno di recente.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="29"/>
-        <source>Folders and archives not revisited for this long are forgotten. At most %1 are remembered.</source>
-        <translation>Le cartelle e gli archivi non riaperti per questo periodo vengono dimenticati. Ne vengono ricordati al massimo %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="34"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="32"/>
         <source>Forget remembered images…</source>
         <translation>Dimentica le immagini ricordate…</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="79"/>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="89"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="77"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="87"/>
         <source>Remembered images</source>
         <translation>Immagini ricordate</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="80"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="78"/>
         <source>No folder or archive has a remembered image.</source>
         <translation>Nessuna cartella o archivio ha un&apos;immagine ricordata.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="85"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="83"/>
         <source>KetupaView remembers the last viewed image of %1 folders and archives. Forget them now?</source>
         <translation>KetupaView ricorda l&apos;ultima immagine visualizzata di %1 cartelle e archivi. Dimenticarle ora?</translation>
     </message>
     <message>
-        <location filename="../src/preferences/remembered_positions_controls.cpp" line="88"/>
+        <location filename="../src/preferences/remembered_positions_controls.cpp" line="86"/>
         <source>Forget the last viewed image of %1 folders and archives?</source>
         <translation>Dimenticare l&apos;ultima immagine visualizzata di %1 cartelle e archivi?</translation>
     </message>

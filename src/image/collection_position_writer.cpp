@@ -43,9 +43,10 @@ void CollectionPositionWriter::setDirectory(QString directory)
     prunedThisSession_ = false;
 }
 
-void CollectionPositionWriter::setMaximumAgeDays(int days)
+void CollectionPositionWriter::setMaximumEntries(int entries)
 {
-    store_.setMaximumAgeDays(days);
+    store_.setMaximumEntries(entries);
+    prunedThisSession_ = false;
 }
 
 void CollectionPositionWriter::record(const QString &collectionLocation,
