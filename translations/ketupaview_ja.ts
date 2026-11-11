@@ -264,7 +264,7 @@
         <translation>ZIP 項目のサイズが宣言された長さと一致しません</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="537"/>
+        <location filename="../src/image/listing_service.cpp" line="100"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>内容の一覧取得中にアーカイブが変更されました</translation>
     </message>
@@ -563,7 +563,7 @@
         <translation>バックグラウンド処理に失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="503"/>
+        <location filename="../src/image/listing_service.cpp" line="66"/>
         <source>Too many listing requests are queued</source>
         <translation>キューに入っている一覧の要求が多すぎます</translation>
     </message>
@@ -571,7 +571,7 @@
 <context>
     <name>ImageLoadingController</name>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="418"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="301"/>
         <source>Image source changed while loading</source>
         <translation>読み込み中に画像の入力元が変更されました</translation>
     </message>

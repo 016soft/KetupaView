@@ -4,7 +4,9 @@
 #include "image_decoder.h"
 #include "image_prefetcher.h"
 #include "image_source_catalog.h"
-#include "listing_request_queue.h"
+#include "background_task.h"
+#include "listing_service.h"
+#include "image_loading_operations.h"
 #include "loading_activity.h"
 #include "page_formats.h"
 #include "../performance/navigation_performance.h"
@@ -27,52 +29,16 @@
 
 namespace ketupaview::ui {
 
-// The file system work of the loading layer, run on its worker threads.
-// Tests inject their own; every operation receives the page suffixes it
-// needs as an argument instead of reading a global.
-struct ImageLoadingFileOperations final {
-    CollectionDiscoveryOperations collectionDiscovery;
-    std::function<std::vector<ImageReference>(const QString &, const QStringList &)> listFolder;
-    std::function<ketupaview::archive::ListingResult(const QString &, const QStringList &)>
-        listArchive;
-    // The page suffixes only matter for a directory's fingerprint.
-    std::function<CollectionRevision(const QString &, CollectionKind, const QStringList &)>
-        getRevision;
-    std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t)> decode;
-    std::function<ImageDecodeResult(const ImageReference &, std::int64_t)> loadVideo;
-    std::function<OpenTarget(const QString &)> inspectOpenTarget;
-};
-
-// Debug builds (KETUPAVIEW_CHECK_WORKER_THREAD_IO) check that no file
-// operation of the loading layer runs on the GUI thread, so a regression of
-// "nothing blocks the GUI thread" fails the tests. A violation goes to the
-// handler, which by default ends the process with qFatal.
-using WorkerThreadViolationHandler = void (*)(const char *operation);
-[[nodiscard]] bool workerThreadChecksEnabled() noexcept;
-// Returns the previous handler; nullptr restores the default.
-WorkerThreadViolationHandler setWorkerThreadViolationHandler(
-    WorkerThreadViolationHandler handler) noexcept;
-// Wraps every set operation with the check (unchanged in other builds).
-[[nodiscard]] ImageLoadingFileOperations withWorkerThreadChecks(
-    ImageLoadingFileOperations operations);
-
-struct FolderListingResult final {
-    std::vector<ImageReference> pages;
-    CollectionRevision revision;
-    bool stable = true;
-};
 
 class ImageLoadingController final : public QObject {
 public:
     using ImageReadyCallback =
         std::function<void(const ImageReference &, ImageDecodeResult, bool, bool)>;
-    using ArchiveReadyCallback =
-        std::function<void(ketupaview::archive::ListingResult)>;
-    using CollectionsReadyCallback =
-        std::function<void(CollectionDiscoveryResult)>;
-    using FolderReadyCallback = std::function<void(FolderListingResult)>;
-    using RevisionReadyCallback = std::function<void(CollectionRevision)>;
-    using OpenTargetCallback = std::function<void(OpenTarget)>;
+    using ArchiveReadyCallback = ListingService::ArchiveReadyCallback;
+    using CollectionsReadyCallback = ListingService::CollectionsReadyCallback;
+    using FolderReadyCallback = ListingService::FolderReadyCallback;
+    using RevisionReadyCallback = ListingService::RevisionReadyCallback;
+    using OpenTargetCallback = ListingService::OpenTargetCallback;
 
     explicit ImageLoadingController(QObject *parent = nullptr,
                                     ImageLoadingFileOperations operations = {});
@@ -135,26 +101,6 @@ public:
     [[nodiscard]] int cacheCostKiB() const noexcept;
 
 private:
-    struct PendingArchiveListing final {
-        QString path;
-        QStringList extensions;
-        std::vector<ArchiveReadyCallback> callbacks;
-        NavigationOperationId operationId = 0;
-        CollectionRevision expectedRevision;
-        qint64 queuedAt = 0;
-        bool tracing = false;
-    };
-
-    struct PendingFolderListing final {
-        QString path;
-        QStringList extensions;
-        std::vector<FolderReadyCallback> callbacks;
-        NavigationOperationId operationId = 0;
-        CollectionRevision expectedRevision;
-        qint64 queuedAt = 0;
-        bool tracing = false;
-    };
-
     struct PendingImageRequest final {
         ImageReference source;
         bool resetSequence = false;
@@ -169,11 +115,6 @@ private:
         std::int64_t maxArchiveImageEntryBytes = ketupaview::archive::MaxImageEntryBytes;
     };
 
-    template <typename Result, typename Worker, typename Completion>
-    void runAsync(QThreadPool &pool, Worker worker, Completion completion);
-
-    void startArchiveListing(PendingArchiveListing request);
-    void startFolderListing(PendingFolderListing request);
     // Queues or starts a foreground decode (the newest queued one wins).
     void submitImageRequest(PendingImageRequest request);
     void startImageRequest(PendingImageRequest request);
@@ -193,8 +134,6 @@ private:
                                                            const CollectionRevision &revision);
 
     quint64 imageGeneration_ = 0;
-    quint64 collectionGeneration_ = 0;
-    int pendingLoads_ = 0;
     bool collectionNavigationBusy_ = false;
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
@@ -213,18 +152,15 @@ private:
     // The awaited request reads a video member from an archive.
     bool awaitedArchiveVideo_ = false;
     ImageLoadingFileOperations operations_;
-    PageFormats pageFormats_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
     ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();
+    CountedBackgroundTasks tasks_{this, cancellation_};
+    // The general pool: cache verification here, revisions, discovery and
+    // open targets in listings_.
     QThreadPool threadPool_;
     QThreadPool imageThreadPool_;
-    QThreadPool archiveThreadPool_;
-    QThreadPool folderThreadPool_;
-    // Admission matches the archive/folder pool sizes set in the constructor.
-    static constexpr int ListingWorkerCount = 2;
-    ListingRequestQueue<PendingArchiveListing> archiveListings_{ListingWorkerCount};
-    ListingRequestQueue<PendingFolderListing> folderListings_{ListingWorkerCount};
+    ListingService listings_{operations_, threadPool_, cancellation_};
     // Declared after operations_ (its inputs) and the cache it fills, so it is
     // destroyed, and its worker drained, before either.
     DecodedImageCache cache_;

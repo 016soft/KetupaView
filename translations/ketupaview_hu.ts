@@ -264,7 +264,7 @@
         <translation>A ZIP-bejegyzés mérete nem egyezik a megadott hosszal</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="537"/>
+        <location filename="../src/image/listing_service.cpp" line="100"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>Az archívum tartalma listázás közben megváltozott</translation>
     </message>
@@ -563,7 +563,7 @@
         <translation>A háttérfeladat sikertelen</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="503"/>
+        <location filename="../src/image/listing_service.cpp" line="66"/>
         <source>Too many listing requests are queued</source>
         <translation>Túl sok listázási kérés vár sorban</translation>
     </message>
@@ -571,7 +571,7 @@
 <context>
     <name>ImageLoadingController</name>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="418"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="301"/>
         <source>Image source changed while loading</source>
         <translation>A kép forrása betöltés közben megváltozott</translation>
     </message>

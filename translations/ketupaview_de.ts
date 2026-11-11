@@ -264,7 +264,7 @@
         <translation>Die Größe des ZIP-Eintrags stimmt nicht mit der angegebenen Länge überein</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="537"/>
+        <location filename="../src/image/listing_service.cpp" line="100"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>Das Archiv wurde während der Auflistung seines Inhalts geändert</translation>
     </message>
@@ -563,7 +563,7 @@
         <translation>Hintergrundaufgabe fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="503"/>
+        <location filename="../src/image/listing_service.cpp" line="66"/>
         <source>Too many listing requests are queued</source>
         <translation>Zu viele Auflistungsanfragen in der Warteschlange</translation>
     </message>
@@ -571,7 +571,7 @@
 <context>
     <name>ImageLoadingController</name>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="418"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="301"/>
         <source>Image source changed while loading</source>
         <translation>Die Bildquelle wurde während des Ladens geändert</translation>
     </message>
