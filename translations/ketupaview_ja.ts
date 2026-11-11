@@ -308,68 +308,78 @@
     </message>
     <message>
         <location filename="../src/main.cpp" line="161"/>
-        <location filename="../src/main.cpp" line="344"/>
+        <location filename="../src/main.cpp" line="338"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="243"/>
+        <location filename="../src/main.cpp" line="226"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="248"/>
+        <location filename="../src/main.cpp" line="231"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="254"/>
+        <location filename="../src/main.cpp" line="237"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="258"/>
+        <location filename="../src/main.cpp" line="241"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="272"/>
+        <location filename="../src/main.cpp" line="256"/>
+        <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
+        <translation>診断: ソースを開いて表示されることを確認し、表示された場合はコード 0 で終了します（空のフォルダーには --expect-empty を追加します）。</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="261"/>
+        <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
+        <translation>診断: 組み込みのビューアー自己テストを実行し、成功した場合はコード 0 で終了します。</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="266"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="289"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/main.cpp" line="283"/>
+        <location filename="../src/main.cpp" line="333"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="262"/>
+        <location filename="../src/main.cpp" line="245"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="250"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="300"/>
+        <location filename="../src/main.cpp" line="294"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="306"/>
+        <location filename="../src/main.cpp" line="300"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="315"/>
+        <location filename="../src/main.cpp" line="309"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="324"/>
+        <location filename="../src/main.cpp" line="318"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>

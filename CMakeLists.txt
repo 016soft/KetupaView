@@ -238,6 +238,14 @@ else()
 endif()
 
 # The smoke-test scenarios (MainWindowSmokeTests). Test code: not translated.
+# The viewer scenario is the only one the shipped executable keeps: the
+# Flatpak check runs --viewer-smoke-test on the installed package.
+add_library(ketupaview_viewer_smoke STATIC
+    tests/smoke/viewer_behavior_smoke_tests.cpp
+    tests/smoke/viewer_canvas_transform_smoke_support.cpp
+)
+target_include_directories(ketupaview_viewer_smoke PUBLIC src tests/smoke)
+target_link_libraries(ketupaview_viewer_smoke PUBLIC ketupaview_ui)
 add_library(ketupaview_smoke STATIC
     tests/smoke/animation_playback_smoke_tests.cpp
     tests/smoke/archive_navigation_smoke_tests.cpp
@@ -245,11 +253,8 @@ add_library(ketupaview_smoke STATIC
     tests/smoke/preferences_smoke_tests.cpp
     tests/smoke/preferences_dialog_smoke_support.cpp
     tests/smoke/startup_smoke_tests.cpp
-    tests/smoke/viewer_behavior_smoke_tests.cpp
-    tests/smoke/viewer_canvas_transform_smoke_support.cpp
 )
-target_include_directories(ketupaview_smoke PUBLIC src tests/smoke)
-target_link_libraries(ketupaview_smoke PUBLIC ketupaview_ui)
+target_link_libraries(ketupaview_smoke PUBLIC ketupaview_viewer_smoke)
 if(WIN32)
     target_sources(ketupaview_ui PRIVATE src/window/windows_snap_controller.cpp)
     target_link_libraries(ketupaview_ui PRIVATE dwmapi shell32 ole32)
@@ -265,7 +270,7 @@ qt_add_executable(ketupaview WIN32
     resources/icons/ketupaview.qrc
 )
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)
-target_link_libraries(ketupaview PRIVATE ketupaview_ui ketupaview_smoke)
+target_link_libraries(ketupaview PRIVATE ketupaview_ui ketupaview_viewer_smoke)
 add_dependencies(ketupaview ketupaview_version_metadata)
 if(KETUPAVIEW_ENABLE_VIDEO)
     # Loaded from beside the executable; build it with the application.
@@ -384,8 +389,20 @@ set(KETUPAVIEW_TEST_ENVIRONMENT
 if(UNIX AND NOT APPLE)
     list(APPEND KETUPAVIEW_TEST_ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
-add_test(NAME ketupaview_widgets_smoke COMMAND ketupaview --smoke-test)
-add_test(NAME ketupaview_preferences_smoke COMMAND ketupaview --preferences-smoke-test)
+# The smoke scenarios run from their own executable, against the same
+# production code; the shipped executable keeps only the diagnostics CI runs
+# on packages (--startup-smoke-test, --viewer-smoke-test).
+qt_add_executable(ketupaview_smoke_tests
+    tests/smoke/main.cpp
+    resources/icons/ketupaview.qrc
+)
+set_target_properties(ketupaview_smoke_tests PROPERTIES AUTORCC ON)
+target_link_libraries(ketupaview_smoke_tests PRIVATE ketupaview_smoke)
+if(KETUPAVIEW_ENABLE_VIDEO)
+    add_dependencies(ketupaview_smoke_tests ketupaview_video)
+endif()
+add_test(NAME ketupaview_widgets_smoke COMMAND ketupaview_smoke_tests --smoke-test)
+add_test(NAME ketupaview_preferences_smoke COMMAND ketupaview_smoke_tests --preferences-smoke-test)
 add_test(NAME ketupaview_viewer_smoke COMMAND ketupaview --viewer-smoke-test)
 add_executable(ketupaview_startup_integration_tests tests/startup_integration_tests.cpp)
 target_link_libraries(ketupaview_startup_integration_tests PRIVATE Qt6::Gui)

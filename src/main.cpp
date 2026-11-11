@@ -73,10 +73,10 @@ private:
 
 bool containsSmokeMode(const QStringList &arguments)
 {
-    static const QStringList smokeOptions{
-        QStringLiteral("--startup-smoke-test"), QStringLiteral("--smoke-test"),
-        QStringLiteral("--preferences-smoke-test"), QStringLiteral("--viewer-smoke-test"),
-        QStringLiteral("--archive-smoke-test")};
+    // The diagnostics CI runs on finished packages; every other smoke
+    // scenario lives in ketupaview_smoke_tests (tests/smoke/main.cpp).
+    static const QStringList smokeOptions{QStringLiteral("--startup-smoke-test"),
+                                          QStringLiteral("--viewer-smoke-test")};
     return std::any_of(arguments.cbegin(), arguments.cend(), [&](const QString &argument) {
         return smokeOptions.contains(argument);
     });
@@ -184,25 +184,8 @@ int runSmokeMode(MainWindowSmokeTests &window, const QStringList &smokeArguments
                    ? 0
                    : 1;
     }
-    if (smokeArguments.contains(QStringLiteral("--smoke-test"))) {
-        return window.smokeTest() ? 0 : 1;
-    }
-    if (smokeArguments.contains(QStringLiteral("--preferences-smoke-test"))) {
-        return window.preferencesSmokeTest() ? 0 : 1;
-    }
     if (smokeArguments.contains(QStringLiteral("--viewer-smoke-test"))) {
         return window.viewerSmokeTest() ? 0 : 1;
-    }
-    if (smokeArguments.contains(QStringLiteral("--archive-smoke-test"))) {
-        const int optionIndex = smokeArguments.indexOf(QStringLiteral("--archive-smoke-test"));
-        if (optionIndex < 1 || smokeArguments.size() < optionIndex + 3) {
-            return 2;
-        }
-        int failureStep = 0;
-        return window.archiveSmokeTest(smokeArguments.at(optionIndex + 1),
-                                       smokeArguments.at(optionIndex + 2), &failureStep)
-                   ? 0
-                   : 40 + failureStep;
     }
     return 2;
 }
@@ -268,6 +251,17 @@ int main(int argc, char *argv[])
                                "CommandLine",
                                "Open this exact image member from the archive source."),
                            QStringLiteral("member-path")});
+        // Handled before this parser runs (containsSmokeMode); listed for --help.
+        parser.addOption({QStringLiteral("startup-smoke-test"),
+                          QCoreApplication::translate(
+                              "CommandLine",
+                              "Diagnostic: open the source, check that it is shown, and exit "
+                              "with code 0 if it is (add --expect-empty for an empty folder).")});
+        parser.addOption({QStringLiteral("viewer-smoke-test"),
+                          QCoreApplication::translate(
+                              "CommandLine",
+                              "Diagnostic: run the built-in viewer self-test and exit with code "
+                              "0 if it passes.")});
         parser.addPositionalArgument(QStringLiteral("source"),
                                       QCoreApplication::translate(
                                           "CommandLine",

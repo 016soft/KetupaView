@@ -308,68 +308,78 @@
     </message>
     <message>
         <location filename="../src/main.cpp" line="161"/>
-        <location filename="../src/main.cpp" line="344"/>
+        <location filename="../src/main.cpp" line="338"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario deve contenere da 1 a 48 caratteri ASCII, cifre, &apos;_&apos; o &apos;-&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="243"/>
+        <location filename="../src/main.cpp" line="226"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>Visualizzatore di immagini KetupaView con registri privati facoltativi dei tempi di navigazione.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="248"/>
+        <location filename="../src/main.cpp" line="231"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Registra una traccia di navigazione JSONL facoltativa in un nuovo file locale scelto esplicitamente.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="254"/>
+        <location filename="../src/main.cpp" line="237"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Aggiunge alla traccia un&apos;etichetta di scenario ripulita.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="258"/>
+        <location filename="../src/main.cpp" line="241"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Mostra le informazioni sulla privacy e sull&apos;uso della registrazione delle prestazioni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="272"/>
+        <location filename="../src/main.cpp" line="256"/>
+        <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
+        <translation>Diagnostica: apre la sorgente, verifica che venga mostrata e in tal caso esce con codice 0 (aggiungere --expect-empty per una cartella vuota).</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="261"/>
+        <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
+        <translation>Diagnostica: esegue l'autotest integrato del visualizzatore ed esce con codice 0 se riesce.</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="266"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Percorsi facoltativi di immagini, cartelle o archivi; viene aperto solo il primo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="289"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/main.cpp" line="283"/>
+        <location filename="../src/main.cpp" line="333"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario richiede --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="262"/>
+        <location filename="../src/main.cpp" line="245"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Apri un&apos;immagine dell&apos;archivio tramite indice a base zero.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="250"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Apri questa precisa immagine contenuta nell&apos;archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="300"/>
+        <location filename="../src/main.cpp" line="294"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Usare --archive-index oppure --archive-entry, non entrambi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="306"/>
+        <location filename="../src/main.cpp" line="300"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Le opzioni per le immagini archiviate richiedono il percorso di un archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="315"/>
+        <location filename="../src/main.cpp" line="309"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index richiede un numero intero non negativo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="324"/>
+        <location filename="../src/main.cpp" line="318"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry richiede un percorso del membro non vuoto.</translation>
     </message>
