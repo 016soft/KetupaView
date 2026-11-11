@@ -140,6 +140,8 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
             rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
             return fail(29);
         }
+        // Positions are written in the background; the window flushes them on close.
+        (void)rememberingWindow.navigationController_->flushPositions(5000);
         const QStringList stateFiles = QDir(positionDataDirectory).entryList(
             {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
         if (stateFiles.size() != 1) {
@@ -199,6 +201,7 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
         QFileInfo(restoredWindow.currentPath_).fileName() != QStringLiteral("page2.png")) {
         return fail(39);
     }
+    (void)restoredWindow.navigationController_->flushPositions(5000);
     const QStringList allPositionFiles = QDir(positionDataDirectory).entryList(
         {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
     if (allPositionFiles.size() != 2) {

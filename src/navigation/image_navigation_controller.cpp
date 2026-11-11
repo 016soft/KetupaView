@@ -368,10 +368,15 @@ void ImageNavigationController::setPositionStoreDirectory(QString directory)
 
 bool ImageNavigationController::persistCurrentPosition(
     const ImageReference &source, std::size_t lastPageIndex, std::size_t totalPages,
-    bool rememberCollectionPosition) const
+    bool rememberCollectionPosition)
 {
-    return collectionState_.persistPagePosition(source, lastPageIndex, totalPages,
-                                                rememberCollectionPosition);
+    return collectionState_.recordPagePosition(source, lastPageIndex, totalPages,
+                                               rememberCollectionPosition);
+}
+
+bool ImageNavigationController::flushPositions(int timeoutMilliseconds)
+{
+    return collectionState_.flushPagePositions(timeoutMilliseconds);
 }
 
 void ImageNavigationController::restoreCurrentSequence(const ImageReference &source)

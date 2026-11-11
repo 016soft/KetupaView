@@ -2,6 +2,7 @@
 
 #include "collection_listing_cache.h"
 #include "collection_position_store.h"
+#include "collection_position_writer.h"
 
 #include <ketupaview/core/image_sequence.h>
 
@@ -36,10 +37,12 @@ public:
         bool rememberCollectionPosition) const;
     void rememberPage(const ImageReference &page, bool rememberCollectionPosition);
     void setPositionStoreDirectory(QString directory);
-    [[nodiscard]] bool persistPagePosition(const ImageReference &page,
-                                          std::size_t lastPageIndex,
-                                          std::size_t totalPages,
-                                          bool rememberCollectionPosition) const;
+    // Queues the position for CollectionPositionWriter; false when there is
+    // nothing to remember.
+    bool recordPagePosition(const ImageReference &page, std::size_t lastPageIndex,
+                            std::size_t totalPages, bool rememberCollectionPosition);
+    // Writes queued positions now and waits for them, at most the timeout.
+    [[nodiscard]] bool flushPagePositions(int timeoutMilliseconds);
     [[nodiscard]] qint64 listingCacheEstimatedBytes() const noexcept;
     [[nodiscard]] int listingCacheEntryCount() const noexcept;
 
@@ -47,6 +50,7 @@ private:
     CollectionListingCache listingCache_;
     QHash<QString, QString> rememberedPages_;
     CollectionPositionStore positionStore_;
+    CollectionPositionWriter positionWriter_;
 };
 
 } // namespace ketupaview::ui

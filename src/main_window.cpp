@@ -423,6 +423,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     settingsStore_.saveOnClose(saveGeometry(), lastDirectory_,
                                preferences_.rememberLastDirectory);
+    // Reading positions are written in the background; finish them now.
+    (void)navigationController_->flushPositions(PositionFlushTimeoutMilliseconds);
     QMainWindow::closeEvent(event);
 }
 

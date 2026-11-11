@@ -1,6 +1,7 @@
 #include "image/image_loading_controller.h"
 #include "image/collection_listing_cache.h"
 #include "image/collection_position_store.h"
+#include "image/collection_position_writer.h"
 #include "image/image_decoder.h"
 #include "image/image_source_catalog.h"
 #include "navigation/archive_open_target.h"
@@ -1027,6 +1028,67 @@ bool openTargetsAreResolvedOffTheGuiThread()
     return ok;
 }
 
+// Reading positions are written off the GUI thread: not while the page is
+// shown, but shortly after, coalesced per collection, and at once when
+// another collection is recorded.
+bool positionsAreWrittenInTheBackground()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    const QString folder = directory.filePath(QStringLiteral("book"));
+    const bool created = directory.isValid() && QDir().mkpath(folder);
+    const ketupaview::ImageReference page{
+        ketupaview::ui::toUtf8Path(QDir(folder).filePath(QStringLiteral("02.png")))};
+    const auto stateFiles = [&positions] {
+        return QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files);
+    };
+    bool ok = true;
+    {
+        ketupaview::ui::ImageLoadingController loader;
+        ketupaview::ui::ImageNavigationController navigation(
+            &loader, [](const ketupaview::ImageReference &, bool,
+                        ketupaview::ui::NavigationOperationId) {},
+            [](const QString &, int) {});
+        navigation.setPositionStoreDirectory(positions);
+        (void)navigation.persistCurrentPosition(page, 1, 3, true);
+        ok &= check(created && stateFiles().isEmpty(),
+                    "showing a page does not write its position on the GUI thread");
+        ok &= check(waitUntil([&] { return stateFiles().size() == 1; }, 10000),
+                    "the position is written shortly afterwards");
+    }
+
+    std::vector<std::pair<QString, std::size_t>> writes;
+    QMutex mutex;
+    std::atomic<bool> wroteOnGuiThread{false};
+    ketupaview::ui::CollectionPositionWriter writer(
+        60'000, [&](const ketupaview::ui::CollectionPositionStore &, const QString &location,
+                    std::size_t index, std::size_t) {
+            if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+                wroteOnGuiThread = true;
+            }
+            const QMutexLocker lock(&mutex);
+            writes.emplace_back(location, index);
+            return true;
+        });
+    const auto writeCount = [&] {
+        const QMutexLocker lock(&mutex);
+        return writes.size();
+    };
+    writer.record(QStringLiteral("/books/a"), 1, 10);
+    writer.record(QStringLiteral("/books/a"), 2, 10);
+    writer.record(QStringLiteral("/books/b"), 5, 10);
+    ok &= check(waitUntil([&] { return writeCount() == 1; }) && writer.pendingCount() == 1,
+                "recording another collection writes the previous one at once");
+    ok &= check(writer.flushAndWait(5000) && writeCount() == 2 && !wroteOnGuiThread,
+                "a flush writes the rest, off the GUI thread");
+    const QMutexLocker lock(&mutex);
+    ok &= check(writes.size() == 2 && writes.at(0) == std::pair(QStringLiteral("/books/a"),
+                                                                 std::size_t{2}) &&
+                    writes.at(1) == std::pair(QStringLiteral("/books/b"), std::size_t{5}),
+                "only the newest position of each collection is written");
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -1047,5 +1109,6 @@ int main(int argc, char **argv)
     ok &= listingCacheKeysOnPageFormats();
     ok &= listingUsesFormatsFromItsRequest();
     ok &= openTargetsAreResolvedOffTheGuiThread();
+    ok &= positionsAreWrittenInTheBackground();
     return ok ? 0 : 1;
 }

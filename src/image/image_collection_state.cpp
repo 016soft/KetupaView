@@ -109,13 +109,14 @@ void ImageCollectionState::rememberPage(const ImageReference &page,
 
 void ImageCollectionState::setPositionStoreDirectory(QString directory)
 {
-    positionStore_.setDirectory(std::move(directory));
+    positionStore_.setDirectory(directory);
+    positionWriter_.setDirectory(std::move(directory));
 }
 
-bool ImageCollectionState::persistPagePosition(const ImageReference &page,
-                                               std::size_t lastPageIndex,
-                                               std::size_t totalPages,
-                                               bool rememberCollectionPosition) const
+bool ImageCollectionState::recordPagePosition(const ImageReference &page,
+                                              std::size_t lastPageIndex,
+                                              std::size_t totalPages,
+                                              bool rememberCollectionPosition)
 {
     if (!rememberCollectionPosition || page.containerPath.empty()) {
         return false;
@@ -124,7 +125,13 @@ bool ImageCollectionState::persistPagePosition(const ImageReference &page,
     const QString collectionLocation = page.isArchiveEntry()
                                            ? containerPath
                                            : QFileInfo(containerPath).absolutePath();
-    return positionStore_.write(collectionLocation, lastPageIndex, totalPages);
+    positionWriter_.record(collectionLocation, lastPageIndex, totalPages);
+    return true;
+}
+
+bool ImageCollectionState::flushPagePositions(int timeoutMilliseconds)
+{
+    return positionWriter_.flushAndWait(timeoutMilliseconds);
 }
 
 qint64 ImageCollectionState::listingCacheEstimatedBytes() const noexcept

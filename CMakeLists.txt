@@ -156,6 +156,7 @@ add_library(ketupaview_ui
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp
     src/image/collection_position_store.cpp
+    src/image/collection_position_writer.cpp
     src/navigation/image_page_sequence_controller.cpp
     src/navigation/archive_open_target.cpp
     src/navigation/collection_catalog.cpp

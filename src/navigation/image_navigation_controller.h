@@ -71,10 +71,12 @@ public:
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;
     void setPositionStoreDirectory(QString directory);
-    [[nodiscard]] bool persistCurrentPosition(const ImageReference &source,
-                                             std::size_t lastPageIndex,
-                                             std::size_t totalPages,
-                                             bool rememberCollectionPosition) const;
+    // Remembers the position for writing in the background (see
+    // CollectionPositionWriter); false when there is nothing to remember.
+    bool persistCurrentPosition(const ImageReference &source, std::size_t lastPageIndex,
+                                std::size_t totalPages, bool rememberCollectionPosition);
+    // Writes the remembered positions now and waits, at most the timeout.
+    [[nodiscard]] bool flushPositions(int timeoutMilliseconds);
     void restoreCurrentSequence(const ImageReference &source);
     void setCollectionBoundary(NavigationBoundary boundary);
     void setRememberCollectionPosition(bool rememberCollectionPosition);

@@ -90,6 +90,7 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    static constexpr int PositionFlushTimeoutMilliseconds = 2000;
     friend class NavigationPerformanceBenchmark;
 
     void navigate(bool forward, quint64 operationId = 0);
