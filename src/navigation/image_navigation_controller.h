@@ -70,7 +70,8 @@ public:
     [[nodiscard]] ImageReference preferredPage(
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;
-    void setPositionStoreDirectory(QString directory);
+    // `key` is the per-installation position key (ViewerSettingsStore).
+    void setPositionStoreDirectory(QString directory, QByteArray key = {});
     // Remembers the position for writing in the background (see
     // CollectionPositionWriter); false when there is nothing to remember.
     bool persistCurrentPosition(const ImageReference &source, std::size_t lastPageIndex,

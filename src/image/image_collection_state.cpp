@@ -107,10 +107,13 @@ void ImageCollectionState::rememberPage(const ImageReference &page,
                             fromUtf8Path(page.cacheKey()));
 }
 
-void ImageCollectionState::setPositionStoreDirectory(QString directory)
+void ImageCollectionState::setPositionStore(QString directory, QByteArray key)
 {
     positionStore_.setDirectory(directory);
+    positionStore_.setKey(key);
     positionWriter_.setDirectory(std::move(directory));
+    positionWriter_.setKey(std::move(key));
+    positionWriter_.migrateLegacy();
 }
 
 bool ImageCollectionState::recordPagePosition(const ImageReference &page,

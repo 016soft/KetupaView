@@ -152,9 +152,13 @@ bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QS
         if (!stateFile.open(QIODevice::ReadOnly)) {
             return fail(34);
         }
-        const QJsonObject position = QJsonDocument::fromJson(stateFile.readAll()).object();
-        if (position.value(QStringLiteral("collectionPath")).toString() !=
-                QFileInfo(archivePath).absoluteFilePath() ||
+        const QByteArray stateBytes = stateFile.readAll();
+        const QJsonObject position = QJsonDocument::fromJson(stateBytes).object();
+        // The file must not reveal which archive it belongs to.
+        if (position.contains(QStringLiteral("collectionPath")) ||
+            stateBytes.contains(QFileInfo(archivePath).fileName().toUtf8()) ||
+            stateFiles.front().contains(QFileInfo(archivePath).completeBaseName()) ||
+            position.value(QStringLiteral("check")).toString().size() != 64 ||
             position.value(QStringLiteral("lastPageIndex")).toInt(-1) != 1 ||
             position.value(QStringLiteral("totalPages")).toInt(-1) != 2) {
             return fail(35);

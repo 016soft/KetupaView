@@ -20,6 +20,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QJsonObject>
+#include <QJsonDocument>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QSemaphore>
@@ -825,12 +827,66 @@ bool collectionPositionsForLongPaths()
     bool ok = check(directory.isValid() && written && restored && *restored == 7,
                     "a remembered position for a long non-ASCII path is restored");
 
-    QString oversizedPath = directory.path();
+    QString veryLongPath = directory.path();
     for (int segment = 0; segment < 200; ++segment) {
-        oversizedPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
+        veryLongPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
     }
-    ok &= check(!store.write(oversizedPath, 1, 2) && !store.read(oversizedPath, 2),
-                "a position too large to read back is not written");
+    ok &= check(store.write(veryLongPath, 1, 2) && store.read(veryLongPath, 2) == 1u,
+                "a position for a very long path is remembered (the path is not stored)");
+    return ok;
+}
+
+// Position files do not reveal the collection; a different key cannot read
+// them; files of the older clear-text format are still read and are then
+// rewritten in the current format.
+bool positionFilesHideTheCollectionPath()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    const QString book = directory.filePath(QStringLiteral("secret-book.cbz"));
+    ketupaview::ui::CollectionPositionStore store;
+    store.setDirectory(positions);
+    store.setKey(QByteArray(32, '\x5a'));
+    const bool written = directory.isValid() && store.write(book, 3, 9);
+    const QStringList files = QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files);
+    QFile file(files.isEmpty() ? QString() : QDir(positions).filePath(files.front()));
+    const QByteArray content = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    file.close();
+    bool ok = check(written && files.size() == 1 && !content.isEmpty() &&
+                        !content.contains("secret-book") && !content.contains("collectionPath") &&
+                        !files.front().contains(QStringLiteral("secret")) &&
+                        store.read(book, 9) == 3u,
+                    "a position file names neither the collection nor its path");
+    ketupaview::ui::CollectionPositionStore otherKey = store;
+    otherKey.setKey(QByteArray(32, '\x01'));
+    ok &= check(!otherKey.read(book, 9), "positions written under another key are not read");
+
+    // An older-format file: SHA-256 of the path as name, the path inside.
+    const QString legacyBook = directory.filePath(QStringLiteral("legacy-book"));
+    const QString normalized = ketupaview::normalizedCollectionPath(
+        QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(legacyBook).absoluteFilePath())));
+    const QString legacyName = QString::fromLatin1(
+        QCryptographicHash::hash(normalized.toUtf8(), QCryptographicHash::Sha256).toHex());
+    QJsonObject legacy;
+    legacy.insert(QStringLiteral("collectionPath"),
+                  QDir::cleanPath(QFileInfo(legacyBook).absoluteFilePath()));
+    legacy.insert(QStringLiteral("lastPageIndex"), 4);
+    legacy.insert(QStringLiteral("totalPages"), 7);
+    const QString legacyFile = QDir(positions).filePath(legacyName + QStringLiteral(".json"));
+    const bool legacyWritten =
+        writeFile(legacyFile, QJsonDocument(legacy).toJson(QJsonDocument::Compact));
+    ok &= check(legacyWritten && store.read(legacyBook, 7) == 4u,
+                "an older-format position is still restored");
+    ok &= check(store.migrateLegacy() == 1 && !QFileInfo::exists(legacyFile) &&
+                    store.read(legacyBook, 7) == 4u && store.storedCount() == 2,
+                "migration rewrites older-format positions without the path");
+    bool anyPathLeft = false;
+    for (const QString &name : QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files)) {
+        QFile migrated(QDir(positions).filePath(name));
+        anyPathLeft |= migrated.open(QIODevice::ReadOnly) &&
+                       migrated.readAll().contains("collectionPath");
+    }
+    ok &= check(!anyPathLeft, "no position file holds a collection path after migration");
     return ok;
 }
 
@@ -1173,5 +1229,6 @@ int main(int argc, char **argv)
     ok &= openTargetsAreResolvedOffTheGuiThread();
     ok &= positionsAreWrittenInTheBackground();
     ok &= positionStoreLimitAndClear();
+    ok &= positionFilesHideTheCollectionPath();
     return ok ? 0 : 1;
 }

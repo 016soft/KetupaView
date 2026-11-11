@@ -214,7 +214,8 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     if (!startup.geometry.isEmpty()) {
         restoreGeometry(startup.geometry);
     }
-    navigationController_->setPositionStoreDirectory(std::move(startup.positionStoreDirectory));
+    navigationController_->setPositionStoreDirectory(std::move(startup.positionStoreDirectory),
+                                                     std::move(startup.positionStoreKey));
     preferences_ = std::move(startup.preferences);
     QString startupLastDirectory = std::move(startup.lastDirectory);
     ViewerActions::Callbacks actionCallbacks;

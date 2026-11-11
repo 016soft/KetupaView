@@ -32,7 +32,12 @@ public:
                                       WriteOperation write = {}, QObject *parent = nullptr);
     ~CollectionPositionWriter() override;
 
+    // Flushes what is pending under the old settings first.
     void setDirectory(QString directory);
+    void setKey(QByteArray key);
+    // Rewrites files of the older, clear-text format (see
+    // CollectionPositionStore::migrateLegacy) on the worker.
+    void migrateLegacy();
     // Negative keeps every position. A changed limit is applied after the
     // next write.
     void setMaximumEntries(int entries);

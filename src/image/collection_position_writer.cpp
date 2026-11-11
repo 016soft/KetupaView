@@ -43,6 +43,17 @@ void CollectionPositionWriter::setDirectory(QString directory)
     prunedThisSession_ = false;
 }
 
+void CollectionPositionWriter::setKey(QByteArray key)
+{
+    flush();
+    store_.setKey(std::move(key));
+}
+
+void CollectionPositionWriter::migrateLegacy()
+{
+    pool_.start([store = store_] { (void)store.migrateLegacy(); });
+}
+
 void CollectionPositionWriter::setMaximumEntries(int entries)
 {
     store_.setMaximumEntries(entries);

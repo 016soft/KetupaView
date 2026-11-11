@@ -37,7 +37,9 @@ public:
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;
     void rememberPage(const ImageReference &page, bool rememberCollectionPosition);
-    void setPositionStoreDirectory(QString directory);
+    // Where positions are kept and the key their file names derive from;
+    // starts migrating files of the older format in the background.
+    void setPositionStore(QString directory, QByteArray key);
     // Queues the position for CollectionPositionWriter; false when there is
     // nothing to remember.
     bool recordPagePosition(const ImageReference &page, std::size_t lastPageIndex,

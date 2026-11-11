@@ -30,6 +30,9 @@ public:
         QString lastDirectory;
         // Directory holding remembered collection positions.
         QString positionStoreDirectory;
+        // Per-installation random key the position file names derive from
+        // (32 bytes); created and saved on first use.
+        QByteArray positionStoreKey;
     };
 
     explicit ViewerSettingsStore(QString filePath = {});

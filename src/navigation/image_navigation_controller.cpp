@@ -361,9 +361,9 @@ ImageReference ImageNavigationController::preferredPage(
                                           rememberCollectionPosition);
 }
 
-void ImageNavigationController::setPositionStoreDirectory(QString directory)
+void ImageNavigationController::setPositionStoreDirectory(QString directory, QByteArray key)
 {
-    collectionState_.setPositionStoreDirectory(std::move(directory));
+    collectionState_.setPositionStore(std::move(directory), std::move(key));
 }
 
 bool ImageNavigationController::persistCurrentPosition(
