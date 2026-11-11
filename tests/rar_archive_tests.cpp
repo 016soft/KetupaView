@@ -173,7 +173,7 @@ int main(int argc, char **argv)
                     }),
                 "RAR and CBR reads use libarchive and never the ZIP-specific libzip path");
 
-    const auto mediaPages = ketupaview::ui::archivePages(mediaPath);
+    const auto mediaPages = ketupaview::ui::archivePages(mediaPath, ketupaview::ui::imageFileExtensions());
     const auto mediaPage = [&mediaPages](const QString &path)
         -> const ketupaview::ImageReference * {
         const auto found = std::find_if(mediaPages.cbegin(), mediaPages.cend(),
@@ -276,7 +276,7 @@ int main(int argc, char **argv)
     const QString changedArchive = temporary.filePath(QStringLiteral("changed.rar"));
     const QString modifiedArchive = temporary.filePath(QStringLiteral("modified.rar"));
     ok &= check(QFile::copy(rar5Path, changedArchive), "RAR5 modification fixture is copied locally");
-    auto stalePages = ketupaview::ui::archivePages(changedArchive);
+    auto stalePages = ketupaview::ui::archivePages(changedArchive, ketupaview::ui::imageFileExtensions());
     QFile modifiedFile(changedArchive);
     const bool changedTimestamp = modifiedFile.open(QIODevice::ReadWrite) &&
         modifiedFile.setFileTime(QDateTime::currentDateTimeUtc().addSecs(10),

@@ -6,6 +6,7 @@
 #include "image_source_catalog.h"
 #include "listing_request_queue.h"
 #include "loading_activity.h"
+#include "page_formats.h"
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -26,13 +27,19 @@
 
 namespace ketupaview::ui {
 
+// The file system work of the loading layer, run on its worker threads.
+// Tests inject their own; every operation receives the page suffixes it
+// needs as an argument instead of reading a global.
 struct ImageLoadingFileOperations final {
     CollectionDiscoveryOperations collectionDiscovery;
-    std::function<std::vector<ImageReference>(const QString &)> listFolder;
+    std::function<std::vector<ImageReference>(const QString &, const QStringList &)> listFolder;
     std::function<ketupaview::archive::ListingResult(const QString &, const QStringList &)>
         listArchive;
-    std::function<CollectionRevision(const QString &, CollectionKind)> getRevision;
+    // The page suffixes only matter for a directory's fingerprint.
+    std::function<CollectionRevision(const QString &, CollectionKind, const QStringList &)>
+        getRevision;
     std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t)> decode;
+    std::function<ImageDecodeResult(const ImageReference &, std::int64_t)> loadVideo;
 };
 
 struct FolderListingResult final {
@@ -60,8 +67,7 @@ public:
 
     void requestImage(const ImageReference &source, bool resetSequence, bool autoOrientation,
                       ImageReadyCallback callback, NavigationOperationId operationId = 0);
-    void requestArchiveListing(const QString &path, const QStringList &extensions,
-                               ArchiveReadyCallback callback,
+    void requestArchiveListing(const QString &path, ArchiveReadyCallback callback,
                                NavigationOperationId operationId = 0,
                                CollectionRevision expectedRevision = {});
     void requestFolderListing(const QString &path, FolderReadyCallback callback,
@@ -90,6 +96,11 @@ public:
     [[nodiscard]] bool currentImageRequestPending() const noexcept;
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
 
+    // The page suffixes every later listing, fingerprint and decode uses.
+    // A value with other suffixes than the current one gets a new revision.
+    void setPageFormats(PageFormats formats);
+    [[nodiscard]] const PageFormats &pageFormats() const noexcept;
+
     void setCacheMaximumCostKiB(int costKiB);
     void setMaxArchiveImageEntryBytes(std::int64_t maxBytes) noexcept;
     [[nodiscard]] int cacheMaximumCostKiB() const noexcept;
@@ -108,6 +119,7 @@ private:
 
     struct PendingFolderListing final {
         QString path;
+        QStringList extensions;
         std::vector<FolderReadyCallback> callbacks;
         NavigationOperationId operationId = 0;
         CollectionRevision expectedRevision;
@@ -124,6 +136,7 @@ private:
         quint64 generation = 0;
         QString cacheKey;
         CollectionRevision revision;
+        bool video = false;
         std::int64_t maxArchiveImageEntryBytes = ketupaview::archive::MaxImageEntryBytes;
     };
 
@@ -162,6 +175,7 @@ private:
     // A newer generation, from a newer request or a cancel, makes it stale.
     quint64 awaitedImageGeneration_ = 0;
     ImageLoadingFileOperations operations_;
+    PageFormats pageFormats_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
         std::make_shared<std::atomic<quint64>>(0)};
     ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();

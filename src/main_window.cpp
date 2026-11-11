@@ -354,9 +354,10 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
         }
         statusBar()->showMessage(tr("Finding images in %1…").arg(inputInfo.fileName()), 0);
         QPointer<MainWindow> guard(this);
+        const quint64 formatsRevision = imageLoadingController_->pageFormats().revision;
         imageLoadingController_->requestFolderListing(
             absolutePath,
-            [guard, absolutePath, selectionGeneration, operationId](
+            [guard, absolutePath, selectionGeneration, operationId, formatsRevision](
                 ketupaview::ui::FolderListingResult listing) mutable {
                 if (!guard || selectionGeneration != guard->sourceSelectionGeneration_) {
                     return;
@@ -371,7 +372,8 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
                     return;
                 }
                 const auto pages = guard->navigationController_->cacheFolderListing(
-                    absolutePath, listing.revision, std::move(listing.pages));
+                    absolutePath, listing.revision, formatsRevision,
+                    std::move(listing.pages));
                 if (pages && !pages->empty()) {
                     const ketupaview::ImageReference preferred =
                         guard->navigationController_->preferredPage(
@@ -807,10 +809,12 @@ void MainWindow::applyPreferences()
     updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
-    const bool videoPagesBefore = ketupaview::ui::videoPlaybackEnabled();
     videoPlayback_->applyPreferences(preferences_);
-    if (videoPagesBefore != ketupaview::ui::videoPlaybackEnabled()) {
-        // Video files stop or start being pages; cached listings are outdated.
+    const quint64 formatsBefore = imageLoadingController_->pageFormats().revision;
+    imageLoadingController_->setPageFormats(
+        ketupaview::ui::pageFormatsFor(videoPlayback_->videoPagesEnabled()));
+    if (formatsBefore != imageLoadingController_->pageFormats().revision) {
+        // Video files stop or start being pages: list the current collection again.
         navigationController_->supportedFormatsChanged();
     }
     if (slideshowController_ != nullptr) {

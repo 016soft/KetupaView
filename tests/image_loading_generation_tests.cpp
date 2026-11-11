@@ -296,7 +296,7 @@ int main(int argc, char **argv)
     {
         QSemaphore listingStarted;
         ketupaview::ui::ImageLoadingFileOperations slowOperations;
-        slowOperations.listFolder = [&listingStarted](const QString &) {
+        slowOperations.listFolder = [&listingStarted](const QString &, const QStringList &) {
             listingStarted.release();
             QElapsedTimer slow;
             slow.start();
@@ -356,7 +356,7 @@ int main(int argc, char **argv)
                                     });
         waitUntil([&] { return recoveredAfterThrow; });
         throwingLoader.requestArchiveListing(
-            sourceA, {QStringLiteral("png")},
+            sourceA,
             [&throwingListingReported](ketupaview::archive::ListingResult result) {
                 throwingListingReported = result.images.empty() && !result.error.isEmpty();
             });
@@ -456,7 +456,7 @@ int main(int argc, char **argv)
         auto listedPaths = std::make_shared<QStringList>();
         auto listedMutex = std::make_shared<QMutex>();
         ketupaview::ui::ImageLoadingFileOperations listingOperations;
-        listingOperations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+        listingOperations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
             return ketupaview::ui::CollectionRevision{};
         };
         listingOperations.listArchive = [&listingsStarted, &releaseListings, listedPaths,
@@ -474,7 +474,7 @@ int main(int argc, char **argv)
             result.images.push_back({path + QStringLiteral("/page.png")});
             return result;
         };
-        listingOperations.listFolder = [&listingsStarted, &releaseListings](const QString &path) {
+        listingOperations.listFolder = [&listingsStarted, &releaseListings](const QString &path, const QStringList &) {
             if (path.startsWith(QStringLiteral("busy"))) {
                 listingsStarted.release();
                 releaseListings.acquire();
@@ -494,16 +494,16 @@ int main(int argc, char **argv)
             };
         };
         for (const QString &busy : {QStringLiteral("busy-1"), QStringLiteral("busy-2")}) {
-            listingLoader.requestArchiveListing(busy, {QStringLiteral("png")},
+            listingLoader.requestArchiveListing(busy,
                                                 archiveCallback(busy));
         }
         ok &= check(listingsStarted.tryAcquire(2, 5000),
                     "both archive listing workers are occupied");
-        listingLoader.requestArchiveListing(QStringLiteral("owner-a"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-a"),
                                             archiveCallback(QStringLiteral("owner-a")));
-        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"),
                                             archiveCallback(QStringLiteral("owner-b")));
-        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"),
                                             archiveCallback(QStringLiteral("owner-b")));
         releaseListings.release(2);
         ok &= check(waitUntil([&] { return archiveResults.size() == 5; }) &&

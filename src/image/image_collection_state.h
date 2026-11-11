@@ -21,15 +21,16 @@ public:
     void clearListings();
     void setListingCacheMaximumCostKiB(int costKiB);
     [[nodiscard]] CollectionListingCache::Lookup cachedListing(
-        const QString &location, CollectionKind kind, const CollectionRevision &revision);
+        const QString &location, CollectionKind kind, const CollectionRevision &revision,
+        quint64 pageFormatsRevision);
     [[nodiscard]] std::optional<CollectionListingCache::Snapshot> listingSnapshot(
         const QString &location, CollectionKind kind);
     [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> storeArchivePages(
         const QString &archivePath, const CollectionRevision &revision,
-        std::vector<ImageReference> pages);
+        quint64 pageFormatsRevision, std::vector<ImageReference> pages);
     [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> storeFolderPages(
         const QString &folderPath, const CollectionRevision &revision,
-        std::vector<ImageReference> pages);
+        quint64 pageFormatsRevision, std::vector<ImageReference> pages);
     [[nodiscard]] ImageReference preferredPage(
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;

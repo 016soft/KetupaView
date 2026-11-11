@@ -118,6 +118,11 @@ void VideoPlaybackController::startCurrent()
 #endif
 }
 
+bool VideoPlaybackController::videoPagesEnabled() const noexcept
+{
+    return enabled_;
+}
+
 void VideoPlaybackController::stop()
 {
     currentSource_ = {};

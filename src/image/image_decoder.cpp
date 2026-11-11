@@ -255,7 +255,7 @@ QString imageAllocationLimitError()
         "ImageDecoder", "Image dimensions exceed the image allocation limit");
 }
 
-QStringList supportedImageExtensions()
+QStringList imageFileExtensions()
 {
     QStringList extensions;
     for (const QByteArray &format : QImageReader::supportedImageFormats()) {
@@ -282,10 +282,29 @@ QStringList supportedImageExtensions()
         QStringLiteral("im8"), QStringLiteral("im24"), QStringLiteral("im32"),
         QStringLiteral("ras"), QStringLiteral("sun"),
         QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("hif")});
+    extensions.removeDuplicates();
+    return extensions;
+}
+
+QStringList supportedImageExtensions()
+{
     // Video pages share folder/archive discovery and navigation with images.
+    QStringList extensions = imageFileExtensions();
     extensions.append(supportedVideoExtensions());
     extensions.removeDuplicates();
     return extensions;
+}
+
+PageFormats pageFormatsFor(bool videoPages)
+{
+    PageFormats formats;
+    formats.extensions = imageFileExtensions();
+    if (videoPages) {
+        formats.videoExtensions = videoFileExtensions();
+        formats.extensions.append(formats.videoExtensions);
+        formats.extensions.removeDuplicates();
+    }
+    return formats;
 }
 
 QString imageFormatName(QString format)
@@ -329,17 +348,16 @@ bool isWebPSource(const ImageReference &source)
 bool mayBeAnimatedSource(const ImageReference &source)
 {
     // Videos are never decoded to pixels, so like animations they bypass the
-    // decoded-image cache and neighbour prefetch.
+    // decoded-image cache and neighbour prefetch. The check is by suffix alone:
+    // with video pages off such a file cannot be decoded either.
     return isGifSource(source) || isAniSource(source) || isWebPSource(source) ||
-           isVideoSource(source);
+           hasVideoFileExtension(source);
 }
-
-namespace {
 
 // Video pages are played by Qt Multimedia, not decoded here. A file on disk is
 // opened by the player itself; an archive member is read into memory here, on
 // the worker, within the archive entry size limit, and played from that buffer.
-ImageDecodeResult loadVideoSource(const ImageReference &source, std::int64_t maxArchiveBytes)
+ImageDecodeResult loadVideoPage(const ImageReference &source, std::int64_t maxArchiveBytes)
 {
     ImageDecodeResult result;
     result.video = true;
@@ -368,15 +386,10 @@ ImageDecodeResult loadVideoSource(const ImageReference &source, std::int64_t max
     return result;
 }
 
-} // namespace
-
 ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation,
                               std::int64_t maxArchiveImageBytes)
 {
     ImageDecodeResult result;
-    if (isVideoSource(source)) {
-        return loadVideoSource(source, maxArchiveImageBytes);
-    }
 #ifdef KETUPAVIEW_HAS_WEBP
     if (isWebPSource(source)) {
         QByteArray webpBytes;

@@ -127,9 +127,10 @@ void ImageNavigationController::setListingCacheMaximumCostKiB(int costKiB)
 
 std::shared_ptr<const std::vector<ImageReference>> ImageNavigationController::cacheFolderListing(
     const QString &folderPath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
-    return collectionState_.storeFolderPages(folderPath, revision, std::move(pages));
+    return collectionState_.storeFolderPages(folderPath, revision, pageFormatsRevision,
+                                             std::move(pages));
 }
 
 bool ImageNavigationController::imageLoadFailed(const ImageReference &source,
@@ -173,11 +174,11 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
         QCoreApplication::translate("MainWindow", "Indexing archive %1…")
             .arg(QFileInfo(path).fileName()),
         0);
-    const QStringList extensions = supportedImageExtensions();
+    const quint64 formatsRevision = imageLoader_->pageFormats().revision;
     QPointer<ImageNavigationController> guard(this);
     imageLoader_->requestArchiveListing(
-        path, extensions,
-        [guard, path, restoreRememberedPosition, operationId, selectionGeneration,
+        path,
+        [guard, path, restoreRememberedPosition, operationId, selectionGeneration, formatsRevision,
          requestedIndex, requestedEntryPath = std::move(requestedEntryPath)](
             ketupaview::archive::ListingResult listing) {
             if (!guard || selectionGeneration != guard->sourceSelectionGeneration_) {
@@ -204,7 +205,7 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
             const auto cachedPages = guard->collectionState_.storeArchivePages(
                 path, {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
                        listing.archiveSizeBytes >= 0 && listing.archiveModifiedTimeMs >= 0},
-                std::move(pages));
+                formatsRevision, std::move(pages));
             if (!cachedPages || cachedPages->empty()) {
                 guard->sourceSelectionFailed();
                 return;

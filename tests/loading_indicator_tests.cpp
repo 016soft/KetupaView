@@ -210,7 +210,7 @@ bool activityTests(const QTemporaryDir &temporary)
     QSemaphore decodeStarted;
     QSemaphore releaseDecode;
     ketupaview::ui::ImageLoadingFileOperations operations;
-    operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
         return ketupaview::ui::CollectionRevision{};
     };
     operations.decode = [&](const ketupaview::ImageReference &, bool, std::int64_t) {
@@ -302,10 +302,10 @@ bool pageListTests(const QTemporaryDir &temporary)
         return started;
     };
     ketupaview::ui::ImageLoadingFileOperations operations;
-    operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
         return ketupaview::ui::CollectionRevision{};
     };
-    operations.listFolder = [&](const QString &) {
+    operations.listFolder = [&](const QString &, const QStringList &) {
         listingStarted.release();
         releaseListing.acquire();
         return std::vector<ketupaview::ImageReference>{page(pathA), page(pathB)};

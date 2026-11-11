@@ -10,7 +10,9 @@ namespace {
 
 std::atomic<bool> playbackEnabled{true};
 
-const QStringList &videoExtensions()
+} // namespace
+
+const QStringList &videoFileExtensions()
 {
     static const QStringList extensions{
         QStringLiteral("mkv"),  QStringLiteral("mp4"),  QStringLiteral("m4v"),
@@ -20,8 +22,6 @@ const QStringList &videoExtensions()
         QStringLiteral("mts"),  QStringLiteral("ogv"),  QStringLiteral("3gp")};
     return extensions;
 }
-
-} // namespace
 
 bool videoPlaybackAvailable() noexcept
 {
@@ -44,20 +44,22 @@ bool videoPlaybackEnabled() noexcept
 
 QStringList supportedVideoExtensions()
 {
-    return videoPlaybackEnabled() ? videoExtensions() : QStringList();
+    return videoPlaybackEnabled() ? videoFileExtensions() : QStringList();
 }
 
 bool isVideoSource(const ImageReference &source)
 {
-    if (!videoPlaybackEnabled()) {
-        return false;
-    }
+    return videoPlaybackEnabled() && hasVideoFileExtension(source);
+}
+
+bool hasVideoFileExtension(const ImageReference &source)
+{
     const std::string &path = source.isArchiveEntry() ? source.entryPath : source.containerPath;
     const QString suffix =
         QFileInfo(QString::fromUtf8(path.data(), static_cast<qsizetype>(path.size())))
             .suffix()
             .toLower();
-    return videoExtensions().contains(suffix);
+    return videoFileExtensions().contains(suffix);
 }
 
 } // namespace ketupaview::ui

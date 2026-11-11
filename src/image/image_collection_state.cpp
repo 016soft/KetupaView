@@ -38,9 +38,10 @@ void ImageCollectionState::setListingCacheMaximumCostKiB(int costKiB)
 }
 
 CollectionListingCache::Lookup ImageCollectionState::cachedListing(
-    const QString &location, CollectionKind kind, const CollectionRevision &revision)
+    const QString &location, CollectionKind kind, const CollectionRevision &revision,
+    quint64 pageFormatsRevision)
 {
-    return listingCache_.lookup(location, kind, revision);
+    return listingCache_.lookup(location, kind, revision, pageFormatsRevision);
 }
 
 std::optional<CollectionListingCache::Snapshot> ImageCollectionState::listingSnapshot(
@@ -51,18 +52,18 @@ std::optional<CollectionListingCache::Snapshot> ImageCollectionState::listingSna
 
 std::shared_ptr<const std::vector<ImageReference>> ImageCollectionState::storeArchivePages(
     const QString &archivePath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
     return listingCache_.store(archivePath, CollectionKind::Archive, revision,
-                               std::move(pages));
+                               pageFormatsRevision, std::move(pages));
 }
 
 std::shared_ptr<const std::vector<ImageReference>> ImageCollectionState::storeFolderPages(
     const QString &folderPath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
     return listingCache_.store(folderPath, CollectionKind::Directory, revision,
-                               std::move(pages));
+                               pageFormatsRevision, std::move(pages));
 }
 
 ImageReference ImageCollectionState::preferredPage(

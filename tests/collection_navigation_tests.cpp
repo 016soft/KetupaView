@@ -1,6 +1,7 @@
 #include "image/image_loading_controller.h"
 #include "image/collection_listing_cache.h"
 #include "image/collection_position_store.h"
+#include "image/image_decoder.h"
 #include "image/image_source_catalog.h"
 #include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
@@ -15,6 +16,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QSemaphore>
 #include <QThread>
 #include <QTemporaryDir>
@@ -105,7 +108,7 @@ struct ValidationLog final {
             discoveryEnumerations.fetch_add(1, std::memory_order_relaxed);
             return enumerate(path);
         };
-        result.listFolder = [this](const QString &path) {
+        result.listFolder = [this](const QString &path, const QStringList &) {
             folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
                 QThread::currentThread() != QCoreApplication::instance()->thread();
             folderPaths.push_back(QFileInfo(path).fileName());
@@ -463,7 +466,7 @@ bool listingCacheBudgetAndDecodedIdentity()
             QStringLiteral("collection-%1").arg(index));
         const ketupaview::ui::CollectionRevision revision{-1, index + 1, true};
         (void)listingCache.store(
-            location, ketupaview::CollectionKind::Directory, revision,
+            location, ketupaview::CollectionKind::Directory, revision, 1,
             {{ketupaview::ui::toUtf8Path(QDir(location).filePath(QStringLiteral("page.png"))),
               {}, 128, 1}});
     }
@@ -477,11 +480,11 @@ bool listingCacheBudgetAndDecodedIdentity()
     const ketupaview::ui::CollectionRevision newestRevision{
         -1, ketupaview::ui::CollectionListingCache::MaxEntries + 12, true};
     ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
-                                    newestRevision).status ==
+                                    newestRevision, 1).status ==
                     ketupaview::ui::CollectionListingCache::LookupStatus::Hit,
                 "the most recently inserted listing remains available");
     ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
-                                    {-1, newestRevision.modifiedTimeMs + 1, true}).status ==
+                                    {-1, newestRevision.modifiedTimeMs + 1, true}, 1).status ==
                     ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
                 "revision mismatch invalidates a cached listing immediately");
 
@@ -489,7 +492,7 @@ bool listingCacheBudgetAndDecodedIdentity()
     disabledListingCache.setMaximumCostKiB(0);
     (void)disabledListingCache.store(
         QStringLiteral("/cache-disabled"), ketupaview::CollectionKind::Directory,
-        {-1, 1, true}, {{"/cache-disabled/image.png", {}, 10, 1}});
+        {-1, 1, true}, 1, {{"/cache-disabled/image.png", {}, 10, 1}});
     ok &= check(disabledListingCache.entryCount() == 0 &&
                     disabledListingCache.estimatedBytes() == 0,
                 "zero listing-cache budget prevents listings from being retained");
@@ -500,19 +503,19 @@ bool listingCacheBudgetAndDecodedIdentity()
         return false;
     }
     const auto folderRevisionBefore = ketupaview::ui::collectionRevision(
-        revisionFolder, ketupaview::CollectionKind::Directory);
+        revisionFolder, ketupaview::CollectionKind::Directory, ketupaview::ui::imageFileExtensions());
     (void)listingCache.store(
-        revisionFolder, ketupaview::CollectionKind::Directory, folderRevisionBefore,
+        revisionFolder, ketupaview::CollectionKind::Directory, folderRevisionBefore, 1,
         {{ketupaview::ui::toUtf8Path(revisionImage), {}, 10, 1}});
     if (!writeFile(revisionImage, QByteArray(100, 'b'))) {
         return false;
     }
     const auto folderRevisionAfter = ketupaview::ui::collectionRevision(
-        revisionFolder, ketupaview::CollectionKind::Directory);
+        revisionFolder, ketupaview::CollectionKind::Directory, ketupaview::ui::imageFileExtensions());
     ok &= check(folderRevisionBefore.valid && folderRevisionAfter.valid &&
                     folderRevisionBefore != folderRevisionAfter &&
                     listingCache.lookup(revisionFolder, ketupaview::CollectionKind::Directory,
-                                        folderRevisionAfter).status ==
+                                        folderRevisionAfter, 1).status ==
                         ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
                 "metadata fingerprint invalidates folder listings after an in-place image rewrite");
 
@@ -572,7 +575,7 @@ bool stableFailureAndStaleTarget()
 
     ValidationLog log;
     auto operations = log.operations();
-    operations.listFolder = [&log](const QString &path) {
+    operations.listFolder = [&log](const QString &path, const QStringList &) {
         log.folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
             QThread::currentThread() != QCoreApplication::instance()->thread();
         log.folderPaths.push_back(QFileInfo(path).fileName());
@@ -778,7 +781,8 @@ bool folderListingMatchesCurrentFileCase()
     const bool created = directory.isValid() &&
         QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("a.png"))) &&
         QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("b.png")));
-    const auto pages = ketupaview::ui::folderImages(directory.filePath(QStringLiteral("B.PNG")));
+    const auto pages = ketupaview::ui::folderImages(directory.filePath(QStringLiteral("B.PNG")),
+                                                   ketupaview::ui::imageFileExtensions());
     ok &= check(created && pages.size() == 2,
                 "Windows folder listing does not duplicate a differently-cased current file");
 #endif
@@ -821,17 +825,20 @@ bool cancelledFolderListing()
     QString imagePath;
     const bool created = directory.isValid() &&
                          createImageFolder(directory.path(), QStringLiteral("pages"), &imagePath);
-    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath(),
+                                                               ketupaview::ui::imageFileExtensions());
     const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
     cancelled->store(true);
     const ketupaview::CancellationScope scope(cancelled);
-    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath(),
+                                                               ketupaview::ui::imageFileExtensions());
     return check(created && uncancelled.size() == 1 && pages.empty(),
                  "a cancelled folder listing stops without results");
 }
 
 // The video preference decides whether video files are pages. Turning it off
 // must not leave cached folder or archive listings that still contain videos.
+// The loader's page formats decide this, not a process-wide switch.
 bool videoSwitchRefreshesCachedListings()
 {
     if (!ketupaview::ui::videoPlaybackAvailable()) {
@@ -861,32 +868,105 @@ bool videoSwitchRefreshesCachedListings()
         &loader, [](const ketupaview::ImageReference &, bool,
                     ketupaview::ui::NavigationOperationId) {},
         [](const QString &, int) {});
-    const auto pageCountFor = [&](const ketupaview::ImageReference &source) {
-        navigation.setCurrentSource(source);
+    const auto settle = [&] {
         waitUntil([&] {
             return !navigation.pageListingPending() && loader.pendingLoadCount() == 0;
         });
+    };
+    const auto pageCountFor = [&](const ketupaview::ImageReference &source) {
+        navigation.setCurrentSource(source);
+        settle();
         return navigation.sequence().count();
     };
     const ketupaview::ImageReference folderPage{
         ketupaview::ui::toUtf8Path(QDir(folder).filePath(QStringLiteral("a.png")))};
     const ketupaview::ImageReference archivePage{ketupaview::ui::toUtf8Path(archive), "a.png"};
 
-    ketupaview::ui::setVideoPlaybackEnabled(true);
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
     bool ok = check(created && pageCountFor(folderPage) == 2 && pageCountFor(archivePage) == 2,
-                    "with video playback on, folder and archive list the video page");
-    ketupaview::ui::setVideoPlaybackEnabled(false);
+                    "with video pages on, folder and archive list the video page");
+    const quint64 withVideo = loader.pageFormats().revision;
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(false));
+    ok &= check(loader.pageFormats().revision != withVideo &&
+                    loader.pageFormats().videoExtensions.isEmpty(),
+                "changed page formats get a new revision");
     navigation.supportedFormatsChanged();
-    waitUntil([&] {
-        return !navigation.pageListingPending() && loader.pendingLoadCount() == 0;
-    });
+    settle();
     ok &= check(navigation.sequence().count() == 1,
                 "turning video off lists the current archive again without the video page");
     ok &= check(pageCountFor(folderPage) == 1,
                 "after turning video off, a cached folder listing drops the video page");
     ok &= check(pageCountFor(archivePage) == 1,
                 "after turning video off, a cached archive listing drops the video page");
-    ketupaview::ui::setVideoPlaybackEnabled(true);
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
+    // Without supportedFormatsChanged(): the cache alone must notice.
+    ok &= check(pageCountFor(archivePage) == 2 && pageCountFor(folderPage) == 2,
+                "a listing cached under other page formats is not reused");
+    return ok;
+}
+
+// A cached listing is valid only for the page formats it was made with.
+bool listingCacheKeysOnPageFormats()
+{
+    ketupaview::ui::CollectionListingCache cache;
+    const ketupaview::ui::CollectionRevision revision{10, 20, true};
+    (void)cache.store(QStringLiteral("/books/a.cbz"), ketupaview::CollectionKind::Archive,
+                      revision, 3, {{"/books/a.cbz", "1.png"}});
+    bool ok = check(cache.lookup(QStringLiteral("/books/a.cbz"),
+                                 ketupaview::CollectionKind::Archive, revision, 3).status ==
+                        ketupaview::ui::CollectionListingCache::LookupStatus::Hit,
+                    "a listing is found under the page formats it was made with");
+    ok &= check(cache.lookup(QStringLiteral("/books/a.cbz"), ketupaview::CollectionKind::Archive,
+                             revision, 4).status ==
+                    ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
+                "a listing made under other page formats is stale");
+    return ok;
+}
+
+// One listing uses one set of suffixes from start to end, even when the
+// formats change while it runs.
+bool listingUsesFormatsFromItsRequest()
+{
+    QSemaphore listingStarted;
+    QSemaphore releaseListing;
+    std::vector<QStringList> revisionExtensions;
+    QStringList listedExtensions;
+    QMutex mutex;
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                 const QStringList &extensions) {
+        const QMutexLocker lock(&mutex);
+        revisionExtensions.push_back(extensions);
+        return ketupaview::ui::CollectionRevision{-1, 1, true};
+    };
+    operations.listFolder = [&](const QString &, const QStringList &extensions) {
+        {
+            const QMutexLocker lock(&mutex);
+            listedExtensions = extensions;
+        }
+        listingStarted.release();
+        releaseListing.acquire();
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    ketupaview::ui::PageFormats requested = ketupaview::ui::pageFormatsFor(false);
+    requested.extensions = {QStringLiteral("png"), QStringLiteral("mp4")};
+    requested.videoExtensions = {QStringLiteral("mp4")};
+    loader.setPageFormats(requested);
+    bool delivered = false;
+    loader.requestFolderListing(QStringLiteral("/folder"),
+                                [&delivered](ketupaview::ui::FolderListingResult) {
+                                    delivered = true;
+                                });
+    bool ok = check(listingStarted.tryAcquire(1, 5000), "the gated folder listing started");
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(false));
+    releaseListing.release();
+    ok &= check(waitUntil([&] { return delivered; }), "the gated folder listing is delivered");
+    const QMutexLocker lock(&mutex);
+    ok &= check(listedExtensions == requested.extensions && revisionExtensions.size() == 2 &&
+                    revisionExtensions.front() == requested.extensions &&
+                    revisionExtensions.back() == requested.extensions,
+                "a listing and its revision checks use the suffixes of its request");
     return ok;
 }
 
@@ -907,5 +987,7 @@ int main(int argc, char **argv)
     ok &= collectionPositionsForLongPaths();
     ok &= cancelledFolderListing();
     ok &= videoSwitchRefreshesCachedListings();
+    ok &= listingCacheKeysOnPageFormats();
+    ok &= listingUsesFormatsFromItsRequest();
     return ok ? 0 : 1;
 }

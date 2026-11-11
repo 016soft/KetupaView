@@ -151,6 +151,7 @@ add_library(ketupaview_ui
     src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
     src/image/loading_activity.cpp
+    src/image/page_formats.cpp
     src/image/image_prefetcher.cpp
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp

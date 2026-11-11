@@ -274,7 +274,7 @@ int main(int argc, char **argv)
     }
 
     ketupaview::ui::ImageLoadingFileOperations fakeOperations;
-    fakeOperations.getRevision = [&app](const QString &, ketupaview::CollectionKind) {
+    fakeOperations.getRevision = [&app](const QString &, ketupaview::CollectionKind, const QStringList &) {
         if (QThread::currentThread() == app.thread()) {
             QThread::msleep(125); // Inject bounded latency only in this synthetic fake operation.
         }

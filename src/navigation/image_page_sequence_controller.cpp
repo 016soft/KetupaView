@@ -238,18 +238,31 @@ void ImagePageSequenceController::loadPagesForSource(const ImageReference &sourc
     const CollectionKind kind = source.isArchiveEntry() ? CollectionKind::Archive
                                                          : CollectionKind::Directory;
     QPointer<ImagePageSequenceController> guard(this);
+    // The revision of a folder fingerprints the files with a page suffix.
+    const quint64 requestFormatsRevision = imageLoader_->pageFormats().revision;
     imageLoader_->requestCollectionRevision(
         location, kind,
-        [guard, source, location, kind, generation, operationId](
+        [guard, source, location, kind, generation, operationId, requestFormatsRevision](
             CollectionRevision revision) mutable {
             if (!guard || generation != guard->listingGeneration_ ||
                 !(guard->currentSource_ == source)) {
                 return;
             }
+            // The listings below are made with the formats current now.
+            const quint64 formatsRevision = guard->imageLoader_->pageFormats().revision;
+            if (formatsRevision != requestFormatsRevision) {
+                // Fingerprinted under suffixes that are no longer current:
+                // skip the cache and let the listing take its own revision.
+                revision = {};
+            }
             const qint64 lookupStarted = NavigationPerformance::enabled()
                                              ? NavigationPerformance::nowNs()
                                              : 0;
-            const auto cached = guard->collectionState_->cachedListing(location, kind, revision);
+            const auto cached =
+                revision.valid
+                    ? guard->collectionState_->cachedListing(location, kind, revision,
+                                                             formatsRevision)
+                    : CollectionListingCache::Lookup{};
             if (NavigationPerformance::enabled()) {
                 const bool hit = cached.status == CollectionListingCache::LookupStatus::Hit;
                 NavigationPerformance::record(
@@ -268,8 +281,8 @@ void ImagePageSequenceController::loadPagesForSource(const ImageReference &sourc
 
             if (kind == CollectionKind::Archive) {
                 guard->imageLoader_->requestArchiveListing(
-                    location, supportedImageExtensions(),
-                    [guard, source, location, generation](
+                    location,
+                    [guard, source, location, generation, formatsRevision](
                         ketupaview::archive::ListingResult listing) mutable {
                         if (!guard || generation != guard->listingGeneration_ ||
                             !(guard->currentSource_ == source)) {
@@ -285,14 +298,14 @@ void ImagePageSequenceController::loadPagesForSource(const ImageReference &sourc
                             {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
                              listing.archiveSizeBytes >= 0 &&
                                  listing.archiveModifiedTimeMs >= 0},
-                            std::move(pages));
+                            formatsRevision, std::move(pages));
                         guard->pageListingReady(source, generation, std::move(sharedPages));
                     }, operationId, revision);
                 return;
             }
 
             guard->imageLoader_->requestFolderListing(
-                location, [guard, source, location, generation](
+                location, [guard, source, location, generation, formatsRevision](
                               FolderListingResult listing) mutable {
                     if (!guard || generation != guard->listingGeneration_ ||
                         !(guard->currentSource_ == source)) {
@@ -303,7 +316,8 @@ void ImagePageSequenceController::loadPagesForSource(const ImageReference &sourc
                         return;
                     }
                     auto sharedPages = guard->collectionState_->storeFolderPages(
-                        location, listing.revision, std::move(listing.pages));
+                        location, listing.revision, formatsRevision,
+                        std::move(listing.pages));
                     guard->pageListingReady(source, generation, std::move(sharedPages));
                 }, operationId, revision);
         }, operationId);

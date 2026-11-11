@@ -1,5 +1,7 @@
 #pragma once
 
+#include "page_formats.h"
+
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/core/image_sequence.h>
 
@@ -24,7 +26,12 @@ struct ImageDecodeResult final {
     qint64 workerCompletedAtNs = 0;
 };
 
+// Image suffixes only (no videos).
+[[nodiscard]] QStringList imageFileExtensions();
 [[nodiscard]] QStringList supportedImageExtensions();
+// Page formats with or without the video suffixes; revision 0 (the loading
+// layer numbers the values it is given).
+[[nodiscard]] PageFormats pageFormatsFor(bool videoPages);
 [[nodiscard]] QString imageFormatName(QString format);
 [[nodiscard]] QString imageFormatFromSource(const ImageReference &source);
 [[nodiscard]] QString imageSourceDisplayName(const ImageReference &source);
@@ -38,7 +45,13 @@ struct ImageDecodeResult final {
 [[nodiscard]] bool exceedsImageAllocationLimit(qint64 width, qint64 height);
 [[nodiscard]] QString imageAllocationLimitError();
 
-// Decode a source on the caller's worker thread. All readers and archive buffers are local to
+// A video page: reads an archive member's bytes for the player (a file on disk
+// is only checked for readability) and returns a placeholder frame.
+[[nodiscard]] ImageDecodeResult loadVideoPage(const ImageReference &source,
+                                              std::int64_t maxArchiveBytes);
+
+// Decode a still or animated image (never a video, see loadVideoPage) on the
+// caller's worker thread. All readers and archive buffers are local to
 // the call so concurrent decodes do not share mutable Qt or codec state.
 [[nodiscard]] ImageDecodeResult decodeImage(const ImageReference &source,
                                            bool autoOrientation,

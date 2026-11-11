@@ -64,6 +64,8 @@ public:
     bool play(const ImageReference &source, QByteArray memoryData);
     void stop();
     [[nodiscard]] bool isPlaying() const noexcept;
+    // Whether video files are pages: the preference, if this build can play them.
+    [[nodiscard]] bool videoPagesEnabled() const noexcept;
     [[nodiscard]] QSize videoSize() const;
     // Whether a player currently exists (playing or kept for reuse).
     [[nodiscard]] bool hasPlayer() const noexcept;

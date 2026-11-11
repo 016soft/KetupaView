@@ -35,13 +35,16 @@ public:
 
     CollectionListingCache();
 
+    // An entry made under other page formats (PageFormats::revision) is
+    // stale like one whose collection changed.
     [[nodiscard]] Lookup lookup(const QString &location, CollectionKind kind,
-                                const CollectionRevision &revision);
+                                const CollectionRevision &revision,
+                                quint64 pageFormatsRevision);
     [[nodiscard]] std::optional<Snapshot> snapshot(const QString &location,
                                                    CollectionKind kind);
     [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> store(
         const QString &location, CollectionKind kind, const CollectionRevision &revision,
-        std::vector<ImageReference> pages);
+        quint64 pageFormatsRevision, std::vector<ImageReference> pages);
     void invalidate(const QString &location);
     void clear();
     [[nodiscard]] int entryCount() const noexcept;
@@ -56,6 +59,7 @@ private:
     struct Entry final {
         CollectionKind kind = CollectionKind::Directory;
         CollectionRevision revision;
+        quint64 pageFormatsRevision = 0;
         std::shared_ptr<const std::vector<ImageReference>> pages;
         qint64 estimatedBytes = 0;
     };

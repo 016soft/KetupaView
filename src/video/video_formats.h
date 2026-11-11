@@ -19,6 +19,10 @@ void setVideoPlaybackEnabled(bool enabled) noexcept;
 
 // Lower-case suffixes without dots; empty while playback is disabled.
 [[nodiscard]] QStringList supportedVideoExtensions();
+// The video suffixes this viewer knows, whatever the preference says.
+[[nodiscard]] const QStringList &videoFileExtensions();
+// Whether the page has a video suffix, whatever the preference says.
+[[nodiscard]] bool hasVideoFileExtension(const ImageReference &source);
 [[nodiscard]] bool isVideoSource(const ImageReference &source);
 
 } // namespace ketupaview::ui

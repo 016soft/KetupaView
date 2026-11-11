@@ -107,7 +107,7 @@ public:
     ketupaview::ui::ImageLoadingFileOperations operations()
     {
         ketupaview::ui::ImageLoadingFileOperations operations;
-        operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+        operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
             return ketupaview::ui::CollectionRevision{};
         };
         operations.decode = [this](const ImageReference &source, bool, std::int64_t) {

@@ -17,7 +17,7 @@ qint64 runBatch(const QString &fixturePath, bool recording, QString *logPath, in
 {
     ketupaview::ui::ImageLoadingFileOperations operations;
     auto revisionCall = std::make_shared<int>(0);
-    operations.getRevision = [revisionCall](const QString &, ketupaview::CollectionKind) {
+    operations.getRevision = [revisionCall](const QString &, ketupaview::CollectionKind, const QStringList &) {
         const int revision = (*revisionCall)++ / 2;
         return ketupaview::ui::CollectionRevision{64 + revision, 1000 + revision, true};
     };
