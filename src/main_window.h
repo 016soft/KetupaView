@@ -16,6 +16,7 @@
 #include <QSet>
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 
 class ImageCanvas;
@@ -41,6 +42,7 @@ class VideoPlaybackController;
 struct OpenTarget;
 }
 class QCloseEvent;
+class QTemporaryFile;
 class QLabel;
 class QResizeEvent;
 class QShowEvent;
@@ -130,7 +132,8 @@ private:
     void displayImage(const ketupaview::ImageReference &source, QImage image,
                       QByteArray mediaData, bool animated, bool resetSequence,
                       QString imageFormat = {},
-                      quint64 operationId = 0, bool video = false);
+                      quint64 operationId = 0, bool video = false,
+                      std::shared_ptr<QTemporaryFile> videoFile = {});
     void prefetchNeighbors();
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
     void updateWindowTitle();

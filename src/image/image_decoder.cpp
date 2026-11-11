@@ -10,6 +10,10 @@
 #include <QBuffer>
 #include <QFile>
 #include <QFileInfo>
+#include <QDir>
+#include <QTemporaryFile>
+#include <QStorageInfo>
+#include <QStandardPaths>
 #include <QImageReader>
 #include <QCoreApplication>
 
@@ -96,7 +100,8 @@ QByteArray formatOverrideForAlias(const ImageReference &source)
 }
 
 ketupaview::archive::ReadResult readArchiveMember(const ImageReference &source,
-                                                  std::int64_t maxBytes)
+                                                  std::int64_t maxBytes,
+                                                  ketupaview::archive::MemberSink *sink = nullptr)
 {
     const QString archivePath = fromUtf8(source.containerPath);
     const QString entryPath = fromUtf8(source.entryPath);
@@ -131,9 +136,10 @@ ketupaview::archive::ReadResult readArchiveMember(const ImageReference &source,
             source.zipCentralDirectoryIndex, source.zipListingArchiveSizeBytes,
             source.zipListingArchiveModifiedTimeMs, source.fileSizeBytes,
             source.modifiedTimeSeconds, source.zipCrc32};
-        result = ketupaview::archive::readImageEntry(archivePath, entryPath, locator, maxBytes);
+        result = ketupaview::archive::readImageEntry(archivePath, entryPath, locator, maxBytes,
+                                                     sink);
     } else {
-        result = ketupaview::archive::readImageEntry(archivePath, entryPath, maxBytes);
+        result = ketupaview::archive::readImageEntry(archivePath, entryPath, maxBytes, sink);
     }
     if (!archiveMatchesListing()) {
         result.bytes.clear();
@@ -345,25 +351,102 @@ bool mayBeAnimatedSource(const ImageReference &source)
            hasVideoFileExtension(source);
 }
 
+namespace {
+
+void setArchiveReadError(ImageDecodeResult &result, const ketupaview::archive::ReadResult &read,
+                         const QString &emptyError)
+{
+    result.error = read.error.isEmpty() ? emptyError : read.error;
+    result.archiveSizeLimitExceeded = read.sizeLimitExceeded;
+    result.archivePasswordRequired = read.passwordRequired;
+}
+
+// Extracts a video member to a temporary file beside the system's other
+// temporary files. On failure (or cancellation) the partial file is removed
+// with its QTemporaryFile.
+std::shared_ptr<QTemporaryFile> extractVideoMember(const ImageReference &source,
+                                                   std::int64_t maxArchiveBytes,
+                                                   ImageDecodeResult &result)
+{
+    const QString suffix = sourceSuffix(source);
+    auto file = std::make_unique<QTemporaryFile>(
+        QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation))
+            .filePath(QStringLiteral("ketupaview-video-XXXXXX") +
+                      (suffix.isEmpty() ? QString() : QLatin1Char('.') + suffix)));
+    if (!file->open()) {
+        result.error = QCoreApplication::translate(
+            "ImageDecoder", "Cannot create a temporary file for the video: %1")
+                           .arg(file->errorString());
+        return {};
+    }
+    const QStorageInfo storage(QFileInfo(file->fileName()).absolutePath());
+    if (source.fileSizeBytes > 0 && storage.isValid() &&
+        storage.bytesAvailable() < source.fileSizeBytes) {
+        result.error = QCoreApplication::translate(
+            "ImageDecoder", "Not enough free disk space to extract the video");
+        return {};
+    }
+    ketupaview::archive::MemberSink sink;
+    sink.write = [&file](const char *data, std::int64_t size) {
+        return file->write(data, size) == size;
+    };
+    sink.restart = [&file] { return file->resize(0) && file->seek(0); };
+    const auto read = readArchiveMember(source, maxArchiveBytes, &sink);
+    if (!read.error.isEmpty() || file->size() == 0 || !file->flush()) {
+        setArchiveReadError(result, read,
+                            QCoreApplication::translate("ImageDecoder",
+                                                        "Archive video entry is empty"));
+        return {};
+    }
+    // Closed, so the player can open it by name on every platform; the file
+    // itself stays until the QTemporaryFile is destroyed.
+    file->close();
+    if (QCoreApplication *application = QCoreApplication::instance()) {
+        file->moveToThread(application->thread());
+    }
+    return std::shared_ptr<QTemporaryFile>(file.release());
+}
+
+} // namespace
+
 // Video pages are played by Qt Multimedia, not decoded here. A file on disk is
-// opened by the player itself; an archive member is read into memory here, on
-// the worker, within the archive entry size limit, and played from that buffer.
-ImageDecodeResult loadVideoPage(const ImageReference &source, std::int64_t maxArchiveBytes)
+// opened by the player itself. An archive member is read here, on the worker,
+// within the archive entry size limit: into memory up to `maxInMemoryBytes`,
+// otherwise into a temporary file the player opens by name.
+ImageDecodeResult loadVideoPage(const ImageReference &source, std::int64_t maxArchiveBytes,
+                                std::int64_t maxInMemoryBytes)
 {
     ImageDecodeResult result;
     result.video = true;
     result.format = sourceSuffix(source).toUpper();
     if (source.isArchiveEntry()) {
-        auto bytes = readArchiveMember(source, maxArchiveBytes);
-        if (!bytes.error.isEmpty() || bytes.bytes.isEmpty()) {
-            result.error = bytes.error.isEmpty()
-                ? QCoreApplication::translate("ImageDecoder", "Archive video entry is empty")
-                : bytes.error;
-            result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
-            result.archivePasswordRequired = bytes.passwordRequired;
-            return result;
+        const std::int64_t inMemoryLimit = maxArchiveBytes > 0
+            ? std::min(maxArchiveBytes, maxInMemoryBytes)
+            : maxInMemoryBytes;
+        // Larger than memory allows, but within the entry limit.
+        const bool extractable = maxArchiveBytes == 0 || maxArchiveBytes > inMemoryLimit;
+        bool extract = extractable && source.fileSizeBytes > inMemoryLimit;
+        if (!extract) {
+            auto bytes = readArchiveMember(source, inMemoryLimit);
+            if (bytes.error.isEmpty() && !bytes.bytes.isEmpty()) {
+                result.videoData = std::move(bytes.bytes);
+            } else if (bytes.sizeLimitExceeded && extractable &&
+                       !ketupaview::cancellationRequested()) {
+                // The listing understated the size; extract after all.
+                extract = true;
+            } else {
+                setArchiveReadError(result, bytes,
+                                    QCoreApplication::translate(
+                                        "ImageDecoder", "Archive video entry is empty"));
+                return result;
+            }
         }
-        result.videoData = std::move(bytes.bytes);
+        if (extract) {
+            result.videoFile = extractVideoMember(source, maxArchiveBytes, result);
+            if (!result.videoFile) {
+                return result;
+            }
+        }
     } else if (!QFileInfo(fromUtf8(source.containerPath)).isReadable()) {
         result.error = QCoreApplication::translate("ImageDecoder", "The video file cannot be read");
         return result;

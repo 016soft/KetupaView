@@ -123,7 +123,8 @@ bool hasUniqueNormalizedPath(zip_t *reader, zip_uint64_t entryCount,
 } // namespace
 
 ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString &entryPath,
-                                      const ZipEntryLocator &locator, std::int64_t maxBytes)
+                                      const ZipEntryLocator &locator, std::int64_t maxBytes,
+                                      MemberSink *sink)
 {
     ZipMemberReadResult outcome;
     ReadResult &result = outcome.read;
@@ -333,8 +334,15 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         return outcome;
     }
 
+    std::int64_t written = 0;
     for (const QByteArray &password : passwords) {
         result.bytes.clear();
+        if (written > 0 && sink != nullptr && sink->restart && !sink->restart()) {
+            result.error = QCoreApplication::translate(
+                "ArchiveErrors", "Cannot store the extracted archive member");
+            return outcome;
+        }
+        written = 0;
         performance.bytesRead = 0;
         zip_file_t *rawFile = encrypted
             ? zip_fopen_index_encrypted(reader.get(), index, ZIP_FL_UNCHANGED,
@@ -379,8 +387,8 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
                 result.bytes.clear();
                 return outcome;
             }
-            if ((maxBytes > 0 && count > maxBytes - result.bytes.size()) ||
-                count > ketupaview::archive::AbsoluteMaxImageEntryBytes - result.bytes.size()) {
+            if ((maxBytes > 0 && count > maxBytes - written) ||
+                count > ketupaview::archive::AbsoluteMaxImageEntryBytes - written) {
                 result.error = maxBytes > 0
                     ? QCoreApplication::translate("ArchiveErrors",
                                                    "Decompressed archive image exceeds the size limit")
@@ -390,7 +398,16 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
                 result.bytes.clear();
                 return outcome;
             }
-            result.bytes.append(block.data(), static_cast<qsizetype>(count));
+            if (sink != nullptr) {
+                if (!sink->write(block.data(), count)) {
+                    result.error = QCoreApplication::translate(
+                        "ArchiveErrors", "Cannot store the extracted archive member");
+                    return outcome;
+                }
+            } else {
+                result.bytes.append(block.data(), static_cast<qsizetype>(count));
+            }
+            written += count;
             performance.bytesRead += count;
         }
         if (retryPassword) {
@@ -409,7 +426,7 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
             return outcome;
         }
         if ((stat.valid & ZIP_STAT_SIZE) != 0 &&
-            static_cast<zip_uint64_t>(result.bytes.size()) != stat.size) {
+            static_cast<zip_uint64_t>(written) != stat.size) {
             result.error = QCoreApplication::translate(
                 "ArchiveErrors", "ZIP member size does not match its declared length");
             result.bytes.clear();

@@ -11,11 +11,13 @@
 
 #include <QEvent>
 #include <QFileInfo>
+#include <QTemporaryFile>
 #include <QKeyEvent>
 #include <QTimer>
 #include <QWidget>
 
 #include <algorithm>
+#include <utility>
 
 #if defined(__GLIBC__)
 #include <malloc.h>
@@ -82,7 +84,8 @@ void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferenc
     }
 }
 
-bool VideoPlaybackController::play(const ImageReference &source, QByteArray memoryData)
+bool VideoPlaybackController::play(const ImageReference &source, QByteArray memoryData,
+                                   std::shared_ptr<QTemporaryFile> extractedFile)
 {
     if (!enabled_) {
         reportError(tr("Video playback is turned off in Preferences."));
@@ -90,6 +93,10 @@ bool VideoPlaybackController::play(const ImageReference &source, QByteArray memo
     }
     // Another video within the delay keeps the existing player.
     unloadTimer_->stop();
+    // A previous extracted file is released only after the player has moved
+    // on to the new source (Windows cannot remove a file that is still open).
+    const std::shared_ptr<QTemporaryFile> previousExtractedFile =
+        std::exchange(currentExtractedFile_, std::move(extractedFile));
     currentSource_ = source;
     currentMemoryData_ = std::move(memoryData);
     setPlaying(true);
@@ -105,7 +112,9 @@ void VideoPlaybackController::startCurrent()
         setPlaying(false);
         return;
     }
-    if (currentSource_.isArchiveEntry()) {
+    if (currentExtractedFile_ != nullptr) {
+        player->playFile(currentExtractedFile_->fileName());
+    } else if (currentSource_.isArchiveEntry()) {
         player->playMemory(currentMemoryData_,
                            QFileInfo(fromUtf8Path(currentSource_.entryPath)).fileName());
     } else {
@@ -131,6 +140,8 @@ void VideoPlaybackController::stop()
         player_->stop();
     }
 #endif
+    // The player has let go of the source; this removes an extracted file.
+    currentExtractedFile_.reset();
     if (playing_ && callbacks_.videoFramesEnded) {
         callbacks_.videoFramesEnded();
     }

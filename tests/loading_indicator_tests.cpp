@@ -2,6 +2,7 @@
 #include "image/image_loading_controller.h"
 #include "image/loading_activity.h"
 #include "navigation/image_page_sequence_controller.h"
+#include "video/video_formats.h"
 #include "window/loading_indicator.h"
 #include "window/toast_notification.h"
 
@@ -201,6 +202,41 @@ ketupaview::ui::ImageDecodeResult greenImage()
     return result;
 }
 
+// A video read from an archive is reported as "Extracting video…".
+bool videoExtractionActivity()
+{
+    if (!ketupaview::ui::videoPlaybackAvailable()) {
+        return check(true, "video extraction activity skipped: build without video");
+    }
+    QSemaphore loadStarted;
+    QSemaphore releaseLoad;
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
+        return ketupaview::ui::CollectionRevision{};
+    };
+    operations.loadVideo = [&](const ketupaview::ImageReference &, std::int64_t) {
+        loadStarted.release();
+        releaseLoad.acquire();
+        return greenImage();
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, std::move(operations));
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
+    bool delivered = false;
+    loader.requestImage({"/books/videos.cbz", "clip.mp4"}, false, false,
+                        [&delivered](const ketupaview::ImageReference &,
+                                     ketupaview::ui::ImageDecodeResult, bool, bool current) {
+                            delivered = current;
+                        });
+    bool ok = check(loadStarted.tryAcquire(1, 5000) &&
+                        loader.loadingActivity().kind() == LoadingActivityKind::VideoExtraction,
+                    "an archive video member shows the video extraction wait");
+    releaseLoad.release();
+    ok &= check(loader.waitForPendingLoads(5000) && delivered &&
+                    loader.loadingActivity().kind() == LoadingActivityKind::None,
+                "the wait ends when the video member is ready");
+    return ok;
+}
+
 bool activityTests(const QTemporaryDir &temporary)
 {
     bool ok = true;
@@ -358,6 +394,7 @@ int main(int argc, char **argv)
     }
     bool ok = indicatorTimingTests();
     ok &= activityTests(temporary);
+    ok &= videoExtractionActivity();
     ok &= pageListTests(temporary);
     return ok ? 0 : 1;
 }

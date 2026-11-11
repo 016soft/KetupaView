@@ -990,7 +990,7 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
                                        : std::move(result.animationData),
                           result.animated,
                           resetCurrentSequence, std::move(result.format), operationId,
-                          result.video);
+                          result.video, std::move(result.videoFile));
         }, operationId);
     // The loader reports busy-state changes itself; this refreshes the name
     // when one image request replaces another while the wait continues.
@@ -1018,7 +1018,8 @@ void MainWindow::updateLoadingIndicator()
         loadingIndicator_->setIdle();
         return;
     }
-    const QString detail = kind == ketupaview::ui::LoadingActivityKind::Image
+    const QString detail = kind == ketupaview::ui::LoadingActivityKind::Image ||
+                                   kind == ketupaview::ui::LoadingActivityKind::VideoExtraction
                                ? loadingImageName_
                                : (kind == ketupaview::ui::LoadingActivityKind::Video
                                       ? startingVideoName_
@@ -1028,7 +1029,8 @@ void MainWindow::updateLoadingIndicator()
 
 void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
                               QByteArray mediaData, bool animated, bool resetSequence,
-                              QString imageFormat, quint64 operationId, bool video)
+                              QString imageFormat, quint64 operationId, bool video,
+                              std::shared_ptr<QTemporaryFile> videoFile)
 {
     const QString archivePath = source.isArchiveEntry()
         ? fromUtf8Path(source.containerPath) : QString();
@@ -1057,7 +1059,7 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
         canvas_->awaitVideoFrame();
         startingVideoName_ = imageSourceDisplayName(source);
         setVideoStarting(true);
-        (void)videoPlayback_->play(source, std::move(mediaData));
+        (void)videoPlayback_->play(source, std::move(mediaData), std::move(videoFile));
     } else {
         videoPlayback_->stop();
         setVideoStarting(false);

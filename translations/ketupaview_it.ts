@@ -27,27 +27,27 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="332"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="333"/>
         <source>Archive password required</source>
         <translation>Password dell&apos;archivio richiesta</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="428"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="445"/>
         <source>Archive password required or incorrect</source>
         <translation>Password dell&apos;archivio richiesta o errata</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="259"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="260"/>
         <source>Unsupported ZIP encryption method</source>
         <translation>Metodo di crittografia ZIP non supportato</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="285"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="286"/>
         <source>Unsupported compression for encrypted ZIP member</source>
         <translation>Compressione non supportata per un elemento ZIP crittografato</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="245"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="246"/>
         <source>Archive entry is not a regular file</source>
         <translation>L&apos;elemento dell&apos;archivio non è un file normale</translation>
     </message>
@@ -69,16 +69,16 @@
     </message>
     <message>
         <location filename="../src/archive/libarchive_backend.cpp" line="236"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="342"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="343"/>
         <source>Cannot allocate archive reader</source>
         <translation>Impossibile allocare il lettore di archivi</translation>
     </message>
     <message>
         <location filename="../src/archive/libarchive_backend.cpp" line="200"/>
         <location filename="../src/archive/libarchive_backend.cpp" line="272"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="372"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="373"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="195"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="196"/>
         <source>Archive has too many entries</source>
         <translation>L&apos;archivio contiene troppe voci</translation>
     </message>
@@ -115,57 +115,65 @@
         <translation>Impossibile creare l&apos;elenco dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="329"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="133"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="330"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="134"/>
         <source>Invalid archive entry size limit</source>
         <translation>Limite di dimensione della voce di archivio non valido</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="378"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="379"/>
         <source>Cannot scan archive</source>
         <translation>Impossibile esaminare l&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="384"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="385"/>
         <source>Archive entry is encrypted or not a regular file</source>
         <translation>La voce dell&apos;archivio è crittografata o non è un file normale</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="395"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="296"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="396"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="297"/>
         <source>Archive image exceeds the configured size limit</source>
         <translation>L&apos;immagine nell&apos;archivio supera il limite di dimensione configurato</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="426"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="428"/>
         <source>Archive entry read failed</source>
         <translation>Impossibile leggere la voce dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="431"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="385"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="433"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="393"/>
         <source>Decompressed archive image exceeds the size limit</source>
         <translation>L&apos;immagine estratta dall&apos;archivio supera il limite di dimensione</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="447"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="445"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="504"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="341"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="403"/>
+        <source>Cannot store the extracted archive member</source>
+        <translation>Impossibile salvare l'elemento estratto dall'archivio</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="458"/>
         <source>Image entry not found</source>
         <translation>Voce immagine non trovata</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="449"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="460"/>
         <source>Archive scan failed</source>
         <translation>Impossibile esaminare l&apos;archivio</translation>
     </message>
     <message>
         <location filename="../src/archive/zip_listing_backend.cpp" line="109"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="178"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="179"/>
         <source>Cannot open ZIP archive</source>
         <translation>Impossibile aprire l&apos;archivio ZIP</translation>
     </message>
     <message>
         <location filename="../src/archive/zip_listing_backend.cpp" line="117"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="189"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="190"/>
         <source>Cannot read ZIP directory</source>
         <translation>Impossibile leggere la directory ZIP</translation>
     </message>
@@ -180,83 +188,83 @@
         <translation>Impossibile leggere gli attributi della voce ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="146"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="147"/>
         <source>Archive changed since its ZIP member was listed</source>
         <translation>L&apos;archivio è cambiato dopo l&apos;elencazione della voce ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="150"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="151"/>
         <source>ZIP member index is unavailable</source>
         <translation>L&apos;indice della voce ZIP non è disponibile</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="156"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="157"/>
         <source>Invalid archive image path</source>
         <translation>Percorso dell&apos;immagine nell&apos;archivio non valido</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="202"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="203"/>
         <source>ZIP member index is out of range</source>
         <translation>L&apos;indice della voce ZIP è fuori intervallo</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="213"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="214"/>
         <source>Cannot read ZIP member metadata</source>
         <translation>Impossibile leggere i metadati della voce ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="220"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="221"/>
         <source>ZIP member no longer matches its listed identity</source>
         <translation>La voce ZIP non corrisponde più all&apos;identità elencata</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="235"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="236"/>
         <source>ZIP member metadata no longer matches its listing</source>
         <translation>I metadati della voce ZIP non corrispondono più all&apos;elenco</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="247"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="248"/>
         <source>Cannot read ZIP member attributes</source>
         <translation>Impossibile leggere gli attributi della voce ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="264"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="265"/>
         <source>Cannot determine ZIP member compression method</source>
         <translation>Impossibile determinare il metodo di compressione della voce ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="289"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="290"/>
         <source>Unsupported ZIP compression with ambiguous member identity</source>
         <translation>Compressione ZIP non supportata e identità della voce ambigua</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="290"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="291"/>
         <source>Unsupported ZIP compression method</source>
         <translation>Metodo di compressione ZIP non supportato</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="350"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="358"/>
         <source>Cannot open ZIP image member</source>
         <translation>Impossibile aprire la voce immagine ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="437"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="387"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="439"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="395"/>
         <source>Archive image exceeds the supported buffer size</source>
         <translation>L&apos;immagine nell&apos;archivio supera la dimensione del buffer supportata</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="406"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="423"/>
         <source>ZIP member integrity check failed</source>
         <translation>Controllo di integrità della voce ZIP non riuscito</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="413"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="430"/>
         <source>ZIP member size does not match its declared length</source>
         <translation>La dimensione della voce ZIP non corrisponde alla lunghezza dichiarata</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="530"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="537"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>L&apos;archivio è cambiato durante l&apos;elencazione del contenuto</translation>
     </message>
@@ -445,73 +453,84 @@
 <context>
     <name>ImageDecoder</name>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="35"/>
+        <location filename="../src/image/image_decoder.cpp" line="39"/>
         <source>Image decoding was cancelled</source>
         <translation>Decodifica dell&apos;immagine annullata</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="124"/>
+        <location filename="../src/image/image_decoder.cpp" line="129"/>
         <source>Archive changed since its images were listed</source>
         <translation>L&apos;archivio è stato modificato dopo l&apos;elenco delle immagini</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="140"/>
+        <location filename="../src/image/image_decoder.cpp" line="146"/>
         <source>Archive changed while an image was being read</source>
         <translation>L&apos;archivio è cambiato durante la lettura di un&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="156"/>
+        <location filename="../src/image/image_decoder.cpp" line="162"/>
         <source>Invalid WebP image</source>
         <translation>Immagine WebP non valida</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="175"/>
+        <location filename="../src/image/image_decoder.cpp" line="181"/>
         <source>Cannot initialize WebP animation decoder</source>
         <translation>Impossibile inizializzare il decodificatore dell&apos;animazione WebP</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="181"/>
+        <location filename="../src/image/image_decoder.cpp" line="187"/>
         <source>Cannot decode WebP animation</source>
         <translation>Impossibile decodificare l&apos;animazione WebP</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="202"/>
+        <location filename="../src/image/image_decoder.cpp" line="208"/>
         <source>Cannot decode WebP animation frame</source>
         <translation>Impossibile decodificare un fotogramma dell&apos;animazione WebP</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="214"/>
         <location filename="../src/image/image_decoder.cpp" line="220"/>
+        <location filename="../src/image/image_decoder.cpp" line="226"/>
         <source>Cannot decode WebP image</source>
         <translation>Impossibile decodificare l&apos;immagine WebP</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="254"/>
+        <location filename="../src/image/image_decoder.cpp" line="260"/>
         <source>Image dimensions exceed the image allocation limit</source>
         <translation>Le dimensioni dell&apos;immagine superano il limite di memoria per le immagini</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="360"/>
+        <location filename="../src/image/image_decoder.cpp" line="377"/>
+        <source>Cannot create a temporary file for the video: %1</source>
+        <translation>Impossibile creare un file temporaneo per il video: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="385"/>
+        <source>Not enough free disk space to extract the video</source>
+        <translation>Spazio su disco insufficiente per estrarre il video</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="397"/>
+        <location filename="../src/image/image_decoder.cpp" line="439"/>
         <source>Archive video entry is empty</source>
         <translation>La voce video nell&apos;archivio è vuota</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="368"/>
+        <location filename="../src/image/image_decoder.cpp" line="451"/>
         <source>The video file cannot be read</source>
         <translation>Impossibile leggere il file video</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="390"/>
+        <location filename="../src/image/image_decoder.cpp" line="473"/>
         <source>Archive WebP entry is empty</source>
         <translation>La voce WebP nell&apos;archivio è vuota</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="408"/>
+        <location filename="../src/image/image_decoder.cpp" line="491"/>
         <source>Image file exceeds the image allocation limit</source>
         <translation>Il file immagine supera il limite di memoria per le immagini</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="452"/>
+        <location filename="../src/image/image_decoder.cpp" line="535"/>
         <source>Archive image entry is empty</source>
         <translation>La voce dell&apos;immagine nell&apos;archivio è vuota</translation>
     </message>
@@ -534,7 +553,7 @@
         <translation>Attività in background non riuscita</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="496"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="503"/>
         <source>Too many listing requests are queued</source>
         <translation>Troppe richieste di elenco in coda</translation>
     </message>
@@ -542,7 +561,7 @@
 <context>
     <name>ImageLoadingController</name>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="411"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="418"/>
         <source>Image source changed while loading</source>
         <translation>La sorgente dell&apos;immagine è cambiata durante il caricamento</translation>
     </message>
@@ -865,7 +884,7 @@
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="141"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="175"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="210"/>
-        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <location filename="../src/window/viewer_text.cpp" line="106"/>
         <source>Loading image list…</source>
         <translation>Caricamento elenco immagini…</translation>
     </message>
@@ -898,7 +917,7 @@
         <location filename="../src/navigation/image_navigation_controller.cpp" line="418"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="430"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="475"/>
-        <location filename="../src/window/viewer_text.cpp" line="106"/>
+        <location filename="../src/window/viewer_text.cpp" line="108"/>
         <source>Opening collection…</source>
         <translation>Apertura raccolta…</translation>
     </message>
@@ -995,7 +1014,7 @@
         <location filename="../src/main_window.cpp" line="464"/>
         <location filename="../src/main_window.cpp" line="626"/>
         <location filename="../src/main_window.cpp" line="638"/>
-        <location filename="../src/main_window.cpp" line="1042"/>
+        <location filename="../src/main_window.cpp" line="1046"/>
         <source>Open an image to begin</source>
         <translation>Apri un&apos;immagine per iniziare</translation>
     </message>
@@ -1105,7 +1124,12 @@
         <translation>Usa la rotellina per ingrandire; trascina per spostare la finestra</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <source>Extracting video…</source>
+        <translation>Estrazione del video…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_text.cpp" line="110"/>
         <source>Loading video…</source>
         <translation>Caricamento del video…</translation>
     </message>
@@ -2282,17 +2306,17 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="80"/>
         <source>No folder or archive has a remembered image.</source>
-        <translation>Nessuna cartella o archivio ha un'immagine ricordata.</translation>
+        <translation>Nessuna cartella o archivio ha un&apos;immagine ricordata.</translation>
     </message>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="85"/>
         <source>KetupaView remembers the last viewed image of %1 folders and archives. Forget them now?</source>
-        <translation>KetupaView ricorda l'ultima immagine visualizzata di %1 cartelle e archivi. Dimenticarle ora?</translation>
+        <translation>KetupaView ricorda l&apos;ultima immagine visualizzata di %1 cartelle e archivi. Dimenticarle ora?</translation>
     </message>
     <message>
         <location filename="../src/preferences/remembered_positions_controls.cpp" line="88"/>
         <source>Forget the last viewed image of %1 folders and archives?</source>
-        <translation>Dimenticare l'ultima immagine visualizzata di %1 cartelle e archivi?</translation>
+        <translation>Dimenticare l&apos;ultima immagine visualizzata di %1 cartelle e archivi?</translation>
     </message>
 </context>
 <context>
@@ -2754,12 +2778,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="88"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="91"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>La riproduzione video è disattivata nelle Preferenze.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="115"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="124"/>
         <source>This KetupaView build has no video player.</source>
         <translation>Questa build di KetupaView non include un lettore video.</translation>
     </message>

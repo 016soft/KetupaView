@@ -12,7 +12,7 @@ ListingResult listImages(const QString &, const QStringList &)
     return {{}, QCoreApplication::translate("ArchiveErrors", "Archive support is unavailable in this build"), false};
 }
 
-ReadResult readImageEntry(const QString &, const QString &, std::int64_t)
+ReadResult readImageEntry(const QString &, const QString &, std::int64_t, MemberSink *)
 {
     return {{}, QCoreApplication::translate("ArchiveErrors", "Archive support is unavailable in this build"), false};
 }

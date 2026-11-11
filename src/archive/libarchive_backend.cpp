@@ -317,7 +317,8 @@ ListingResult listImages(const QString &archivePath, const QStringList &supporte
 
 static ReadResult readImageEntryLibarchive(const QString &archivePath, const QString &entryPath,
                                            std::int64_t maxBytes,
-                                           qint64 operationStartedOverride = 0)
+                                           qint64 operationStartedOverride = 0,
+                                           MemberSink *sink = nullptr)
 {
     ArchivePerfOperation operation(ketupaview::ui::NavigationPerfStage::ArchiveMemberRead, true);
     if (operationStartedOverride > 0) {
@@ -397,7 +398,7 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
             return result;
         }
         // Avoid trusting an archive's declared size for a large eager allocation.
-        if (maxBytes > 0 && declaredSize > 0) {
+        if (sink == nullptr && maxBytes > 0 && declaredSize > 0) {
             result.bytes.reserve(static_cast<qsizetype>(
                 std::min<la_int64_t>(declaredSize, 16LL * 1024LL * 1024LL)));
         }
@@ -411,6 +412,7 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
             ? ketupaview::ui::NavigationPerformance::nowNs()
             : 0;
         char block[ReadBlockBytes];
+        std::int64_t written = 0;
         for (;;) {
             if (cancellationRequested()) {
                 result.error = detail::cancelledArchiveError();
@@ -427,18 +429,27 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
                 result.bytes.clear();
                 return result;
             }
-            if (maxBytes > 0 && bytesRead > maxBytes - result.bytes.size()) {
+            if (maxBytes > 0 && bytesRead > maxBytes - written) {
                 result.error = QCoreApplication::translate("ArchiveErrors", "Decompressed archive image exceeds the size limit");
                 result.sizeLimitExceeded = true;
                 result.bytes.clear();
                 return result;
             }
-            if (bytesRead > AbsoluteMaxImageEntryBytes - result.bytes.size()) {
+            if (bytesRead > AbsoluteMaxImageEntryBytes - written) {
                 result.error = QCoreApplication::translate("ArchiveErrors", "Archive image exceeds the supported buffer size");
                 result.bytes.clear();
                 return result;
             }
-            result.bytes.append(block, static_cast<qsizetype>(bytesRead));
+            if (sink != nullptr) {
+                if (!sink->write(block, bytesRead)) {
+                    result.error = QCoreApplication::translate(
+                        "ArchiveErrors", "Cannot store the extracted archive member");
+                    return result;
+                }
+            } else {
+                result.bytes.append(block, static_cast<qsizetype>(bytesRead));
+            }
+            written += bytesRead;
             operation.bytesRead += bytesRead;
         }
         operation.success = true;
@@ -451,7 +462,7 @@ static ReadResult readImageEntryLibarchive(const QString &archivePath, const QSt
 }
 
 ReadResult readImageEntry(const QString &archivePath, const QString &entryPath,
-                          std::int64_t maxBytes)
+                          std::int64_t maxBytes, MemberSink *sink)
 {
     if (maxBytes >= 0 && detail::isZipArchivePath(archivePath) &&
         ketupaview::ui::NavigationPerformance::enabled()) {
@@ -463,11 +474,12 @@ ReadResult readImageEntry(const QString &archivePath, const QString &entryPath,
         ketupaview::ui::NavigationPerformance::instant(
             operationId, ketupaview::ui::NavigationPerfStage::ZipMemberFallback, 1);
     }
-    return readImageEntryLibarchive(archivePath, entryPath, maxBytes);
+    return readImageEntryLibarchive(archivePath, entryPath, maxBytes, 0, sink);
 }
 
 ReadResult readImageEntry(const QString &archivePath, const QString &entryPath,
-                          const ZipEntryLocator &locator, std::int64_t maxBytes)
+                          const ZipEntryLocator &locator, std::int64_t maxBytes,
+                          MemberSink *sink)
 {
     if (detail::isZipArchivePath(archivePath) && locator.centralDirectoryIndex >= 0) {
         const bool tracing = ketupaview::ui::NavigationPerformance::enabled();
@@ -475,7 +487,7 @@ ReadResult readImageEntry(const QString &archivePath, const QString &entryPath,
                                             ? ketupaview::ui::NavigationPerformance::nowNs()
                                             : 0;
         detail::ZipMemberReadResult indexed =
-            detail::readZipImageEntry(archivePath, entryPath, locator, maxBytes);
+            detail::readZipImageEntry(archivePath, entryPath, locator, maxBytes, sink);
         if (indexed.fallbackReason ==
             detail::ZipMemberFallbackReason::UnsupportedCompressionMethod) {
             if (tracing) {
@@ -486,13 +498,20 @@ ReadResult readImageEntry(const QString &archivePath, const QString &entryPath,
                 ketupaview::ui::NavigationPerformance::instant(
                     operationId, ketupaview::ui::NavigationPerfStage::ZipMemberFallback, 2);
             }
+            if (sink != nullptr && sink->restart && !sink->restart()) {
+                ReadResult failed;
+                failed.backendAvailable = true;
+                failed.error = QCoreApplication::translate(
+                    "ArchiveErrors", "Cannot store the extracted archive member");
+                return failed;
+            }
             ReadResult fallback = readImageEntryLibarchive(
-                archivePath, entryPath, maxBytes, operationStarted);
+                archivePath, entryPath, maxBytes, operationStarted, sink);
             return fallback;
         }
         return indexed.read;
     }
-    return readImageEntry(archivePath, entryPath, maxBytes);
+    return readImageEntry(archivePath, entryPath, maxBytes, sink);
 }
 
 } // namespace ketupaview::archive

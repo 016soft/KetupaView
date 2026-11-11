@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 
+class QTemporaryFile;
 class QTimer;
 class QWidget;
 
@@ -60,8 +61,12 @@ public:
 
     void applyPreferences(const ketupaview::ViewerPreferences &preferences);
     // `memoryData` holds an archive member's bytes; empty for files on disk.
+    // `extractedFile` is a large archive member extracted to a temporary
+    // file; the controller keeps it while the video is shown and lets go of
+    // it (which removes it) after the player has stopped using it.
     // Returns false (after reporting why) when the video cannot be played.
-    bool play(const ImageReference &source, QByteArray memoryData);
+    bool play(const ImageReference &source, QByteArray memoryData,
+              std::shared_ptr<QTemporaryFile> extractedFile = {});
     void stop();
     [[nodiscard]] bool isPlaying() const noexcept;
     // Whether video files are pages: the preference, if this build can play them.
@@ -102,6 +107,7 @@ private:
     // The current video and its bytes (archive members), kept while it plays.
     ImageReference currentSource_;
     QByteArray currentMemoryData_;
+    std::shared_ptr<QTemporaryFile> currentExtractedFile_;
 };
 
 } // namespace ketupaview::ui

@@ -62,7 +62,9 @@ ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations oper
         operations.decode = decodeImage;
     }
     if (!operations.loadVideo) {
-        operations.loadVideo = loadVideoPage;
+        operations.loadVideo = [](const ImageReference &source, std::int64_t maxBytes) {
+            return loadVideoPage(source, maxBytes);
+        };
     }
     if (!operations.inspectOpenTarget) {
         operations.inspectOpenTarget = inspectOpenTarget;
@@ -258,6 +260,7 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
             return;
         }
         awaitedImageGeneration_ = generation;
+        awaitedArchiveVideo_ = false;
         adoptedImageRequests_.push_back(std::move(request));
         updateImageActivity();
         return;
@@ -329,11 +332,13 @@ void ImageLoadingController::submitImageRequest(PendingImageRequest request)
             }
         }
         awaitedImageGeneration_ = request.generation;
+        awaitedArchiveVideo_ = request.video && request.source.isArchiveEntry();
         pendingImageRequest_ = std::move(request);
         updateImageActivity();
         return;
     }
     awaitedImageGeneration_ = request.generation;
+        awaitedArchiveVideo_ = request.video && request.source.isArchiveEntry();
     startImageRequest(std::move(request));
     updateImageActivity();
 }
@@ -409,6 +414,7 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
                     result.image = {};
                     result.animationData.clear();
                     result.videoData.clear();
+                    result.videoFile.reset();
                     result.error = QCoreApplication::translate(
                         "ImageLoadingController", "Image source changed while loading");
                     if (trace) {
@@ -854,7 +860,8 @@ quint64 ImageLoadingController::beginImageLoad()
 void ImageLoadingController::updateImageActivity()
 {
     loadingActivity_.setImageLoading(awaitedImageGeneration_ != 0 &&
-                                     awaitedImageGeneration_ == imageGeneration_);
+                                         awaitedImageGeneration_ == imageGeneration_,
+                                     awaitedArchiveVideo_);
 }
 
 void ImageLoadingController::cancelCurrentImageRequest()

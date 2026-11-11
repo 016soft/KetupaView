@@ -7,6 +7,9 @@
 #include "archive_test_fixtures.h"
 
 #include "main_window.h"
+#include "image/image_decoder.h"
+#include "image/image_source_catalog.h"
+#include "video/video_playback_controller.h"
 #include "performance/navigation_performance.h"
 
 #include <QApplication>
@@ -14,6 +17,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QStandardPaths>
+#include <QTemporaryFile>
+#include <QWidget>
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QTimeZone>
@@ -74,6 +80,102 @@ bool writeFilteredTar(const QString &path, const QByteArray &memberBytes)
     success = archive_write_close(writer) == ARCHIVE_OK && success;
     success = archive_write_free(writer) == ARCHIVE_OK && success;
     return success;
+}
+
+// Video members up to the in-memory limit are read into memory; larger ones,
+// still within the entry limits, are extracted to a temporary file that is
+// removed with its last owner. Both archive read paths take part: libzip for
+// indexed ZIP members and libarchive for 7z.
+bool largeArchiveVideosAreExtracted(const QString &directory)
+{
+    using ketupaview::archive_test::ZipItem;
+    QByteArray clip(64 * 1024, Qt::Uninitialized);
+    for (qsizetype index = 0; index < clip.size(); ++index) {
+        clip[index] = static_cast<char>((index * 131) % 251);
+    }
+    const QByteArray smallClip = clip.left(4 * 1024);
+    const QString zipPath = QDir(directory).filePath(QStringLiteral("videos.cbz"));
+    const QString sevenZipPath = QDir(directory).filePath(QStringLiteral("videos.7z"));
+    const std::vector<ZipItem> items{{"clip.mp4", clip}, {"small.mp4", smallClip}};
+    bool ok = check(ketupaview::archive_test::writeZip(zipPath, items) &&
+                        ketupaview::archive_test::write7Zip(sevenZipPath, items),
+                    "video archive fixtures are written");
+    constexpr std::int64_t InMemoryLimit = 16 * 1024;
+    const QString tempDirectory = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    const auto extractedFiles = [&tempDirectory] {
+        return QDir(tempDirectory).entryList({QStringLiteral("ketupaview-video-*")}, QDir::Files);
+    };
+    const QStringList filesBefore = extractedFiles();
+    for (const QString &archivePath : {zipPath, sevenZipPath}) {
+        const auto pages = ketupaview::ui::archivePages(
+            archivePath, ketupaview::ui::pageFormatsFor(true).extensions);
+        const auto pageNamed = [&pages](const char *name) {
+            const auto found = std::find_if(pages.cbegin(), pages.cend(), [name](const auto &page) {
+                return page.entryPath == name;
+            });
+            return found == pages.cend() ? ketupaview::ImageReference{} : *found;
+        };
+        const ketupaview::ImageReference small = pageNamed("small.mp4");
+        const ketupaview::ImageReference large = pageNamed("clip.mp4");
+        const bool zip = archivePath == zipPath;
+        ok &= check(!small.containerPath.empty() && !large.containerPath.empty() &&
+                        (!zip || large.zipCentralDirectoryIndex >= 0),
+                    "video members are listed");
+
+        const auto inMemory = ketupaview::ui::loadVideoPage(small, 0, InMemoryLimit);
+        ok &= check(inMemory.error.isEmpty() && inMemory.videoData == smallClip &&
+                        inMemory.videoFile == nullptr,
+                    "a video member within the in-memory limit is read into memory");
+
+        auto extracted = ketupaview::ui::loadVideoPage(large, 0, InMemoryLimit);
+        QString extractedPath;
+        QByteArray extractedBytes;
+        if (extracted.videoFile != nullptr) {
+            extractedPath = extracted.videoFile->fileName();
+            QFile file(extractedPath);
+            if (file.open(QIODevice::ReadOnly)) {
+                extractedBytes = file.readAll();
+            }
+        }
+        ok &= check(extracted.error.isEmpty() && extracted.videoData.isEmpty() &&
+                        extractedBytes == clip && extracted.videoFile != nullptr &&
+                        extracted.videoFile->thread() == QCoreApplication::instance()->thread(),
+                    "a larger video member is extracted to a temporary file");
+        extracted.videoFile.reset();
+        ok &= check(!extractedPath.isEmpty() && !QFileInfo::exists(extractedPath),
+                    "the extracted file is removed with its last owner");
+
+        const auto limited = ketupaview::ui::loadVideoPage(large, InMemoryLimit, InMemoryLimit);
+        ok &= check(!limited.error.isEmpty() && limited.archiveSizeLimitExceeded &&
+                        limited.videoFile == nullptr,
+                    "the archive entry limit still applies to extracted videos");
+
+        const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
+        cancelled->store(true);
+        const ketupaview::CancellationScope scope(cancelled);
+        const auto cancelledLoad = ketupaview::ui::loadVideoPage(large, 0, InMemoryLimit);
+        ok &= check(cancelledLoad.image.isNull() && cancelledLoad.videoFile == nullptr,
+                    "a cancelled extraction stops without a file");
+    }
+    ok &= check(extractedFiles() == filesBefore,
+                "no extracted video file is left behind");
+
+    // The video controller keeps an extracted file while the video is shown
+    // and lets go of it when playback stops.
+    auto file = std::make_shared<QTemporaryFile>(
+        QDir(tempDirectory).filePath(QStringLiteral("ketupaview-video-XXXXXX.mp4")));
+    const bool opened = file->open() && file->write(clip) == clip.size() && file->flush();
+    const QString ownedPath = file->fileName();
+    file->close();
+    QWidget window;
+    ketupaview::ui::VideoPlaybackController controller(&window, {});
+    (void)controller.play({ketupaview::ui::toUtf8Path(zipPath), "clip.mp4"}, {}, file);
+    file.reset();
+    const bool keptWhileShown = QFileInfo::exists(ownedPath);
+    controller.stop();
+    ok &= check(opened && keptWhileShown && !QFileInfo::exists(ownedPath),
+                "the video controller removes an extracted file when playback stops");
+    return ok;
 }
 
 } // namespace
@@ -844,5 +946,9 @@ int main(int argc, char *argv[])
                     "cancelled ZIP and 7z member reads stop without data");
     }
 
+    {
+        QTemporaryDir videoDirectory;
+        ok &= videoDirectory.isValid() && largeArchiveVideosAreExtracted(videoDirectory.path());
+    }
     return ok ? 0 : 2;
 }

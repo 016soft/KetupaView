@@ -27,27 +27,27 @@
 <context>
     <name>ArchiveErrors</name>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="332"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="333"/>
         <source>Archive password required</source>
         <translation>Az archívumhoz jelszó szükséges</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="428"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="445"/>
         <source>Archive password required or incorrect</source>
         <translation>Az archívumhoz jelszó szükséges, vagy a megadott jelszó hibás</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="259"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="260"/>
         <source>Unsupported ZIP encryption method</source>
         <translation>Nem támogatott ZIP-titkosítási mód</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="285"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="286"/>
         <source>Unsupported compression for encrypted ZIP member</source>
         <translation>Nem támogatott tömörítési mód a titkosított ZIP-bejegyzéshez</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="245"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="246"/>
         <source>Archive entry is not a regular file</source>
         <translation>Az archívumbejegyzés nem normál fájl</translation>
     </message>
@@ -69,16 +69,16 @@
     </message>
     <message>
         <location filename="../src/archive/libarchive_backend.cpp" line="236"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="342"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="343"/>
         <source>Cannot allocate archive reader</source>
         <translation>Nem foglalható le az archívumolvasó</translation>
     </message>
     <message>
         <location filename="../src/archive/libarchive_backend.cpp" line="200"/>
         <location filename="../src/archive/libarchive_backend.cpp" line="272"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="372"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="373"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="195"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="196"/>
         <source>Archive has too many entries</source>
         <translation>Az archívum túl sok bejegyzést tartalmaz</translation>
     </message>
@@ -115,57 +115,65 @@
         <translation>Nem sikerült beolvasni az archívum tartalmát</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="329"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="133"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="330"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="134"/>
         <source>Invalid archive entry size limit</source>
         <translation>Érvénytelen archívumbejegyzés-méretkorlát</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="378"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="379"/>
         <source>Cannot scan archive</source>
         <translation>Nem vizsgálható át az archívum</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="384"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="385"/>
         <source>Archive entry is encrypted or not a regular file</source>
         <translation>Az archívumbejegyzés titkosított vagy nem normál fájl</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="395"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="296"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="396"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="297"/>
         <source>Archive image exceeds the configured size limit</source>
         <translation>Az archívumban lévő kép túllépi a beállított méretkorlátot</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="426"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="428"/>
         <source>Archive entry read failed</source>
         <translation>Nem sikerült beolvasni az archívumbejegyzést</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="431"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="385"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="433"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="393"/>
         <source>Decompressed archive image exceeds the size limit</source>
         <translation>A kicsomagolt archívumkép túllépi a méretkorlátot</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="447"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="445"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="504"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="341"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="403"/>
+        <source>Cannot store the extracted archive member</source>
+        <translation>A kibontott archívumtag nem menthető</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/libarchive_backend.cpp" line="458"/>
         <source>Image entry not found</source>
         <translation>Nem található a képbejegyzés</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="449"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="460"/>
         <source>Archive scan failed</source>
         <translation>Nem sikerült átvizsgálni az archívumot</translation>
     </message>
     <message>
         <location filename="../src/archive/zip_listing_backend.cpp" line="109"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="178"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="179"/>
         <source>Cannot open ZIP archive</source>
         <translation>Nem nyitható meg a ZIP-archívum</translation>
     </message>
     <message>
         <location filename="../src/archive/zip_listing_backend.cpp" line="117"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="189"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="190"/>
         <source>Cannot read ZIP directory</source>
         <translation>Nem olvasható a ZIP-könyvtár</translation>
     </message>
@@ -180,83 +188,83 @@
         <translation>Nem olvashatók a ZIP-bejegyzés attribútumai</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="146"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="147"/>
         <source>Archive changed since its ZIP member was listed</source>
         <translation>Az archívum megváltozott a ZIP-bejegyzés listázása óta</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="150"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="151"/>
         <source>ZIP member index is unavailable</source>
         <translation>A ZIP-bejegyzés indexe nem érhető el</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="156"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="157"/>
         <source>Invalid archive image path</source>
         <translation>Érvénytelen archívumképfájl-útvonal</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="202"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="203"/>
         <source>ZIP member index is out of range</source>
         <translation>A ZIP-bejegyzés indexe kívül esik a tartományon</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="213"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="214"/>
         <source>Cannot read ZIP member metadata</source>
         <translation>Nem olvashatók a ZIP-bejegyzés metaadatai</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="220"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="221"/>
         <source>ZIP member no longer matches its listed identity</source>
         <translation>A ZIP-bejegyzés már nem egyezik a listázott azonosítóval</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="235"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="236"/>
         <source>ZIP member metadata no longer matches its listing</source>
         <translation>A ZIP-bejegyzés metaadatai már nem egyeznek a listával</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="247"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="248"/>
         <source>Cannot read ZIP member attributes</source>
         <translation>Nem olvashatók a ZIP-bejegyzés attribútumai</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="264"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="265"/>
         <source>Cannot determine ZIP member compression method</source>
         <translation>Nem állapítható meg a ZIP-bejegyzés tömörítési módja</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="289"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="290"/>
         <source>Unsupported ZIP compression with ambiguous member identity</source>
         <translation>Nem támogatott ZIP-tömörítés, és a bejegyzés azonossága nem egyértelmű</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="290"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="291"/>
         <source>Unsupported ZIP compression method</source>
         <translation>Nem támogatott ZIP-tömörítési mód</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="350"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="358"/>
         <source>Cannot open ZIP image member</source>
         <translation>Nem nyitható meg a ZIP képfájlbejegyzése</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="437"/>
-        <location filename="../src/archive/zip_member_reader.cpp" line="387"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="439"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="395"/>
         <source>Archive image exceeds the supported buffer size</source>
         <translation>Az archívumkép meghaladja a támogatott puffer méretét</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="406"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="423"/>
         <source>ZIP member integrity check failed</source>
         <translation>Nem sikerült a ZIP-bejegyzés integritás-ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../src/archive/zip_member_reader.cpp" line="413"/>
+        <location filename="../src/archive/zip_member_reader.cpp" line="430"/>
         <source>ZIP member size does not match its declared length</source>
         <translation>A ZIP-bejegyzés mérete nem egyezik a megadott hosszal</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="530"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="537"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>Az archívum tartalma listázás közben megváltozott</translation>
     </message>
@@ -445,73 +453,84 @@
 <context>
     <name>ImageDecoder</name>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="35"/>
+        <location filename="../src/image/image_decoder.cpp" line="39"/>
         <source>Image decoding was cancelled</source>
         <translation>A kép dekódolása megszakítva</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="124"/>
+        <location filename="../src/image/image_decoder.cpp" line="129"/>
         <source>Archive changed since its images were listed</source>
         <translation>Az archívum megváltozott a képek listázása óta</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="140"/>
+        <location filename="../src/image/image_decoder.cpp" line="146"/>
         <source>Archive changed while an image was being read</source>
         <translation>Az archívum megváltozott a kép olvasása közben</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="156"/>
+        <location filename="../src/image/image_decoder.cpp" line="162"/>
         <source>Invalid WebP image</source>
         <translation>Érvénytelen WebP-kép</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="175"/>
+        <location filename="../src/image/image_decoder.cpp" line="181"/>
         <source>Cannot initialize WebP animation decoder</source>
         <translation>Nem inicializálható a WebP-animáció dekódolója</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="181"/>
+        <location filename="../src/image/image_decoder.cpp" line="187"/>
         <source>Cannot decode WebP animation</source>
         <translation>Nem dekódolható a WebP-animáció</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="202"/>
+        <location filename="../src/image/image_decoder.cpp" line="208"/>
         <source>Cannot decode WebP animation frame</source>
         <translation>Nem dekódolható a WebP-animáció képkockája</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="214"/>
         <location filename="../src/image/image_decoder.cpp" line="220"/>
+        <location filename="../src/image/image_decoder.cpp" line="226"/>
         <source>Cannot decode WebP image</source>
         <translation>Nem dekódolható a WebP-kép</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="254"/>
+        <location filename="../src/image/image_decoder.cpp" line="260"/>
         <source>Image dimensions exceed the image allocation limit</source>
         <translation>A kép méretei meghaladják a képekhez foglalható memória korlátját</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="360"/>
+        <location filename="../src/image/image_decoder.cpp" line="377"/>
+        <source>Cannot create a temporary file for the video: %1</source>
+        <translation>Nem hozható létre ideiglenes fájl a videóhoz: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="385"/>
+        <source>Not enough free disk space to extract the video</source>
+        <translation>Nincs elég szabad lemezterület a videó kibontásához</translation>
+    </message>
+    <message>
+        <location filename="../src/image/image_decoder.cpp" line="397"/>
+        <location filename="../src/image/image_decoder.cpp" line="439"/>
         <source>Archive video entry is empty</source>
         <translation>Az archívumban lévő videó üres</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="368"/>
+        <location filename="../src/image/image_decoder.cpp" line="451"/>
         <source>The video file cannot be read</source>
         <translation>A videófájl nem olvasható</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="390"/>
+        <location filename="../src/image/image_decoder.cpp" line="473"/>
         <source>Archive WebP entry is empty</source>
         <translation>Az archívumban lévő WebP-bejegyzés üres</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="408"/>
+        <location filename="../src/image/image_decoder.cpp" line="491"/>
         <source>Image file exceeds the image allocation limit</source>
         <translation>A képfájl meghaladja a képekhez foglalható memória korlátját</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="452"/>
+        <location filename="../src/image/image_decoder.cpp" line="535"/>
         <source>Archive image entry is empty</source>
         <translation>Az archívum képfájlbejegyzése üres</translation>
     </message>
@@ -534,7 +553,7 @@
         <translation>A háttérfeladat sikertelen</translation>
     </message>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="496"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="503"/>
         <source>Too many listing requests are queued</source>
         <translation>Túl sok listázási kérés vár sorban</translation>
     </message>
@@ -542,7 +561,7 @@
 <context>
     <name>ImageLoadingController</name>
     <message>
-        <location filename="../src/image/image_loading_controller.cpp" line="411"/>
+        <location filename="../src/image/image_loading_controller.cpp" line="418"/>
         <source>Image source changed while loading</source>
         <translation>A kép forrása betöltés közben megváltozott</translation>
     </message>
@@ -864,7 +883,7 @@
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="141"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="175"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="210"/>
-        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <location filename="../src/window/viewer_text.cpp" line="106"/>
         <source>Loading image list…</source>
         <translation>Képlista betöltése…</translation>
     </message>
@@ -897,7 +916,7 @@
         <location filename="../src/navigation/image_navigation_controller.cpp" line="418"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="430"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="475"/>
-        <location filename="../src/window/viewer_text.cpp" line="106"/>
+        <location filename="../src/window/viewer_text.cpp" line="108"/>
         <source>Opening collection…</source>
         <translation>Gyűjtemény megnyitása…</translation>
     </message>
@@ -994,7 +1013,7 @@
         <location filename="../src/main_window.cpp" line="464"/>
         <location filename="../src/main_window.cpp" line="626"/>
         <location filename="../src/main_window.cpp" line="638"/>
-        <location filename="../src/main_window.cpp" line="1042"/>
+        <location filename="../src/main_window.cpp" line="1046"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
@@ -1104,7 +1123,12 @@
         <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot.</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <source>Extracting video…</source>
+        <translation>Videó kibontása…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_text.cpp" line="110"/>
         <source>Loading video…</source>
         <translation>Videó betöltése…</translation>
     </message>
@@ -2751,12 +2775,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="88"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="91"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>A videólejátszás ki van kapcsolva a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="115"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="124"/>
         <source>This KetupaView build has no video player.</source>
         <translation>A KetupaView ezen változata nem tartalmaz videólejátszót.</translation>
     </message>

@@ -11,6 +11,10 @@
 #include <QString>
 #include <QStringList>
 
+#include <memory>
+
+class QTemporaryFile;
+
 namespace ketupaview::ui {
 
 struct ImageDecodeResult final {
@@ -23,6 +27,10 @@ struct ImageDecodeResult final {
     // members, `videoData` holds the encoded video for the player.
     bool video = false;
     QByteArray videoData;
+    // A video member too large for memory, extracted to a closed temporary
+    // file that is removed when the last owner lets go of it. Created on the
+    // worker and moved to the application thread.
+    std::shared_ptr<QTemporaryFile> videoFile;
     bool archiveSizeLimitExceeded = false;
     bool archivePasswordRequired = false;
     QString error;
@@ -53,8 +61,12 @@ struct ImageDecodeResult final {
 
 // A video page: reads an archive member's bytes for the player (a file on disk
 // is only checked for readability) and returns a placeholder frame.
-[[nodiscard]] ImageDecodeResult loadVideoPage(const ImageReference &source,
-                                              std::int64_t maxArchiveBytes);
+// An archive member larger than `maxInMemoryBytes` is extracted to a
+// temporary file (ImageDecodeResult::videoFile), checking free space first;
+// the extraction stops when the decode is cancelled.
+[[nodiscard]] ImageDecodeResult loadVideoPage(
+    const ImageReference &source, std::int64_t maxArchiveBytes,
+    std::int64_t maxInMemoryBytes = ketupaview::archive::MaxInMemoryVideoEntryBytes);
 
 // Decode a still or animated image (never a video, see loadVideoPage) on the
 // caller's worker thread. All readers and archive buffers are local to

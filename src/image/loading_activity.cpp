@@ -9,9 +9,10 @@ void LoadingActivity::setChangedCallback(Changed changed)
     changed_ = std::move(changed);
 }
 
-void LoadingActivity::setImageLoading(bool loading)
+void LoadingActivity::setImageLoading(bool loading, bool archiveVideo)
 {
     imageLoading_ = loading;
+    archiveVideo_ = loading && archiveVideo;
     publish();
 }
 
@@ -37,7 +38,10 @@ LoadingActivityKind LoadingActivity::kind() const noexcept
     if (pageListAwaited_) {
         return LoadingActivityKind::PageList;
     }
-    return imageLoading_ ? LoadingActivityKind::Image : LoadingActivityKind::None;
+    if (!imageLoading_) {
+        return LoadingActivityKind::None;
+    }
+    return archiveVideo_ ? LoadingActivityKind::VideoExtraction : LoadingActivityKind::Image;
 }
 
 void LoadingActivity::publish()

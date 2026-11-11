@@ -210,6 +210,8 @@ private:
     // Generation of the newest foreground request not yet delivered (0: none).
     // A newer generation, from a newer request or a cancel, makes it stale.
     quint64 awaitedImageGeneration_ = 0;
+    // The awaited request reads a video member from an archive.
+    bool awaitedArchiveVideo_ = false;
     ImageLoadingFileOperations operations_;
     PageFormats pageFormats_;
     std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
