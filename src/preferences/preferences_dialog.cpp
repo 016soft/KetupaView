@@ -36,8 +36,8 @@ QFormLayout *createPreferencesForm(QWidget *page)
 } // namespace
 
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
-                                     QWidget *parent, QString defaultMpvConfigDirectory,
-                                     QString themeFile, QString logFilePath)
+                                     QWidget *parent, QString themeFile,
+                                     QString logFilePath)
     : QDialog(parent)
     , result_(preferences)
 {
@@ -55,7 +55,7 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     createKeyboardPage();
     createMousePage();
     createImageProcessingPage(preferences);
-    createVideoPage(preferences, defaultMpvConfigDirectory);
+    createVideoPage(preferences);
     // OS Integration stays last; it applies its changes on its own.
     createDiagnosticsPage(preferences, logFilePath);
     createOsIntegrationPage();
@@ -347,10 +347,9 @@ void PreferencesDialog::createSlideshowPage(const ketupaview::ViewerPreferences 
     pages_->addPage(slideshowPage_, tr("Slideshow"));
 }
 
-void PreferencesDialog::createVideoPage(const ketupaview::ViewerPreferences &preferences,
-                                        const QString &defaultMpvConfigDirectory)
+void PreferencesDialog::createVideoPage(const ketupaview::ViewerPreferences &preferences)
 {
-    videoPage_ = new VideoPreferencesPage(preferences, defaultMpvConfigDirectory, pages_);
+    videoPage_ = new VideoPreferencesPage(preferences, pages_);
     pages_->addPage(videoPage_, tr("Video"));
 }
 

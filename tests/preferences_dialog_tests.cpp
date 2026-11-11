@@ -67,7 +67,7 @@ bool wrappedLabelsFitWithLargeFont(const ketupaview::ViewerPreferences &preferen
     const QString themeFile =
         QDir::homePath() +
         QStringLiteral("/.config/KetupaView-portable-settings-folder/profiles/default/theme.ini");
-    PreferencesDialog dialog(preferences, nullptr, {}, themeFile);
+    PreferencesDialog dialog(preferences, nullptr, themeFile);
     QFont large = dialog.font();
     large.setPointSizeF(std::max(16.0, large.pointSizeF() * 1.6));
     dialog.setFont(large);
@@ -706,7 +706,7 @@ int main(int argc, char **argv)
         auto loggingPreferences = ketupaview::ViewerPreferences::defaults();
         loggingPreferences.logging = {true, ketupaview::LogLevel::Warning, 9, 5};
         const QString logFile = logDirectory.filePath(QStringLiteral("KetupaView.log"));
-        PreferencesDialog loggingDialog(loggingPreferences, nullptr, {}, {}, logFile);
+        PreferencesDialog loggingDialog(loggingPreferences, nullptr, {}, logFile);
         auto *enabled = loggingDialog.findChild<QCheckBox *>(QStringLiteral("loggingEnabled"));
         auto *level = loggingDialog.findChild<QComboBox *>(QStringLiteral("loggingLevel"));
         auto *size = loggingDialog.findChild<QSpinBox *>(QStringLiteral("loggingMaxFileSizeMiB"));
@@ -738,7 +738,7 @@ int main(int argc, char **argv)
                             saved.backupCount == 0,
                         "edited logging settings are returned on OK, within their limits");
         }
-        PreferencesDialog resetLoggingDialog(loggingPreferences, nullptr, {}, {}, logFile);
+        PreferencesDialog resetLoggingDialog(loggingPreferences, nullptr, {}, logFile);
         for (QAbstractButton *button :
              resetLoggingDialog.findChild<QDialogButtonBox *>()->buttons()) {
             if (button->text() == QStringLiteral("Restore defaults")) {

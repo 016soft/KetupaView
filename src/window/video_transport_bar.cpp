@@ -67,6 +67,9 @@ protected:
         QSlider::mouseReleaseEvent(event);
         if (isSliderDown()) {
             setSliderDown(false);
+            // QSlider ignores the release of a press it did not track (the
+            // jump above), which would pass it on to the canvas below.
+            event->accept();
         }
     }
 

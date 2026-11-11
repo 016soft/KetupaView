@@ -42,24 +42,22 @@ channels.
 
 ## Video playback in packages
 
-The player is implemented and uses dynamic loading. The chosen distribution
-model avoids building mpv or FFmpeg from source:
+Playback uses Qt Multimedia's FFmpeg backend, so packages ship Qt's own
+multimedia plugins and FFmpeg libraries; nothing multimedia-specific is built
+from source.
 
-- [x] **Windows:** checksum-pinned upstream prebuilt `libmpv-2.dll` plus
-  headers, DLL copied into the ZIP and installer, dependency closure verified
-  by the Windows packager and video smoke checks.
-- [x] **Linux:** compile with mpv headers; AppImage **does not** bundle
-  `libmpv.so.2` or a codec stack. Users install a compatible system libmpv2
-  package for video. Without it, images and archives keep working.
-- [ ] Pass native Windows playback and ZIP/installer smoke tests with the
-  selected upstream binary.
-- [ ] Pass Ubuntu 18.04 no-libmpv image smoke tests and modern Linux
-  system-libmpv decoding and OpenGL tests on both X11 and Wayland.
-- [ ] Finish Windows binary license and corresponding-source audit before
+- [x] **Windows:** `windeployqt` deploys Qt Multimedia, its `multimedia`
+  plugins and Qt's LGPL FFmpeg DLLs; the packager checks the FFmpeg plugin's
+  imports survive pruning.
+- [ ] Pass native Windows playback and ZIP/installer smoke tests.
+- [ ] **Linux AppImage:** provide Qt Multimedia and an LGPL FFmpeg in the
+  Ubuntu 18.04 build environment, bundle them, and verify playback on X11 and
+  Wayland. The packager already refuses an AppDir whose FFmpeg resolves from
+  the host.
+- [ ] Review Qt Multimedia and FFmpeg notices and corresponding source before
   enabling public video-enabled releases.
-- [ ] Document optional system-libmpv installation for supported distributions.
 
-See [development](development.md#optional-video-playback-libmpv) and
+See [development](development.md#video-playback-qt-multimedia) and
 [packaging](../packaging/README.md#video-playback-in-release-packages).
 
 ## Update checks

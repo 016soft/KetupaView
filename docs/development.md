@@ -22,44 +22,34 @@ Windows VM while keeping its build cache persistent. It does not modify CI.
 
 | Platform | Required tools and dependencies |
 | --- | --- |
-| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. Optional: a libmpv development package for video playback (see below). |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; optionally libmpv for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), **Qt Multimedia** (video playback), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
 | Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
 | macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
 
-### Optional video playback (libmpv)
+### Video playback (Qt Multimedia)
 
-KetupaView uses **dynamic loading**: image browsing never depends on libmpv.
-Only the mpv C headers are required to **compile** video support; no
-libmpv runtime library is linked into the Linux AppImage.
+Video files play through **Qt Multimedia** and its FFmpeg backend; the image
+canvas draws the decoded frames. No separate multimedia library is built or
+loaded by KetupaView.
 
 | CMake option | Default | Effect |
 | --- | --- | --- |
-| `KETUPAVIEW_ENABLE_MPV` | ON | Compile video when mpv headers are available |
-| `KETUPAVIEW_REQUIRE_MPV` | OFF | Require video compilation; fail if development headers are absent |
-| `KETUPAVIEW_MPV_HEADER_ROOT` | empty | Optional Linux/macOS include prefix containing `mpv/client.h` |
-| `KETUPAVIEW_MPV_ROOT` | empty | Windows prebuilt package with `include/mpv/client.h` and `libmpv-2.dll` |
+| `KETUPAVIEW_ENABLE_VIDEO` | ON | Link Qt Multimedia and play video files; configure fails if the module is missing. `OFF` builds an image-only viewer |
 
-**Windows:** obtain the pinned prebuilt development archive in
-KetupaView-CI. The DLL is copied beside `ketupaview.exe` and preserved
-in the portable ZIP and installer, with its imports checked by the packager.
+**Windows:** install the **Qt Multimedia** module for the `msvc2022_64` kit
+(the Windows VM bootstrap does this with aqtinstall). Qt ships its LGPL
+FFmpeg build (`avcodec-*.dll`, `avformat-*.dll`, ...) with the module, and
+`windeployqt` deploys them with the `multimedia` plugins.
 
-**Linux:** install headers for development (e.g. `libmpv-dev` or the
-distribution's equivalent). At runtime install the distribution's **libmpv2**
-package, which provides `libmpv.so.2` on supported distros. The executable
-looks for the system SONAME if there is no bundled copy; the AppImage does
-**not** bundle libmpv. Ubuntu 18.04/22.04 stock packages do not provide
-libmpv2, so video may remain unavailable on those systems even though
-KetupaView and image browsing work.
+**Linux:** install the distribution's Qt Multimedia package including its
+FFmpeg plugin (Arch: `qt6-multimedia` and `qt6-multimedia-ffmpeg`; Debian and
+Ubuntu: `qt6-multimedia-dev` and the FFmpeg plugin package). Distribution
+FFmpeg builds may be GPL; a redistributed package must use an LGPL build like
+Qt's own.
 
-The Ubuntu 18.04 AppImage CI obtains **headers only** from a pinned upstream
-mpv source revision to build the video code. No mpv or FFmpeg source build
-is part of the workflow.
-
-`ketupaview --video-library-check <video-file>` tests a host library and
-its decoders. On Windows, `--require-bundled-mpv` ensures the packaged DLL
-was loaded. CTest covers compile-time feature states, optional missing
-runtime behavior, and Windows DLL packaging.
+`ketupaview_qt_video_player_tests` decodes every video fixture and checks the
+transport; see [formats and archives](formats-and-archives.md#tests).
 
 ## SDK environment
 

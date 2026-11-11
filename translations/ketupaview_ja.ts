@@ -264,12 +264,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="94"/>
+        <location filename="../src/main.cpp" line="93"/>
         <source>%1 requires a value.</source>
         <translation>%1 には値が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="122"/>
+        <location filename="../src/main.cpp" line="121"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -284,84 +284,84 @@
   Qt のキャンバス描画を計測します。ネイティブコンポジターの表示は計測しません。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="132"/>
+        <location filename="../src/main.cpp" line="131"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView のパフォーマンス記録</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="143"/>
+        <location filename="../src/main.cpp" line="142"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView を起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="151"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log には空でない絶対パスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="156"/>
-        <location filename="../src/main.cpp" line="351"/>
+        <location filename="../src/main.cpp" line="155"/>
+        <location filename="../src/main.cpp" line="345"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="250"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="255"/>
+        <location filename="../src/main.cpp" line="249"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="261"/>
+        <location filename="../src/main.cpp" line="255"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="265"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="279"/>
+        <location filename="../src/main.cpp" line="273"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="296"/>
-        <location filename="../src/main.cpp" line="346"/>
+        <location filename="../src/main.cpp" line="290"/>
+        <location filename="../src/main.cpp" line="340"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="269"/>
+        <location filename="../src/main.cpp" line="263"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="274"/>
+        <location filename="../src/main.cpp" line="268"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="307"/>
+        <location filename="../src/main.cpp" line="301"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="313"/>
+        <location filename="../src/main.cpp" line="307"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="322"/>
+        <location filename="../src/main.cpp" line="316"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="331"/>
+        <location filename="../src/main.cpp" line="325"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="50"/>
-        <source>The log records startup, the video player and its libraries, and errors, to help find problems. It does not record the names or paths of the files you view. Debug also records mpv&apos;s detailed messages, which can include file paths. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
-        <translation>ログには、問題の調査に役立つよう、起動、動画プレーヤーとそのライブラリ、およびエラーが記録されます。表示したファイルの名前やパスは記録されません。デバッグでは mpv の詳細なメッセージも記録され、ファイルパスが含まれる場合があります。ログが上記のサイズに達すると KetupaView.log.1 に名前が変更され（古いものは番号が繰り上がります）、保持数を超えた最も古いものは削除されます。</translation>
+        <source>The log records startup, the video player and errors, to help find problems. It does not record the names or paths of the files you view. Debug adds detailed messages for troubleshooting. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
+        <translation>ログには、問題の調査に役立つよう、起動、動画プレーヤー、およびエラーが記録されます。表示したファイルの名前やパスは記録されません。デバッグでは調査用の詳細なメッセージも記録されます。ログが上記のサイズに達すると KetupaView.log.1 に名前が変更され（古いものは番号が繰り上がります）、保持数を超えた最も古いものは削除されます。</translation>
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="59"/>
@@ -437,7 +437,7 @@
 <context>
     <name>ImageCanvas</name>
     <message>
-        <location filename="../src/image/image_canvas.cpp" line="28"/>
+        <location filename="../src/image/image_canvas.cpp" line="32"/>
         <source>Open an image to begin</source>
         <translation>開始するには画像を開いてください</translation>
     </message>
@@ -576,7 +576,7 @@
         <translation>画像を読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="916"/>
+        <location filename="../src/main_window.cpp" line="922"/>
         <source>Archive password entry cancelled</source>
         <translation>アーカイブのパスワード入力をキャンセルしました</translation>
     </message>
@@ -814,14 +814,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>First image</source>
         <translation>最初の画像</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>Last image</source>
         <translation>最後の画像</translation>
     </message>
@@ -970,56 +970,65 @@
         <translation>動画を再生できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="229"/>
+        <location filename="../src/main_window.cpp" line="170"/>
+        <source>This video cannot be played.
+
+%1</source>
+        <translation>この動画は再生できません。
+
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="247"/>
         <source>Open an image to start a slideshow.</source>
         <translation>スライドショーを開始するには画像を開いてください。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="259"/>
+        <location filename="../src/main_window.cpp" line="277"/>
         <source>Slideshow finished.</source>
         <translation>スライドショーが終了しました。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="274"/>
-        <location filename="../src/main_window.cpp" line="421"/>
-        <location filename="../src/main_window.cpp" line="423"/>
-        <location filename="../src/main_window.cpp" line="585"/>
-        <location filename="../src/main_window.cpp" line="597"/>
-        <location filename="../src/main_window.cpp" line="980"/>
+        <location filename="../src/main_window.cpp" line="292"/>
+        <location filename="../src/main_window.cpp" line="439"/>
+        <location filename="../src/main_window.cpp" line="441"/>
+        <location filename="../src/main_window.cpp" line="603"/>
+        <location filename="../src/main_window.cpp" line="615"/>
+        <location filename="../src/main_window.cpp" line="1002"/>
         <source>Open an image to begin</source>
         <translation>開始するには画像を開いてください</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="333"/>
+        <location filename="../src/main_window.cpp" line="351"/>
         <source>Cannot read folder: %1</source>
         <translation>フォルダーを読み取れません: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="337"/>
+        <location filename="../src/main_window.cpp" line="355"/>
         <source>Finding images in %1…</source>
         <translation>%1 内の画像を検索中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="348"/>
+        <location filename="../src/main_window.cpp" line="366"/>
         <source>No supported images in folder: %1</source>
         <translation>フォルダーに対応画像がありません: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="420"/>
-        <location filename="../src/main_window.cpp" line="422"/>
-        <location filename="../src/main_window.cpp" line="891"/>
+        <location filename="../src/main_window.cpp" line="438"/>
+        <location filename="../src/main_window.cpp" line="440"/>
+        <location filename="../src/main_window.cpp" line="897"/>
         <source>Loading…</source>
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="427"/>
-        <location filename="../src/main_window.cpp" line="935"/>
+        <location filename="../src/main_window.cpp" line="445"/>
+        <location filename="../src/main_window.cpp" line="941"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <source>Could not open image: %1</source>
         <translation>画像を開けませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="529"/>
+        <location filename="../src/main_window.cpp" line="547"/>
         <source>The current file no longer exists: %1</source>
         <translation>現在のファイルはもう存在しません: %1</translation>
     </message>
@@ -1047,12 +1056,12 @@
         <translation>削除の確認</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="552"/>
+        <location filename="../src/main_window.cpp" line="570"/>
         <source>Could not delete file</source>
         <translation>ファイルを削除できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="553"/>
+        <location filename="../src/main_window.cpp" line="571"/>
         <source>Could not delete the file:
 
 %1
@@ -1065,7 +1074,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="568"/>
+        <location filename="../src/main_window.cpp" line="586"/>
         <source>Deleted file: %1</source>
         <translation>ファイルを削除しました: %1</translation>
     </message>
@@ -1095,6 +1104,11 @@
         <translation>マウスホイールでズームし、ドラッグでウィンドウを移動します。</translation>
     </message>
     <message>
+        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <source>Loading video…</source>
+        <translation>動画を読み込んでいます…</translation>
+    </message>
+    <message>
         <location filename="../src/window/viewer_text.cpp" line="31"/>
         <source>Use the mouse wheel to zoom; drag to pan</source>
         <translation>マウスホイールでズームし、ドラッグで画像をパンします。</translation>
@@ -1107,7 +1121,7 @@ Increase the archive image limit in Preferences to open it.</source>
 開くには、設定でアーカイブ画像の上限を増やしてください。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="893"/>
+        <location filename="../src/main_window.cpp" line="899"/>
         <source>Loading %1…</source>
         <translation>%1 を読み込み中…</translation>
     </message>
@@ -1178,7 +1192,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>新しいインスタンスで開く</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="607"/>
+        <location filename="../src/main_window.cpp" line="625"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>新しい KetupaView インスタンスを開けませんでした。</translation>
     </message>
@@ -1341,29 +1355,6 @@ Increase the archive image limit in Preferences to open it.</source>
         <location filename="../src/preferences/media_controls_preferences_page.cpp" line="47"/>
         <source>Notification opacity</source>
         <translation>通知の不透明度</translation>
-    </message>
-</context>
-<context>
-    <name>MpvLibrary</name>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="98"/>
-        <source>Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>詳細は KetupaView の設定フォルダーにある KetupaView.log に記録されています。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="102"/>
-        <source>The installed video player library (libmpv) is not compatible.</source>
-        <translation>インストールされている動画プレーヤーライブラリ（libmpv）は互換性がありません。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="107"/>
-        <source>Videos cannot be played because libmpv.so.2 was not found. Install your distribution&apos;s mpv library package (for example libmpv2 or mpv).</source>
-        <translation>libmpv.so.2 が見つからないため、動画を再生できません。ディストリビューションの mpv ライブラリパッケージ（例: libmpv2 または mpv）をインストールしてください。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="115"/>
-        <source>The video player library could not be loaded, so videos cannot be played. It may be missing, or a library it needs (such as the graphics driver&apos;s Vulkan or OpenGL support) may not be installed or may be incompatible.</source>
-        <translation>動画プレーヤーライブラリを読み込めないため、動画を再生できません。ライブラリが存在しないか、必要なライブラリ（グラフィックドライバーの Vulkan や OpenGL サポートなど）がインストールされていないか、互換性がない可能性があります。</translation>
     </message>
 </context>
 <context>
@@ -2046,7 +2037,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>メニューバーを隠すまでの待機時間</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
         <source>Video</source>
         <translation>動画</translation>
     </message>
@@ -2132,7 +2123,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>マウス入力</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="359"/>
         <source>Mouse</source>
         <translation>マウス</translation>
     </message>
@@ -2244,7 +2235,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>フォルダー／アーカイブ一覧キャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="365"/>
         <source>Image Processing</source>
         <translation>画像処理</translation>
     </message>
@@ -2345,133 +2336,74 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
 </context>
 <context>
+    <name>VideoModuleLoader</name>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
+        <translation>この KetupaView のインストールには動画再生モジュールがありません。動画を再生するには KetupaView を再インストールしてください。画像とアーカイブには影響しません。</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
+        <translation>動画の再生にはシステムライブラリ %1 が必要ですが、インストールされていません。Ubuntu または Debian では次のコマンドでインストールできます: sudo apt install %2。画像とアーカイブには影響しません。</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
+        <translation>動画の再生にはシステムライブラリ %1 が必要ですが、インストールされていません。システムのパッケージマネージャーでインストールしてください。画像とアーカイブには影響しません。</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
+        <translation>動画再生モジュールを読み込めなかったため、動画を再生できません。画像とアーカイブには影響しません。詳細は KetupaView の設定フォルダーにある KetupaView.log を参照してください。</translation>
+    </message>
+</context>
+<context>
     <name>VideoPreferencesPage</name>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="34"/>
-        <source>Play video files with the built-in mpv player</source>
-        <translation>組み込みの mpv プレーヤーで動画ファイルを再生</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="38"/>
-        <source>Hide KetupaView&apos;s media controls while a video plays</source>
-        <translation>動画の再生中は KetupaView のメディアコントロールを隠す</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="41"/>
-        <source>Turn this on when your mpv configuration shows mpv&apos;s own on-screen controller (osc=yes), which the media controls would cover.</source>
-        <translation>mpv の設定で mpv 独自のオンスクリーンコントローラー (osc=yes) を表示している場合にオンにします。メディアコントロールで隠れてしまうためです。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
-        <source>This build of KetupaView was made without libmpv, so videos cannot be played.</source>
-        <translation>この KetupaView は libmpv なしでビルドされているため、動画を再生できません。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="52"/>
-        <source>mpv configuration</source>
-        <translation>mpv の設定</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="59"/>
-        <source>Configuration folder</source>
-        <translation>設定フォルダー</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="61"/>
-        <source>Browse…</source>
-        <translation>参照…</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="63"/>
-        <source>Use mpv&apos;s own folder</source>
-        <translation>mpv 独自のフォルダーを使用</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="66"/>
-        <source>Open folder</source>
-        <translation>フォルダーを開く</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="79"/>
-        <source>Leave the folder empty to use KetupaView&apos;s own mpv folder, which starts with a minimal configuration you can edit. KetupaView loads mpv.conf, input.conf, scripts and script-opts from the folder. Bindings in input.conf for keys that KetupaView uses are skipped, so its shortcuts keep working while a video plays; zoom, fit, rotate and flip apply to the video.</source>
-        <translation>フォルダーを空欄にすると、編集可能な最小限の設定から始まる KetupaView 独自の mpv フォルダーを使用します。KetupaView はフォルダーから mpv.conf、input.conf、scripts、script-opts を読み込みます。KetupaView が使用するキーの input.conf の割り当てはスキップされるため、動画の再生中もショートカットが機能します。拡大縮小、フィット、回転、反転は動画に適用されます。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="37"/>
         <source>Memory use</source>
         <translation>メモリ使用量</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="95"/>
-        <source>Automatic (mpv default)</source>
-        <translation>自動 (mpv の既定)</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/preferences/video_preferences_page.cpp" line="96"/>
-        <source>%n thread(s)</source>
-        <translation>
-            <numerusform>%n スレッド</numerusform>
-        </translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="19"/>
+        <source>Play video files</source>
+        <translation>動画ファイルを再生</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="99"/>
-        <source>Video decoder threads</source>
-        <translation>動画デコーダーのスレッド</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="24"/>
+        <source>This build of KetupaView was made without video support, so videos cannot be played.</source>
+        <translation>この KetupaView は動画サポートなしでビルドされているため、動画を再生できません。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="101"/>
-        <source>Each decoder thread keeps its own video frames, so fewer threads use much less memory with high-resolution video; a 4K video can need several hundred megabytes more with many threads. Demanding videos may stutter with too few. Automatic leaves the choice to mpv and your mpv.conf; a number here overrides it.</source>
-        <translation>デコーダーのスレッドごとに動画フレームを保持するため、スレッドを減らすと高解像度の動画でメモリ使用量が大きく減ります。4K 動画では、スレッドが多いと数百 MB 多く必要になることがあります。スレッドが少なすぎると、負荷の高い動画はカクつくことがあります。「自動」は mpv と mpv.conf に任せます。ここで数値を選ぶとそちらが優先されます。</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="31"/>
+        <source>Videos play in the image view: zoom, fit, rotate, flip and panning work as for images. Click the video or press Space to pause or resume, unless the left mouse button or Space is assigned to another action. The media controls show the position, volume and mute.</source>
+        <translation>動画は画像ビューで再生され、ズーム、フィット、回転、反転、パンは画像と同じように機能します。左マウスボタンまたは Space キーが他の操作に割り当てられていない限り、動画をクリックするか Space キーを押すと一時停止または再開できます。メディアコントロールには再生位置、音量、ミュートが表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="106"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="40"/>
         <source>Close the video player when leaving videos</source>
         <translation>動画から離れたら動画プレーヤーを閉じる</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="112"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
         <source>Immediately</source>
         <translation>すぐに</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="113"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="47"/>
         <source> s</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="114"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="48"/>
         <source>Close after</source>
         <translation>閉じるまでの時間</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="50"/>
         <source>Frees the player&apos;s memory once no video has been shown for this long. Moving between videos, or back to one within this time, keeps the player open; after it closes, the next video takes a moment longer to start.</source>
         <translation>この時間動画が表示されなければ、プレーヤーのメモリを解放します。動画間を移動したり、この時間内に動画へ戻ったりした場合、プレーヤーは開いたままです。閉じた後は、次の動画の開始に少し時間がかかります。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="168"/>
-        <source>Choose the mpv configuration folder</source>
-        <translation>mpv の設定フォルダーを選択</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="201"/>
-        <source>KetupaView creates this folder with a minimal configuration.</source>
-        <translation>KetupaView がこのフォルダーを最小限の設定で作成します。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="202"/>
-        <source>The folder does not exist; mpv&apos;s built-in defaults are used.</source>
-        <translation>フォルダーが存在しません。mpv の組み込みの既定値を使用します。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="213"/>
-        <source>No mpv configuration files were found in this folder.</source>
-        <translation>このフォルダーに mpv の設定ファイルが見つかりません。</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="214"/>
-        <source>Found: %1</source>
-        <translation>検出: %1</translation>
     </message>
 </context>
 <context>
@@ -2773,74 +2705,16 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
 </context>
 <context>
-    <name>ketupaview::ui::MpvVideoWidget</name>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="115"/>
-        <source>The mpv player could not be created.</source>
-        <translation>mpv プレーヤーを作成できませんでした。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="157"/>
-        <source>The mpv player could not be initialized.</source>
-        <translation>mpv プレーヤーを初期化できませんでした。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="202"/>
-        <source>This video format is not supported.</source>
-        <translation>この動画形式はサポートされていません。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="204"/>
-        <source>The file has no video or audio that can be played.</source>
-        <translation>ファイルに再生できる映像や音声がありません。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="206"/>
-        <source>The audio output could not be opened.</source>
-        <translation>音声出力を開けませんでした。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="208"/>
-        <source>The video output could not be opened.</source>
-        <translation>映像出力を開けませんでした。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="210"/>
-        <source>The video could not be loaded. The file may be damaged or unreadable.</source>
-        <translation>動画を読み込めませんでした。ファイルが破損しているか、読み取れない可能性があります。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="212"/>
-        <source>The video could not be played.</source>
-        <translation>動画を再生できませんでした。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="259"/>
-        <source>mpv could not render into the KetupaView window.</source>
-        <translation>mpv が KetupaView のウィンドウに描画できませんでした。</translation>
-    </message>
-</context>
-<context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="187"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="81"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>動画の再生は設定でオフになっています。</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="217"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="108"/>
         <source>This KetupaView build has no video player.</source>
         <translation>この KetupaView には動画プレーヤーが含まれていません。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="366"/>
-        <source>Videos cannot be played because this system has no usable OpenGL graphics driver. Install or update the graphics driver (in a virtual machine, turn on 3D acceleration). Image viewing is not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>このシステムには使用可能な OpenGL グラフィックドライバーがないため、動画を再生できません。グラフィックドライバーをインストールまたは更新してください（仮想マシンでは 3D アクセラレーションを有効にしてください）。画像の表示には影響しません。詳細は KetupaView の設定フォルダーにある KetupaView.log に記録されています。</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="401"/>
-        <source>The player was closed. Open the video again to replay it.</source>
-        <translation>プレーヤーが閉じられました。もう一度再生するには動画を開き直してください。</translation>
     </message>
 </context>
 </TS>

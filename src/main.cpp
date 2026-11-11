@@ -17,7 +17,6 @@
 #include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
 #include "ui/application_theme.h"
-#include "video/video_library_check.h"
 #include <ketupaview/core/application_log.h>
 #include <ketupaview/core/log_categories.h>
 #include <ketupaview/core/viewer_preferences.h>
@@ -164,11 +163,6 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
 
 int main(int argc, char *argv[])
 {
-    // The packaged video self-check runs without a GUI application, so it
-    // works without a display and never opens a window or touches settings.
-    if (ketupaview::ui::isVideoLibraryCheckRequested(argc, argv)) {
-        return ketupaview::ui::runVideoLibraryCheck(argc, argv);
-    }
     QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     // Hold the installer/uninstaller detection mutex until this process exits.

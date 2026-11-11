@@ -25,17 +25,6 @@
     </message>
 </context>
 <context>
-    <name>VideoPreferencesPage</name>
-    <message numerus="yes">
-        <location filename="../src/preferences/video_preferences_page.cpp" line="96"/>
-        <source>%n thread(s)</source>
-        <translation>
-            <numerusform>%n thread</numerusform>
-            <numerusform>%n threads</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>ViewerPreferences</name>
     <message numerus="yes">
         <location filename="../src/core/keyboard_commands.cpp" line="102"/>

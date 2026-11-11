@@ -33,8 +33,10 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewDependencies.cmake")
 
 option(KETUPAVIEW_ENABLE_ARCHIVES "Enable archive browsing when archive libraries are available" ON)
 option(KETUPAVIEW_REQUIRE_ARCHIVES "Fail unless libarchive and libzip are available" ON)
-option(KETUPAVIEW_ENABLE_MPV "Play video files with an embedded libmpv player when available" ON)
-option(KETUPAVIEW_REQUIRE_MPV "Fail unless libmpv development headers are available at build time" OFF)
+# Video files play through Qt Multimedia (its FFmpeg backend); the decoded
+# frames are drawn by the image canvas. When enabled, a missing Qt Multimedia
+# module fails the configure instead of silently building without video.
+option(KETUPAVIEW_ENABLE_VIDEO "Play video files with Qt Multimedia" ON)
 option(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS
     "Build opt-in generated-fixture archive listing and member-read benchmarks" OFF)
 if(KETUPAVIEW_REQUIRE_ARCHIVES AND NOT KETUPAVIEW_ENABLE_ARCHIVES)
@@ -183,7 +185,9 @@ add_library(ketupaview_ui
     tests/smoke/viewer_behavior_smoke_tests.cpp
     tests/smoke/viewer_canvas_transform_smoke_support.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
+    src/image/canvas_overlays.cpp
     src/image/image_warning_overlay.cpp
     src/image/scaled_image_provider.cpp
     src/preferences/preferences_dialog.cpp
@@ -198,42 +202,41 @@ add_library(ketupaview_ui
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
-    src/video/mpv_config_location.cpp
-    src/video/mpv_default_config.cpp
-    src/video/mpv_input_filter.cpp
     src/video/video_formats.cpp
     src/video/video_playback_controller.cpp
     src/window/video_transport_bar.cpp
     src/window/window_status_display.cpp
-    resources/mpv/mpv_defaults.qrc
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
 target_link_libraries(ketupaview_ui PUBLIC Qt6::Widgets Qt6::Concurrent ketupaview_core ketupaview_archive)
 target_link_libraries(ketupaview_ui PRIVATE WebP::webp WebP::webpdemux)
 target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1)
-# Embedded video player: libmpv rendered through Qt's OpenGL widget.
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewMpv.cmake")
-ketupaview_resolve_mpv_feature(KETUPAVIEW_ENABLE_MPV KETUPAVIEW_REQUIRE_MPV)
-if(KETUPAVIEW_MPV_FOUND)
-    find_package(Qt6 6.12 REQUIRED COMPONENTS OpenGL OpenGLWidgets)
+if(KETUPAVIEW_ENABLE_VIDEO)
+    find_package(Qt6 6.12 REQUIRED COMPONENTS Multimedia)
+    # Qt Multimedia lives only in this separately loaded module, never in the
+    # application: on Linux it requires the host's OpenGL libraries, and a host
+    # without them must still start KetupaView (src/video/video_module_loader.h).
+    add_library(ketupaview_video MODULE
+        src/video/qt_video_player.cpp
+        src/video/video_player_module.cpp)
+    set_target_properties(ketupaview_video PROPERTIES PREFIX "")
+    target_include_directories(ketupaview_video PRIVATE src)
+    target_link_libraries(ketupaview_video PRIVATE Qt6::Multimedia Qt6::Gui ketupaview_core)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        include(GNUInstallDirs)
+        set(_ketupaview_video_libdir "${CMAKE_INSTALL_LIBDIR}")
+    else()
+        set(_ketupaview_video_libdir "lib")
+    endif()
+    target_sources(ketupaview_ui PRIVATE src/video/video_module_loader.cpp)
+    target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_VIDEO=1
+        "KETUPAVIEW_VIDEO_MODULE_NAME=\"ketupaview_video${CMAKE_SHARED_MODULE_SUFFIX}\""
+        "KETUPAVIEW_VIDEO_MODULE_LIBDIR=\"${_ketupaview_video_libdir}\"")
+    message(STATUS "Video playback: Qt Multimedia ${Qt6Multimedia_VERSION} (ketupaview_video module)")
+else()
+    message(STATUS "Video playback: disabled (KETUPAVIEW_ENABLE_VIDEO=OFF)")
 endif()
-# Packagers distinguish compiled video support from shipped runtime libraries.
-# Linux installs NO libmpv shared library in the AppImage.
-set(KETUPAVIEW_VIDEO_BUILD_INFO "${CMAKE_CURRENT_BINARY_DIR}/ketupaview-video-build.txt")
-ketupaview_write_video_build_info("${KETUPAVIEW_VIDEO_BUILD_INFO}"
-    "${KETUPAVIEW_ENABLE_MPV}" "${KETUPAVIEW_REQUIRE_MPV}" "${KETUPAVIEW_MPV_FOUND}")
-if(KETUPAVIEW_MPV_FOUND)
-    target_sources(ketupaview_ui PRIVATE src/video/mpv_library.cpp src/video/mpv_video_widget.cpp
-        src/video/mpv_memory_streams.cpp src/video/mpv_diagnostics.cpp
-        src/video/opengl_availability.cpp)
-    target_link_libraries(ketupaview_ui PRIVATE ketupaview_mpv Qt6::OpenGL Qt6::OpenGLWidgets)
-    target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_MPV=1)
-endif()
-# The packaged self-check (--video-library-check) is always compiled; without
-# libmpv it reports that the build has no video support.
-target_sources(ketupaview_ui PRIVATE src/video/video_library_check.cpp
-    resources/video_library_check.qrc)
 set_property(TARGET ketupaview_ui PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION
     "tests/smoke/*")
 if(WIN32)
@@ -253,13 +256,9 @@ qt_add_executable(ketupaview WIN32
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview PRIVATE ketupaview_ui)
 add_dependencies(ketupaview ketupaview_version_metadata)
-if(KETUPAVIEW_MPV_DLL)
-    # Every executable linking ketupaview_ui shares this output directory.
-    add_custom_command(TARGET ketupaview POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${KETUPAVIEW_MPV_DLL}"
-            "$<TARGET_FILE_DIR:ketupaview>"
-        COMMENT "Copying libmpv next to KetupaView"
-        VERBATIM)
+if(KETUPAVIEW_ENABLE_VIDEO)
+    # Loaded from beside the executable; build it with the application.
+    add_dependencies(ketupaview ketupaview_video)
 endif()
 
 if(WIN32)
@@ -284,9 +283,38 @@ if(WIN32)
         COMMENT "Deploying Qt runtime next to KetupaView"
         VERBATIM
     )
+    if(KETUPAVIEW_ENABLE_VIDEO)
+        # The application does not link Qt Multimedia, so deploy it (with its
+        # plugins and Qt's FFmpeg DLLs) for the video module as well.
+        add_custom_command(TARGET ketupaview_video POST_BUILD
+            COMMAND "${KETUPAVIEW_WINDEPLOYQT}" --no-translations --no-system-dxc-compiler
+                --dir "$<TARGET_FILE_DIR:ketupaview_video>" "$<TARGET_FILE:ketupaview_video>"
+            COMMENT "Deploying Qt Multimedia next to the KetupaView video module"
+            VERBATIM
+        )
+    endif()
 endif()
 
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewImageFormats.cmake")
+# Flatpak's KDE runtime already provides Qt Image Formats and KDE
+# KImageFormats plugins. Rebuilding their ExternalProjects is unnecessary,
+# and their Git downloads are unavailable in Flatpak's offline build sandbox.
+# The option is OFF by default: native/AppImage and Windows builds are unchanged.
+option(KETUPAVIEW_USE_RUNTIME_IMAGEFORMATS
+    "Use Qt/KDE image plugins from the Linux runtime instead of building KDE ExternalProjects" OFF)
+if(KETUPAVIEW_USE_RUNTIME_IMAGEFORMATS)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR
+       NOT KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "SYSTEM")
+        message(FATAL_ERROR
+            "KETUPAVIEW_USE_RUNTIME_IMAGEFORMATS requires native Linux and the SYSTEM dependency provider")
+    endif()
+    # The rest of the CTest setup references this target/prefix. Qt finds the
+    # plugins in its installed SDK/runtime paths, so no copies or custom RPATHs.
+    set(KETUPAVIEW_KF_INSTALL_PREFIX "/usr")
+    add_custom_target(ketupaview_image_format_plugins)
+    message(STATUS "Image formats: use the Qt/KDE runtime plugins (Flatpak)")
+else()
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewImageFormats.cmake")
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     include(GNUInstallDirs)
@@ -315,6 +343,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     configure_file(packaging/linux/ketupaview.desktop.in
         "${KETUPAVIEW_GENERATED_DESKTOP}" @ONLY)
     install(TARGETS ketupaview RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    if(KETUPAVIEW_ENABLE_VIDEO)
+        install(TARGETS ketupaview_video LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    endif()
     install(FILES "${KETUPAVIEW_VERSION_METADATA}"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/ketupaview")
     install(FILES "${KETUPAVIEW_GENERATED_DESKTOP}"
@@ -354,7 +385,7 @@ target_link_libraries(ketupaview_logging_integration_tests PRIVATE Qt6::Gui)
 add_test(NAME ketupaview_logging_integration_tests
     COMMAND ketupaview_logging_integration_tests $<TARGET_FILE:ketupaview>
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip.mp4"
-        $<BOOL:${KETUPAVIEW_MPV_FOUND}>)
+        $<BOOL:${KETUPAVIEW_ENABLE_VIDEO}>)
 add_executable(ketupaview_image_format_tests tests/image_format_tests.cpp)
 target_include_directories(ketupaview_image_format_tests PRIVATE src)
 target_link_libraries(ketupaview_image_format_tests PRIVATE ketupaview_ui)
@@ -416,6 +447,11 @@ target_include_directories(ketupaview_navigation_trace_overhead_benchmark PRIVAT
 target_link_libraries(ketupaview_navigation_trace_overhead_benchmark PRIVATE ketupaview_ui)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    # THIRD-PARTY-NOTICES.txt generator used by the Windows packager.
+    add_test(NAME ketupaview_third_party_notices_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_notices_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/third-party/generate-notices.py")
     add_test(NAME ketupaview_version_metadata_tests
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_metadata_tests.py"
@@ -480,7 +516,6 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
-    src/video/mpv_config_location.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
     src/theme/viewer_theme.cpp
@@ -504,7 +539,6 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
-    src/video/mpv_config_location.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
     src/theme/viewer_theme.cpp
@@ -512,10 +546,10 @@ add_executable(ketupaview_preferences_theme_parity_tests
 )
 target_include_directories(ketupaview_preferences_theme_parity_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::Widgets ketupaview_core)
-if(KETUPAVIEW_MPV_FOUND)
+if(KETUPAVIEW_ENABLE_VIDEO)
     # The Video page reports playback as available, matching the application.
-    target_compile_definitions(ketupaview_preferences_dialog_tests PRIVATE KETUPAVIEW_HAS_MPV=1)
-    target_compile_definitions(ketupaview_preferences_theme_parity_tests PRIVATE KETUPAVIEW_HAS_MPV=1)
+    target_compile_definitions(ketupaview_preferences_dialog_tests PRIVATE KETUPAVIEW_HAS_VIDEO=1)
+    target_compile_definitions(ketupaview_preferences_theme_parity_tests PRIVATE KETUPAVIEW_HAS_VIDEO=1)
 endif()
 add_test(NAME ketupaview_preferences_theme_parity_tests
     COMMAND ketupaview_preferences_theme_parity_tests)
@@ -540,95 +574,33 @@ target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
 set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_video_input_tests tests/video_input_tests.cpp)
-target_include_directories(ketupaview_video_input_tests PRIVATE src)
-target_link_libraries(ketupaview_video_input_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_video_input_tests COMMAND ketupaview_video_input_tests)
-set_tests_properties(ketupaview_video_input_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_video_transport_tests tests/video_transport_tests.cpp)
 target_include_directories(ketupaview_video_transport_tests PRIVATE src)
 target_link_libraries(ketupaview_video_transport_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_video_transport_tests COMMAND ketupaview_video_transport_tests)
 set_tests_properties(ketupaview_video_transport_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-if(KETUPAVIEW_MPV_FOUND)
-    # Needs a real OpenGL display, so it is a manual check, not a CTest test.
-    add_executable(ketupaview_video_library_tests tests/video_library_tests.cpp)
-    target_include_directories(ketupaview_video_library_tests PRIVATE src)
-    target_link_libraries(ketupaview_video_library_tests PRIVATE ketupaview_ui ketupaview_mpv)
-    add_test(NAME ketupaview_video_library_tests COMMAND ketupaview_video_library_tests)
-    set_tests_properties(ketupaview_video_library_tests PROPERTIES
+if(KETUPAVIEW_ENABLE_VIDEO)
+    # Real decoding of every video fixture through Qt Multimedia.
+    # QtVideoPlayer is compiled in directly; the controller test loads the
+    # real video module from the build directory.
+    add_executable(ketupaview_qt_video_player_tests tests/qt_video_player_tests.cpp
+        src/video/qt_video_player.cpp)
+    target_include_directories(ketupaview_qt_video_player_tests PRIVATE src)
+    target_link_libraries(ketupaview_qt_video_player_tests PRIVATE ketupaview_ui Qt6::Multimedia)
+    add_dependencies(ketupaview_qt_video_player_tests ketupaview_video)
+    add_executable(ketupaview_video_module_loader_tests tests/video_module_loader_tests.cpp)
+    target_include_directories(ketupaview_video_module_loader_tests PRIVATE src)
+    target_link_libraries(ketupaview_video_module_loader_tests PRIVATE ketupaview_ui)
+    add_dependencies(ketupaview_video_module_loader_tests ketupaview_video)
+    add_test(NAME ketupaview_video_module_loader_tests COMMAND ketupaview_video_module_loader_tests)
+    set_tests_properties(ketupaview_video_module_loader_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-    add_executable(ketupaview_video_diagnostics_tests tests/video_diagnostics_tests.cpp)
-    target_include_directories(ketupaview_video_diagnostics_tests PRIVATE src)
-    target_link_libraries(ketupaview_video_diagnostics_tests PRIVATE ketupaview_ui ketupaview_mpv
-        Qt6::OpenGLWidgets)
-    add_test(NAME ketupaview_video_diagnostics_tests COMMAND ketupaview_video_diagnostics_tests)
-    set_tests_properties(ketupaview_video_diagnostics_tests PROPERTIES
+    add_test(NAME ketupaview_qt_video_player_tests
+        COMMAND ketupaview_qt_video_player_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    set_tests_properties(ketupaview_qt_video_player_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-    add_executable(ketupaview_video_playback_check tests/video_playback_check.cpp)
-    target_include_directories(ketupaview_video_playback_check PRIVATE src)
-    target_link_libraries(ketupaview_video_playback_check PRIVATE ketupaview_ui Qt6::OpenGLWidgets)
-    # Skipped (77) without an OpenGL display, e.g. offscreen; run it in a
-    # desktop session (the Windows VM's --gui mode) for real coverage.
-    add_test(NAME ketupaview_video_playback_check
-        COMMAND ketupaview_video_playback_check
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip.mp4")
-    set_tests_properties(ketupaview_video_playback_check PROPERTIES
-        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}" SKIP_RETURN_CODE 77)
 endif()
-# Packaged video self-check (ketupaview --video-library-check); see
-# src/video/video_library_check.h for the exit codes checked here.
-set(KETUPAVIEW_VIDEO_FIXTURE "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip.mp4")
-set(KETUPAVIEW_EXPECT_EXIT "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/expect_exit_code.cmake")
-add_test(NAME ketupaview_video_check_usage
-    COMMAND "${CMAKE_COMMAND}" -DEXPECTED=2 -P "${KETUPAVIEW_EXPECT_EXIT}" --
-        $<TARGET_FILE:ketupaview> --video-library-check
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/no-such-video.mp4")
-if(KETUPAVIEW_MPV_FOUND AND WIN32)
-    add_test(NAME ketupaview_video_check
-        COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}")
-    # The codecs a video-enabled package must decode (tests/fixtures/README.md).
-    foreach(clip hevc_aac.mkv vp9_opus.webm av1_opus.mp4)
-        string(REGEX REPLACE "\\.[a-z0-9]+$" "" clip_name "${clip}")
-        add_test(NAME ketupaview_video_check_formats_${clip_name}
-            COMMAND ketupaview --video-library-check
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip_${clip}")
-    endforeach()
-    add_test(NAME ketupaview_video_check_rejects_non_video
-        COMMAND "${CMAKE_COMMAND}" -DEXPECTED=9 -P "${KETUPAVIEW_EXPECT_EXIT}" --
-            $<TARGET_FILE:ketupaview> --video-library-check
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/README.md")
-    # The Windows build tree contains the verified prebuilt DLL.
-    add_test(NAME ketupaview_video_check_bundled
-        COMMAND ketupaview --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
-            --require-bundled-mpv)
-elseif(KETUPAVIEW_MPV_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    # No bundled libmpv is allowed on Linux. The host library is optional;
-    # it is tested separately inside a supported distro with libmpv2 installed.
-    add_test(NAME ketupaview_video_check_no_system_fallback
-        COMMAND "${CMAKE_COMMAND}" -DEXPECTED=4 -P "${KETUPAVIEW_EXPECT_EXIT}" --
-            $<TARGET_FILE:ketupaview> --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}"
-            --require-bundled-mpv)
-else()
-    add_test(NAME ketupaview_video_check_without_mpv
-        COMMAND "${CMAKE_COMMAND}" -DEXPECTED=3 -P "${KETUPAVIEW_EXPECT_EXIT}" --
-            $<TARGET_FILE:ketupaview> --video-library-check "${KETUPAVIEW_VIDEO_FIXTURE}")
-endif()
-if(WIN32)
-    # Pruning and package rules for libmpv-2.dll; needs the Visual Studio
-    # developer environment (cl, lib, dumpbin) that the packager also needs.
-    add_test(NAME ketupaview_windows_video_package_tests
-        COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging/windows_video_package_tests.ps1"
-            -WorkDirectory "${CMAKE_CURRENT_BINARY_DIR}/test-state/windows-video-package")
-endif()
-add_test(NAME ketupaview_mpv_feature_tests
-    COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
-        "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-state" "-DGENERATOR=${CMAKE_GENERATOR}"
-        "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/mpv_feature_tests.cmake")
 add_executable(ketupaview_fast_navigation_tests tests/fast_navigation_tests.cpp)
 target_include_directories(ketupaview_fast_navigation_tests PRIVATE src)
 target_link_libraries(ketupaview_fast_navigation_tests PRIVATE ketupaview_ui)
@@ -650,7 +622,9 @@ add_executable(ketupaview_image_canvas_tests
     src/ui/application_theme.cpp
     src/image/image_animation.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
+    src/image/canvas_overlays.cpp
     src/image/image_information_overlay.cpp
     src/image/image_warning_overlay.cpp
     src/image/scaled_image_provider.cpp

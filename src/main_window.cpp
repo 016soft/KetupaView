@@ -164,11 +164,19 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     videoCallbacks.reportError = [this](const QString &message) {
         statusBar()->showMessage(tr("Could not play video: %1").arg(message), 8000);
         toastNotification_->showToast(tr("Could not play video"));
+        // The status bar may be hidden and the toast is brief: keep the full
+        // explanation (for example which system library to install) in the
+        // view until the user moves to another page.
+        canvas_->setWarningOverlayMessage(tr("This video cannot be played.\n\n%1").arg(message));
+        setVideoStarting(false);
     };
     videoCallbacks.playingChanged = [this](bool playing) {
         mediaControlPanel_->setVideoMode(playing);
-        statusDisplay_->setVideoSize(playing ? std::optional(videoPlayback_->videoSize())
-                                             : std::nullopt);
+        // A video page without a frame (still starting, or it failed) has no
+        // size to show; never report its 1x1 placeholder image.
+        statusDisplay_->setVideoSize(
+            playing ? std::optional(videoPlayback_->videoSize())
+                    : (canvas_->awaitingVideoFrame() ? std::optional(QSize()) : std::nullopt));
         applyMediaControlPreferences();
         updateStatus();
     };
@@ -182,8 +190,18 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     videoCallbacks.playbackStateChanged = [this](const ketupaview::ui::VideoPlaybackState &state) {
         mediaControlPanel_->updateVideoState(state);
     };
+    videoCallbacks.presentVideoFrame = [this](const QImage &frame) {
+        canvas_->setVideoFrame(frame);
+        setVideoStarting(false);
+    };
+    videoCallbacks.videoFramesEnded = [this] {
+        canvas_->stopVideoFrames();
+        setVideoStarting(false);
+    };
     videoPlayback_ = new ketupaview::ui::VideoPlaybackController(
-        canvas_, settingsStore_.filePath(), std::move(videoCallbacks), this);
+        this, std::move(videoCallbacks), this);
+    // A click on a playing video toggles pause (see ImageCanvas::setVideoClickHandler).
+    canvas_->setVideoClickHandler([this] { videoPlayback_->togglePause(); });
     navigationController_->setSequenceChangedCallback([this] { updateStatus(); });
     statusBar()->setSizeGripEnabled(false);
     statusBar()->setMouseTracking(true);
@@ -646,12 +664,7 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
                                  ? 0
                                  : ketupaview::ui::NavigationTraceSession::beginCommand(
                                        ketupaview::ui::viewerCommandTraceName(command), input);
-    // While a video plays, zoom, fit, rotate and flip act on the video.
-    if (videoPlayback_->handleViewCommand(command)) {
-        ketupaview::ui::NavigationTraceSession::completeOperation(
-            operationId, ketupaview::ui::TraceOutcome::Success);
-        return;
-    }
+    // View commands need no video special case: the canvas draws video frames.
     switch (command) {
     case ketupaview::ViewerCommand::OpenImage:
     case ketupaview::ViewerCommand::OpenFolder: {
@@ -679,7 +692,6 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
     case ketupaview::ViewerCommand::OpenPreferences: {
         if (auto accepted =
                 ketupaview::ui::editPreferences(this, preferences_, languageManager_,
-                                                videoPlayback_->defaultConfigDirectory(),
                                                 themes_->filePath(),
                                                 ketupaview::logFilePathForSettingsFile(
                                                     settingsStore_.filePath()))) {
@@ -783,6 +795,7 @@ void MainWindow::applyPreferences()
     navigationController_->setListingCacheMaximumCostKiB(cacheBudgets.collectionListingsKiB);
     canvas_->setMouseActions(preferences_.mouseActions);
     canvas_->setMoveWindowByDraggingImage(preferences_.moveWindowByDraggingImage);
+    canvas_->setPauseVideoOnClick(preferences_.pauseVideoOnClick);
     canvas_->setEnableImagePanningAfterZoom(preferences_.enableImagePanningAfterZoom);
     canvas_->setScalingMode(preferences_.imageScalingMode);
     const QColor customCanvasColor(preferences_.backgroundColor);
@@ -791,11 +804,9 @@ void MainWindow::applyPreferences()
             ? customCanvasColor
             : colors.surface;
     canvas_->setBackgroundColor(canvasColor);
-    videoPlayback_->setBackgroundColor(canvasColor);
     updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
-    // After the actions: the player reserves the keys of their shortcuts.
     videoPlayback_->applyPreferences(preferences_);
     if (slideshowController_ != nullptr) {
         slideshowController_->setRepeat(preferences_.slideshowRepeat);
@@ -818,12 +829,8 @@ void MainWindow::applyPreferences()
 
 void MainWindow::applyMediaControlPreferences()
 {
-    // mpv's own on-screen controller, when the mpv configuration enables it,
-    // sits where the media controls are.
-    const bool hiddenForVideo =
-        preferences_.hideMediaControlsDuringVideo && videoPlayback_->isPlaying();
     mediaControlPanel_->setControlPreferences(
-        preferences_.showNavigationControls && !hiddenForVideo,
+        preferences_.showNavigationControls,
         preferences_.navigationControlHideDelaySeconds,
         preferences_.mediaControlOpacityPercent);
 }
@@ -949,17 +956,33 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
     updateLoadingIndicator();
 }
 
+void MainWindow::setVideoStarting(bool starting)
+{
+    if (videoStarting_ == starting) {
+        return;
+    }
+    videoStarting_ = starting;
+    updateLoadingIndicator();
+}
+
 void MainWindow::updateLoadingIndicator()
 {
-    const ketupaview::ui::LoadingActivityKind kind =
+    ketupaview::ui::LoadingActivityKind kind =
         imageLoadingController_->loadingActivity().kind();
+    // A page load in progress wins; otherwise a starting video keeps it busy.
+    if (kind == ketupaview::ui::LoadingActivityKind::None && videoStarting_) {
+        kind = ketupaview::ui::LoadingActivityKind::Video;
+    }
     if (kind == ketupaview::ui::LoadingActivityKind::None) {
         loadingIndicator_->setIdle();
         return;
     }
-    loadingIndicator_->setBusy(
-        ketupaview::ui::loadingActivityTitle(kind),
-        kind == ketupaview::ui::LoadingActivityKind::Image ? loadingImageName_ : QString());
+    const QString detail = kind == ketupaview::ui::LoadingActivityKind::Image
+                               ? loadingImageName_
+                               : (kind == ketupaview::ui::LoadingActivityKind::Video
+                                      ? startingVideoName_
+                                      : QString());
+    loadingIndicator_->setBusy(ketupaview::ui::loadingActivityTitle(kind), detail);
 }
 
 void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
@@ -988,10 +1011,15 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
         ketupaview::ui::imageDisplayCacheIdentity(source, preferences_.autoOrientation,
                                                   preferences_.archiveImageEntryLimitMiB));
     if (video) {
-        // The canvas keeps the placeholder frame below the video view.
+        // Until the first frame, show the background and the loading
+        // indicator instead of the page's (black, 1x1) placeholder image.
+        canvas_->awaitVideoFrame();
+        startingVideoName_ = imageSourceDisplayName(source);
+        setVideoStarting(true);
         (void)videoPlayback_->play(source, std::move(animationData));
     } else {
         videoPlayback_->stop();
+        setVideoStarting(false);
     }
     if (animated && !video) {
         const QByteArray format = isWebPSource(source)

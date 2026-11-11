@@ -127,6 +127,8 @@ private:
     void updateCanvasToolTip();
     void updateImageErrorMessage();
     void updateLoadingIndicator();
+    // Shows "Loading video…" until the first frame, an error, or another page.
+    void setVideoStarting(bool starting);
     [[nodiscard]] QStringList supportedNameFilters() const;
 
     ImageCanvas *canvas_ = nullptr;
@@ -137,6 +139,9 @@ private:
     LoadingIndicator *loadingIndicator_ = nullptr;
     // Name of the newest requested image, shown under the loading indicator.
     QString loadingImageName_;
+    // A video page is shown and waits for its first frame (loading indicator).
+    bool videoStarting_ = false;
+    QString startingVideoName_;
     ViewerActions *viewerActions_ = nullptr;
     ketupaview::ui::ImageLoadingController *imageLoadingController_ = nullptr;
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;

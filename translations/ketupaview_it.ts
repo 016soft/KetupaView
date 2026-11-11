@@ -264,12 +264,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="94"/>
+        <location filename="../src/main.cpp" line="93"/>
         <source>%1 requires a value.</source>
         <translation>%1 richiede un valore.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="122"/>
+        <location filename="../src/main.cpp" line="121"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -284,84 +284,84 @@
   Viene misurato il disegno dell&apos;area Qt, non la presentazione del compositore nativo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="132"/>
+        <location filename="../src/main.cpp" line="131"/>
         <source>KetupaView performance logging</source>
         <translation>Registrazione delle prestazioni di KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="143"/>
+        <location filename="../src/main.cpp" line="142"/>
         <source>KetupaView could not start</source>
         <translation>Impossibile avviare KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="151"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log richiede un percorso file assoluto e non vuoto.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="156"/>
-        <location filename="../src/main.cpp" line="351"/>
+        <location filename="../src/main.cpp" line="155"/>
+        <location filename="../src/main.cpp" line="345"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario deve contenere da 1 a 48 caratteri ASCII, cifre, &apos;_&apos; o &apos;-&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="250"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>Visualizzatore di immagini KetupaView con registri privati facoltativi dei tempi di navigazione.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="255"/>
+        <location filename="../src/main.cpp" line="249"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Registra una traccia di navigazione JSONL facoltativa in un nuovo file locale scelto esplicitamente.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="261"/>
+        <location filename="../src/main.cpp" line="255"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Aggiunge alla traccia un&apos;etichetta di scenario ripulita.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="265"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Mostra le informazioni sulla privacy e sull&apos;uso della registrazione delle prestazioni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="279"/>
+        <location filename="../src/main.cpp" line="273"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Percorsi facoltativi di immagini, cartelle o archivi; viene aperto solo il primo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="296"/>
-        <location filename="../src/main.cpp" line="346"/>
+        <location filename="../src/main.cpp" line="290"/>
+        <location filename="../src/main.cpp" line="340"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario richiede --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="269"/>
+        <location filename="../src/main.cpp" line="263"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Apri un&apos;immagine dell&apos;archivio tramite indice a base zero.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="274"/>
+        <location filename="../src/main.cpp" line="268"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Apri questa precisa immagine contenuta nell&apos;archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="307"/>
+        <location filename="../src/main.cpp" line="301"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Usare --archive-index oppure --archive-entry, non entrambi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="313"/>
+        <location filename="../src/main.cpp" line="307"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Le opzioni per le immagini archiviate richiedono il percorso di un archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="322"/>
+        <location filename="../src/main.cpp" line="316"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index richiede un numero intero non negativo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="331"/>
+        <location filename="../src/main.cpp" line="325"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry richiede un percorso del membro non vuoto.</translation>
     </message>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="50"/>
-        <source>The log records startup, the video player and its libraries, and errors, to help find problems. It does not record the names or paths of the files you view. Debug also records mpv&apos;s detailed messages, which can include file paths. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
-        <translation>Il registro annota l&apos;avvio, il lettore video e le sue librerie e gli errori, per aiutare a trovare i problemi. Non registra i nomi né i percorsi dei file visualizzati. Il livello Debug registra anche i messaggi dettagliati di mpv, che possono contenere percorsi di file. Quando il registro raggiunge la dimensione indicata viene rinominato in KetupaView.log.1 (i precedenti scalano di una posizione) e il più vecchio oltre il numero da conservare viene eliminato.</translation>
+        <source>The log records startup, the video player and errors, to help find problems. It does not record the names or paths of the files you view. Debug adds detailed messages for troubleshooting. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
+        <translation>Il registro annota l&apos;avvio, il lettore video e gli errori, per aiutare a trovare i problemi. Non registra i nomi né i percorsi dei file visualizzati. Il livello Debug aggiunge messaggi dettagliati per la diagnosi. Quando il registro raggiunge la dimensione indicata viene rinominato in KetupaView.log.1 (i precedenti scalano di una posizione) e il più vecchio oltre il numero da conservare viene eliminato.</translation>
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="59"/>
@@ -437,7 +437,7 @@
 <context>
     <name>ImageCanvas</name>
     <message>
-        <location filename="../src/image/image_canvas.cpp" line="28"/>
+        <location filename="../src/image/image_canvas.cpp" line="32"/>
         <source>Open an image to begin</source>
         <translation>Apri un&apos;immagine per iniziare</translation>
     </message>
@@ -576,7 +576,7 @@
         <translation>Caricamento immagine…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="916"/>
+        <location filename="../src/main_window.cpp" line="922"/>
         <source>Archive password entry cancelled</source>
         <translation>Immissione della password dell&apos;archivio annullata</translation>
     </message>
@@ -815,14 +815,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>First image</source>
         <translation>Prima immagine</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>Last image</source>
         <translation>Ultima immagine</translation>
     </message>
@@ -971,56 +971,65 @@
         <translation>Impossibile riprodurre il video</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="229"/>
+        <location filename="../src/main_window.cpp" line="170"/>
+        <source>This video cannot be played.
+
+%1</source>
+        <translation>Impossibile riprodurre questo video.
+
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="247"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Apri un&apos;immagine per avviare la presentazione.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="259"/>
+        <location filename="../src/main_window.cpp" line="277"/>
         <source>Slideshow finished.</source>
         <translation>Presentazione terminata.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="274"/>
-        <location filename="../src/main_window.cpp" line="421"/>
-        <location filename="../src/main_window.cpp" line="423"/>
-        <location filename="../src/main_window.cpp" line="585"/>
-        <location filename="../src/main_window.cpp" line="597"/>
-        <location filename="../src/main_window.cpp" line="980"/>
+        <location filename="../src/main_window.cpp" line="292"/>
+        <location filename="../src/main_window.cpp" line="439"/>
+        <location filename="../src/main_window.cpp" line="441"/>
+        <location filename="../src/main_window.cpp" line="603"/>
+        <location filename="../src/main_window.cpp" line="615"/>
+        <location filename="../src/main_window.cpp" line="1002"/>
         <source>Open an image to begin</source>
         <translation>Apri un&apos;immagine per iniziare</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="333"/>
+        <location filename="../src/main_window.cpp" line="351"/>
         <source>Cannot read folder: %1</source>
         <translation>Impossibile leggere la cartella: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="337"/>
+        <location filename="../src/main_window.cpp" line="355"/>
         <source>Finding images in %1…</source>
         <translation>Ricerca immagini in %1…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="348"/>
+        <location filename="../src/main_window.cpp" line="366"/>
         <source>No supported images in folder: %1</source>
         <translation>Nessuna immagine supportata nella cartella: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="420"/>
-        <location filename="../src/main_window.cpp" line="422"/>
-        <location filename="../src/main_window.cpp" line="891"/>
+        <location filename="../src/main_window.cpp" line="438"/>
+        <location filename="../src/main_window.cpp" line="440"/>
+        <location filename="../src/main_window.cpp" line="897"/>
         <source>Loading…</source>
         <translation>Caricamento…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="427"/>
-        <location filename="../src/main_window.cpp" line="935"/>
+        <location filename="../src/main_window.cpp" line="445"/>
+        <location filename="../src/main_window.cpp" line="941"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <source>Could not open image: %1</source>
         <translation>Impossibile aprire l&apos;immagine: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="529"/>
+        <location filename="../src/main_window.cpp" line="547"/>
         <source>The current file no longer exists: %1</source>
         <translation>Il file corrente non esiste più: %1</translation>
     </message>
@@ -1048,12 +1057,12 @@
         <translation>Conferma eliminazione</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="552"/>
+        <location filename="../src/main_window.cpp" line="570"/>
         <source>Could not delete file</source>
         <translation>Impossibile eliminare il file</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="553"/>
+        <location filename="../src/main_window.cpp" line="571"/>
         <source>Could not delete the file:
 
 %1
@@ -1066,7 +1075,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="568"/>
+        <location filename="../src/main_window.cpp" line="586"/>
         <source>Deleted file: %1</source>
         <translation>File eliminato: %1</translation>
     </message>
@@ -1096,6 +1105,11 @@
         <translation>Usa la rotellina per ingrandire; trascina per spostare la finestra</translation>
     </message>
     <message>
+        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <source>Loading video…</source>
+        <translation>Caricamento del video…</translation>
+    </message>
+    <message>
         <location filename="../src/window/viewer_text.cpp" line="31"/>
         <source>Use the mouse wheel to zoom; drag to pan</source>
         <translation>Usa la rotellina per ingrandire; trascina per spostare l&apos;immagine</translation>
@@ -1108,7 +1122,7 @@ Increase the archive image limit in Preferences to open it.</source>
 Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="893"/>
+        <location filename="../src/main_window.cpp" line="899"/>
         <source>Loading %1…</source>
         <translation>Caricamento di %1…</translation>
     </message>
@@ -1179,7 +1193,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Apri in una nuova istanza</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="607"/>
+        <location filename="../src/main_window.cpp" line="625"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Impossibile aprire una nuova istanza di KetupaView.</translation>
     </message>
@@ -1342,29 +1356,6 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <location filename="../src/preferences/media_controls_preferences_page.cpp" line="47"/>
         <source>Notification opacity</source>
         <translation>Opacità delle notifiche</translation>
-    </message>
-</context>
-<context>
-    <name>MpvLibrary</name>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="98"/>
-        <source>Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>I dettagli si trovano in KetupaView.log nella cartella delle impostazioni di KetupaView.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="102"/>
-        <source>The installed video player library (libmpv) is not compatible.</source>
-        <translation>La libreria del lettore video installata (libmpv) non è compatibile.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="107"/>
-        <source>Videos cannot be played because libmpv.so.2 was not found. Install your distribution&apos;s mpv library package (for example libmpv2 or mpv).</source>
-        <translation>Non è possibile riprodurre i video perché libmpv.so.2 non è stata trovata. Installa il pacchetto della libreria mpv della tua distribuzione (ad esempio libmpv2 o mpv).</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="115"/>
-        <source>The video player library could not be loaded, so videos cannot be played. It may be missing, or a library it needs (such as the graphics driver&apos;s Vulkan or OpenGL support) may not be installed or may be incompatible.</source>
-        <translation>Impossibile caricare la libreria del lettore video, quindi non è possibile riprodurre i video. Potrebbe mancare, oppure una libreria necessaria (come il supporto Vulkan o OpenGL del driver grafico) potrebbe non essere installata o non essere compatibile.</translation>
     </message>
 </context>
 <context>
@@ -2047,7 +2038,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Ritardo prima di nascondere la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -2133,7 +2124,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Input del mouse</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="359"/>
         <source>Mouse</source>
         <translation>Mouse</translation>
     </message>
@@ -2245,7 +2236,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Cache degli elenchi di cartelle/archivi</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="365"/>
         <source>Image Processing</source>
         <translation>Elaborazione immagini</translation>
     </message>
@@ -2347,134 +2338,74 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
 </context>
 <context>
+    <name>VideoModuleLoader</name>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
+        <translation>In questa installazione di KetupaView manca il modulo di riproduzione video. Reinstalla KetupaView per riprodurre i video. Immagini e archivi non sono interessati.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
+        <translation>La riproduzione video richiede la libreria di sistema %1, che non è installata. Su Ubuntu o Debian installala con: sudo apt install %2. Immagini e archivi non sono interessati.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
+        <translation>La riproduzione video richiede la libreria di sistema %1, che non è installata. Installala con il gestore di pacchetti del sistema. Immagini e archivi non sono interessati.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
+        <translation>Impossibile caricare il modulo di riproduzione video, quindi i video non possono essere riprodotti. Immagini e archivi non sono interessati. I dettagli sono in KetupaView.log nella cartella delle impostazioni di KetupaView.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPreferencesPage</name>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="34"/>
-        <source>Play video files with the built-in mpv player</source>
-        <translation>Riproduci i file video con il lettore mpv integrato</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="38"/>
-        <source>Hide KetupaView&apos;s media controls while a video plays</source>
-        <translation>Nascondi i controlli multimediali di KetupaView durante la riproduzione di un video</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="41"/>
-        <source>Turn this on when your mpv configuration shows mpv&apos;s own on-screen controller (osc=yes), which the media controls would cover.</source>
-        <translation>Attivalo se la configurazione di mpv mostra il controller su schermo di mpv (osc=yes), che i controlli multimediali coprirebbero.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
-        <source>This build of KetupaView was made without libmpv, so videos cannot be played.</source>
-        <translation>Questa build di KetupaView è stata creata senza libmpv, quindi i video non possono essere riprodotti.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="52"/>
-        <source>mpv configuration</source>
-        <translation>Configurazione di mpv</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="59"/>
-        <source>Configuration folder</source>
-        <translation>Cartella di configurazione</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="61"/>
-        <source>Browse…</source>
-        <translation>Sfoglia…</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="63"/>
-        <source>Use mpv&apos;s own folder</source>
-        <translation>Usa la cartella di mpv</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="66"/>
-        <source>Open folder</source>
-        <translation>Apri cartella</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="79"/>
-        <source>Leave the folder empty to use KetupaView&apos;s own mpv folder, which starts with a minimal configuration you can edit. KetupaView loads mpv.conf, input.conf, scripts and script-opts from the folder. Bindings in input.conf for keys that KetupaView uses are skipped, so its shortcuts keep working while a video plays; zoom, fit, rotate and flip apply to the video.</source>
-        <translation>Lascia vuota la cartella per usare la cartella mpv di KetupaView, che parte da una configurazione minima modificabile. KetupaView carica mpv.conf, input.conf, scripts e script-opts dalla cartella. Le associazioni in input.conf per i tasti usati da KetupaView vengono saltate, così le sue scorciatoie continuano a funzionare durante la riproduzione; zoom, adattamento, rotazione e capovolgimento si applicano al video.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="37"/>
         <source>Memory use</source>
         <translation>Uso della memoria</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="95"/>
-        <source>Automatic (mpv default)</source>
-        <translation>Automatico (predefinito di mpv)</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/preferences/video_preferences_page.cpp" line="96"/>
-        <source>%n thread(s)</source>
-        <translation>
-            <numerusform>%n thread</numerusform>
-            <numerusform>%n thread</numerusform>
-        </translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="19"/>
+        <source>Play video files</source>
+        <translation>Riproduci i file video</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="99"/>
-        <source>Video decoder threads</source>
-        <translation>Thread del decoder video</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="24"/>
+        <source>This build of KetupaView was made without video support, so videos cannot be played.</source>
+        <translation>Questa build di KetupaView è stata creata senza supporto video, quindi i video non possono essere riprodotti.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="101"/>
-        <source>Each decoder thread keeps its own video frames, so fewer threads use much less memory with high-resolution video; a 4K video can need several hundred megabytes more with many threads. Demanding videos may stutter with too few. Automatic leaves the choice to mpv and your mpv.conf; a number here overrides it.</source>
-        <translation>Ogni thread del decoder conserva i propri fotogrammi, quindi con meno thread i video ad alta risoluzione usano molta meno memoria; un video 4K può richiedere diverse centinaia di megabyte in più con molti thread. I video impegnativi possono scattare con troppo pochi thread. Automatico lascia la scelta a mpv e al tuo mpv.conf; un numero qui ha la precedenza.</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="31"/>
+        <source>Videos play in the image view: zoom, fit, rotate, flip and panning work as for images. Click the video or press Space to pause or resume, unless the left mouse button or Space is assigned to another action. The media controls show the position, volume and mute.</source>
+        <translation>I video vengono riprodotti nella vista immagine: zoom, adattamento, rotazione, capovolgimento e spostamento funzionano come per le immagini. Fai clic sul video o premi Spazio per mettere in pausa o riprendere, a meno che il pulsante sinistro del mouse o Spazio non siano assegnati a un&apos;altra azione. I controlli multimediali mostrano posizione, volume e silenziamento.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="106"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="40"/>
         <source>Close the video player when leaving videos</source>
         <translation>Chiudi il lettore video quando lasci i video</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="112"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
         <source>Immediately</source>
         <translation>Subito</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="113"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="47"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="114"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="48"/>
         <source>Close after</source>
         <translation>Chiudi dopo</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="50"/>
         <source>Frees the player&apos;s memory once no video has been shown for this long. Moving between videos, or back to one within this time, keeps the player open; after it closes, the next video takes a moment longer to start.</source>
         <translation>Libera la memoria del lettore quando nessun video è stato mostrato per questo tempo. Passando da un video all&apos;altro, o tornando a un video entro questo tempo, il lettore resta aperto; dopo la chiusura, il video successivo impiega un po&apos; di più ad avviarsi.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="168"/>
-        <source>Choose the mpv configuration folder</source>
-        <translation>Scegli la cartella di configurazione di mpv</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="201"/>
-        <source>KetupaView creates this folder with a minimal configuration.</source>
-        <translation>KetupaView crea questa cartella con una configurazione minima.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="202"/>
-        <source>The folder does not exist; mpv&apos;s built-in defaults are used.</source>
-        <translation>La cartella non esiste; vengono usate le impostazioni predefinite di mpv.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="213"/>
-        <source>No mpv configuration files were found in this folder.</source>
-        <translation>In questa cartella non sono stati trovati file di configurazione di mpv.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="214"/>
-        <source>Found: %1</source>
-        <translation>Trovati: %1</translation>
     </message>
 </context>
 <context>
@@ -2777,74 +2708,16 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
 </context>
 <context>
-    <name>ketupaview::ui::MpvVideoWidget</name>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="115"/>
-        <source>The mpv player could not be created.</source>
-        <translation>Impossibile creare il lettore mpv.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="157"/>
-        <source>The mpv player could not be initialized.</source>
-        <translation>Impossibile inizializzare il lettore mpv.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="202"/>
-        <source>This video format is not supported.</source>
-        <translation>Questo formato video non è supportato.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="204"/>
-        <source>The file has no video or audio that can be played.</source>
-        <translation>Il file non contiene video o audio riproducibili.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="206"/>
-        <source>The audio output could not be opened.</source>
-        <translation>Impossibile aprire l&apos;uscita audio.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="208"/>
-        <source>The video output could not be opened.</source>
-        <translation>Impossibile aprire l&apos;uscita video.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="210"/>
-        <source>The video could not be loaded. The file may be damaged or unreadable.</source>
-        <translation>Impossibile caricare il video. Il file potrebbe essere danneggiato o illeggibile.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="212"/>
-        <source>The video could not be played.</source>
-        <translation>Impossibile riprodurre il video.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="259"/>
-        <source>mpv could not render into the KetupaView window.</source>
-        <translation>mpv non è riuscito a disegnare nella finestra di KetupaView.</translation>
-    </message>
-</context>
-<context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="187"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="81"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>La riproduzione video è disattivata nelle Preferenze.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="217"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="108"/>
         <source>This KetupaView build has no video player.</source>
         <translation>Questa build di KetupaView non include un lettore video.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="366"/>
-        <source>Videos cannot be played because this system has no usable OpenGL graphics driver. Install or update the graphics driver (in a virtual machine, turn on 3D acceleration). Image viewing is not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>Non è possibile riprodurre i video perché questo sistema non dispone di un driver grafico OpenGL utilizzabile. Installa o aggiorna il driver grafico (in una macchina virtuale, attiva l&apos;accelerazione 3D). La visualizzazione delle immagini non è interessata. I dettagli si trovano in KetupaView.log nella cartella delle impostazioni di KetupaView.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="401"/>
-        <source>The player was closed. Open the video again to replay it.</source>
-        <translation>Il lettore è stato chiuso. Riapri il video per riprodurlo di nuovo.</translation>
     </message>
 </context>
 </TS>

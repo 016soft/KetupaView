@@ -7,9 +7,6 @@
 #include "viewer_canvas_transform_smoke_support.h"
 #include <ketupaview/archive/archive_backend.h>
 #include "video/video_formats.h"
-#ifdef KETUPAVIEW_HAS_MPV
-#include "video/mpv_library.h"
-#endif
 #include "theme/notification_style.h"
 #include <QAction>
 #include <QAbstractButton>
@@ -78,12 +75,6 @@ bool MainWindow::viewerSmokeTest()
         return fail(39);
     }
 
-#ifdef KETUPAVIEW_HAS_MPV
-    // Opening the window and images never loads the video player library.
-    if (ketupaview::ui::mpvLibraryLoaded()) {
-        return fail(82);
-    }
-#endif
     const QStringList filters = supportedNameFilters();
     if (filters.size() < 2 ||
         !filters.first().startsWith(tr("All supported"), Qt::CaseInsensitive) ||

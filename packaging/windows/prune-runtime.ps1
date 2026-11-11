@@ -5,14 +5,13 @@ Qt dynamically loads its image, icon, style and QPA plugins; keep every one of
 those plugins as an independent root. Do not prune an installed application.
 
 -DynamicRootDlls names root-level DLLs that the application opens itself at
-run time with LoadLibrary (libmpv-2.dll for video playback). No PE import
-table mentions them, so without this they would be pruned. Each one is kept,
-its staged imports are kept recursively, and every import it needs must be
-either staged, a Windows system DLL, or listed in -AllowedExternalDlls
-(driver-provided DLLs such as vulkan-1.dll that are never shipped).
--ForbiddenDlls names DLLs that a dynamic root must not need at all (the
-release libmpv must not require the Vulkan loader) and that must never be
-staged in the package.
+run time with LoadLibrary. No PE import table mentions them, so without this
+they would be pruned. Each one is kept, its staged imports are kept
+recursively, and every import it needs must be either staged, a Windows system
+DLL, or listed in -AllowedExternalDlls (driver-provided DLLs that are never
+shipped). -ForbiddenDlls names DLLs that a dynamic root must not need at all
+and that must never be staged in the package. KetupaView currently passes
+none of them: Qt Multimedia's FFmpeg DLLs are imports of its plugin.
 #>
 [CmdletBinding()]
 param(
@@ -56,7 +55,7 @@ function Get-PeImports([string] $Path) {
 
 $queue = New-Object 'System.Collections.Generic.Queue[string]'
 $queue.Enqueue($exe)
-foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'styles')) {
+foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'multimedia', 'styles')) {
     $pluginPath = Join-Path $PackageDirectory $folder
     if (Test-Path -LiteralPath $pluginPath) {
         foreach ($plugin in @(Get-ChildItem -LiteralPath $pluginPath -Recurse -File -Filter '*.dll')) {
@@ -135,7 +134,7 @@ foreach ($name in @($rootDlls.Keys | Sort-Object)) {
 }
 $kept = @(Get-ChildItem -LiteralPath $PackageDirectory -File -Filter '*.dll' |
           Sort-Object Name | Select-Object -ExpandProperty Name)
-$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'styles') + $dynamicRoots
+$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'multimedia', 'styles') + $dynamicRoots
 $lines = @(
     'KetupaView Windows x64 DLL dependency closure',
     "Roots: $($roots -join ', ')",

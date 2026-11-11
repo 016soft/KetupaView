@@ -336,9 +336,9 @@ bool mayBeAnimatedSource(const ImageReference &source)
 
 namespace {
 
-// Video pages are played by mpv, not decoded. A file on disk is opened by the
-// player itself; an archive member is read into memory here, on the worker,
-// within the archive entry size limit, and streamed to mpv from that buffer.
+// Video pages are played by Qt Multimedia, not decoded here. A file on disk is
+// opened by the player itself; an archive member is read into memory here, on
+// the worker, within the archive entry size limit, and played from that buffer.
 ImageDecodeResult loadVideoSource(const ImageReference &source, std::int64_t maxArchiveBytes)
 {
     ImageDecodeResult result;

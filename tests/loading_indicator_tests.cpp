@@ -60,6 +60,9 @@ bool waitUntil(const std::function<bool()> &predicate, int timeoutMs = 5000)
 }
 
 constexpr LoadingIndicatorTiming TestTiming{150, 300, 400};
+// For checks of the plain title: the elapsed-seconds suffix ("(0 s)") must not
+// appear even when a loaded CI runner shows the indicator late.
+constexpr LoadingIndicatorTiming NoElapsedTiming{150, 300, 600000};
 
 // Measure the indicator's actual Show event, not when setIdle() was called.
 // On a heavily loaded CI runner it may already have been visible for most
@@ -101,7 +104,7 @@ bool indicatorTimingTests()
     }
 
     {
-        LoadingIndicator indicator(&canvas, nullptr, TestTiming);
+        LoadingIndicator indicator(&canvas, nullptr, NoElapsedTiming);
         IndicatorShowClock shownClock;
         indicator.installEventFilter(&shownClock);
         bool shownEarly = false;
@@ -141,11 +144,22 @@ bool indicatorTimingTests()
 
     {
         LoadingIndicator indicator(&canvas, nullptr, TestTiming);
+        QElapsedTimer busyFor;
+        busyFor.start();
         indicator.setBusy(QStringLiteral("Loading image…"));
         ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 2000),
                     "precondition: indicator shown for the elapsed-time check");
-        ok &= check(indicator.titleText() == QStringLiteral("Loading image…"),
-                    "no elapsed time is shown at first");
+        // The suffix is due once the busy time passes the threshold; only a
+        // title read before that can show that it starts without one.
+        const bool readBeforeThreshold =
+            busyFor.elapsed() < TestTiming.elapsedTimeAfterMilliseconds - 50;
+        const bool plainTitle = indicator.titleText() == QStringLiteral("Loading image…");
+        if (readBeforeThreshold) {
+            ok &= check(plainTitle, "no elapsed time is shown at first");
+        } else {
+            std::cout << "SKIP: no elapsed time is shown at first (indicator appeared after "
+                      << busyFor.elapsed() << " ms, past the threshold)\n";
+        }
         ok &= check(waitUntil([&] {
                         return indicator.titleText().startsWith(QStringLiteral("Loading image…")) &&
                                indicator.titleText() != QStringLiteral("Loading image…");

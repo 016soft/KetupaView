@@ -127,16 +127,20 @@ function Ensure-Python {
     Write-Host "Using Python: $python"
     return $python
 }
+# Files a usable kit must contain. Qt Multimedia (video playback) brings its
+# FFmpeg media plugin; Qt ships the FFmpeg DLLs it needs with the module.
+$QtKitRequiredFiles = @(
+    'bin\windeployqt.exe',
+    'bin\lrelease.exe',
+    'plugins\imageformats\qtiff.dll',
+    'plugins\imageformats\qtiffd.dll',
+    'lib\cmake\Qt6\Qt6Config.cmake',
+    'lib\cmake\Qt6Multimedia\Qt6MultimediaConfig.cmake',
+    'plugins\multimedia\ffmpegmediaplugin.dll',
+    'translations\qtbase_hu.qm'
+)
 function Test-QtKit([string]$Root) {
-    $required = @(
-        'bin\windeployqt.exe',
-        'bin\lrelease.exe',
-        'plugins\imageformats\qtiff.dll',
-        'plugins\imageformats\qtiffd.dll',
-        'lib\cmake\Qt6\Qt6Config.cmake',
-        'translations\qtbase_hu.qm'
-    )
-    foreach ($relative in $required) {
+    foreach ($relative in $QtKitRequiredFiles) {
         if (-not (Test-Path (Join-Path $Root $relative))) { return $false }
     }
     return $true
@@ -145,7 +149,7 @@ function Ensure-Qt([string]$Python, [string]$Sdk) {
     $qtInstallBase = Join-Path $Sdk 'Qt'
     $qtRoot = Join-Path $qtInstallBase (Join-Path $QtVersion 'msvc2022_64')
     if (Test-QtKit $qtRoot) { Write-Host "Complete Qt kit already present: $qtRoot"; return $qtRoot }
-    Write-Step "Installing Qt $QtVersion MSVC 2022 SDK with image formats"
+    Write-Step "Installing Qt $QtVersion MSVC 2022 SDK with image formats and multimedia"
     # aqtinstall downloads from public Qt repositories over HTTPS.
     $venv = Join-Path $Sdk 'aqt-venv'
     $venvPython = Join-Path $venv 'Scripts\python.exe'
@@ -168,15 +172,14 @@ function Ensure-Qt([string]$Python, [string]$Sdk) {
         throw "Qt $QtVersion does not advertise the win64_msvc2022_64 kit: $qtArchitectures"
     }
     # Qt Tools and Qt Translations come with the normal base SDK archives;
-    # qtimageformats is the extra module required by KetupaView.
-    & $venvPython -m aqt install-qt windows desktop $QtVersion win64_msvc2022_64 -O $qtInstallBase -m qtimageformats | Out-Host
+    # qtimageformats (TIFF) and qtmultimedia (video playback) are the extra
+    # modules required by KetupaView. Rerunning over an existing kit that
+    # lacks a module adds it; aqtinstall rewrites the base archives in place.
+    & $venvPython -m aqt install-qt windows desktop $QtVersion win64_msvc2022_64 -O $qtInstallBase -m qtimageformats qtmultimedia | Out-Host
     Assert-External 'Downloading Qt Windows SDK'
     if (-not (Test-QtKit $qtRoot)) {
-        $missing = @('bin\windeployqt.exe','bin\lrelease.exe',
-                     'plugins\imageformats\qtiff.dll','plugins\imageformats\qtiffd.dll',
-                     'lib\cmake\Qt6\Qt6Config.cmake','translations\qtbase_hu.qm') |
-            Where-Object { -not (Test-Path (Join-Path $qtRoot $_)) }
-        throw "Qt installation is incomplete (missing: $($missing -join ', ')). Check the Qt archives / imageformats module; do not build yet."
+        $missing = $QtKitRequiredFiles | Where-Object { -not (Test-Path (Join-Path $qtRoot $_)) }
+        throw "Qt installation is incomplete (missing: $($missing -join ', ')). Check the Qt archives / imageformats and multimedia modules; do not build yet."
     }
     return $qtRoot
 }

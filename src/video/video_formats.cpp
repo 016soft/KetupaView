@@ -25,7 +25,7 @@ const QStringList &videoExtensions()
 
 bool videoPlaybackAvailable() noexcept
 {
-#ifdef KETUPAVIEW_HAS_MPV
+#ifdef KETUPAVIEW_HAS_VIDEO
     return true;
 #else
     return false;

@@ -1,12 +1,12 @@
 // Runs the compiled ketupaview executable with isolated settings folders
 // (KETUPAVIEW_TEST_SETTINGS_ROOT) and checks its application log:
 //
-//   ketupaview_logging_integration_tests <ketupaview> <video-file> <has-mpv 0|1>
+//   ketupaview_logging_integration_tests <ketupaview> <video-file> <has-video 0|1>
 //
 // The log is created beside KetupaView.ini, appended to across runs, honors
 // [logging] in the INI (disabled, rotation limits, malformed values), never
-// stops startup when it cannot be written, and records why a video could not
-// be played when OpenGL is unavailable.
+// stops startup when it cannot be written, and records video playback without
+// the video's file name.
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication application(argc, argv);
     if (argc < 4) {
-        std::cerr << "usage: ketupaview_logging_integration_tests <ketupaview> <video> <has-mpv>\n";
+        std::cerr << "usage: ketupaview_logging_integration_tests <ketupaview> <video> <has-video>\n";
         return 2;
     }
     const QString executable = QString::fromLocal8Bit(argv[1]);
@@ -171,22 +171,21 @@ int main(int argc, char **argv)
     ok &= check(run.finished && run.exitCode == 0, "the viewer starts when the log cannot be written");
 
     if (QByteArray(argv[3]) != "1") {
-        std::cout << "SKIP: video logging (this build has no mpv player)" << std::endl;
+        std::cout << "SKIP: video logging (this build has no video player)" << std::endl;
         return ok ? 0 : 1;
     }
-    // Video without OpenGL: the reason is logged and the viewer does not hang.
-    const QString noOpenGl = temporary.filePath(QStringLiteral("no-opengl"));
-    run = runViewer(executable, noOpenGl, video, {QStringLiteral("KETUPAVIEW_TEST_DISABLE_OPENGL=1")});
+    // Playing a video is logged by container and size, never by file name.
+    const QString videoRoot = temporary.filePath(QStringLiteral("video"));
+    run = runViewer(executable, videoRoot, video);
     const QString videoLog =
-        readAll(QDir(settingsFolder(noOpenGl)).filePath(QStringLiteral("KetupaView.log")));
-    // Without a system libmpv (Linux CI) the loader failure is the reason.
-    const bool explained =
-        (videoLog.contains(QStringLiteral("OpenGL is not usable, video playback is disabled")) ||
-         videoLog.contains(QStringLiteral("libmpv could not be loaded"))) &&
-        videoLog.contains(QStringLiteral("Video error shown to the user:"));
-    ok &= check(run.finished && videoLog.contains(QStringLiteral("ketupaview.video: ")) && explained,
-                "a video that cannot be played leaves its reason in the log");
-    if (!explained) {
+        readAll(QDir(settingsFolder(videoRoot)).filePath(QStringLiteral("KetupaView.log")));
+    const bool logged = videoLog.contains(QStringLiteral("ketupaview.video: Qt Multimedia: playing mp4"));
+    // Only that the run ends: the startup smoke test's image check runs
+    // before the first video frame reaches the canvas.
+    ok &= check(run.finished && logged, "video playback is logged");
+    ok &= check(!videoLog.contains(QFileInfo(video).completeBaseName()),
+                "the video's file name is not logged");
+    if (!logged) {
         std::cout << videoLog.toStdString() << std::endl;
     }
     return ok ? 0 : 1;

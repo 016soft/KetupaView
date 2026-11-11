@@ -79,10 +79,10 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         dialog.findChild<QSpinBox *>(QStringLiteral("notificationOpacityPercent"));
     const auto *enableVideoPlayback =
         dialog.findChild<QCheckBox *>(QStringLiteral("enableVideoPlayback"));
-    const auto *mpvConfigDirectory =
-        dialog.findChild<QLineEdit *>(QStringLiteral("mpvConfigDirectory"));
+    const auto *unloadVideoPlayer =
+        dialog.findChild<QCheckBox *>(QStringLiteral("unloadVideoPlayer"));
     return tabs != nullptr && tabs->count() == 10 && shortcut != nullptr &&
-           enableVideoPlayback != nullptr && mpvConfigDirectory != nullptr &&
+           enableVideoPlayback != nullptr && unloadVideoPlayer != nullptr &&
            enableVideoPlayback->isChecked() == preferences.enableVideoPlayback &&
            showExifInformationShortcut != nullptr && deleteCurrentFileShortcut != nullptr &&
            openNewInstanceShortcut != nullptr && closeCurrentSourceShortcut != nullptr &&

@@ -16,11 +16,13 @@ namespace {
 QString environmentSummary()
 {
     // Only whether display variables are set, and the values of variables
-    // that select Qt/mpv behavior; none of them hold personal paths.
+    // that select Qt graphics and Qt Multimedia behavior; none of them hold
+    // personal paths.
     QStringList parts;
     for (const char *name : {"XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "QT_QPA_PLATFORM",
                              "QT_OPENGL", "QT_XCB_GL_INTEGRATION", "LIBGL_ALWAYS_SOFTWARE",
-                             "KETUPAVIEW_CXX_RUNTIME"}) {
+                             "QT_MEDIA_BACKEND", "QT_FFMPEG_DECODING_HW_DEVICE_TYPES",
+                             "QT_DISABLE_HW_TEXTURES_CONVERSION", "KETUPAVIEW_CXX_RUNTIME"}) {
         if (qEnvironmentVariableIsSet(name)) {
             parts.append(QStringLiteral("%1=%2").arg(QLatin1StringView(name),
                                                      qEnvironmentVariable(name)));

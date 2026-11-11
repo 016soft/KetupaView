@@ -11,7 +11,7 @@ namespace ketupaview::ui {
 // to supportedImageExtensions() while playback is enabled. The switch is
 // process-wide because listings and decodes query it from worker threads.
 
-// True when this build links libmpv.
+// True when this build has video playback (Qt Multimedia).
 [[nodiscard]] bool videoPlaybackAvailable() noexcept;
 // Set from the Video preference; ignored when playback is unavailable.
 void setVideoPlaybackEnabled(bool enabled) noexcept;

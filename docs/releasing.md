@@ -137,19 +137,17 @@ The draft workflow does not certify or replace those checks.
 
 ## Video playback in a release
 
-- **Windows:** a video-enabled release uses the exact SHA-256-verified
-  prebuilt LGPL-oriented libmpv development archive selected by CI. The DLL
-  goes beside `ketupaview.exe`, and its complete non-system import closure,
-  Qt OpenGL rendering, decoding and redistribution notices must be verified.
-  A separate libmpv/FFmpeg source build is **not** part of the release process.
-- **Linux:** build with mpv **headers only**. The AppImage never bundles
-  `libmpv.so.2`; users install a compatible system libmpv2 package if they
-  want video playback. Verify image viewing on an older distro without it,
-  and actual decoding and OpenGL playback on a distro that provides it.
-- Video is optional **at execution time** on both platforms: a missing or
-  incompatible libmpv must not prevent image viewing.
-- Before publishing a Windows binary, review the upstream binary's actual
-  licensing, notices, corresponding source, imported DLLs and codec obligations.
+- **Windows:** the release build links Qt Multimedia; `windeployqt` deploys
+  its `multimedia` plugins and the LGPL FFmpeg DLLs Qt ships, and the
+  packager verifies they are present after pruning (`-RequireVideo` refuses
+  a build without video).
+- **Linux:** the AppImage must bundle Qt Multimedia's FFmpeg plugin and the
+  FFmpeg libraries it links; the packager refuses FFmpeg resolved from the
+  host. The Ubuntu 18.04 build environment does not provide them yet.
+- Verify decoding of the video fixtures and real playback in a desktop
+  session on each platform.
+- Before publishing, review the Qt Multimedia and FFmpeg licensing, notices
+  and corresponding source of the exact shipped binaries.
   Experimental archives are **not** automatically approved for release.
 
 ## Focused validation

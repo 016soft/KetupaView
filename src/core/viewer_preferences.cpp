@@ -201,20 +201,8 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     preferences.autoOrientation = settings.value(QStringLiteral("image/autoOrientation"), true).toBool();
     preferences.enableVideoPlayback =
         settings.value(QStringLiteral("video/enabled"), true).toBool();
-    preferences.mpvConfigDirectory =
-        settings.value(QStringLiteral("video/mpvConfigDirectory")).toString().trimmed();
-    preferences.hideMediaControlsDuringVideo =
-        settings.value(QStringLiteral("video/hideMediaControls"), false).toBool();
-    bool decoderThreadsValid = false;
-    const int decoderThreads =
-        settings.value(QStringLiteral("video/decoderThreads"), 0).toInt(&decoderThreadsValid);
-    // Only the offered choices are accepted, so the selector always matches.
-    preferences.videoDecoderThreads =
-        decoderThreadsValid && std::find(VideoDecoderThreadChoices.begin(),
-                                         VideoDecoderThreadChoices.end(),
-                                         decoderThreads) != VideoDecoderThreadChoices.end()
-            ? decoderThreads
-            : 0;
+    preferences.pauseVideoOnClick =
+        settings.value(QStringLiteral("video/pauseOnClick"), true).toBool();
     preferences.unloadVideoPlayerWhenIdle =
         settings.value(QStringLiteral("video/unloadPlayer"), false).toBool();
     bool unloadDelayValid = false;
@@ -410,9 +398,7 @@ QVariantMap ViewerPreferences::settingsValues() const
                       useCustomCanvasBackgroundColor);
     values.insert(QStringLiteral("image/autoOrientation"), autoOrientation);
     values.insert(QStringLiteral("video/enabled"), enableVideoPlayback);
-    values.insert(QStringLiteral("video/mpvConfigDirectory"), mpvConfigDirectory.trimmed());
-    values.insert(QStringLiteral("video/hideMediaControls"), hideMediaControlsDuringVideo);
-    values.insert(QStringLiteral("video/decoderThreads"), videoDecoderThreads);
+    values.insert(QStringLiteral("video/pauseOnClick"), pauseVideoOnClick);
     values.insert(QStringLiteral("video/unloadPlayer"), unloadVideoPlayerWhenIdle);
     values.insert(QStringLiteral("video/unloadPlayerDelaySeconds"),
                   std::clamp(videoPlayerUnloadDelaySeconds, 0,
@@ -460,6 +446,11 @@ void ViewerPreferences::save(QSettings &settings) const
     }
     // Legacy key, migrated to general/folderPageBoundary by load().
     settings.remove(QStringLiteral("general/pageBoundary"));
+    // Options of the former libmpv player; Qt Multimedia has no equivalent.
+    for (const char *key : {"video/mpvConfigDirectory", "video/hideMediaControls",
+                            "video/decoderThreads"}) {
+        settings.remove(QString::fromLatin1(key));
+    }
 }
 
 

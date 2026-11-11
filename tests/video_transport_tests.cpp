@@ -1,5 +1,5 @@
 // Tests for the video row of the media controls: it appears only in video
-// mode, shows mpv's reported state and sends the user's changes back.
+// mode, shows the player's reported state and sends the user's changes back.
 // Set KETUPAVIEW_TEST_SCREENSHOT_DIR to also save a picture of the panel.
 #include "window/media_control_panel.h"
 #include "window/video_transport_bar.h"
@@ -69,7 +69,7 @@ bool panelVideoMode()
     ok &= check(position->maximum() == 830 && position->value() == 54,
                 "seek bar spans the video in tenths of a second");
     ok &= check(volumeSlider->value() == 40 && volume == -1,
-                "mpv's volume is shown without echoing it back");
+                "the reported volume is shown without echoing it back");
 
     bar->findChild<QToolButton *>(QStringLiteral("videoPlayPauseButton"))->click();
     bar->findChild<QToolButton *>(QStringLiteral("videoMuteButton"))->click();

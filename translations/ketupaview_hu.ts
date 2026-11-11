@@ -264,12 +264,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="94"/>
+        <location filename="../src/main.cpp" line="93"/>
         <source>%1 requires a value.</source>
         <translation>A(z) %1 kapcsolónak értéket kell megadni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="122"/>
+        <location filename="../src/main.cpp" line="121"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -284,84 +284,84 @@
   A Qt vászonrajzolást mérjük; a natív kompozitor megjelenítését nem.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="132"/>
+        <location filename="../src/main.cpp" line="131"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView teljesítménynaplózás</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="143"/>
+        <location filename="../src/main.cpp" line="142"/>
         <source>KetupaView could not start</source>
         <translation>A KetupaView nem indítható el</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="151"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>A --perf-log nem üres, abszolút fájlútvonalat igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="156"/>
-        <location filename="../src/main.cpp" line="351"/>
+        <location filename="../src/main.cpp" line="155"/>
+        <location filename="../src/main.cpp" line="345"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>A --perf-scenario értéke 1–48 ASCII betű, szám, &apos;_&apos; vagy &apos;-&apos; lehet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="250"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView képnézegető opcionális, privát navigációs időzítési naplóval.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="255"/>
+        <location filename="../src/main.cpp" line="249"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Opcionális JSONL navigációs nyomvonal mentése egy új, helyben kiválasztott fájlba.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="261"/>
+        <location filename="../src/main.cpp" line="255"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Tisztított forgatókönyvcímke hozzáfűzése a nyomvonalhoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="265"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Adatvédelmi és használati tudnivalók megjelenítése a teljesítménynaplózáshoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="279"/>
+        <location filename="../src/main.cpp" line="273"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Opcionális kép-, mappa- vagy archívumútvonalak; csak az első nyílik meg.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="296"/>
-        <location filename="../src/main.cpp" line="346"/>
+        <location filename="../src/main.cpp" line="290"/>
+        <location filename="../src/main.cpp" line="340"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="269"/>
+        <location filename="../src/main.cpp" line="263"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Nullától számozott képindex megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="274"/>
+        <location filename="../src/main.cpp" line="268"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>A megadott pontos képtag megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="307"/>
+        <location filename="../src/main.cpp" line="301"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Vagy a --archive-index, vagy a --archive-entry kapcsolót használja, ne mindkettőt.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="313"/>
+        <location filename="../src/main.cpp" line="307"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Az archívumképre vonatkozó kapcsolókhoz archívumforrás-útvonal szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="322"/>
+        <location filename="../src/main.cpp" line="316"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>A --archive-index nemnegatív egész számot igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="331"/>
+        <location filename="../src/main.cpp" line="325"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>A --archive-entry nem üres tagútvonalat igényel.</translation>
     </message>
@@ -420,8 +420,8 @@
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="50"/>
-        <source>The log records startup, the video player and its libraries, and errors, to help find problems. It does not record the names or paths of the files you view. Debug also records mpv&apos;s detailed messages, which can include file paths. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
-        <translation>A napló a hibák felderítéséhez rögzíti az indulást, a videólejátszót és annak könyvtárait, valamint a hibákat. A megtekintett fájlok nevét és útvonalát nem rögzíti. A hibakeresési szint az mpv részletes üzeneteit is rögzíti, amelyek fájlútvonalakat is tartalmazhatnak. Amikor a napló eléri a fenti méretet, KetupaView.log.1 névre lesz átnevezve (a régebbiek egy sorszámmal feljebb kerülnek), és a megtartandó számon felüli legrégebbi törlődik.</translation>
+        <source>The log records startup, the video player and errors, to help find problems. It does not record the names or paths of the files you view. Debug adds detailed messages for troubleshooting. When the log reaches the size above it is renamed to KetupaView.log.1 (older ones move up), and the oldest beyond the number to keep is deleted.</source>
+        <translation>A napló a hibák felderítéséhez rögzíti az indulást, a videólejátszót és a hibákat. A megtekintett fájlok nevét és útvonalát nem rögzíti. A hibakeresési szint részletes hibakeresési üzeneteket is rögzít. Amikor a napló eléri a fenti méretet, KetupaView.log.1 névre lesz átnevezve (a régebbiek egy sorszámmal feljebb kerülnek), és a megtartandó számon felüli legrégebbi törlődik.</translation>
     </message>
     <message>
         <location filename="../src/preferences/diagnostics_preferences_page.cpp" line="59"/>
@@ -437,7 +437,7 @@
 <context>
     <name>ImageCanvas</name>
     <message>
-        <location filename="../src/image/image_canvas.cpp" line="28"/>
+        <location filename="../src/image/image_canvas.cpp" line="32"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
@@ -576,7 +576,7 @@
         <translation>Kép betöltése…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="916"/>
+        <location filename="../src/main_window.cpp" line="922"/>
         <source>Archive password entry cancelled</source>
         <translation>Az archívumjelszó megadását megszakították</translation>
     </message>
@@ -814,14 +814,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>First image</source>
         <translation>Első kép</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="503"/>
+        <location filename="../src/main_window.cpp" line="521"/>
         <source>Last image</source>
         <translation>Utolsó kép</translation>
     </message>
@@ -970,56 +970,65 @@
         <translation>Nem sikerült lejátszani a videót</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="229"/>
+        <location filename="../src/main_window.cpp" line="170"/>
+        <source>This video cannot be played.
+
+%1</source>
+        <translation>Ez a videó nem játszható le.
+
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/main_window.cpp" line="247"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Nyisson meg egy képet a diavetítés indításához.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="259"/>
+        <location filename="../src/main_window.cpp" line="277"/>
         <source>Slideshow finished.</source>
         <translation>A diavetítés befejeződött.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="274"/>
-        <location filename="../src/main_window.cpp" line="421"/>
-        <location filename="../src/main_window.cpp" line="423"/>
-        <location filename="../src/main_window.cpp" line="585"/>
-        <location filename="../src/main_window.cpp" line="597"/>
-        <location filename="../src/main_window.cpp" line="980"/>
+        <location filename="../src/main_window.cpp" line="292"/>
+        <location filename="../src/main_window.cpp" line="439"/>
+        <location filename="../src/main_window.cpp" line="441"/>
+        <location filename="../src/main_window.cpp" line="603"/>
+        <location filename="../src/main_window.cpp" line="615"/>
+        <location filename="../src/main_window.cpp" line="1002"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="333"/>
+        <location filename="../src/main_window.cpp" line="351"/>
         <source>Cannot read folder: %1</source>
         <translation>Nem olvasható a mappa: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="337"/>
+        <location filename="../src/main_window.cpp" line="355"/>
         <source>Finding images in %1…</source>
         <translation>Képek keresése itt: %1…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="348"/>
+        <location filename="../src/main_window.cpp" line="366"/>
         <source>No supported images in folder: %1</source>
         <translation>Nincsenek támogatott képek a mappában: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="420"/>
-        <location filename="../src/main_window.cpp" line="422"/>
-        <location filename="../src/main_window.cpp" line="891"/>
+        <location filename="../src/main_window.cpp" line="438"/>
+        <location filename="../src/main_window.cpp" line="440"/>
+        <location filename="../src/main_window.cpp" line="897"/>
         <source>Loading…</source>
         <translation>Betöltés…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="427"/>
-        <location filename="../src/main_window.cpp" line="935"/>
+        <location filename="../src/main_window.cpp" line="445"/>
+        <location filename="../src/main_window.cpp" line="941"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <source>Could not open image: %1</source>
         <translation>Nem sikerült megnyitni a képet: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="529"/>
+        <location filename="../src/main_window.cpp" line="547"/>
         <source>The current file no longer exists: %1</source>
         <translation>A jelenlegi fájl már nem létezik: %1</translation>
     </message>
@@ -1047,12 +1056,12 @@
         <translation>Törlés megerősítése</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="552"/>
+        <location filename="../src/main_window.cpp" line="570"/>
         <source>Could not delete file</source>
         <translation>Nem sikerült törölni a fájlt</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="553"/>
+        <location filename="../src/main_window.cpp" line="571"/>
         <source>Could not delete the file:
 
 %1
@@ -1065,7 +1074,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="568"/>
+        <location filename="../src/main_window.cpp" line="586"/>
         <source>Deleted file: %1</source>
         <translation>Fájl törölve: %1</translation>
     </message>
@@ -1095,6 +1104,11 @@
         <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot.</translation>
     </message>
     <message>
+        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <source>Loading video…</source>
+        <translation>Videó betöltése…</translation>
+    </message>
+    <message>
         <location filename="../src/window/viewer_text.cpp" line="31"/>
         <source>Use the mouse wheel to zoom; drag to pan</source>
         <translation>Az egérgörgővel nagyíthat; húzással pásztázhatja a képet.</translation>
@@ -1107,7 +1121,7 @@ Increase the archive image limit in Preferences to open it.</source>
 A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="893"/>
+        <location filename="../src/main_window.cpp" line="899"/>
         <source>Loading %1…</source>
         <translation>Betöltés: %1…</translation>
     </message>
@@ -1178,7 +1192,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="607"/>
+        <location filename="../src/main_window.cpp" line="625"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>
@@ -1341,29 +1355,6 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/preferences/media_controls_preferences_page.cpp" line="47"/>
         <source>Notification opacity</source>
         <translation>Értesítések átlátszatlansága</translation>
-    </message>
-</context>
-<context>
-    <name>MpvLibrary</name>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="98"/>
-        <source>Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>A részletek a KetupaView beállításmappájában lévő KetupaView.log fájlban találhatók.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="102"/>
-        <source>The installed video player library (libmpv) is not compatible.</source>
-        <translation>A telepített videólejátszó-könyvtár (libmpv) nem kompatibilis.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="107"/>
-        <source>Videos cannot be played because libmpv.so.2 was not found. Install your distribution&apos;s mpv library package (for example libmpv2 or mpv).</source>
-        <translation>A videók nem játszhatók le, mert a libmpv.so.2 nem található. Telepítse a disztribúció mpv-könyvtárcsomagját (például libmpv2 vagy mpv).</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_library.cpp" line="115"/>
-        <source>The video player library could not be loaded, so videos cannot be played. It may be missing, or a library it needs (such as the graphics driver&apos;s Vulkan or OpenGL support) may not be installed or may be incompatible.</source>
-        <translation>A videólejátszó-könyvtár nem tölthető be, ezért a videók nem játszhatók le. Lehet, hogy hiányzik, vagy egy általa igényelt könyvtár (például a grafikus illesztőprogram Vulkan- vagy OpenGL-támogatása) nincs telepítve, illetve nem kompatibilis.</translation>
     </message>
 </context>
 <context>
@@ -2046,7 +2037,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Késleltetés a menüsor elrejtése előtt</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
         <source>Video</source>
         <translation>Videó</translation>
     </message>
@@ -2132,7 +2123,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Egérbemenet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="359"/>
         <source>Mouse</source>
         <translation>Egér</translation>
     </message>
@@ -2244,7 +2235,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Mappa-/archívumlisták gyorsítótára</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="365"/>
         <source>Image Processing</source>
         <translation>Képfeldolgozás</translation>
     </message>
@@ -2345,133 +2336,74 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     </message>
 </context>
 <context>
+    <name>VideoModuleLoader</name>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
+        <translation>Ebből a KetupaView-telepítésből hiányzik a videólejátszó modul. A videók lejátszásához telepítse újra a KetupaView-t. A képeket és az archívumokat ez nem érinti.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
+        <translation>A videólejátszáshoz szükség van a(z) %1 rendszerkönyvtárra, amely nincs telepítve. Ubuntun vagy Debianon ezzel telepíthető: sudo apt install %2. A képeket és az archívumokat ez nem érinti.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
+        <translation>A videólejátszáshoz szükség van a(z) %1 rendszerkönyvtárra, amely nincs telepítve. Telepítse a rendszer csomagkezelőjével. A képeket és az archívumokat ez nem érinti.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
+        <translation>A videólejátszó modult nem sikerült betölteni, ezért a videók nem játszhatók le. A képeket és az archívumokat ez nem érinti. A részletek a KetupaView beállítási mappájában lévő KetupaView.log fájlban találhatók.</translation>
+    </message>
+</context>
+<context>
     <name>VideoPreferencesPage</name>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="34"/>
-        <source>Play video files with the built-in mpv player</source>
-        <translation>Videófájlok lejátszása a beépített mpv lejátszóval</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="38"/>
-        <source>Hide KetupaView&apos;s media controls while a video plays</source>
-        <translation>A KetupaView médiavezérlőinek elrejtése videólejátszás közben</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="41"/>
-        <source>Turn this on when your mpv configuration shows mpv&apos;s own on-screen controller (osc=yes), which the media controls would cover.</source>
-        <translation>Kapcsolja be, ha az mpv beállításai megjelenítik az mpv saját képernyős vezérlőjét (osc=yes), amelyet a médiavezérlők eltakarnának.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
-        <source>This build of KetupaView was made without libmpv, so videos cannot be played.</source>
-        <translation>A KetupaView ezen változata libmpv nélkül készült, ezért videók nem játszhatók le.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="52"/>
-        <source>mpv configuration</source>
-        <translation>mpv-beállítások</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="59"/>
-        <source>Configuration folder</source>
-        <translation>Beállítási mappa</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="61"/>
-        <source>Browse…</source>
-        <translation>Tallózás…</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="63"/>
-        <source>Use mpv&apos;s own folder</source>
-        <translation>Az mpv saját mappájának használata</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="66"/>
-        <source>Open folder</source>
-        <translation>Mappa megnyitása</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="79"/>
-        <source>Leave the folder empty to use KetupaView&apos;s own mpv folder, which starts with a minimal configuration you can edit. KetupaView loads mpv.conf, input.conf, scripts and script-opts from the folder. Bindings in input.conf for keys that KetupaView uses are skipped, so its shortcuts keep working while a video plays; zoom, fit, rotate and flip apply to the video.</source>
-        <translation>Hagyja üresen a mappát a KetupaView saját mpv-mappájának használatához, amely egy szerkeszthető, minimális beállítással indul. A KetupaView a mappából tölti be az mpv.conf, az input.conf, a scripts és a script-opts tartalmát. Az input.conf azon billentyű-hozzárendelései, amelyeket a KetupaView használ, kimaradnak, így a billentyűparancsai videólejátszás közben is működnek; a nagyítás, az igazítás, a forgatás és a tükrözés a videóra vonatkozik.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="37"/>
         <source>Memory use</source>
         <translation>Memóriahasználat</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="95"/>
-        <source>Automatic (mpv default)</source>
-        <translation>Automatikus (mpv alapértelmezés)</translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../src/preferences/video_preferences_page.cpp" line="96"/>
-        <source>%n thread(s)</source>
-        <translation>
-            <numerusform>%n szál</numerusform>
-        </translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="19"/>
+        <source>Play video files</source>
+        <translation>Videófájlok lejátszása</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="99"/>
-        <source>Video decoder threads</source>
-        <translation>Videódekódoló szálak</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="24"/>
+        <source>This build of KetupaView was made without video support, so videos cannot be played.</source>
+        <translation>A KetupaView ezen változata videótámogatás nélkül készült, ezért videók nem játszhatók le.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="101"/>
-        <source>Each decoder thread keeps its own video frames, so fewer threads use much less memory with high-resolution video; a 4K video can need several hundred megabytes more with many threads. Demanding videos may stutter with too few. Automatic leaves the choice to mpv and your mpv.conf; a number here overrides it.</source>
-        <translation>Minden dekódoló szál saját videóképkockákat tart, így kevesebb szállal a nagy felbontású videók jóval kevesebb memóriát használnak; egy 4K-s videó sok szállal több száz megabájttal többet igényelhet. Az igényes videók túl kevés szállal akadozhatnak. Az Automatikus az mpv-re és az mpv.conf fájlra bízza a választást; az itt megadott szám felülírja azt.</translation>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="31"/>
+        <source>Videos play in the image view: zoom, fit, rotate, flip and panning work as for images. Click the video or press Space to pause or resume, unless the left mouse button or Space is assigned to another action. The media controls show the position, volume and mute.</source>
+        <translation>A videók a képnézetben játszódnak le: a nagyítás, az illesztés, a forgatás, a tükrözés és a mozgatás ugyanúgy működik, mint a képeknél. A szüneteltetéshez vagy folytatáshoz kattintson a videóra, vagy nyomja meg a Szóközt, hacsak a bal egérgomb vagy a Szóköz nincs más művelethez rendelve. A médiavezérlők a pozíciót, a hangerőt és a némítást mutatják.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="106"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="40"/>
         <source>Close the video player when leaving videos</source>
         <translation>A videólejátszó bezárása a videók elhagyásakor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="112"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="46"/>
         <source>Immediately</source>
         <translation>Azonnal</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="113"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="47"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="114"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="48"/>
         <source>Close after</source>
         <translation>Bezárás ennyi idő után</translation>
     </message>
     <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/video_preferences_page.cpp" line="50"/>
         <source>Frees the player&apos;s memory once no video has been shown for this long. Moving between videos, or back to one within this time, keeps the player open; after it closes, the next video takes a moment longer to start.</source>
         <translation>Felszabadítja a lejátszó memóriáját, ha ennyi ideig nem jelent meg videó. A videók közötti váltáskor, vagy ha ezen az időn belül visszatér egy videóhoz, a lejátszó nyitva marad; bezárása után a következő videó egy kicsit lassabban indul.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="168"/>
-        <source>Choose the mpv configuration folder</source>
-        <translation>Válassza ki az mpv beállítási mappáját</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="201"/>
-        <source>KetupaView creates this folder with a minimal configuration.</source>
-        <translation>A KetupaView minimális beállításokkal hozza létre ezt a mappát.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="202"/>
-        <source>The folder does not exist; mpv&apos;s built-in defaults are used.</source>
-        <translation>A mappa nem létezik; az mpv beépített alapértelmezései lesznek használva.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="213"/>
-        <source>No mpv configuration files were found in this folder.</source>
-        <translation>Ebben a mappában nem találhatók mpv-beállítási fájlok.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/video_preferences_page.cpp" line="214"/>
-        <source>Found: %1</source>
-        <translation>Megtalálva: %1</translation>
     </message>
 </context>
 <context>
@@ -2773,74 +2705,16 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     </message>
 </context>
 <context>
-    <name>ketupaview::ui::MpvVideoWidget</name>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="115"/>
-        <source>The mpv player could not be created.</source>
-        <translation>Az mpv lejátszó nem hozható létre.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="157"/>
-        <source>The mpv player could not be initialized.</source>
-        <translation>Az mpv lejátszó nem inicializálható.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="202"/>
-        <source>This video format is not supported.</source>
-        <translation>Ez a videóformátum nem támogatott.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="204"/>
-        <source>The file has no video or audio that can be played.</source>
-        <translation>A fájl nem tartalmaz lejátszható videót vagy hangot.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="206"/>
-        <source>The audio output could not be opened.</source>
-        <translation>A hangkimenet nem nyitható meg.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="208"/>
-        <source>The video output could not be opened.</source>
-        <translation>A videókimenet nem nyitható meg.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="210"/>
-        <source>The video could not be loaded. The file may be damaged or unreadable.</source>
-        <translation>A videó nem tölthető be. Lehet, hogy a fájl sérült vagy nem olvasható.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="212"/>
-        <source>The video could not be played.</source>
-        <translation>A videó nem játszható le.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/mpv_video_widget.cpp" line="259"/>
-        <source>mpv could not render into the KetupaView window.</source>
-        <translation>Az mpv nem tudott a KetupaView ablakába rajzolni.</translation>
-    </message>
-</context>
-<context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="187"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="81"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>A videólejátszás ki van kapcsolva a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="217"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="108"/>
         <source>This KetupaView build has no video player.</source>
         <translation>A KetupaView ezen változata nem tartalmaz videólejátszót.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="366"/>
-        <source>Videos cannot be played because this system has no usable OpenGL graphics driver. Install or update the graphics driver (in a virtual machine, turn on 3D acceleration). Image viewing is not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
-        <translation>A videók nem játszhatók le, mert ezen a rendszeren nincs használható OpenGL grafikus illesztőprogram. Telepítse vagy frissítse a grafikus illesztőprogramot (virtuális gépen kapcsolja be a 3D-gyorsítást). A képek megtekintését ez nem érinti. A részletek a KetupaView beállításmappájában lévő KetupaView.log fájlban találhatók.</translation>
-    </message>
-    <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="401"/>
-        <source>The player was closed. Open the video again to replay it.</source>
-        <translation>A lejátszó bezárult. Nyissa meg újra a videót a lejátszáshoz.</translation>
     </message>
 </context>
 </TS>

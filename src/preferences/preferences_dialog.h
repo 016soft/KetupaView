@@ -26,13 +26,10 @@ class PreferencesDialog final : public QDialog {
     Q_OBJECT
 
 public:
-    // `defaultMpvConfigDirectory` is the mpv folder used when none is chosen
-    // (KetupaView's own folder next to its settings file);
     // `themeFile` is theme.ini beside the settings file;
     // `logFilePath` is the application log shown on the Diagnostics page.
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                QWidget *parent = nullptr,
-                               QString defaultMpvConfigDirectory = {},
                                QString themeFile = {}, QString logFilePath = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
@@ -46,8 +43,7 @@ private:
     void createKeyboardPage();
     void createMousePage();
     void createImageProcessingPage(const ketupaview::ViewerPreferences &preferences);
-    void createVideoPage(const ketupaview::ViewerPreferences &preferences,
-                         const QString &defaultMpvConfigDirectory);
+    void createVideoPage(const ketupaview::ViewerPreferences &preferences);
     void createOsIntegrationPage();
     void createDiagnosticsPage(const ketupaview::ViewerPreferences &preferences,
                                const QString &logFilePath);

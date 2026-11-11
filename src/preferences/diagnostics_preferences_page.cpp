@@ -47,9 +47,9 @@ DiagnosticsPreferencesPage::DiagnosticsPreferencesPage(
     backupCount_->setRange(0, ketupaview::MaximumLogBackupCount);
     form->addRow(tr("Older log files to keep"), backupCount_);
     form->addRow(createWrappedNote(
-        tr("The log records startup, the video player and its libraries, and errors, to help "
-           "find problems. It does not record the names or paths of the files you view. Debug "
-           "also records mpv's detailed messages, which can include file paths. When the log "
+        tr("The log records startup, the video player and errors, to help find problems. It "
+           "does not record the names or paths of the files you view. Debug adds detailed "
+           "messages for troubleshooting. When the log "
            "reaches the size above it is renamed to KetupaView.log.1 (older ones move up), "
            "and the oldest beyond the number to keep is deleted."),
         group));

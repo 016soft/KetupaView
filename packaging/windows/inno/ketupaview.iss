@@ -72,6 +72,16 @@ japanese.LaunchKetupaView=KetupaViewを起動
 german.LaunchKetupaView=KetupaView starten
 italian.LaunchKetupaView=Avvia KetupaView
 
+[InstallDelete]
+; Files of earlier KetupaView builds that the current package no longer
+; ships. Inno Setup only adds and replaces files, so an upgrade would keep
+; them; each is named exactly.
+Type: files; Name: "{app}\libmpv-2.dll"
+Type: files; Name: "{app}\Qt6OpenGL.dll"
+Type: files; Name: "{app}\Qt6OpenGLWidgets.dll"
+; Per-component licence files, replaced by THIRD-PARTY-NOTICES.txt.
+Type: filesandordirs; Name: "{app}\licenses"
+
 [Files]
 Source: "{#PackageDirectory}\*"; DestDir: "{app}"; Excludes: "vc_redist.x64.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; VC++ runtime is a shared Windows prerequisite, not a KetupaView program file.

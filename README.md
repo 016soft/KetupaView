@@ -21,10 +21,9 @@ KetupaView opens an image, a folder or a ZIP/CBZ/7z/RAR/CBR archive and lets
 you page through it with one key; another key jumps to the neighbouring folder
 or archive. Pages are read straight from archives on demand and are never
 extracted to disk. When a folder or archive also holds video clips, KetupaView
-can play them in place with an optional built-in [mpv](https://mpv.io) player
-that uses your own mpv configuration if you like, so you never have to leave
-the viewer. It stays an image viewer first: video playback can be turned off,
-and the player is only loaded when you open a video (it is not yet part of the
+can play them in place with Qt Multimedia, so you never have to leave the
+viewer. It stays an image viewer first: video playback can be turned off, and
+the player is only created when you open a video (it is not yet part of the
 official downloads). Themes restyle everything drawn over the image. The app
 is written in C++20 with Qt 6 Widgets and runs natively on Windows and Linux
 from a single codebase.
@@ -142,24 +141,19 @@ macOS is not supported yet.
 **Videos (optional)**
 - KetupaView is an image viewer, not a video player. When a folder or archive
   also holds the odd clip (MP4, MKV, WebM and other common formats), it can
-  play it in place with a built-in [mpv](https://mpv.io) player, so you do not
-  have to leave the viewer. Videos inside archives play straight from memory
-  and are never extracted to disk.
+  play it in place, so you do not have to leave the viewer. Videos inside
+  archives play straight from memory and are never extracted to disk.
+- Videos are drawn by the image view itself: zoom, fit, rotate, flip and
+  panning work exactly as for images, and paging with **Left/Right** works too.
 - Basic controls only: play/pause, a full-width seek bar with elapsed time and
-  length, volume and mute. Zoom, fit, rotate and flip apply to the video too,
-  and paging with **Left/Right** works as for images.
-- Uses your own mpv configuration if you want it: point **Preferences → Video**
-  at a folder with `mpv.conf`, `input.conf` and scripts, or edit the minimal
-  configuration KetupaView creates for itself. KetupaView's shortcuts keep
-  working while a video plays.
-- The player is only loaded when you open a video, and never while video
-  playback is turned off. To keep memory use down, you can limit the decoder
-  threads and let the player close a while after you leave videos.
+  length, volume and mute. Click the video or press **Space** to pause.
+- The player is only created when you open a video, and never while video
+  playback is turned off. To keep memory use down, you can let the player
+  close a while after you leave videos.
 - Can be turned off in **Preferences → Video**. KetupaView does not register
   itself for video files with your OS.
-- On Windows, video-enabled downloads ship a verified prebuilt libmpv DLL;
-  on Linux, video support needs a compatible system `libmpv.so.2`. Without it,
-  image viewing continues normally. See the [roadmap](docs/roadmap.md#video-playback-in-packages).
+- Decoding uses Qt Multimedia's FFmpeg backend, shipped with the application
+  like the rest of Qt. See the [roadmap](docs/roadmap.md#video-playback-in-packages).
 
 **Themes**
 - Restyle everything KetupaView draws over the image: the media controls,

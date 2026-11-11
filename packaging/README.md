@@ -122,9 +122,15 @@ listing retained runtime DLLs and aborts if `dumpbin` cannot analyze
 imports. Run from a Visual Studio developer environment.
 
 The `imageformats/kimg_*.dll` files are **required** KImageFormats readers.
-The `licenses/KImageFormats` subtree and Qt SPDX inventories are third-party
-legal records, not accidental runtime folders; preserve them for
-redistribution review.
+
+Licence notices are `LICENSE.txt`, `NOTICE.txt` and one generated
+`THIRD-PARTY-NOTICES.txt` in the package root; there is no `licenses/` folder.
+After pruning, `packaging/third-party/generate-notices.py` maps every shipped
+DLL to a component in `packaging/third-party/components.json` and fails on an
+unattributed DLL or a licence without text. It needs Python 3.9+ (`py -3` or
+`python`). See [`third-party/README.md`](third-party/README.md). The installer
+removes files of earlier builds that the package no longer ships (the old
+`licenses` folder, `libmpv-2.dll` and the Qt OpenGL DLLs).
 
 The script refuses to overwrite output and checks for `vc_redist.x64.exe`,
 `archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, heif.dll, libde265.dll,
@@ -332,14 +338,12 @@ Also drag a local image, folder, and archive onto both the window and image area
    controls update immediately, and reopen Preferences in the selected language.
 9. Test fullscreen, zoom, pan, and ordinary page navigation.
 
-The current CI packages do not bundle libmpv yet, so they have no video
-playback even though source builds with libmpv do. The application side of
-video packaging is prepared (see
-[Video playback in release packages](#video-playback-in-release-packages));
-the CI side is still open, see the
-[roadmap](../docs/roadmap.md#video-playback-in-packages). WebP image support
-is unrelated to WebM video. When packages ship video, add the
-[video acceptance tests](#video-acceptance-tests) to this checklist.
+Video playback uses Qt Multimedia (see
+[Video playback in release packages](#video-playback-in-release-packages)).
+The Windows packager ships it; the Linux AppImage environment does not provide
+it yet, see the [roadmap](../docs/roadmap.md#video-playback-in-packages).
+WebP image support is unrelated to WebM video. For a video-enabled package,
+add the [video acceptance tests](#video-acceptance-tests) to this checklist.
 
 Collection discovery enumerates sibling directory and supported archive names
 from directory-entry metadata only. It does not inspect sibling image contents
@@ -356,56 +360,54 @@ not implied by WSL/offscreen results.
 
 ## Video playback in release packages
 
-KetupaView links **no libmpv runtime**. The feature is compiled from the
-libmpv client headers and only loads libmpv when video playback is requested.
+KetupaView plays video through **Qt Multimedia** and its FFmpeg backend
+(`KETUPAVIEW_ENABLE_VIDEO=ON`, the default). No other multimedia library is
+built, downloaded or loaded.
 
-### Windows — verified prebuilt DLL
+### Windows
 
-KetupaView-CI downloads a **specific upstream GitHub Release asset** with a
-fixed archive SHA-256, then extracts the development headers and
-`libmpv-2.dll`. CMake receives `KETUPAVIEW_MPV_ROOT`, sets
-`KETUPAVIEW_ENABLE_MPV=ON -DKETUPAVIEW_REQUIRE_MPV=ON`, and copies the
-selected DLL beside the executable.
+Qt Multimedia is linked only by `ketupaview_video.dll`, which the application
+loads on the first video. `windeployqt` (run by the build for the executable
+and for that module) deploys `Qt6Multimedia.dll`, the
+`multimedia` plugins (`ffmpegmediaplugin.dll`, `windowsmediaplugin.dll`) and
+the LGPL FFmpeg DLLs that ship with Qt (`avcodec-*`, `avformat-*`,
+`avutil-*`, `swresample-*`, `swscale-*`). `package-release.ps1` copies the
+`multimedia` plugin folder, keeps it as a root when pruning to the PE import
+closure, requires the plugin and checks that every FFmpeg DLL it imports is
+in the package. `-RequireVideo` refuses a build without Qt Multimedia; the
+Qt Multimedia SBOM is copied with the other Qt license inventories.
 
-`packaging/windows/package-release.ps1` checks that the copied DLL SHA-256
-matches CMake's build contract, preserves it as a dynamic PE dependency root
-alongside its required non-system DLLs, includes upstream notices, and runs
-`--video-library-check --require-bundled-mpv` on the packaged executable.
-The Inno Setup installer takes the validated portable ZIP: it does not build
-or download its own libmpv.
+Qt's Windows FFmpeg has no software AV1 decoder (no libdav1d): AV1 needs an
+AV1-capable GPU. H.264, HEVC and VP9 decode in software. Shipping AV1 for all
+Windows users would need an FFmpeg build with libdav1d in place of Qt's.
+
+### Linux AppImage
+
+`build-appimage.sh` reads `KETUPAVIEW_ENABLE_VIDEO` from the build's CMake
+cache (`--require-video` refuses `OFF`). It passes the video module
+`ketupaview_video.so` to linuxdeploy, which places it in `usr/lib` (where the
+application looks for it) and deploys Qt Multimedia and its plugins as its
+dependencies. Qt Multimedia needs the host's `libOpenGL.so.0`; without it the
+AppImage still starts and a video explains what to install. The script then requires
+`plugins/multimedia/libffmpegmediaplugin.so` and fails if any FFmpeg library
+it needs resolves outside the AppDir. `VIDEO-RUNTIME.txt` records the
+result. The Ubuntu 18.04 environment must supply Qt Multimedia with an LGPL
+FFmpeg build; this is not done yet, so video-enabled AppImages are
+unverified.
+
+### Video acceptance tests
+
+- `ketupaview_qt_video_player_tests` (CTest) decodes the H.264, HEVC/AAC,
+  VP9/Opus, AV1/Opus and rotated fixtures and a member from memory.
+- In the packaged application, in a desktop session: play
+  `tests/fixtures/video_clip_*.*` from a folder and from a ZIP; pause by click
+  and Space; seek, volume and mute; zoom, rotate and flip; a rotated phone
+  video displays upright.
+- Run `ketupaview_qt_video_player_tests --measure <4K clip> 8` and check the
+  logged frame statistics for dropped frames.
 
 A package can only be considered releasable after reviewing the actual
-binary's dependencies, licenses, notices, corresponding source and codec
-obligations. A private experiment with incomplete notices is **not** a release.
-
-### Linux — install libmpv2 through the distribution
-
-The AppImage builds KetupaView **with libmpv headers only**. The shared
-library is neither linked nor packaged. It ships the Qt OpenGL components
-needed by the video widget but explicitly refuses any `libmpv.so*` inside
-the AppDir. Users who want video install a compatible system
-`libmpv.so.2` (typically packaged as `libmpv2`). When missing or
-incompatible, the optional loader reports video as unavailable and images
-continue to work.
-
-The Ubuntu 18.04 CI build obtains an immutable upstream set of header files
-for compilation; it does **not** build FFmpeg, mpv or other multimedia code.
-The finished AppImage is tested without libmpv on Ubuntu 18.04 and with a
-system libmpv on a supported newer distribution.
-
-The `ketupaview-video-build.txt` contract records whether video was compiled
-and the library name. Windows also records the SHA-256 of its selected DLL;
-Linux has an empty runtime path and digest **by design**. The package writes
-`VIDEO-RUNTIME.txt` with the optional system requirement.
-
-### Checking playback
-
-`ketupaview --video-library-check <file>` validates the loaded libmpv,
-client API compatibility and actual decoding. On Windows add
-`--require-bundled-mpv` to reject accidental fallback to host libraries.
-The decoder tests cover H.264, HEVC, VP9 and AV1; a separate integration
-test checks actual Qt OpenGL playback. A missing Linux libmpv is an expected
-optional state, **not** a reason to abort image browsing.
+binaries' licenses, notices, corresponding source and codec obligations.
 
 ## HEIC/HEIF (new feature)
 

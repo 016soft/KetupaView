@@ -240,8 +240,8 @@ int main()
         edited.showNavigationControls = false;
         edited.navigationControlHideDelaySeconds = 11;
         edited.mediaControlOpacityPercent = 54;
-        edited.videoDecoderThreads = 4;
         edited.unloadVideoPlayerWhenIdle = true;
+        edited.pauseVideoOnClick = false;
         edited.videoPlayerUnloadDelaySeconds = 45;
         edited.enableNotifications = false;
         edited.notificationOpacityPercent = 61;
@@ -304,8 +304,7 @@ int main()
                       !restored.showNavigationControls &&
                        restored.navigationControlHideDelaySeconds == 11 &&
                        restored.mediaControlOpacityPercent == 54 &&
-                       restored.videoDecoderThreads == 4 &&
-                       restored.unloadVideoPlayerWhenIdle &&
+                       restored.unloadVideoPlayerWhenIdle && !restored.pauseVideoOnClick &&
                        restored.videoPlayerUnloadDelaySeconds == 45 &&
                        !restored.enableNotifications &&
                        restored.notificationOpacityPercent == 61 &&
@@ -475,17 +474,26 @@ int main()
 
     QSettings invalidVideoSettings(
         directory.filePath(QStringLiteral("invalid-video.ini")), QSettings::IniFormat);
-    invalidVideoSettings.setValue(QStringLiteral("video/decoderThreads"), 3);
     invalidVideoSettings.setValue(QStringLiteral("video/unloadPlayerDelaySeconds"), 999999);
+    // Options of the former libmpv player are dropped when settings are saved.
+    invalidVideoSettings.setValue(QStringLiteral("video/decoderThreads"), 3);
+    invalidVideoSettings.setValue(QStringLiteral("video/mpvConfigDirectory"), QStringLiteral("/x"));
+    invalidVideoSettings.setValue(QStringLiteral("video/hideMediaControls"), true);
     const auto invalidVideo = ketupaview::ViewerPreferences::load(invalidVideoSettings);
-    ok &= check(invalidVideo.videoDecoderThreads == 0 && !invalidVideo.unloadVideoPlayerWhenIdle &&
+    ok &= check(!invalidVideo.unloadVideoPlayerWhenIdle &&
                     invalidVideo.videoPlayerUnloadDelaySeconds ==
                         ketupaview::MaximumVideoPlayerUnloadDelaySeconds,
-                "unoffered decoder thread counts fall back to automatic; the delay is clamped");
+                "the video player close delay is clamped");
+    invalidVideo.save(invalidVideoSettings);
+    ok &= check(!invalidVideoSettings.contains(QStringLiteral("video/decoderThreads")) &&
+                    !invalidVideoSettings.contains(QStringLiteral("video/mpvConfigDirectory")) &&
+                    !invalidVideoSettings.contains(QStringLiteral("video/hideMediaControls")),
+                "saving removes the former mpv player options");
     const auto videoDefaults = ketupaview::ViewerPreferences::defaults();
-    ok &= check(videoDefaults.videoDecoderThreads == 0 && !videoDefaults.unloadVideoPlayerWhenIdle &&
+    ok &= check(videoDefaults.enableVideoPlayback && videoDefaults.pauseVideoOnClick &&
+                    !videoDefaults.unloadVideoPlayerWhenIdle &&
                     videoDefaults.videoPlayerUnloadDelaySeconds == 30,
-                "video memory options default to mpv's threads and a kept player");
+                "video defaults: playback on, click pauses and a kept player");
 
     QSettings legacyNotificationSettings(
         directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);

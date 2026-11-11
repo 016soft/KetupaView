@@ -22,9 +22,9 @@ owns the single command dispatcher.
 | --- | --- | --- |
 | Core | `include/ketupaview/core`, `src/core` | Plain models with no widgets: page sequence, sibling navigator, view transform, slideshow order, `ViewerPreferences`, cancellation, natural sort, command table, cache budgets |
 | Archive | `include/ketupaview/archive`, `src/archive` | Safe listing and member reads (libzip for ZIP/CBZ, libarchive for 7z/RAR/CBR), password session, RAR5 policy pre-check. No GUI |
-| Image | `src/image` | `ImageLoadingController` (async I/O hub, worker pools, request lifecycle), decoder, caches, prefetch, folder/sibling discovery, collection position memory, `ImageCanvas` and its helpers |
+| Image | `src/image` | `ImageLoadingController` (async I/O hub, worker pools, request lifecycle), decoder, caches, prefetch, folder/sibling discovery, collection position memory, `ImageCanvas` (display, transform, scaling) with `CanvasMouseController` (mouse actions, pan/window drags, click-to-pause) and `CanvasOverlays` (information and warning boxes) |
 | Theme | `src/theme` | Overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, `theme.ini` parsing and watching |
-| Video | `src/video` | Optional embedded libmpv player: `VideoPlaybackController` (play/stop, view commands, transport), `MpvVideoWidget` (render API, archive memory stream), `mpv_library` (opens libmpv on first use), config folder and `input.conf` filtering |
+| Video | `src/video` | Qt Multimedia playback: `VideoPlaybackController` (play/stop, transport, Space to pause, closing an idle player) the `VideoPlayer` interface and `video_module_loader` (loads the separate `ketupaview_video` module on the first video, with a readable message when a host library is missing), and `QtVideoPlayer` inside that module (`QMediaPlayer` + `QVideoSink`, archive members from memory, frame orientation and statistics). Frames are drawn by `ImageCanvas::setVideoFrame()`, so view commands need no video path |
 | Navigation | `src/navigation` | Page and collection navigation state machines, collection catalog, slideshow timer. Talks to the UI only through callbacks |
 | Window / UI | `src/window`, `src/ui` | Frameless chrome, menus, context menu, overlays, toasts, dialogs, settings store, theme |
 | Preferences / i18n | `src/preferences`, `src/i18n` | Preference pages that edit a copy of `ViewerPreferences`; translation catalog installation |
@@ -85,6 +85,7 @@ cache in advanced mode in Image Processing preferences.
 | Task | Files |
 | --- | --- |
 | Open → decode → display | `src/main_window.cpp`, `src/image/image_loading_controller.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
+| Mouse input on the image | `src/image/canvas_mouse_controller.cpp`, `src/image/canvas_mouse_mapping.cpp` |
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |

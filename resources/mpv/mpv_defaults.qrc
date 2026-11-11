@@ -1,6 +1,0 @@
-<RCC>
-    <qresource prefix="/mpv-defaults">
-        <file>mpv.conf</file>
-        <file>input.conf</file>
-    </qresource>
-</RCC>

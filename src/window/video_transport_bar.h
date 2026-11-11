@@ -13,9 +13,8 @@ class QSlider;
 class QToolButton;
 
 // The video row of the media controls: play/pause, elapsed time, a seek bar,
-// the length, mute and volume. It replaces mpv's on-screen controller, which
-// KetupaView's default mpv configuration leaves off. It only displays the
-// state mpv reports and asks for changes through callbacks.
+// the length, mute and volume. It only displays the state the video player
+// reports and asks for changes through callbacks.
 class VideoTransportBar final : public QWidget {
     Q_OBJECT
 

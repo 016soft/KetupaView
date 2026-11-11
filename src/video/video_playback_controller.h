@@ -3,35 +3,39 @@
 #include "video_playback_state.h"
 
 #include <ketupaview/core/image_sequence.h>
-#include <ketupaview/core/viewer_command.h>
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <QByteArray>
-#include <QColor>
+#include <QImage>
 #include <QObject>
 #include <QPointer>
 #include <QSize>
 #include <QString>
 
 #include <functional>
+#include <memory>
 
 class QTimer;
 class QWidget;
 
 namespace ketupaview::ui {
 
-class MpvVideoWidget;
+class VideoPlayer;
 
-// Shows video pages in place of the image inside the canvas.
+// Plays video pages on the image canvas.
 //
-// The mpv widget is created on the first video, as a child of the canvas
-// below its overlays (toasts, loading indicator), and is recreated when the
-// mpv configuration folder, decoder threads or KetupaView's shortcuts change.
-// Creating it lazily keeps image-only sessions free of OpenGL window
-// composition. When the preferences ask for it, the player is closed again
+// The video module (Qt Multimedia, see video_module_loader.h) is loaded and a
+// player created on the first video; if the module cannot be loaded, the video
+// reports why (for example a missing host OpenGL library) and images are not
+// affected. Frames are handed to the canvas through Callbacks::presentVideoFrame,
+// so the canvas applies zoom, fit, rotate, flip and panning to a video exactly
+// as to an image. When the preferences ask for it, the player is closed again
 // once no video has been shown for the configured delay; moving between
 // videos (or back to one within the delay) keeps it open.
-// Without libmpv in the build every call is a no-op.
+//
+// While a video plays, Space toggles pause unless a KetupaView shortcut uses
+// it (shortcuts are consumed before the key press reaches the window).
+// Without video support in the build every call is a no-op.
 class VideoPlaybackController final : public QObject {
     Q_OBJECT
 
@@ -44,20 +48,16 @@ public:
         std::function<void(const QSize &)> videoSizeChanged;
         // Position, length, pause and volume, for the transport controls.
         std::function<void(const VideoPlaybackState &)> playbackStateChanged;
+        // A decoded, upright frame for the canvas to draw, and the end of the
+        // frames when the video stops.
+        std::function<void(const QImage &)> presentVideoFrame;
+        std::function<void()> videoFramesEnded;
     };
 
-    // `settingsFilePath` locates KetupaView's own mpv folder (see
-    // mpv_config_location.h).
-    VideoPlaybackController(QWidget *canvas, QString settingsFilePath, Callbacks callbacks,
-                            QObject *parent = nullptr);
+    // `window` receives the key presses no shortcut consumed (see above).
+    VideoPlaybackController(QWidget *window, Callbacks callbacks, QObject *parent = nullptr);
     ~VideoPlaybackController() override;
 
-    // KetupaView's own mpv folder, the default configuration folder.
-    [[nodiscard]] QString defaultConfigDirectory() const;
-
-    // The canvas background, used around the video as well.
-    void setBackgroundColor(const QColor &color);
-    // Call after the window's shortcuts reflect `preferences`.
     void applyPreferences(const ketupaview::ViewerPreferences &preferences);
     // `memoryData` holds an archive member's bytes; empty for files on disk.
     // Returns false (after reporting why) when the video cannot be played.
@@ -65,16 +65,13 @@ public:
     void stop();
     [[nodiscard]] bool isPlaying() const noexcept;
     [[nodiscard]] QSize videoSize() const;
-    // Whether an mpv player currently exists (playing or kept for reuse).
+    // Whether a player currently exists (playing or kept for reuse).
     [[nodiscard]] bool hasPlayer() const noexcept;
-    // Applies an image view command (zoom, fit, rotate, flip) to the playing
-    // video. Returns false when no video plays or the command is not a view
-    // command, so the caller applies it to the image instead.
-    bool handleViewCommand(ketupaview::ViewerCommand command);
 
     // Transport controls; no-ops while no video plays.
     void togglePause();
-    // `exact` is false for fast keyframe seeks while dragging.
+    // `exact` is accepted for the transport bar's fast seeks while dragging;
+    // Qt Multimedia has a single seek mode, so it is currently ignored.
     void seek(double seconds, bool exact);
     void setVolume(int percent);
     void toggleMute();
@@ -85,29 +82,22 @@ protected:
 private:
     // Logs the message, then passes it to Callbacks::reportError.
     void reportError(const QString &message);
-    [[nodiscard]] MpvVideoWidget *ensureWidget();
+    [[nodiscard]] VideoPlayer *ensurePlayer();
     void startCurrent();
     void setPlaying(bool playing);
     // Closes an idle player and returns its memory.
     void releaseIdlePlayer();
     void scheduleIdleRelease();
 
-    // The canvas is destroyed before its window, which may still deliver events.
-    QPointer<QWidget> canvas_;
-    QWidget *window_ = nullptr;
-    QString defaultConfigDirectory_;
+    QPointer<QWidget> window_;
     Callbacks callbacks_;
-    QPointer<MpvVideoWidget> widget_;
+    std::unique_ptr<VideoPlayer> player_;
     bool enabled_ = true;
-    QString configDirectory_;
-    QColor backgroundColor_{Qt::black};
-    QMap<int, ketupaview::MouseAction> mouseActions_;
-    int decoderThreads_ = 0;
     bool unloadWhenIdle_ = false;
     int unloadDelayMilliseconds_ = 0;
     QTimer *unloadTimer_ = nullptr;
     bool playing_ = false;
-    // The current video, replayed when the widget has to be recreated.
+    // The current video and its bytes (archive members), kept while it plays.
     ImageReference currentSource_;
     QByteArray currentMemoryData_;
 };
