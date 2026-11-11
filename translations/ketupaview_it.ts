@@ -592,7 +592,7 @@
 <context>
     <name>LoadingIndicator</name>
     <message>
-        <location filename="../src/window/loading_indicator.cpp" line="254"/>
+        <location filename="../src/window/loading_indicator.cpp" line="259"/>
         <source>%1 (%2 s)</source>
         <translation>%1 (%2 s)</translation>
     </message>
@@ -1301,7 +1301,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     <message>
         <location filename="../src/window/media_control_panel.cpp" line="145"/>
         <location filename="../src/window/media_control_panel.cpp" line="376"/>
-        <location filename="../src/window/media_control_panel.cpp" line="508"/>
+        <location filename="../src/window/media_control_panel.cpp" line="515"/>
         <source>Keep controls visible</source>
         <translation>Mantieni visibili i controlli</translation>
     </message>
@@ -1324,7 +1324,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Apri una raccolta per scorrere le immagini</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="507"/>
+        <location filename="../src/window/media_control_panel.cpp" line="514"/>
         <source>Controls pinned — click to auto-hide</source>
         <translation>Controlli fissati — fai clic per nasconderli automaticamente</translation>
     </message>

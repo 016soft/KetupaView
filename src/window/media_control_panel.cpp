@@ -384,6 +384,13 @@ void MediaControlPanel::retranslate()
                               : tr("Open a collection to seek through images"));
 }
 
+void MediaControlPanel::applyPreferences(const ketupaview::ViewerPreferences &preferences)
+{
+    setControlPreferences(preferences.showNavigationControls,
+                          preferences.navigationControlHideDelaySeconds,
+                          preferences.mediaControlOpacityPercent);
+}
+
 void MediaControlPanel::setControlPreferences(bool showNavigationControls,
                                               int hideDelaySeconds, int opacityPercent)
 {

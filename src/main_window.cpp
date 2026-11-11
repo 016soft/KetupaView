@@ -178,7 +178,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         statusDisplay_->setVideoSize(
             playing ? std::optional(videoPlayback_->videoSize())
                     : (canvas_->awaitingVideoFrame() ? std::optional(QSize()) : std::nullopt));
-        applyMediaControlPreferences();
+        mediaControlPanel_->applyPreferences(preferences_);
         updateStatus();
     };
     videoCallbacks.videoSizeChanged = [this](const QSize &size) {
@@ -680,29 +680,12 @@ void MainWindow::applyPreferences()
 #endif
     qApp->setPalette(colors.applicationPalette());
     windowChrome_->applyPreferences(preferences_);
-    canvas_->setAppearanceMode(preferences_.appearanceMode);
-    const std::int64_t archiveImageLimitBytes =
-        static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024LL * 1024LL;
-    imageLoadingController_->setMaxArchiveImageEntryBytes(archiveImageLimitBytes);
-    const ketupaview::ImageCacheBudgets cacheBudgets = preferences_.advancedCacheSizeControls
-        ? ketupaview::imageCacheBudgetsForIndividualMiB(
-              preferences_.decodedImageCacheMiB, preferences_.scaledImageCacheMiB,
-              preferences_.collectionListingCacheMiB)
-        : ketupaview::imageCacheBudgetsForMiB(preferences_.overallCacheBudgetMiB);
+    const ketupaview::ImageCacheBudgets cacheBudgets = ketupaview::splitCacheBudget(preferences_);
+    imageLoadingController_->setMaxArchiveImageEntryBytes(
+        static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024LL * 1024LL);
     imageLoadingController_->setCacheMaximumCostKiB(cacheBudgets.decodedImagesKiB);
-    canvas_->setScaledImageCacheMaximumCostKiB(cacheBudgets.scaledImagesKiB);
     navigationController_->setListingCacheMaximumCostKiB(cacheBudgets.collectionListingsKiB);
-    canvas_->setMouseActions(preferences_.mouseActions);
-    canvas_->setMoveWindowByDraggingImage(preferences_.moveWindowByDraggingImage);
-    canvas_->setPauseVideoOnClick(preferences_.pauseVideoOnClick);
-    canvas_->setEnableImagePanningAfterZoom(preferences_.enableImagePanningAfterZoom);
-    canvas_->setScalingMode(preferences_.imageScalingMode);
-    const QColor customCanvasColor(preferences_.backgroundColor);
-    const QColor canvasColor =
-        preferences_.useCustomCanvasBackgroundColor && customCanvasColor.isValid()
-            ? customCanvasColor
-            : colors.surface;
-    canvas_->setBackgroundColor(canvasColor);
+    canvas_->applyPreferences(preferences_, colors.surface);
     updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
@@ -723,23 +706,12 @@ void MainWindow::applyPreferences()
     navigationController_->setRememberCollectionPosition(
         preferences_.rememberCollectionPosition);
     navigationController_->setPositionExpiryDays(preferences_.rememberedPositionExpiryDays);
-    applyMediaControlPreferences();
-    toastNotification_->setPreferences(preferences_.enableNotifications,
-                                       preferences_.notificationOpacityPercent);
-    // A status display rather than a notification, so it ignores the
-    // notifications switch but matches the toast's opacity.
-    loadingIndicator_->setOpacityPercent(preferences_.notificationOpacityPercent);
+    mediaControlPanel_->applyPreferences(preferences_);
+    toastNotification_->applyPreferences(preferences_);
+    loadingIndicator_->applyPreferences(preferences_);
     applyTheme();
     updateWindowTitle();
     updateStatus();
-}
-
-void MainWindow::applyMediaControlPreferences()
-{
-    mediaControlPanel_->setControlPreferences(
-        preferences_.showNavigationControls,
-        preferences_.navigationControlHideDelaySeconds,
-        preferences_.mediaControlOpacityPercent);
 }
 
 void MainWindow::applyTheme()

@@ -101,7 +101,6 @@ private:
                          std::optional<QPointF> pointerPosition = std::nullopt,
                          const QString &input = QStringLiteral("unknown"));
     void applyPreferences();
-    void applyMediaControlPreferences();
     // Restyles the overlays (controls, notifications, EXIF box, counter).
     void applyTheme();
     void updateMediaControlInsets();

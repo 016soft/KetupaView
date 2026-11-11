@@ -520,6 +520,28 @@ int main()
                     "an invalid position expiry falls back to the default");
     }
 
+    // The cache budget splits as the preferences say: the individual sizes
+    // with advanced controls, otherwise the overall budget.
+    {
+        ketupaview::ViewerPreferences budget = ketupaview::ViewerPreferences::defaults();
+        budget.advancedCacheSizeControls = false;
+        budget.overallCacheBudgetMiB = 512;
+        const auto overall = ketupaview::splitCacheBudget(budget);
+        const auto expectedOverall = ketupaview::imageCacheBudgetsForMiB(512);
+        budget.advancedCacheSizeControls = true;
+        budget.decodedImageCacheMiB = 100;
+        budget.scaledImageCacheMiB = 50;
+        budget.collectionListingCacheMiB = 10;
+        const auto individual = ketupaview::splitCacheBudget(budget);
+        ok &= check(overall.decodedImagesKiB == expectedOverall.decodedImagesKiB &&
+                        overall.scaledImagesKiB == expectedOverall.scaledImagesKiB &&
+                        overall.collectionListingsKiB == expectedOverall.collectionListingsKiB &&
+                        individual.decodedImagesKiB == 100 * 1024 &&
+                        individual.scaledImagesKiB == 50 * 1024 &&
+                        individual.collectionListingsKiB == 10 * 1024,
+                    "the cache budget splits by the overall or the individual sizes");
+    }
+
     QSettings legacyNotificationSettings(
         directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);
     legacyNotificationSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 54);

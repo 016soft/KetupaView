@@ -185,4 +185,8 @@ struct ViewerPreferences final {
 [[nodiscard]] MouseAction mouseAction(const ViewerPreferences &preferences,
                                       MouseInput input) noexcept;
 
+// How the cache budget preferences divide into the three caches: the
+// individual sizes with advanced controls, otherwise the overall budget.
+[[nodiscard]] ImageCacheBudgets splitCacheBudget(const ViewerPreferences &preferences) noexcept;
+
 } // namespace ketupaview

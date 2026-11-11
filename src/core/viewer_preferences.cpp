@@ -471,4 +471,13 @@ MouseAction mouseAction(const ViewerPreferences &preferences, MouseInput input) 
     return preferences.mouseActions.value(static_cast<int>(input), MouseAction::None);
 }
 
+ImageCacheBudgets splitCacheBudget(const ViewerPreferences &preferences) noexcept
+{
+    return preferences.advancedCacheSizeControls
+        ? imageCacheBudgetsForIndividualMiB(preferences.decodedImageCacheMiB,
+                                            preferences.scaledImageCacheMiB,
+                                            preferences.collectionListingCacheMiB)
+        : imageCacheBudgetsForMiB(preferences.overallCacheBudgetMiB);
+}
+
 } // namespace ketupaview

@@ -41,6 +41,12 @@ public:
     explicit ImageCanvas(QWidget *parent = nullptr);
     ~ImageCanvas() override;
 
+    // The canvas's preferences: appearance, mouse actions, scaling, the
+    // scaled-image cache share and the background (the custom color, or
+    // `themeBackground`).
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences,
+                          const QColor &themeBackground);
+
     void setImage(QImage image, ketupaview::ui::NavigationOperationId operationId = 0,
                   QString scaledCacheIdentity = {});
     void stopAnimation();

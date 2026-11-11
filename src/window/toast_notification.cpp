@@ -56,6 +56,11 @@ void ToastNotification::setTheme(const ketupaview::ui::themes::NotificationTheme
     }
 }
 
+void ToastNotification::applyPreferences(const ketupaview::ViewerPreferences &preferences)
+{
+    setPreferences(preferences.enableNotifications, preferences.notificationOpacityPercent);
+}
+
 void ToastNotification::setPreferences(bool enabled, int opacityPercent)
 {
     enabled_ = enabled;

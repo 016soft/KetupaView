@@ -44,6 +44,22 @@ ImageCanvas::~ImageCanvas()
     animationPlayer_->stop();
 }
 
+void ImageCanvas::applyPreferences(const ketupaview::ViewerPreferences &preferences,
+                                   const QColor &themeBackground)
+{
+    setAppearanceMode(preferences.appearanceMode);
+    setScaledImageCacheMaximumCostKiB(ketupaview::splitCacheBudget(preferences).scaledImagesKiB);
+    setMouseActions(preferences.mouseActions);
+    setMoveWindowByDraggingImage(preferences.moveWindowByDraggingImage);
+    setPauseVideoOnClick(preferences.pauseVideoOnClick);
+    setEnableImagePanningAfterZoom(preferences.enableImagePanningAfterZoom);
+    setScalingMode(preferences.imageScalingMode);
+    const QColor customBackground(preferences.backgroundColor);
+    setBackgroundColor(preferences.useCustomCanvasBackgroundColor && customBackground.isValid()
+                           ? customBackground
+                           : themeBackground);
+}
+
 void ImageCanvas::setImage(QImage image,
                            ketupaview::ui::NavigationOperationId operationId,
                            QString scaledCacheIdentity)

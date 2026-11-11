@@ -592,7 +592,7 @@
 <context>
     <name>LoadingIndicator</name>
     <message>
-        <location filename="../src/window/loading_indicator.cpp" line="254"/>
+        <location filename="../src/window/loading_indicator.cpp" line="259"/>
         <source>%1 (%2 s)</source>
         <translation>%1（%2 秒）</translation>
     </message>
@@ -1300,7 +1300,7 @@ Increase the archive image limit in Preferences to open it.</source>
     <message>
         <location filename="../src/window/media_control_panel.cpp" line="145"/>
         <location filename="../src/window/media_control_panel.cpp" line="376"/>
-        <location filename="../src/window/media_control_panel.cpp" line="508"/>
+        <location filename="../src/window/media_control_panel.cpp" line="515"/>
         <source>Keep controls visible</source>
         <translation>コントロールを常に表示</translation>
     </message>
@@ -1323,7 +1323,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>画像を移動するにはコレクションを開いてください</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="507"/>
+        <location filename="../src/window/media_control_panel.cpp" line="514"/>
         <source>Controls pinned — click to auto-hide</source>
         <translation>コントロールを固定中 — クリックして自動非表示</translation>
     </message>

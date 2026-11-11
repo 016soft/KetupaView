@@ -122,6 +122,11 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
 
 LoadingIndicator::~LoadingIndicator() = default;
 
+void LoadingIndicator::applyPreferences(const ketupaview::ViewerPreferences &preferences)
+{
+    setOpacityPercent(preferences.notificationOpacityPercent);
+}
+
 void LoadingIndicator::setOpacityPercent(int opacityPercent)
 {
     opacityPercent_ = std::clamp(opacityPercent, 0, 100);

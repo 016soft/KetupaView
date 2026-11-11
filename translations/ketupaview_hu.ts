@@ -592,7 +592,7 @@
 <context>
     <name>LoadingIndicator</name>
     <message>
-        <location filename="../src/window/loading_indicator.cpp" line="254"/>
+        <location filename="../src/window/loading_indicator.cpp" line="259"/>
         <source>%1 (%2 s)</source>
         <translation>%1 (%2 mp)</translation>
     </message>
@@ -1300,7 +1300,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     <message>
         <location filename="../src/window/media_control_panel.cpp" line="145"/>
         <location filename="../src/window/media_control_panel.cpp" line="376"/>
-        <location filename="../src/window/media_control_panel.cpp" line="508"/>
+        <location filename="../src/window/media_control_panel.cpp" line="515"/>
         <source>Keep controls visible</source>
         <translation>Vezérlők folyamatos megjelenítése</translation>
     </message>
@@ -1323,7 +1323,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Nyisson meg egy gyűjteményt a képek közötti léptetéshez</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="507"/>
+        <location filename="../src/window/media_control_panel.cpp" line="514"/>
         <source>Controls pinned — click to auto-hide</source>
         <translation>A vezérlők rögzítve vannak — kattintson az automatikus elrejtéshez</translation>
     </message>

@@ -3,6 +3,8 @@
 #include "loading_indicator_clock.h"
 #include "theme/viewer_theme.h"
 
+#include <ketupaview/core/viewer_preferences.h>
+
 #include <QWidget>
 
 #include <memory>
@@ -31,6 +33,9 @@ public:
     ~LoadingIndicator() override;
 
     void setOpacityPercent(int opacityPercent);
+    // A status display rather than a notification: it ignores the
+    // notifications switch but matches the toast's opacity.
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences);
     void setTheme(const ketupaview::ui::themes::NotificationTheme &theme);
     // Starts (or continues) a busy period and updates the text.
     void setBusy(const QString &title, const QString &detail = {});
