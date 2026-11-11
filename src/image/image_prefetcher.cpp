@@ -19,6 +19,14 @@ ImagePrefetcher::ImagePrefetcher(DecodedImageCache &cache, ArchiveRevision archi
 ImagePrefetcher::~ImagePrefetcher()
 {
     cancellation_->store(true, std::memory_order_release);
+    pool_.clear();
+}
+
+bool ImagePrefetcher::shutdown(QDeadlineTimer deadline)
+{
+    cancellation_->store(true, std::memory_order_release);
+    pool_.clear();
+    return pool_.waitForDone(deadline);
 }
 
 void ImagePrefetcher::prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation,

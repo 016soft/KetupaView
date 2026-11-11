@@ -76,9 +76,16 @@ public:
 
     explicit ImageLoadingController(QObject *parent = nullptr,
                                     ImageLoadingFileOperations operations = {});
-    // Cancels running listings and reads so the member thread pools, which
-    // wait for their tasks when destroyed, do not hold up application exit.
+    // Cancels running listings and reads and drops queued ones, so the member
+    // thread pools, which wait for their tasks when destroyed, do not hold up
+    // application exit longer than the running tasks take.
     ~ImageLoadingController() override;
+
+    // Stops all background work for good: cancels it, drops what has not
+    // started and waits for the rest until the timeout. False when a task is
+    // still running, typically blocked in a read the OS does not return from;
+    // destroying the controller would then wait for it.
+    [[nodiscard]] bool shutdown(int timeoutMilliseconds);
 
     void requestImage(const ImageReference &source, bool resetSequence, bool autoOrientation,
                       ImageReadyCallback callback, NavigationOperationId operationId = 0);

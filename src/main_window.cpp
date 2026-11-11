@@ -41,6 +41,7 @@
 #include <QCloseEvent>
 #include <QContextMenuEvent>
 #include <QCursor>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -1097,6 +1098,15 @@ void MainWindow::prefetchNeighbors()
 bool MainWindow::waitForPendingLoads(int timeoutMilliseconds)
 {
     return imageLoadingController_->waitForPendingLoads(timeoutMilliseconds);
+}
+
+bool MainWindow::shutdownBackgroundWork(int timeoutMilliseconds)
+{
+    QDeadlineTimer deadline(timeoutMilliseconds);
+    const bool positionsWritten =
+        navigationController_->flushPositions(static_cast<int>(deadline.remainingTime()));
+    return imageLoadingController_->shutdown(static_cast<int>(deadline.remainingTime())) &&
+           positionsWritten;
 }
 
 void MainWindow::updateWindowTitle()

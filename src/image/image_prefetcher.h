@@ -7,6 +7,7 @@
 #include <ketupaview/core/cancellation.h>
 #include <ketupaview/core/image_sequence.h>
 
+#include <QDeadlineTimer>
 #include <QHash>
 #include <QObject>
 #include <QThreadPool>
@@ -52,6 +53,9 @@ public:
     // adopted handler.
     void cancelJob(const QString &cacheKey) noexcept;
     [[nodiscard]] int pendingCount() const noexcept;
+    // Cancels every job, drops the ones not started and waits for the running
+    // one until the deadline. False when it is still running (blocked in I/O).
+    [[nodiscard]] bool shutdown(QDeadlineTimer deadline);
 
     // Maximum prefetches in flight at once.
     static constexpr int MaxInFlight = 2;

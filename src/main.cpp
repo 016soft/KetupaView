@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 
@@ -37,6 +38,9 @@
 #endif
 
 namespace {
+
+// How long exit waits for background reads to stop (see the end of main).
+constexpr int BackgroundShutdownTimeoutMilliseconds = 3000;
 
 #ifdef Q_OS_WIN
 // Inno Setup's AppMutex looks for this named mutex before setup/uninstall.
@@ -422,5 +426,20 @@ int main(int argc, char *argv[])
     window.show();
     const int exitCode = app.exec();
     qCInfo(lcKetupaApp) << "KetupaView exiting with code" << exitCode;
+    if (!window.shutdownBackgroundWork(BackgroundShutdownTimeoutMilliseconds)) {
+        // A worker is blocked in a read the OS does not return from (an
+        // unreachable share). It cannot be cancelled portably, and the thread
+        // pool destructors would wait for it, keeping a process without a
+        // window alive. Everything that must be saved is saved by now:
+        // settings and geometry in closeEvent, reading positions in
+        // shutdownBackgroundWork, log lines as they are written. The trace
+        // session writes its file when destroyed, so it is closed first.
+        // Anything new that saves state on destruction must be saved before
+        // this point instead.
+        qCWarning(lcKetupaApp) << "Background I/O did not stop; exiting without waiting";
+        traceSession.reset();
+        ketupaview::ApplicationLog::uninstall();
+        std::_Exit(exitCode);
+    }
     return exitCode;
 }

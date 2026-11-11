@@ -9,6 +9,7 @@
 #include <QImage>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QProcess>
 #include <QSemaphore>
 #include <QTemporaryDir>
 #include <QThread>
@@ -21,6 +22,8 @@
 #include <new>
 #include <stdexcept>
 #include <utility>
+#include <cstdlib>
+#include <thread>
 
 namespace {
 
@@ -55,9 +58,33 @@ bool waitUntil(const std::function<bool()> &predicate, int timeoutMs = 5000)
 
 } // namespace
 
+// Child process for the shutdown test: a folder listing blocks for 30 s, as
+// a read on an unreachable share would. The process must still end soon
+// after the loader's shutdown deadline, the way main() ends KetupaView.
+int blockedShutdownProbe()
+{
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.listFolder = [](const QString &, const QStringList &) {
+        QThread::sleep(30);
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    auto *loader = new ketupaview::ui::ImageLoadingController(nullptr, std::move(operations));
+    loader->requestFolderListing(QStringLiteral("/unreachable"),
+                                 [](ketupaview::ui::FolderListingResult) {});
+    QThread::msleep(100); // Let the listing start and block.
+    if (!loader->shutdown(500)) {
+        std::_Exit(0); // What main() does when background I/O does not stop.
+    }
+    delete loader;
+    return 3; // The blocked listing was expected to outlive the deadline.
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
+    if (app.arguments().contains(QStringLiteral("--blocked-shutdown-probe"))) {
+        return blockedShutdownProbe();
+    }
     QTemporaryDir temporary;
     if (!temporary.isValid()) {
         return 2;
@@ -636,5 +663,78 @@ int main(int argc, char **argv)
         ok &= check(listingLoader.waitForPendingLoads(5000),
                     "listing queues drain after independent owners complete");
     }
+
+    // Shutdown: queued work is dropped, waiting is bounded by a deadline, and
+    // a process whose reads are blocked still ends (APP-7).
+    {
+        QSemaphore revisionsStarted;
+        QSemaphore releaseRevisions;
+        std::atomic<int> revisionCalls{0};
+        std::thread releaser;
+        {
+            ketupaview::ui::ImageLoadingFileOperations blockingOperations;
+            blockingOperations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                                 const QStringList &) {
+                revisionCalls.fetch_add(1);
+                revisionsStarted.release();
+                releaseRevisions.acquire();
+                return ketupaview::ui::CollectionRevision{};
+            };
+            ketupaview::ui::ImageLoadingController blockedLoader(nullptr,
+                                                                 std::move(blockingOperations));
+            // The general pool runs three at once; the fourth waits in its queue.
+            for (int index = 0; index < 4; ++index) {
+                blockedLoader.requestCollectionRevision(
+                    QStringLiteral("/blocked"), ketupaview::CollectionKind::Directory,
+                    [](ketupaview::ui::CollectionRevision) {});
+            }
+            ok &= check(revisionsStarted.tryAcquire(3, 5000),
+                        "three blocked revision reads are running");
+            // Released while the destructor waits for the three running reads.
+            releaser = std::thread([&releaseRevisions] {
+                QThread::msleep(200);
+                releaseRevisions.release(3);
+            });
+        }
+        releaser.join();
+        ok &= check(revisionCalls.load() == 3,
+                    "destroying the loader drops queued work instead of running it");
+
+        QSemaphore listingStarted;
+        QSemaphore releaseListing;
+        ketupaview::ui::ImageLoadingFileOperations slowListing;
+        slowListing.listFolder = [&](const QString &, const QStringList &) {
+            listingStarted.release();
+            releaseListing.acquire();
+            return std::vector<ketupaview::ImageReference>{};
+        };
+        ketupaview::ui::ImageLoadingController shutdownLoader(nullptr, std::move(slowListing));
+        shutdownLoader.requestFolderListing(QStringLiteral("/slow"),
+                                            [](ketupaview::ui::FolderListingResult) {});
+        ok &= check(listingStarted.tryAcquire(1, 5000), "the blocked listing is running");
+        QElapsedTimer shutdownTimer;
+        shutdownTimer.start();
+        const bool stopped = shutdownLoader.shutdown(200);
+        const qint64 waited = shutdownTimer.elapsed();
+        ok &= check(!stopped && waited >= 150 && waited < 2000,
+                    "shutdown reports a blocked task when its deadline passes");
+        releaseListing.release();
+        ok &= check(shutdownLoader.shutdown(5000), "shutdown succeeds once the task returns");
+
+        QProcess probe;
+        QElapsedTimer probeTimer;
+        probeTimer.start();
+        probe.start(QCoreApplication::applicationFilePath(),
+                    {QStringLiteral("--blocked-shutdown-probe")});
+        const bool finished = probe.waitForFinished(15000);
+        ok &= check(finished && probe.exitStatus() == QProcess::NormalExit &&
+                        probe.exitCode() == 0 && probeTimer.elapsed() < 10000,
+                    "a process with a read blocked for 30 s ends soon after the deadline");
+        if (!finished) {
+            probe.kill();
+            probe.waitForFinished(5000);
+        }
+    }
+
     return ok ? 0 : 1;
 }

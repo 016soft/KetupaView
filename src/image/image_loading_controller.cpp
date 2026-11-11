@@ -7,6 +7,7 @@
 #include "../video/video_formats.h"
 
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -134,6 +135,29 @@ ImageLoadingController::ImageLoadingController(QObject *parent,
 ImageLoadingController::~ImageLoadingController()
 {
     cancellation_->store(true, std::memory_order_release);
+    for (QThreadPool *pool : {&imageThreadPool_, &archiveThreadPool_, &folderThreadPool_,
+                              &threadPool_}) {
+        pool->clear();
+    }
+}
+
+bool ImageLoadingController::shutdown(int timeoutMilliseconds)
+{
+    cancellation_->store(true, std::memory_order_release);
+    for (const auto &running : runningDecodeCancellations_) {
+        running.second->store(true, std::memory_order_release);
+    }
+    const QDeadlineTimer deadline(timeoutMilliseconds);
+    bool stopped = prefetcher_.shutdown(deadline);
+    for (QThreadPool *pool : {&imageThreadPool_, &archiveThreadPool_, &folderThreadPool_,
+                              &threadPool_}) {
+        pool->clear();
+    }
+    for (QThreadPool *pool : {&imageThreadPool_, &archiveThreadPool_, &folderThreadPool_,
+                              &threadPool_}) {
+        stopped = pool->waitForDone(deadline) && stopped;
+    }
+    return stopped;
 }
 
 template <typename Result, typename Worker, typename Completion>

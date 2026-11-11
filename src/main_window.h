@@ -58,6 +58,10 @@ public:
                    const QString &input = QStringLiteral("programmatic"),
                    std::optional<std::size_t> archiveIndex = std::nullopt,
                    const QString &archiveEntryPath = {});
+    // Stops background loading after the event loop ended. False when a task
+    // is still blocked after the timeout; main() then exits without running
+    // the destructors that would wait for it (see main.cpp).
+    [[nodiscard]] bool shutdownBackgroundWork(int timeoutMilliseconds);
     [[nodiscard]] bool smokeTest() const;
     [[nodiscard]] bool viewerSmokeTest();
     [[nodiscard]] bool animationPlaybackSmokeTest(const QString &imagePath,
