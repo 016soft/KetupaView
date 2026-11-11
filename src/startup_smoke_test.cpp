@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "window/source_session.h"
 
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
@@ -28,10 +29,10 @@ bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
     }
     if (archiveIndex || !archiveEntryPath.isEmpty()) {
         return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
-               currentPath_ == QFileInfo(path).absoluteFilePath() &&
-               !currentEntryPath_.isEmpty() &&
+               sourceSession_->currentPath() == QFileInfo(path).absoluteFilePath() &&
+               !sourceSession_->currentEntryPath().isEmpty() &&
                (!archiveEntryPath.isEmpty()
-                    ? currentEntryPath_ == archiveEntryPath
+                    ? sourceSession_->currentEntryPath() == archiveEntryPath
                     : navigationController_->sequence().currentIndex() == *archiveIndex);
     }
     if (QFileInfo(path).isFile()) {
@@ -39,19 +40,19 @@ bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
                 ketupaview::archive::archiveFormatForPath(path))) {
             return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) &&
                    canvas_->hasImage() &&
-                   currentPath_ == QFileInfo(path).absoluteFilePath() &&
-                   !currentEntryPath_.isEmpty() &&
+                   sourceSession_->currentPath() == QFileInfo(path).absoluteFilePath() &&
+                   !sourceSession_->currentEntryPath().isEmpty() &&
                    navigationController_->sequence().count() > 0;
         }
         return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
-               currentPath_ == QFileInfo(path).absoluteFilePath() &&
-               currentEntryPath_.isEmpty() && navigationController_->sequence().count() == 1;
+               sourceSession_->currentPath() == QFileInfo(path).absoluteFilePath() &&
+               sourceSession_->currentEntryPath().isEmpty() && navigationController_->sequence().count() == 1;
     }
     if (!waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) || !canvas_->hasImage() ||
         navigationController_->sequence().count() != 2 ||
         navigationController_->sequence().currentIndex() != 0 ||
-        QFileInfo(currentPath_).fileName() != QStringLiteral("page2.png") ||
-        !currentEntryPath_.isEmpty()) {
+        QFileInfo(sourceSession_->currentPath()).fileName() != QStringLiteral("page2.png") ||
+        !sourceSession_->currentEntryPath().isEmpty()) {
         return false;
     }
     return true;

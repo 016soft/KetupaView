@@ -39,7 +39,7 @@ class ImageDropController;
 class ImageLoadingController;
 class ImageNavigationController;
 class VideoPlaybackController;
-struct OpenTarget;
+class SourceSession;
 }
 class QCloseEvent;
 class QTemporaryFile;
@@ -109,20 +109,8 @@ private:
     void updateCompactImageCounter();
     void positionCompactImageCounter();
     void updateExifInformationOverlay();
-    // The second half of openImage, once a worker has found out what the path is.
-    void openResolvedTarget(const ketupaview::ui::OpenTarget &target,
-                            quint64 selectionGeneration, quint64 operationId,
-                            std::optional<std::size_t> archiveIndex,
-                            const QString &archiveEntryPath);
     void requestImage(const ketupaview::ImageReference &source, bool resetSequence,
                       quint64 operationId = 0);
-    // `mediaData`: the bytes an archive member animation or video plays from.
-    void displayImage(const ketupaview::ImageReference &source, QImage image,
-                      QByteArray mediaData, bool animated, bool resetSequence,
-                      QString imageFormat = {},
-                      quint64 operationId = 0, bool video = false,
-                      std::shared_ptr<QTemporaryFile> videoFile = {});
-    void prefetchNeighbors();
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
     void updateWindowTitle();
     void updateStatus();
@@ -130,8 +118,6 @@ private:
     void updateCanvasToolTip();
     void updateImageErrorMessage();
     void updateLoadingIndicator();
-    // Shows "Loading video…" until the first frame, an error, or another page.
-    void setVideoStarting(bool starting);
     [[nodiscard]] QStringList supportedNameFilters() const;
 
     ImageCanvas *canvas_ = nullptr;
@@ -140,32 +126,20 @@ private:
     MediaControlPanel *mediaControlPanel_ = nullptr;
     ToastNotification *toastNotification_ = nullptr;
     LoadingIndicator *loadingIndicator_ = nullptr;
-    // Name of the newest requested image, shown under the loading indicator.
-    QString loadingImageName_;
-    // A video page is shown and waits for its first frame (loading indicator).
-    bool videoStarting_ = false;
-    QString startingVideoName_;
     ViewerActions *viewerActions_ = nullptr;
     ketupaview::ui::ImageLoadingController *imageLoadingController_ = nullptr;
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;
     ketupaview::ui::ImageNavigationController *navigationController_ = nullptr;
     ketupaview::ui::SlideshowController *slideshowController_ = nullptr;
     ketupaview::ui::VideoPlaybackController *videoPlayback_ = nullptr;
+    // The open -> load -> display flow and the current source's state.
+    ketupaview::ui::SourceSession *sourceSession_ = nullptr;
     ThemeStore *themes_ = nullptr;
 #if defined(Q_OS_WIN)
     WindowsSnapController *windowsSnapController_ = nullptr;
 #endif
     QLabel *compactImageCounter_ = nullptr;
     ketupaview::ViewerPreferences preferences_;
-    QString currentPath_;
-    QString currentEntryPath_;
-    QString currentImageFormat_;
-    QString lastDirectory_;
     ketupaview::ui::ViewerSettingsStore settingsStore_;
     ketupaview::i18n::ApplicationLanguageManager *languageManager_ = nullptr;
-    QString currentImageError_;
-    QSet<QString> attemptedArchivePasswordPaths_;
-    bool currentImageErrorIsSizeLimit_ = false;
-    std::optional<quint64> collectionNavigationNotificationOperation_;
-    quint64 sourceSelectionGeneration_ = 0;
 };

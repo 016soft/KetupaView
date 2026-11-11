@@ -28,6 +28,7 @@
 #include "window/toast_notification.h"
 #include "window/window_chrome.h"
 #include "window/window_status_display.h"
+#include "window/source_session.h"
 #if defined(Q_OS_WIN)
 #include "window/windows_snap_controller.h"
 #endif
@@ -168,7 +169,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         // explanation (for example which system library to install) in the
         // view until the user moves to another page.
         canvas_->setWarningOverlayMessage(tr("This video cannot be played.\n\n%1").arg(message));
-        setVideoStarting(false);
+        sourceSession_->setVideoStarting(false);
     };
     videoCallbacks.playingChanged = [this](bool playing) {
         mediaControlPanel_->setVideoMode(playing);
@@ -192,11 +193,11 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     };
     videoCallbacks.presentVideoFrame = [this](const QImage &frame) {
         canvas_->setVideoFrame(frame);
-        setVideoStarting(false);
+        sourceSession_->setVideoStarting(false);
     };
     videoCallbacks.videoFramesEnded = [this] {
         canvas_->stopVideoFrames();
-        setVideoStarting(false);
+        sourceSession_->setVideoStarting(false);
     };
     videoPlayback_ = new ketupaview::ui::VideoPlaybackController(
         this, std::move(videoCallbacks), this);
@@ -215,7 +216,7 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     }
     navigationController_->setPositionStoreDirectory(std::move(startup.positionStoreDirectory));
     preferences_ = std::move(startup.preferences);
-    lastDirectory_ = std::move(startup.lastDirectory);
+    QString startupLastDirectory = std::move(startup.lastDirectory);
     ViewerActions::Callbacks actionCallbacks;
     actionCallbacks.dispatchCommand =
         [this](ketupaview::ViewerCommand command, const QString &input) {
@@ -282,6 +283,41 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         std::move(slideshowCallbacks), this);
     slideshowController_->setRepeat(preferences_.slideshowRepeat);
     slideshowController_->setRandom(preferences_.slideshowRandom);
+    ketupaview::ui::SourceSessionCallbacks sessionCallbacks;
+    sessionCallbacks.showStatus = [this](const QString &message, int timeout) {
+        statusBar()->showMessage(message, timeout);
+    };
+    sessionCallbacks.showToast = [this](const QString &message) {
+        toastNotification_->showToast(message);
+    };
+    sessionCallbacks.sourceChanged = [this] {
+        updateWindowTitle();
+        updateStatus();
+    };
+    sessionCallbacks.imageErrorChanged = [this] { updateImageErrorMessage(); };
+    sessionCallbacks.pageStateChanged = [this] { updateCompactImageCounter(); };
+    sessionCallbacks.loadingChanged = [this] { updateLoadingIndicator(); };
+    sessionCallbacks.beforeImageRequest = [this] {
+#if defined(Q_OS_WIN)
+        if (isVisible()) {
+            windowsSnapController_->applyWindowStyle();
+        }
+#endif
+    };
+    sessionCallbacks.promptForArchivePassword = [this](const QString &archivePath, bool retry) {
+        return ketupaview::ui::promptForArchivePassword(this, archivePath, retry);
+    };
+    sessionCallbacks.confirmDeletion = [this](const QString &path, bool wholeArchive) {
+        return ketupaview::ui::confirmCurrentFileDeletion(this, path, wholeArchive);
+    };
+    sessionCallbacks.deletionFailed = [this](const QString &path, const QString &error) {
+        QMessageBox::warning(this, tr("Could not delete file"),
+                             tr("Could not delete the file:\n\n%1\n\n%2").arg(path, error));
+    };
+    sourceSession_ = new ketupaview::ui::SourceSession(
+        *imageLoadingController_, *navigationController_, *canvas_, *videoPlayback_,
+        *slideshowController_, preferences_, std::move(sessionCallbacks), this);
+    sourceSession_->setLastDirectory(std::move(startupLastDirectory));
     windowChrome_->connectMenuAutoHideSignals();
     canvas_->setCommandDispatcher(
         [this](ketupaview::ViewerCommand command, std::optional<QPointF> position) {
@@ -311,8 +347,8 @@ void MainWindow::updateMediaControlInsets()
 void MainWindow::updateExifInformationOverlay()
 {
     statusDisplay_->updateImageInformation(
-        preferences_, navigationController_->sequence(), currentPath_, currentEntryPath_,
-        currentImageFormat_, windowChrome_->imageInformationTopInset());
+        preferences_, navigationController_->sequence(), sourceSession_->currentPath(), sourceSession_->currentEntryPath(),
+        sourceSession_->currentImageFormat(), windowChrome_->imageInformationTopInset());
 }
 
 void MainWindow::positionCompactImageCounter()
@@ -324,105 +360,12 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
                            std::optional<std::size_t> archiveIndex,
                            const QString &archiveEntryPath)
 {
-    collectionNavigationNotificationOperation_.reset();
-    if (slideshowController_ != nullptr) {
-        slideshowController_->stop();
-    }
-    if (operationId == 0) {
-        operationId = ketupaview::ui::NavigationTraceSession::beginCommand(
-            QStringLiteral("open_source"), input);
-        if (operationId == 0) {
-            operationId = ketupaview::ui::NavigationPerformance::beginOperation();
-        }
-    }
-    const quint64 selectionGeneration = ++sourceSelectionGeneration_;
-    ketupaview::ui::NavigationPerformance::instant(
-        operationId, ketupaview::ui::NavigationPerfStage::SourceOpen);
-    navigationController_->sourceSelectionStarted(operationId);
-    // Whether the path is a folder needs file system access, which can block
-    // on a slow share; the loading indicator shows the source selection.
-    QPointer<MainWindow> guard(this);
-    imageLoadingController_->requestOpenTarget(
-        path, [guard, selectionGeneration, operationId, archiveIndex,
-               archiveEntryPath](ketupaview::ui::OpenTarget target) {
-            if (guard && selectionGeneration == guard->sourceSelectionGeneration_) {
-                guard->openResolvedTarget(target, selectionGeneration, operationId,
-                                          archiveIndex, archiveEntryPath);
-            }
-        });
-}
-
-void MainWindow::openResolvedTarget(const ketupaview::ui::OpenTarget &target,
-                                    quint64 selectionGeneration, quint64 operationId,
-                                    std::optional<std::size_t> archiveIndex,
-                                    const QString &archiveEntryPath)
-{
-    using OpenTarget = ketupaview::ui::OpenTarget;
-    const QString &absolutePath = target.absolutePath;
-    attemptedArchivePasswordPaths_.remove(absolutePath);
-    ketupaview::ui::NavigationPerformance::instant(
-        operationId, ketupaview::ui::NavigationPerfStage::CollectionFormat,
-        ketupaview::ui::sourceFormatTraceCode(absolutePath,
-                                              target.kind == OpenTarget::Kind::Directory,
-                                              imageLoadingController_->pageFormats().extensions));
-    if (target.kind == OpenTarget::Kind::Directory) {
-        if (!target.readable) {
-            statusBar()->showMessage(tr("Cannot read folder: %1").arg(absolutePath), 8000);
-            navigationController_->sourceSelectionFailed();
-            return;
-        }
-        statusBar()->showMessage(
-            tr("Finding images in %1…").arg(QFileInfo(absolutePath).fileName()), 0);
-        QPointer<MainWindow> guard(this);
-        const quint64 formatsRevision = imageLoadingController_->pageFormats().revision;
-        imageLoadingController_->requestFolderListing(
-            absolutePath,
-            [guard, absolutePath, selectionGeneration, operationId, formatsRevision](
-                ketupaview::ui::FolderListingResult listing) mutable {
-                if (!guard || selectionGeneration != guard->sourceSelectionGeneration_) {
-                    return;
-                }
-                if (listing.pages.empty()) {
-                    guard->statusBar()->showMessage(
-                        QCoreApplication::translate(
-                            "MainWindow", "No supported images in folder: %1")
-                            .arg(absolutePath),
-                        8000);
-                    guard->navigationController_->sourceSelectionFailed();
-                    return;
-                }
-                const auto pages = guard->navigationController_->cacheFolderListing(
-                    absolutePath, listing.revision, formatsRevision,
-                    std::move(listing.pages));
-                if (pages && !pages->empty()) {
-                    const ketupaview::ImageReference preferred =
-                        guard->navigationController_->preferredPage(
-                            *pages, absolutePath,
-                            guard->preferences_.rememberCollectionPosition);
-                    guard->requestImage(preferred, true, operationId);
-                } else {
-                    guard->navigationController_->sourceSelectionFailed();
-                }
-            }, operationId);
-        return;
-    }
-
-    if (target.kind == OpenTarget::Kind::Archive) {
-        navigationController_->clearArchivePages(absolutePath);
-        navigationController_->setRememberCollectionPosition(
-            preferences_.rememberCollectionPosition);
-        navigationController_->openArchive(absolutePath,
-                                            preferences_.rememberCollectionPosition,
-                                            operationId, archiveIndex, archiveEntryPath);
-        return;
-    }
-
-    requestImage({toUtf8Path(absolutePath), {}}, true, operationId);
+    sourceSession_->openImage(path, operationId, input, archiveIndex, archiveEntryPath);
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    settingsStore_.saveOnClose(saveGeometry(), lastDirectory_,
+    settingsStore_.saveOnClose(saveGeometry(), sourceSession_->lastDirectory(),
                                preferences_.rememberLastDirectory);
     // Reading positions are written in the background; finish them now.
     (void)navigationController_->flushPositions(PositionFlushTimeoutMilliseconds);
@@ -455,7 +398,7 @@ void MainWindow::changeEvent(QEvent *event)
         updateLoadingIndicator();
         updateCanvasToolTip();
         statusBar()->clearMessage();
-        if (currentImageError_.isEmpty()) {
+        if (sourceSession_->currentImageError().isEmpty()) {
             if (!canvas_->hasImage()) {
                 const bool loading = imageLoadingController_->currentImageRequestPending();
                 canvas_->setPlaceholderMessage(loading ? tr("Loading…")
@@ -465,7 +408,7 @@ void MainWindow::changeEvent(QEvent *event)
             }
         } else {
             updateImageErrorMessage();
-            statusBar()->showMessage(tr("Could not open image: %1").arg(currentImageError_));
+            statusBar()->showMessage(tr("Could not open image: %1").arg(sourceSession_->currentImageError()));
         }
         updateWindowTitle();
         updateStatus();
@@ -518,7 +461,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
             navigationController_->sequence().hasCurrent(),
             navigationController_->sequence().currentIndex(),
             navigationController_->sequence().count(),
-            navigationController_->collectionCount(), currentPath_, canvas_->hasImage()};
+            navigationController_->collectionCount(), sourceSession_->currentPath(), canvas_->hasImage()};
         viewerActions_->showContextMenu(contextEvent->globalPos(), state, canvas_);
         contextEvent->accept();
         return true;
@@ -535,7 +478,7 @@ void MainWindow::navigateToBoundary(bool lastImage, quint64 operationId,
     }
     const bool hasNavigationTarget = navigationController_->sequence().hasCurrent() ||
                                      navigationController_->pageListingPending();
-    const ketupaview::NavigationBoundary boundary = currentEntryPath_.isEmpty()
+    const ketupaview::NavigationBoundary boundary = sourceSession_->currentEntryPath().isEmpty()
                                                        ? preferences_.folderPageBoundary
                                                        : preferences_.archivePageBoundary;
     navigationController_->navigateToBoundary(lastImage, operationId);
@@ -547,7 +490,7 @@ void MainWindow::navigateToBoundary(bool lastImage, quint64 operationId,
 
 void MainWindow::navigate(bool forward, quint64 operationId)
 {
-    const ketupaview::NavigationBoundary boundary = currentEntryPath_.isEmpty()
+    const ketupaview::NavigationBoundary boundary = sourceSession_->currentEntryPath().isEmpty()
                                                        ? preferences_.folderPageBoundary
                                                        : preferences_.archivePageBoundary;
     navigationController_->navigatePage(forward, boundary, operationId);
@@ -555,96 +498,21 @@ void MainWindow::navigate(bool forward, quint64 operationId)
 
 void MainWindow::deleteCurrentFile(quint64 operationId)
 {
-    const auto completeOperation = [operationId](ketupaview::ui::TraceOutcome result) {
-        ketupaview::ui::NavigationTraceSession::completeOperation(operationId, result);
-    };
-    if (!canvas_->hasImage() || currentPath_.isEmpty() ||
-        navigationController_->navigationBusy()) {
-        completeOperation(ketupaview::ui::TraceOutcome::Unavailable);
-        return;
-    }
-
-    const QString targetPath = QFileInfo(currentPath_).absoluteFilePath();
-    const QFileInfo targetInfo(targetPath);
-    if (!targetInfo.exists() || !targetInfo.isFile()) {
-        statusBar()->showMessage(tr("The current file no longer exists: %1").arg(targetPath),
-                                 5000);
-        completeOperation(ketupaview::ui::TraceOutcome::Unavailable);
-        return;
-    }
-
-    const bool deletingArchive = !currentEntryPath_.isEmpty();
-    if (!ketupaview::ui::confirmCurrentFileDeletion(this, targetPath, deletingArchive)) {
-        completeOperation(ketupaview::ui::TraceOutcome::Cancelled);
-        return;
-    }
-
-    const QString nextPath = ketupaview::ui::pathAfterDeletion(
-        deletingArchive, navigationController_->sequence(),
-        navigationController_->adjacentCollectionLocation(true),
-        navigationController_->adjacentCollectionLocation(false));
-
-    // Animated formats and the video player may still hold the source open,
-    // preventing deletion on Windows.
-    canvas_->stopAnimation();
-    videoPlayback_->stop();
-    QFile file(targetPath);
-    if (!file.remove()) {
-        QMessageBox::warning(this, tr("Could not delete file"),
-                             tr("Could not delete the file:\n\n%1\n\n%2")
-                                 .arg(targetPath, file.errorString()));
-        completeOperation(ketupaview::ui::TraceOutcome::Error);
-        return;
-    }
-
-    if (deletingArchive) {
-        navigationController_->clearArchivePages(targetPath);
-    }
-    lastDirectory_ = targetInfo.absolutePath();
-    clearCurrentImage();
-    completeOperation(ketupaview::ui::TraceOutcome::Success);
-    if (!nextPath.isEmpty()) {
-        openImage(nextPath, 0, QStringLiteral("delete_current_file"));
-    } else {
-        statusBar()->showMessage(tr("Deleted file: %1").arg(targetPath), 4000);
-    }
-}
-
-void MainWindow::clearCurrentImage()
-{
-    ++sourceSelectionGeneration_;
-    collectionNavigationNotificationOperation_.reset();
-    currentPath_.clear();
-    currentEntryPath_.clear();
-    currentImageFormat_.clear();
-    currentImageError_.clear();
-    currentImageErrorIsSizeLimit_ = false;
-    navigationController_->clearCurrentSource();
-    videoPlayback_->stop();
-    canvas_->setImage({});
-    canvas_->setWarningOverlayMessage({});
-    canvas_->setPlaceholderMessage(tr("Open an image to begin"));
-    updateWindowTitle();
-    updateStatus();
+    sourceSession_->deleteCurrentFile(operationId);
 }
 
 void MainWindow::closeCurrentSource()
 {
-    if (slideshowController_ != nullptr) {
-        slideshowController_->stop();
-    }
-    canvas_->stopAnimation();
-    clearCurrentImage();
-    statusBar()->showMessage(tr("Open an image to begin"));
+    sourceSession_->closeCurrentSource();
 }
 
 void MainWindow::openAsNewInstance()
 {
-    if (!canvas_->hasImage() || currentPath_.isEmpty()) {
+    if (!canvas_->hasImage() || sourceSession_->currentPath().isEmpty()) {
         return;
     }
 
-    if (!ketupaview::platform::launchNewInstance(currentPath_, currentEntryPath_)) {
+    if (!ketupaview::platform::launchNewInstance(sourceSession_->currentPath(), sourceSession_->currentEntryPath())) {
         statusBar()->showMessage(tr("Could not open a new KetupaView instance."), 5000);
     }
 }
@@ -663,7 +531,7 @@ void MainWindow::navigateCollection(bool forward, quint64 operationId, const QSt
         operationId = ketupaview::ui::NavigationPerformance::beginOperation();
     }
     if (!navigationController_->navigationBusy()) {
-        collectionNavigationNotificationOperation_ = operationId;
+        sourceSession_->notifyWhenCollectionOpens(operationId);
     }
     navigationController_->setRememberCollectionPosition(
         preferences_.rememberCollectionPosition);
@@ -692,7 +560,7 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
     case ketupaview::ViewerCommand::OpenImage:
     case ketupaview::ViewerCommand::OpenFolder: {
         const QString startDirectory =
-            ketupaview::ui::openDialogStartDirectory(currentPath_, lastDirectory_);
+            ketupaview::ui::openDialogStartDirectory(sourceSession_->currentPath(), sourceSession_->lastDirectory());
         const QString path = command == ketupaview::ViewerCommand::OpenImage
             ? ketupaview::ui::askForImageFile(this, startDirectory, supportedNameFilters())
             : ketupaview::ui::askForImageFolder(this, startDirectory);
@@ -893,7 +761,7 @@ void MainWindow::updateCanvasToolTip()
 void MainWindow::updateImageErrorMessage()
 {
     canvas_->setWarningOverlayMessage(ketupaview::ui::imageOpenFailureMessage(
-        currentImageError_, currentImageErrorIsSizeLimit_));
+        sourceSession_->currentImageError(), sourceSession_->currentImageErrorIsSizeLimit()));
 }
 
 void MainWindow::savePreferences()
@@ -914,96 +782,7 @@ void MainWindow::updateTraceRunContext()
 void MainWindow::requestImage(const ketupaview::ImageReference &source, bool resetSequence,
                               quint64 operationId)
 {
-    if (operationId == 0) {
-        operationId = ketupaview::ui::NavigationTraceSession::beginCommand(
-            QStringLiteral("open_image"), QStringLiteral("programmatic"));
-        if (operationId == 0) {
-            operationId = ketupaview::ui::NavigationPerformance::beginOperation();
-        }
-    }
-#if defined(Q_OS_WIN)
-    if (isVisible()) {
-        windowsSnapController_->applyWindowStyle();
-    }
-#endif
-    ketupaview::ui::NavigationPerformance::OperationScope operationScope(operationId);
-    ketupaview::ui::NavigationPerformance::instant(
-        operationId, ketupaview::ui::NavigationPerfStage::ImageRequestStart,
-        resetSequence ? 1 : 0);
-    canvas_->setWarningOverlayMessage({});
-    currentImageError_.clear();
-    currentImageErrorIsSizeLimit_ = false;
-    if (!canvas_->hasImage()) {
-        canvas_->setPlaceholderMessage(tr("Loading…"));
-    }
-    statusBar()->showMessage(tr("Loading %1…").arg(imageSourceDisplayName(source)));
-    loadingImageName_ = imageSourceDisplayName(source);
-    imageLoadingController_->requestImage(
-        source, resetSequence, preferences_.autoOrientation,
-        [this, operationId](const ketupaview::ImageReference &loadedSource,
-               ketupaview::ui::ImageDecodeResult result, bool resetCurrentSequence,
-               bool currentRequest) {
-            ketupaview::ui::NavigationPerformance::OperationScope operationScope(operationId);
-            if (!currentRequest) {
-                ketupaview::ui::NavigationTraceSession::completeOperation(
-                    operationId, ketupaview::ui::TraceOutcome::CancelledStale);
-                return;
-            }
-            if (result.image.isNull() && result.archivePasswordRequired &&
-                loadedSource.isArchiveEntry()) {
-                const QString archivePath = fromUtf8Path(loadedSource.containerPath);
-                if (ketupaview::ui::promptForArchivePassword(
-                        this, archivePath, attemptedArchivePasswordPaths_.contains(archivePath))) {
-                    attemptedArchivePasswordPaths_.insert(archivePath);
-                    requestImage(loadedSource, resetCurrentSequence, operationId);
-                    return;
-                }
-                attemptedArchivePasswordPaths_.remove(archivePath);
-                result.error = tr("Archive password entry cancelled");
-            }
-            if (result.image.isNull()) {
-                // Keep the last committed frame/path visible. Page navigation has
-                // already advanced its sequence cursor, while collection targets
-                // remain uncommitted until a successful display.
-                if (resetCurrentSequence) {
-                    const bool collectionRetry =
-                        navigationController_->imageLoadFailed(loadedSource, operationId);
-                    if (collectionRetry) {
-                        return;
-                    }
-                }
-                canvas_->setPlaceholderMessage({});
-                updateCompactImageCounter();
-                currentImageError_ = result.error;
-                currentImageErrorIsSizeLimit_ = result.archiveSizeLimitExceeded;
-                updateImageErrorMessage();
-                statusBar()->showMessage(
-                    tr("Could not open image: %1").arg(result.error), 8000);
-                if (!resetCurrentSequence) {
-                    ketupaview::ui::NavigationTraceSession::completeOperation(
-                        operationId, ketupaview::ui::TraceOutcome::Error);
-                }
-                return;
-            }
-            displayImage(loadedSource, std::move(result.image),
-                          result.video ? std::move(result.videoData)
-                                       : std::move(result.animationData),
-                          result.animated,
-                          resetCurrentSequence, std::move(result.format), operationId,
-                          result.video, std::move(result.videoFile));
-        }, operationId);
-    // The loader reports busy-state changes itself; this refreshes the name
-    // when one image request replaces another while the wait continues.
-    updateLoadingIndicator();
-}
-
-void MainWindow::setVideoStarting(bool starting)
-{
-    if (videoStarting_ == starting) {
-        return;
-    }
-    videoStarting_ = starting;
-    updateLoadingIndicator();
+    sourceSession_->requestImage(source, resetSequence, operationId);
 }
 
 void MainWindow::updateLoadingIndicator()
@@ -1011,7 +790,7 @@ void MainWindow::updateLoadingIndicator()
     ketupaview::ui::LoadingActivityKind kind =
         imageLoadingController_->loadingActivity().kind();
     // A page load in progress wins; otherwise a starting video keeps it busy.
-    if (kind == ketupaview::ui::LoadingActivityKind::None && videoStarting_) {
+    if (kind == ketupaview::ui::LoadingActivityKind::None && sourceSession_->videoStarting()) {
         kind = ketupaview::ui::LoadingActivityKind::Video;
     }
     if (kind == ketupaview::ui::LoadingActivityKind::None) {
@@ -1020,92 +799,11 @@ void MainWindow::updateLoadingIndicator()
     }
     const QString detail = kind == ketupaview::ui::LoadingActivityKind::Image ||
                                    kind == ketupaview::ui::LoadingActivityKind::VideoExtraction
-                               ? loadingImageName_
+                               ? sourceSession_->loadingImageName()
                                : (kind == ketupaview::ui::LoadingActivityKind::Video
-                                      ? startingVideoName_
+                                      ? sourceSession_->startingVideoName()
                                       : QString());
     loadingIndicator_->setBusy(ketupaview::ui::loadingActivityTitle(kind), detail);
-}
-
-void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
-                              QByteArray mediaData, bool animated, bool resetSequence,
-                              QString imageFormat, quint64 operationId, bool video,
-                              std::shared_ptr<QTemporaryFile> videoFile)
-{
-    const QString archivePath = source.isArchiveEntry()
-        ? fromUtf8Path(source.containerPath) : QString();
-    attemptedArchivePasswordPaths_.remove(archivePath);
-    ketupaview::archive::forgetUnrememberedArchivePasswordsExcept(archivePath);
-    ketupaview::ui::NavigationPerformance::instant(
-        operationId, ketupaview::ui::NavigationPerfStage::ImagePixelWidth, image.width());
-    ketupaview::ui::NavigationPerformance::instant(
-        operationId, ketupaview::ui::NavigationPerfStage::ImagePixelHeight, image.height());
-    canvas_->setWarningOverlayMessage({});
-    currentImageError_.clear();
-    currentImageErrorIsSizeLimit_ = false;
-    canvas_->setPlaceholderMessage(tr("Open an image to begin"));
-    currentPath_ = fromUtf8Path(source.containerPath);
-    currentEntryPath_ = fromUtf8Path(source.entryPath);
-    lastDirectory_ = QFileInfo(currentPath_).absolutePath();
-    currentImageFormat_ = imageFormatName(
-        imageFormat.isEmpty() ? imageFormatFromSource(source) : std::move(imageFormat));
-    canvas_->setImage(
-        std::move(image), operationId,
-        ketupaview::ui::imageDisplayCacheIdentity(source, preferences_.autoOrientation,
-                                                  preferences_.archiveImageEntryLimitMiB));
-    if (video) {
-        // Until the first frame, show the background and the loading
-        // indicator instead of the page's (black, 1x1) placeholder image.
-        canvas_->awaitVideoFrame();
-        startingVideoName_ = imageSourceDisplayName(source);
-        setVideoStarting(true);
-        (void)videoPlayback_->play(source, std::move(mediaData), std::move(videoFile));
-    } else {
-        videoPlayback_->stop();
-        setVideoStarting(false);
-    }
-    if (animated && !video) {
-        const QByteArray format = isWebPSource(source)
-                                      ? QByteArrayLiteral("webp")
-                                      : (isAniSource(source) ? QByteArrayLiteral("ani")
-                                                             : QByteArrayLiteral("gif"));
-#ifdef KETUPAVIEW_HAS_WEBP
-        if (isWebPSource(source)) {
-            (void)canvas_->startWebPAnimation(std::move(mediaData));
-        } else
-#endif
-        if (source.isArchiveEntry()) {
-            (void)canvas_->startAnimation(std::move(mediaData), format);
-        } else {
-            (void)canvas_->startAnimation(currentPath_, format);
-        }
-    }
-    if (resetSequence) {
-        navigationController_->setCurrentSource(source, operationId);
-    }
-    if (resetSequence && collectionNavigationNotificationOperation_ == operationId) {
-        collectionNavigationNotificationOperation_.reset();
-        toastNotification_->showToast(ketupaview::ui::collectionOpenedMessage(
-            navigationController_->currentCollectionLocation(), currentPath_,
-            !currentEntryPath_.isEmpty()));
-    }
-    navigationController_->rememberCurrentPosition(
-        source, preferences_.rememberCollectionPosition);
-    if (!resetSequence) {
-        const ketupaview::ImageSequence &sequence = navigationController_->sequence();
-        (void)navigationController_->persistCurrentPosition(
-            source, sequence.currentIndex(), sequence.count(),
-            preferences_.rememberCollectionPosition);
-    }
-    updateWindowTitle();
-    updateStatus();
-    prefetchNeighbors();
-}
-
-void MainWindow::prefetchNeighbors()
-{
-    imageLoadingController_->prefetchNeighbors(navigationController_->sequence(),
-                                               preferences_.autoOrientation);
 }
 
 bool MainWindow::waitForPendingLoads(int timeoutMilliseconds)
@@ -1124,15 +822,15 @@ bool MainWindow::shutdownBackgroundWork(int timeoutMilliseconds)
 
 void MainWindow::updateWindowTitle()
 {
-    setWindowTitle(ketupaview::ui::viewerWindowTitle(currentPath_, currentEntryPath_,
+    setWindowTitle(ketupaview::ui::viewerWindowTitle(sourceSession_->currentPath(), sourceSession_->currentEntryPath(),
                                                      preferences_.showImageInformation));
     windowChrome_->updateWindowTitle(windowTitle());
 }
 
 void MainWindow::updateStatus()
 {
-    statusDisplay_->update(preferences_, navigationController_->sequence(), currentPath_,
-                           currentEntryPath_, currentImageFormat_,
+    statusDisplay_->update(preferences_, navigationController_->sequence(), sourceSession_->currentPath(),
+                           sourceSession_->currentEntryPath(), sourceSession_->currentImageFormat(),
                            windowChrome_->imageInformationTopInset());
     const ketupaview::ImageSequence &sequence = navigationController_->sequence();
     mediaControlPanel_->updateSequenceState(sequence.count(), sequence.currentIndex(),

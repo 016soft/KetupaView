@@ -592,7 +592,7 @@
 <context>
     <name>LoadingIndicator</name>
     <message>
-        <location filename="../src/window/loading_indicator.cpp" line="244"/>
+        <location filename="../src/window/loading_indicator.cpp" line="254"/>
         <source>%1 (%2 s)</source>
         <translation>%1 (%2 mp)</translation>
     </message>
@@ -605,7 +605,7 @@
         <translation>Kép betöltése…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="962"/>
+        <location filename="../src/window/source_session.cpp" line="276"/>
         <source>Archive password entry cancelled</source>
         <translation>Az archívumjelszó megadását megszakították</translation>
     </message>
@@ -842,15 +842,15 @@
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
-        <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="544"/>
+        <location filename="../src/main_window.cpp" line="121"/>
+        <location filename="../src/main_window.cpp" line="487"/>
         <source>First image</source>
         <translation>Első kép</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
-        <location filename="../src/main_window.cpp" line="120"/>
-        <location filename="../src/main_window.cpp" line="544"/>
+        <location filename="../src/main_window.cpp" line="121"/>
+        <location filename="../src/main_window.cpp" line="487"/>
         <source>Last image</source>
         <translation>Utolsó kép</translation>
     </message>
@@ -983,23 +983,23 @@
         <translation>Kihagyás: a gyűjtemény képei nem olvashatók…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="83"/>
+        <location filename="../src/main_window.cpp" line="84"/>
         <location filename="../src/window/viewer_text.cpp" line="15"/>
         <source>KetupaView</source>
         <translation>KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="165"/>
+        <location filename="../src/main_window.cpp" line="166"/>
         <source>Could not play video: %1</source>
         <translation>Nem sikerült lejátszani a videót: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="166"/>
+        <location filename="../src/main_window.cpp" line="167"/>
         <source>Could not play video</source>
         <translation>Nem sikerült lejátszani a videót</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="170"/>
+        <location filename="../src/main_window.cpp" line="171"/>
         <source>This video cannot be played.
 
 %1</source>
@@ -1008,57 +1008,57 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="247"/>
+        <location filename="../src/main_window.cpp" line="248"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Nyisson meg egy képet a diavetítés indításához.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="277"/>
+        <location filename="../src/main_window.cpp" line="278"/>
         <source>Slideshow finished.</source>
         <translation>A diavetítés befejeződött.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="292"/>
-        <location filename="../src/main_window.cpp" line="462"/>
-        <location filename="../src/main_window.cpp" line="464"/>
-        <location filename="../src/main_window.cpp" line="626"/>
-        <location filename="../src/main_window.cpp" line="638"/>
-        <location filename="../src/main_window.cpp" line="1046"/>
+        <location filename="../src/main_window.cpp" line="328"/>
+        <location filename="../src/main_window.cpp" line="405"/>
+        <location filename="../src/main_window.cpp" line="407"/>
+        <location filename="../src/window/source_session.cpp" line="220"/>
+        <location filename="../src/window/source_session.cpp" line="229"/>
+        <location filename="../src/window/source_session.cpp" line="339"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="370"/>
+        <location filename="../src/window/source_session.cpp" line="99"/>
         <source>Cannot read folder: %1</source>
         <translation>Nem olvasható a mappa: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="375"/>
+        <location filename="../src/window/source_session.cpp" line="104"/>
         <source>Finding images in %1…</source>
         <translation>Képek keresése itt: %1…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="387"/>
-        <location filename="../src/startup_smoke_test.cpp" line="27"/>
+        <location filename="../src/startup_smoke_test.cpp" line="28"/>
+        <location filename="../src/window/source_session.cpp" line="116"/>
         <source>No supported images in folder: %1</source>
         <translation>Nincsenek támogatott képek a mappában: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="461"/>
-        <location filename="../src/main_window.cpp" line="463"/>
-        <location filename="../src/main_window.cpp" line="937"/>
+        <location filename="../src/main_window.cpp" line="404"/>
+        <location filename="../src/main_window.cpp" line="406"/>
+        <location filename="../src/window/source_session.cpp" line="251"/>
         <source>Loading…</source>
         <translation>Betöltés…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="468"/>
-        <location filename="../src/main_window.cpp" line="981"/>
+        <location filename="../src/main_window.cpp" line="411"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
+        <location filename="../src/window/source_session.cpp" line="295"/>
         <source>Could not open image: %1</source>
         <translation>Nem sikerült megnyitni a képet: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="570"/>
+        <location filename="../src/window/source_session.cpp" line="166"/>
         <source>The current file no longer exists: %1</source>
         <translation>A jelenlegi fájl már nem létezik: %1</translation>
     </message>
@@ -1086,12 +1086,12 @@
         <translation>Törlés megerősítése</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="593"/>
+        <location filename="../src/main_window.cpp" line="314"/>
         <source>Could not delete file</source>
         <translation>Nem sikerült törölni a fájlt</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="594"/>
+        <location filename="../src/main_window.cpp" line="315"/>
         <source>Could not delete the file:
 
 %1
@@ -1104,7 +1104,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="609"/>
+        <location filename="../src/window/source_session.cpp" line="203"/>
         <source>Deleted file: %1</source>
         <translation>Fájl törölve: %1</translation>
     </message>
@@ -1156,7 +1156,7 @@ Increase the archive image limit in Preferences to open it.</source>
 A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="939"/>
+        <location filename="../src/window/source_session.cpp" line="253"/>
         <source>Loading %1…</source>
         <translation>Betöltés: %1…</translation>
     </message>
@@ -1227,7 +1227,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="648"/>
+        <location filename="../src/main_window.cpp" line="516"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>

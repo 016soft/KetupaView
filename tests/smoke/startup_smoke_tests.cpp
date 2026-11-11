@@ -1,4 +1,5 @@
 #include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "image/image_canvas.h"
 #include <ketupaview/archive/archive_format.h>
 #include "image/image_loading_controller.h"
@@ -112,7 +113,7 @@ bool MainWindowSmokeTests::dragDropSmokeTest(const QString &path, const QString 
                         Qt::NoModifier);
         QCoreApplication::sendEvent(target, &drop);
         return drop.isAccepted() && waitForPendingLoads(5000) && canvas_->hasImage() &&
-               currentPath_ == absolutePath && currentEntryPath_ == expectedEntryPath;
+               sourceSession_->currentPath() == absolutePath && sourceSession_->currentEntryPath() == expectedEntryPath;
     };
 
     return dropOn(canvas_) && dropOn(this);

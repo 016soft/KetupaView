@@ -1,4 +1,5 @@
 #include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
 #include "image/image_load_generation.h"
@@ -130,7 +131,7 @@ bool MainWindowSmokeTests::viewerSmokeTest()
         return fail(5);
     }
     openImage(directoryOpenPath);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         navigationController_->sequence().count() != 2 || navigationController_->sequence().currentIndex() != 0 ||
         !windowTitle().startsWith(QStringLiteral("page2.png"))) {
         return fail(6);
@@ -271,7 +272,7 @@ bool MainWindowSmokeTests::viewerSmokeTest()
     mediaScrubber->setSliderDown(true);
     mediaScrubber->setValue(0);
     mediaScrubber->setSliderDown(false);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         navigationController_->sequence().currentIndex() != 0) {
         return fail(59);
     }
@@ -360,7 +361,7 @@ bool MainWindowSmokeTests::viewerSmokeTest()
         return fail(7);
     }
     openImage(emptyDirectoryPath);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         canvas_->imageSize() != sequenceImage.size() ||
         !statusBar()->currentMessage().contains(tr("No supported images"))) {
         return fail(8);
@@ -481,7 +482,7 @@ bool MainWindowSmokeTests::viewerSmokeTest()
         }
         openImage(finalBurstPath);
     }
-    if (!waitForPendingLoads(10000) || currentPath_ != finalBurstPath ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentPath() != finalBurstPath ||
         !windowTitle().startsWith(QStringLiteral("burst11.png")) ||
         canvas_->imageSize() != burstImage.size() || imageLoadingController_->pendingLoadCount() != 0) {
         return fail(44);
@@ -504,12 +505,12 @@ bool MainWindowSmokeTests::viewerSmokeTest()
     const QString settingsFile = directory.filePath(QStringLiteral("viewer-settings.ini"));
     MainWindow settingsToSave(nullptr, settingsFile);
     settingsToSave.resize(640, 480);
-    settingsToSave.lastDirectory_ = directory.path();
+    settingsToSave.sourceSession_->setLastDirectory(directory.path());
     QCloseEvent closeEvent;
     settingsToSave.closeEvent(&closeEvent);
     MainWindow settingsRestored(nullptr, settingsFile);
     if (settingsRestored.size() != QSize(640, 480) ||
-        settingsRestored.lastDirectory_ != directory.path()) {
+        settingsRestored.sourceSession_->lastDirectory() != directory.path()) {
         return fail(31);
     }
 
@@ -787,7 +788,7 @@ bool MainWindowSmokeTests::viewerSmokeTest()
     QAction *deleteAction =
         deleteWindow.findChild<QAction *>(QStringLiteral("deleteCurrentFileAction"));
     if (!deleteWindow.waitForPendingLoads(5000) ||
-        deleteWindow.currentPath_ != QFileInfo(deleteFirstPath).absoluteFilePath() ||
+        deleteWindow.sourceSession_->currentPath() != QFileInfo(deleteFirstPath).absoluteFilePath() ||
         deleteAction == nullptr) {
         return fail(78);
     }
@@ -823,14 +824,14 @@ bool MainWindowSmokeTests::viewerSmokeTest()
     };
     if (!answerDeleteConfirmation(QMessageBox::No,
                                   QFileInfo(deleteFirstPath).absoluteFilePath()) ||
-        !QFileInfo::exists(deleteFirstPath) || deleteWindow.currentPath_ !=
+        !QFileInfo::exists(deleteFirstPath) || deleteWindow.sourceSession_->currentPath() !=
             QFileInfo(deleteFirstPath).absoluteFilePath()) {
         return fail(79);
     }
     if (!answerDeleteConfirmation(QMessageBox::Yes,
                                   QFileInfo(deleteFirstPath).absoluteFilePath()) ||
         QFileInfo::exists(deleteFirstPath) || !deleteWindow.waitForPendingLoads(5000) ||
-        deleteWindow.currentPath_ != QFileInfo(deleteSecondPath).absoluteFilePath()) {
+        deleteWindow.sourceSession_->currentPath() != QFileInfo(deleteSecondPath).absoluteFilePath()) {
         return fail(80);
     }
     return true;

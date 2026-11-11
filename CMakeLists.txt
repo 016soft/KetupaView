@@ -204,6 +204,7 @@ add_library(ketupaview_ui
     src/video/video_playback_controller.cpp
     src/window/video_transport_bar.cpp
     src/window/window_status_display.cpp
+    src/window/source_session.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)

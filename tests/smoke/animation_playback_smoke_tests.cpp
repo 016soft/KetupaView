@@ -1,4 +1,5 @@
 #include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "image/image_canvas.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -35,15 +36,15 @@ bool MainWindowSmokeTests::animationPlaybackSmokeTest(const QString &imagePath,
     };
 
     openImage(imagePath);
-    if (!waitForPendingLoads(5000) || currentPath_ != QFileInfo(imagePath).absoluteFilePath() ||
-        !currentEntryPath_.isEmpty() || !animationChangesFrame()) {
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != QFileInfo(imagePath).absoluteFilePath() ||
+        !sourceSession_->currentEntryPath().isEmpty() || !animationChangesFrame()) {
         return false;
     }
 
     openImage(archivePath, 0, QStringLiteral("smoke_test"), std::nullopt,
               archiveEntryPath);
     return waitForPendingLoads(5000) &&
-           currentPath_ == QFileInfo(archivePath).absoluteFilePath() &&
-           currentEntryPath_ == archiveEntryPath &&
+           sourceSession_->currentPath() == QFileInfo(archivePath).absoluteFilePath() &&
+           sourceSession_->currentEntryPath() == archiveEntryPath &&
            animationChangesFrame();
 }

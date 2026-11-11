@@ -1,4 +1,5 @@
 #include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "window/media_control_panel.h"
 #include "image/image_canvas.h"
 #include "image/image_source_catalog.h"
@@ -240,7 +241,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
     }
     configuredWindow.canvas_->setImage(std::move(testImage));
     configuredWindow.canvas_->showActualSize();
-    configuredWindow.currentPath_ = firstCounterImagePath;
+    configuredWindow.sourceSession_->currentPath_ = firstCounterImagePath;
     const std::string firstCounterImage = toUtf8Path(firstCounterImagePath);
     const std::string secondCounterImage = toUtf8Path(secondCounterImagePath);
     configuredWindow.navigationController_->sequence().setFiles({firstCounterImage, secondCounterImage},
