@@ -28,8 +28,9 @@ clicks; other menu items close it normally. The default zoom keys are + and -
 RAR3/RAR5 and CBR image browsing uses the bundled libarchive 3.8.9. Ordinary
 unencrypted single-volume archives are covered by image-bearing fixtures; see
 `docs/formats-and-archives.md` for solid-archive and format limitations.
-KetupaView does not play video files such as MKV (.mkv) or WebM (.webm); WebP
-support is for images only.
+Video files such as MP4, MKV (.mkv) and WebM (.webm) play in the image view
+through Qt Multimedia and the FFmpeg libraries shipped with Qt (see
+BUILD-INFO.txt). WebP support is for images only.
 
 The View menu's checked "Keep menu bar visible" option keeps the menu bar on
 screen. Uncheck it to auto-hide the bar after the pointer moves away; move the
@@ -88,5 +89,7 @@ Test checklist
 10. Test fullscreen, zoom, pan, and page navigation.
 11. Resize the window from each edge and corner; use File > Exit to close it.
 
-Dependencies and notices are in licenses/. This is an unsigned test artifact,
+KetupaView is licensed under the GPL-3.0-only (LICENSE.txt). Every bundled
+third-party component, its licence and where to get its source are listed in
+THIRD-PARTY-NOTICES.txt. This is an unsigned test artifact,
 not a signed installer.

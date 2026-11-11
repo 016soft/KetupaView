@@ -1,9 +1,34 @@
 # Versioning and preparing a release
 
 KetupaView uses one source version: the `VERSION` in the top-level
-`project(KetupaView VERSION ... LANGUAGES CXX)` declaration. It remains `0.1.0`
-for the initial release setup. Change that one value when preparing the next
-version, commit the change, and build the resulting source revision.
+`project(KetupaView VERSION ... LANGUAGES CXX)` declaration. Change that one
+value when preparing the next version, commit the change, and build the
+resulting source revision.
+
+## Creating the next version tag
+
+`scripts/new-version-tag.py` does the version change and the tag together:
+
+```sh
+python scripts/new-version-tag.py            # next patch version
+python scripts/new-version-tag.py --minor    # or --major, or --version X.Y.Z
+python scripts/new-version-tag.py --dry-run  # only show the plan
+```
+
+`bash scripts/new-version-tag.sh` starts the same script from any directory
+(including Git Bash on Windows) with the first Python 3.9+ it finds
+(`PYTHON`, then `python3`, `python`, `py`) and passes every option through.
+
+It refuses a working tree with uncommitted changes, fetches the remote's tags,
+shows the latest `vX.Y.Z` tag and the CMake version, and suggests the next
+version (a CMake version already ahead of the tags is offered as is). At the
+prompt, Enter accepts the suggestion; `major`, `minor`, `patch` or an exact
+`X.Y.Z` choose another. The version must follow the contract below and be
+newer than every existing tag. After confirmation it sets the CMake version,
+commits it as `Set version to X.Y.Z` (skipped when CMake already has it),
+creates the annotated tag `vX.Y.Z` on that commit, and asks before pushing the
+branch and the tag. It never moves or replaces an existing tag, and it warns
+when the current branch is not `main`.
 
 ## Version contract
 
@@ -109,6 +134,21 @@ Before public distribution, retain the existing packaging acceptance and
 corresponding-source requirements in [`packaging/README.md`](../packaging/README.md)
 and [`packaging/source-release/README.md`](../packaging/source-release/README.md).
 The draft workflow does not certify or replace those checks.
+
+## Video playback in a release
+
+- **Windows:** the release build links Qt Multimedia; `windeployqt` deploys
+  its `multimedia` plugins and the LGPL FFmpeg DLLs Qt ships, and the
+  packager verifies they are present after pruning (`-RequireVideo` refuses
+  a build without video).
+- **Linux:** the AppImage must bundle Qt Multimedia's FFmpeg plugin and the
+  FFmpeg libraries it links; the packager refuses FFmpeg resolved from the
+  host. The Ubuntu 18.04 build environment does not provide them yet.
+- Verify decoding of the video fixtures and real playback in a desktop
+  session on each platform.
+- Before publishing, review the Qt Multimedia and FFmpeg licensing, notices
+  and corresponding source of the exact shipped binaries.
+  Experimental archives are **not** automatically approved for release.
 
 ## Focused validation
 

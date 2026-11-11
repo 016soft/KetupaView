@@ -6,6 +6,8 @@
 #include "navigation/image_navigation_controller.h"
 #include "viewer_canvas_transform_smoke_support.h"
 #include <ketupaview/archive/archive_backend.h>
+#include "video/video_formats.h"
+#include "theme/notification_style.h"
 #include <QAction>
 #include <QAbstractButton>
 #include <QApplication>
@@ -83,10 +85,18 @@ bool MainWindow::viewerSmokeTest()
     if (ketupaview::archive::isAvailable() &&
         (filters.size() < 3 ||
          !filters.first().contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive) ||
-         !filters.at(2).contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive) ||
-         !filters.at(2).contains(QStringLiteral("*.rar"), Qt::CaseInsensitive) ||
-         !filters.at(2).contains(QStringLiteral("*.cbr"), Qt::CaseInsensitive))) {
+         !filters.last().contains(QStringLiteral("*.cbz"), Qt::CaseInsensitive) ||
+         !filters.last().contains(QStringLiteral("*.rar"), Qt::CaseInsensitive) ||
+         !filters.last().contains(QStringLiteral("*.cbr"), Qt::CaseInsensitive))) {
         return fail(48);
+    }
+    // With video playback on, videos get their own group after the images and
+    // are part of "All supported", but not of "Supported images".
+    if (ketupaview::ui::videoPlaybackEnabled() &&
+        (filters.size() < 3 || !filters.at(2).contains(QStringLiteral("*.mp4")) ||
+         !filters.first().contains(QStringLiteral("*.mp4")) ||
+         filters.at(1).contains(QStringLiteral("*.mp4")))) {
+        return fail(81);
     }
 
     QTemporaryDir directory;
@@ -152,6 +162,9 @@ bool MainWindow::viewerSmokeTest()
         QStringLiteral("mediaControlHideTimer"));
     auto *navigationOpacity = mediaControlPanel_->findChild<QGraphicsOpacityEffect *>(
         QStringLiteral("mediaNavigationOpacityEffect"));
+    // Sizes come from the active theme (the default one here).
+    const int primaryDiameter = mediaControlPanel_->theme().primaryButton.diameter;
+    const QSize primaryButtonSize(primaryDiameter, primaryDiameter);
     if (mediaCounter == nullptr || mediaScrubber == nullptr ||
         mediaOpenImage == nullptr || mediaOpenFolder == nullptr || mediaZoomIn == nullptr ||
         mediaZoomOut == nullptr || mediaRotateLeft == nullptr || mediaRotateRight == nullptr ||
@@ -160,9 +173,10 @@ bool MainWindow::viewerSmokeTest()
         mediaOpenImage->icon().isNull() ||
         mediaRotateLeft->icon().isNull() || mediaRotateRight->icon().isNull() ||
         mediaRotateLeft->icon().cacheKey() == mediaRotateRight->icon().cacheKey() ||
-        mediaOpenImage->size() != QSize(42, 42) || mediaOpenFolder->size() != QSize(42, 42) ||
-        mediaPrevious->size() != QSize(42, 42) || mediaNext->size() != QSize(42, 42) ||
-        mediaControlPanel_->height() != 84 ||
+        mediaOpenImage->size() != primaryButtonSize ||
+        mediaOpenFolder->size() != primaryButtonSize ||
+        mediaPrevious->size() != primaryButtonSize || mediaNext->size() != primaryButtonSize ||
+        mediaControlPanel_->height() != mediaControlPanel_->theme().height ||
         mediaOpenImage->geometry().y() != mediaOpenFolder->geometry().y() ||
         mediaOpenImage->geometry().right() >= mediaOpenFolder->geometry().left() ||
         mediaPrevious->geometry().y() != mediaNext->geometry().y() ||
@@ -184,9 +198,16 @@ bool MainWindow::viewerSmokeTest()
              QStringLiteral("mediaControlLockButton"), QStringLiteral("mediaPreviousImageButton"),
              QStringLiteral("mediaNextImageButton")}) {
         const auto *button = mediaControlPanel_->findChild<QToolButton *>(buttonName);
+        // Round themes give circles; others their own corner radius.
+        const int themeRadius = mediaControlPanel_->theme().buttonRadius;
+        const int expectedRadius =
+            button == nullptr ? 0
+            : themeRadius == ketupaview::ui::themes::RoundRadius
+                ? button->width() / 2
+                : std::min(themeRadius, button->width() / 2);
         if (button == nullptr || button->width() != button->height() ||
             !button->styleSheet().contains(
-                QStringLiteral("border-radius: %1px").arg(button->width() / 2))) {
+                QStringLiteral("border-radius: %1px").arg(expectedRadius))) {
             return fail(63);
         }
     }
@@ -295,14 +316,20 @@ bool MainWindow::viewerSmokeTest()
     auto *toast = findChild<QWidget *>(QStringLiteral("toastNotification"));
     auto *toastMessage = findChild<QLabel *>(QStringLiteral("toastNotificationMessage"));
     if (toast == nullptr || toastMessage == nullptr || !preferences_.enableNotifications ||
-        !toast->styleSheet().contains(QStringLiteral("rgba(22, 25, 31, 230)"))) {
+        // The default theme's notification background at the 90% default opacity.
+        !toast->styleSheet().contains(ketupaview::ui::themes::styleSheetRgba(
+            ketupaview::ui::themes::withOpacity(
+                ketupaview::ui::themes::builtInThemes().constFirst().notifications.background,
+                90)))) {
         return fail(70);
     }
+    const int toastInset =
+        ketupaview::ui::themes::builtInThemes().constFirst().notifications.edgeInset;
     navigate(false);
     if (toast->isHidden() || toastMessage->text() != tr("First image") ||
         navigationController_->sequence().currentIndex() != 0 ||
-        toast->geometry().top() != 18 ||
-        toast->geometry().right() != canvas_->width() - 18) {
+        toast->geometry().top() != toastInset ||
+        toast->geometry().right() != canvas_->width() - toastInset) {
         return fail(71);
     }
     navigate(true);

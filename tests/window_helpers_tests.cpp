@@ -101,9 +101,9 @@ bool settingsStoreKeepsOtherInstanceChanges()
 bool openDialogFilters()
 {
     const QStringList withArchives = ketupaview::ui::imageOpenNameFilters(
-        {QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("png")}, true);
+        {QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("png")}, {}, true);
     const QStringList withoutArchives =
-        ketupaview::ui::imageOpenNameFilters({QStringLiteral("png")}, false);
+        ketupaview::ui::imageOpenNameFilters({QStringLiteral("png")}, {}, false);
     bool ok = check(withArchives.size() == 3 &&
                         withArchives.at(0).contains(QStringLiteral("*.cbz")) &&
                         withArchives.at(0).contains(QStringLiteral("*.jpg *.png")) &&
@@ -112,6 +112,17 @@ bool openDialogFilters()
     ok &= check(withoutArchives.size() == 2 &&
                     !withoutArchives.at(0).contains(QStringLiteral("*.zip")),
                 "open filters omit archives without the archive backend");
+    // The image list carries the video suffixes too, as supportedImageExtensions() does.
+    const QStringList withVideos = ketupaview::ui::imageOpenNameFilters(
+        {QStringLiteral("png"), QStringLiteral("mp4")},
+        {QStringLiteral("webm"), QStringLiteral("mp4")}, true);
+    ok &= check(withVideos.size() == 4 &&
+                    withVideos.at(0).contains(QStringLiteral("*.mp4 *.png")) &&
+                    withVideos.at(0).contains(QStringLiteral("*.webm")) &&
+                    withVideos.at(1) == QStringLiteral("Supported images (*.png)") &&
+                    withVideos.at(2) == QStringLiteral("Videos (*.mp4 *.webm)") &&
+                    withVideos.at(3).contains(QStringLiteral("*.cbz")),
+                "open filters add videos to all supported and their own group");
     // Use a native absolute path: QFileInfo::absolutePath() resolves Unix-rooted
     // paths differently on Windows, where a drive prefix is required.
     QTemporaryDir dialogDirectory;

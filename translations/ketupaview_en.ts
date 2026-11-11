@@ -14,9 +14,20 @@
     </message>
 </context>
 <context>
+    <name>ThemeSelector</name>
+    <message numerus="yes">
+        <location filename="../src/preferences/theme_selector.cpp" line="100"/>
+        <source>…and %n more.</source>
+        <translation>
+            <numerusform>…and %n more.</numerusform>
+            <numerusform>…and %n more.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ViewerPreferences</name>
     <message numerus="yes">
-        <location filename="../src/core/viewer_preferences.cpp" line="550"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="102"/>
         <source>Slideshow: %n second(s)</source>
         <translation>
             <numerusform>Slideshow: %n second</numerusform>

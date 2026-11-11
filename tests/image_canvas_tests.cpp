@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QImage>
 #include <QMouseEvent>
+#include <QWheelEvent>
 #include <QWidget>
 
 #include <iostream>
@@ -44,7 +45,86 @@ void drag(ImageCanvas &canvas, const QPointF &start, const QPointF &delta)
     QCoreApplication::processEvents();
 }
 
+void sendButton(ImageCanvas &canvas, QEvent::Type type, const QPointF &position,
+                Qt::MouseButton button, Qt::MouseButtons buttons)
+{
+    QMouseEvent event(type, position, canvas.mapToGlobal(position), button, buttons,
+                      Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &event);
+}
+
 } // namespace
+
+// Side-zone clicks, the fallback from an unbound side zone to the left
+// button, wheel actions, and a drag that only its own button ends
+// (CanvasMouseController).
+bool sideClicksWheelAndDragButtons()
+{
+    using ketupaview::MouseInput;
+    QWidget window;
+    window.resize(400, 300);
+    ImageCanvas canvas(&window);
+    canvas.setGeometry(window.rect());
+    canvas.setSystemMoveHandler([] { return false; });
+    // A gradient, so any pan changes what the 400x300 view shows.
+    QImage image(800, 600, QImage::Format_ARGB32);
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            image.setPixel(x, y, qRgb(x % 256, y % 256, 128));
+        }
+    }
+    window.show();
+    QCoreApplication::processEvents();
+    canvas.setImage(image);
+    canvas.showActualSize();
+    std::vector<ketupaview::ViewerCommand> commands;
+    canvas.setCommandDispatcher(
+        [&commands](ketupaview::ViewerCommand command, std::optional<QPointF>) {
+            commands.push_back(command);
+        });
+    auto actions = ketupaview::ViewerPreferences::defaults().mouseActions;
+    actions[static_cast<int>(MouseInput::LeftSideClick)] = ketupaview::MouseAction::PreviousPage;
+    actions[static_cast<int>(MouseInput::RightSideClick)] = ketupaview::MouseAction::None;
+    actions[static_cast<int>(MouseInput::WheelUp)] = ketupaview::MouseAction::ZoomIn;
+    actions[static_cast<int>(MouseInput::MiddleButton)] = ketupaview::MouseAction::Pan;
+    canvas.setMouseActions(actions);
+
+    const QPointF leftZone(10, 150);
+    sendButton(canvas, QEvent::MouseButtonPress, leftZone, Qt::LeftButton, Qt::LeftButton);
+    sendButton(canvas, QEvent::MouseButtonRelease, leftZone, Qt::NoButton, Qt::NoButton);
+    bool ok = check(commands == std::vector{ketupaview::ViewerCommand::PreviousPage},
+                    "a left side-zone click dispatches its own action");
+
+    const QPointF rightZone(395, 150);
+    sendButton(canvas, QEvent::MouseButtonPress, rightZone, Qt::LeftButton, Qt::LeftButton);
+    ok &= check(canvas.cursor().shape() == Qt::ClosedHandCursor,
+                "an unbound side zone falls back to the left button's Pan");
+    sendButton(canvas, QEvent::MouseButtonRelease, rightZone, Qt::LeftButton, Qt::NoButton);
+    ok &= check(canvas.cursor().shape() == Qt::ArrowCursor, "releasing the left button ends the pan");
+
+    QWheelEvent wheelUp(QPointF(200, 150), canvas.mapToGlobal(QPointF(200, 150)), QPoint(),
+                        QPoint(0, 120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase,
+                        false);
+    QCoreApplication::sendEvent(&canvas, &wheelUp);
+    ok &= check(wheelUp.isAccepted() && commands.back() == ketupaview::ViewerCommand::ZoomIn,
+                "the wheel dispatches its configured action");
+
+    const QPointF center(200, 150);
+    sendButton(canvas, QEvent::MouseButtonPress, center, Qt::MiddleButton, Qt::MiddleButton);
+    sendButton(canvas, QEvent::MouseButtonRelease, center, Qt::LeftButton, Qt::MiddleButton);
+    ok &= check(canvas.cursor().shape() == Qt::ClosedHandCursor,
+                "another button's release does not end a middle-button pan");
+    const QImage beforeMiddlePan = canvas.grab().toImage();
+    QMouseEvent move(QEvent::MouseMove, center + QPointF(25, 15),
+                     canvas.mapToGlobal(center + QPointF(25, 15)), Qt::NoButton,
+                     Qt::MiddleButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&canvas, &move);
+    ok &= check(canvas.grab().toImage() != beforeMiddlePan, "a middle-button drag pans the image");
+    sendButton(canvas, QEvent::MouseButtonRelease, center, Qt::MiddleButton, Qt::NoButton);
+    ok &= check(canvas.cursor().shape() == Qt::ArrowCursor,
+                "releasing the middle button ends its pan");
+    return ok;
+}
 
 // The canvas delegates its mouse rules to canvas_mouse_mapping; pin them.
 bool mouseMappingRules()
@@ -264,6 +344,7 @@ int main(int argc, char **argv)
     ok &= shortAnimationFrameDelaysAreClamped();
     ok &= animationFramesSkipHighQualityRescale();
     ok &= mouseMappingRules();
+    ok &= sideClicksWheelAndDragButtons();
     QWidget window;
     window.resize(400, 300);
     ImageCanvas canvas(&window);

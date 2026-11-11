@@ -1,5 +1,7 @@
 #include "slideshow_preferences_page.h"
 
+#include "wrapped_note.h"
+
 #include <QCheckBox>
 #include <QGroupBox>
 #include <QLabel>
@@ -22,7 +24,7 @@ SlideshowPreferencesPage::SlideshowPreferencesPage(
     auto *help = new QLabel(
         tr("Select which longer intervals to show in the Slideshow menu. "
            "No additional intervals are enabled by default."), intervalGroup);
-    help->setWordWrap(true);
+    makeWrappedNote(help);
     intervalLayout->addWidget(help);
     for (const int seconds : ketupaview::AdditionalSlideshowIntervalsSeconds) {
         auto *checkBox = new QCheckBox(tr("%1 seconds").arg(seconds), intervalGroup);

@@ -75,24 +75,33 @@ void WindowStatusDisplay::updateCompactCounter(
     const ketupaview::ViewerPreferences &preferences,
     const ketupaview::ImageSequence &sequence)
 {
-    const int opacityPercent = std::clamp(preferences.imageOverlayOpacityPercent, 0, 100);
-    const int appearanceMode = static_cast<int>(preferences.appearanceMode);
-    if (compactCounterOpacityPercent_ != opacityPercent ||
-        compactCounterAppearanceMode_ != appearanceMode) {
-        const int alpha = qRound(opacityPercent * 255.0 / 100.0);
-        const ketupaview::ui::ThemeColors colors =
-            ketupaview::ui::themeColors(preferences.appearanceMode);
-        compactCounter_->setStyleSheet(
-            QStringLiteral(
-                "QLabel { color: %1; background-color: rgba(%2, %3, %4, %5); "
-                "border-radius: 4px; padding: 3px 7px; }")
-                .arg(colors.text.name())
-                .arg(colors.surface.red())
-                .arg(colors.surface.green())
-                .arg(colors.surface.blue())
-                .arg(alpha));
-        compactCounterOpacityPercent_ = opacityPercent;
-        compactCounterAppearanceMode_ = appearanceMode;
+    // Unset theme colors follow the Dark/Light appearance; the opacity
+    // preference scales the background's own alpha.
+    const ketupaview::ui::ThemeColors colors =
+        ketupaview::ui::themeColors(preferences.appearanceMode);
+    QColor background = counterTheme_.background.value_or(colors.surface);
+    background.setAlpha(qRound(background.alpha() *
+                               std::clamp(preferences.imageOverlayOpacityPercent, 0, 100) / 100.0));
+    const QColor text = counterTheme_.textColor.value_or(colors.text);
+    const QString styleSheet =
+        QStringLiteral("QLabel { color: rgba(%1, %2, %3, %4); "
+                       "background-color: rgba(%5, %6, %7, %8); "
+                       "border-radius: %9px; padding: %10px %11px; }")
+            .arg(text.red())
+            .arg(text.green())
+            .arg(text.blue())
+            .arg(text.alpha())
+            .arg(background.red())
+            .arg(background.green())
+            .arg(background.blue())
+            .arg(background.alpha())
+            .arg(counterTheme_.cornerRadius)
+            .arg(counterTheme_.verticalPadding)
+            .arg(counterTheme_.horizontalPadding);
+    const bool styleChanged = styleSheet != compactCounterStyleSheet_;
+    if (styleChanged) {
+        compactCounter_->setStyleSheet(styleSheet);
+        compactCounterStyleSheet_ = styleSheet;
     }
     const std::size_t imageCount = sequence.count();
     const QString counterText = imageCount == 0
@@ -113,7 +122,7 @@ void WindowStatusDisplay::updateCompactCounter(
         compactCounter_->setVisible(visible);
     }
     if (visible) {
-        if (counterTextChanged || wasHidden) {
+        if (counterTextChanged || wasHidden || styleChanged) {
             compactCounter_->adjustSize();
         }
         positionCompactCounter(preferences.compactCounterPosition);
@@ -158,7 +167,7 @@ void WindowStatusDisplay::updateImageInformation(
     if (format.isEmpty() && source != nullptr) {
         format = ketupaview::ui::imageFormatFromSource(*source);
     }
-    const QSize dimensions = canvas_->imageSize();
+    const QSize dimensions = videoSize_.value_or(canvas_->imageSize());
     const QString dimensionsAndType = QStringLiteral("%1×%2 (%3)")
                                          .arg(dimensions.width())
                                          .arg(dimensions.height())
@@ -181,7 +190,7 @@ void WindowStatusDisplay::positionCompactCounter(ketupaview::CompactCounterPosit
     if (!compactCounter_->isVisible()) {
         return;
     }
-    constexpr int margin = 12;
+    const int margin = counterTheme_.margin;
     const int xLeft = margin;
     const int xRight = std::max(margin, canvas_->width() - compactCounter_->width() - margin);
     const int yTop = margin;
@@ -204,6 +213,17 @@ void WindowStatusDisplay::positionCompactCounter(ketupaview::CompactCounterPosit
     compactCounter_->move(counterPosition);
 }
 
+void WindowStatusDisplay::setTheme(const ketupaview::ui::themes::ViewerTheme &theme)
+{
+    counterTheme_ = theme.counter;
+    canvas_->setImageInformationTheme(theme.information);
+}
+
+void WindowStatusDisplay::setVideoSize(std::optional<QSize> size)
+{
+    videoSize_ = size;
+}
+
 void WindowStatusDisplay::updateStatusBar(const ketupaview::ViewerPreferences &preferences,
                                           const ketupaview::ImageSequence &sequence)
 {
@@ -212,11 +232,12 @@ void WindowStatusDisplay::updateStatusBar(const ketupaview::ViewerPreferences &p
         return;
     }
     QStringList information;
-    if (preferences.showImageInformation) {
-        information.append(QCoreApplication::translate("MainWindow", "%1 × %2").arg(canvas_->imageSize().width())
-                               .arg(canvas_->imageSize().height()));
+    const QSize dimensions = videoSize_.value_or(canvas_->imageSize());
+    if (preferences.showImageInformation && !dimensions.isEmpty()) {
+        information.append(QCoreApplication::translate("MainWindow", "%1 × %2").arg(dimensions.width())
+                               .arg(dimensions.height()));
     }
-    if (preferences.showZoomInformation) {
+    if (preferences.showZoomInformation && !videoSize_) {
         information.append(QCoreApplication::translate("MainWindow", "%1%").arg(qRound(canvas_->zoomScale() * 100.0)));
     }
     if (sequence.count() > 0) {

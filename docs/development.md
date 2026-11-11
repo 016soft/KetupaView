@@ -22,42 +22,34 @@ Windows VM while keeping its build cache persistent. It does not modify CI.
 
 | Platform | Required tools and dependencies |
 | --- | --- |
-| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), **Qt Multimedia** (video playback), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.12+** including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
 | Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
 | macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
 
-Qt Image Formats is a Qt SDK add-on and supplies the Qt TIFF plugin. KDE
-KImageFormats, KArchive, and Extra CMake Modules are different projects; CMake
-fetches and builds their pinned KDE Frameworks 6.31.0 sources. A first build
-needs Git/network access unless those sources are already cached in that build
-tree.
+### Video playback (Qt Multimedia)
 
-`.github/workflows/cmake-build.yml` is manually dispatched from `main` and runs
-the shared Debug presets and full CTest on Windows x64 and Ubuntu 24.04. Agents
-should use local build/test results and must not wait for hosted Actions. The
-separate release workflow is also manual-only on `main` and requires an existing
-GitHub Release tag; ordinary builds do not create or publish release packages.
+Video files play through **Qt Multimedia** and its FFmpeg backend; the image
+canvas draws the decoded frames. No separate multimedia library is built or
+loaded by KetupaView.
 
-Before configuring, run the read-only diagnostic from the repository root:
+| CMake option | Default | Effect |
+| --- | --- | --- |
+| `KETUPAVIEW_ENABLE_VIDEO` | ON | Link Qt Multimedia and play video files; configure fails if the module is missing. `OFF` builds an image-only viewer |
 
-```powershell
-./scripts/check-deps.ps1
-```
+**Windows:** install the **Qt Multimedia** module for the `msvc2022_64` kit
+(the Windows VM bootstrap does this with aqtinstall). Qt ships its LGPL
+FFmpeg build (`avcodec-*.dll`, `avformat-*.dll`, ...) with the module, and
+`windeployqt` deploys them with the `multimedia` plugins.
 
-```sh
-# Native Linux developer build (recommended):
-bash scripts/check-linux-dev.sh
-# Legacy prefix/CI build checks:
-bash scripts/check-deps.sh
-```
+**Linux:** install the distribution's Qt Multimedia package including its
+FFmpeg plugin (Arch: `qt6-multimedia` and `qt6-multimedia-ffmpeg`; Debian and
+Ubuntu: `qt6-multimedia-dev` and the FFmpeg plugin package). Distribution
+FFmpeg builds may be GPL; a redistributed package must use an LGPL build like
+Qt's own.
 
-The legacy checks report `PASS`, `WARN`, or `FAIL`; they do not install software,
-change global settings, or write user presets. If an image-format test executable
-already exists in the IDE build tree, the check runs it to verify actual Qt and
-KImageFormats decoding. Otherwise it explains how to run the decode test after
-building. Set `KETUPAVIEW_BUILD_DIR` to check an existing isolated agent build
-instead of the IDE tree.
+`ketupaview_qt_video_player_tests` decodes every video fixture and checks the
+transport; see [formats and archives](formats-and-archives.md#tests).
 
 ## SDK environment
 

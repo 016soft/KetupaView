@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -lt 2 || $# -gt 3 ]]; then
-    echo "Usage: $0 <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+usage() {
+    echo "Usage: $0 [--require-video] <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+    echo "--require-video refuses a build configured with KETUPAVIEW_ENABLE_VIDEO=OFF." >&2
     exit 2
-fi
-
+}
+require_video=0
+positional=()
+while (( $# > 0 )); do
+    case "$1" in
+        --require-video) require_video=1 ;;
+        --) shift; positional+=("$@"); break ;;
+        -*) usage ;;
+        *) positional+=("$1") ;;
+    esac
+    shift
+done
+set -- "${positional[@]}"
+[[ $# -ge 2 && $# -le 3 ]] || usage
 build_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")
 source_dir=$(cd "$(dirname "$0")/../.." && pwd)
@@ -42,6 +55,18 @@ else
     echo "Missing Release executable in the requested build tree: ${build_dir}" >&2
     exit 1
 fi
+# Video playback is Qt Multimedia: its FFmpeg media plugin and the FFmpeg
+# libraries it links are bundled like any other Qt plugin dependency.
+video_enabled=$(sed -n 's/^KETUPAVIEW_ENABLE_VIDEO:BOOL=//p' "${build_dir}/CMakeCache.txt" | tail -n 1)
+video_mode=image-only
+case "${video_enabled^^}" in
+    ON|TRUE|YES|1) video_mode=bundled ;;
+esac
+if [[ "$video_mode" == image-only && $require_video == 1 ]]; then
+    echo "--require-video: the build was configured with KETUPAVIEW_ENABLE_VIDEO=OFF" >&2; exit 1
+fi
+echo "Video playback in this package: ${video_mode}"
+
 plugin_dir="$(dirname "$app_executable")/imageformats"
 [[ -r /usr/lib/x86_64-linux-gnu/libarchive.so.13 ]] || { echo "libarchive runtime not found" >&2; exit 1; }
 [[ -d "$plugin_dir" ]] || { echo "KImageFormats plugins were not staged beside the Release executable: $plugin_dir" >&2; exit 1; }
@@ -191,6 +216,18 @@ deploy_args=(
 for library in "${runtime_libraries[@]}"; do
     deploy_args+=(--library "$library")
 done
+if [[ "$video_mode" == bundled ]]; then
+    # Qt Multimedia is linked only by the video module, which KetupaView loads
+    # on the first video (it needs the host's OpenGL libraries). linuxdeploy
+    # puts the module in usr/lib, where the application looks for it, and
+    # deploys Qt Multimedia and its plugins as the module's dependencies; the
+    # packaged result is verified below.
+    video_module="$(dirname "$app_executable")/ketupaview_video.so"
+    [[ -r "$video_module" ]] || { echo "Missing video module: $video_module" >&2; exit 1; }
+    deploy_args+=(--library "$video_module")
+    ffmpeg_plugin="${qt_root}/plugins/multimedia/libffmpegmediaplugin.so"
+    [[ -r "$ffmpeg_plugin" ]] || { echo "Missing Qt Multimedia FFmpeg plugin: $ffmpeg_plugin" >&2; exit 1; }
+fi
 deploy_args+=(--plugin qt)
 "${tools_dir}/linuxdeploy-x86_64.AppImage" "${deploy_args[@]}"
 ketupaview_stage_wayland_integrations "$appdir"
@@ -264,6 +301,34 @@ while read -r library arrow resolved remaining; do
             ;;
     esac
 done <<< "$heif_linkage"
+
+video_doc="${appdir}/usr/share/doc/ketupaview/VIDEO-RUNTIME.txt"
+if [[ "$video_mode" == bundled ]]; then
+    [[ -s "${appdir}/usr/lib/ketupaview_video.so" ]] || {
+        echo "Video-enabled AppImage is missing the video module usr/lib/ketupaview_video.so" >&2; exit 1;
+    }
+    packaged_ffmpeg_plugin="${appdir}/usr/plugins/multimedia/libffmpegmediaplugin.so"
+    [[ -s "$packaged_ffmpeg_plugin" ]] || {
+        echo "Video-enabled AppImage is missing the Qt Multimedia FFmpeg plugin" >&2; exit 1;
+    }
+    # FFmpeg must come from the AppDir, never from a host installation.
+    ffmpeg_linkage=$(LD_LIBRARY_PATH="${appdir}/usr/lib" ldd "$packaged_ffmpeg_plugin" 2>&1) || {
+        echo "Could not inspect the FFmpeg plugin: $ffmpeg_linkage" >&2; exit 1;
+    }
+    while read -r library arrow resolved remaining; do
+        case "$library" in
+            libavcodec.so*|libavformat.so*|libavutil.so*|libswresample.so*|libswscale.so*)
+                [[ "$arrow" == "=>" && "$resolved" == "${appdir}/usr/lib/"* && -s "$resolved" ]] || {
+                    echo "FFmpeg library is not bundled inside AppDir: $library $arrow $resolved" >&2
+                    exit 1
+                }
+                ;;
+        esac
+    done <<< "$ffmpeg_linkage"
+    echo "Video playback: Qt Multimedia with its bundled FFmpeg backend" > "$video_doc"
+else
+    echo "Video playback: not included (built with KETUPAVIEW_ENABLE_VIDEO=OFF)" > "$video_doc"
+fi
 
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
     "${tools_dir}/appimagetool-x86_64.AppImage" \

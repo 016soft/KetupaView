@@ -137,6 +137,11 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     preferences.mediaControlOpacityPercent =
         mediaControlOpacityValid ? std::clamp(mediaControlOpacityPercent, 0, 100)
                                  : DefaultMediaControlOpacityPercent;
+    const QString theme =
+        settings.value(QStringLiteral("view/theme")).toString().trimmed().toLower();
+    if (!theme.isEmpty()) {
+        preferences.theme = theme;
+    }
     preferences.enableNotifications =
         settings.value(QStringLiteral("view/enableNotifications"), true).toBool();
     bool notificationOpacityValid = false;
@@ -194,6 +199,21 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     preferences.enableImagePanningAfterZoom =
         settings.value(QStringLiteral("view/enableImagePanningAfterZoom"), true).toBool();
     preferences.autoOrientation = settings.value(QStringLiteral("image/autoOrientation"), true).toBool();
+    preferences.enableVideoPlayback =
+        settings.value(QStringLiteral("video/enabled"), true).toBool();
+    preferences.pauseVideoOnClick =
+        settings.value(QStringLiteral("video/pauseOnClick"), true).toBool();
+    preferences.unloadVideoPlayerWhenIdle =
+        settings.value(QStringLiteral("video/unloadPlayer"), false).toBool();
+    bool unloadDelayValid = false;
+    const int unloadDelay =
+        settings.value(QStringLiteral("video/unloadPlayerDelaySeconds"),
+                       DefaultVideoPlayerUnloadDelaySeconds)
+            .toInt(&unloadDelayValid);
+    preferences.videoPlayerUnloadDelaySeconds =
+        unloadDelayValid ? std::clamp(unloadDelay, 0, MaximumVideoPlayerUnloadDelaySeconds)
+                         : DefaultVideoPlayerUnloadDelaySeconds;
+    preferences.logging = LoggingSettings::load(settings);
     bool archiveLimitValid = false;
     const int archiveImageEntryLimitMiB =
         settings.value(QStringLiteral("image/archiveImageEntryLimitMiB"),
@@ -350,6 +370,7 @@ QVariantMap ViewerPreferences::settingsValues() const
                    MaximumNavigationControlHideDelaySeconds));
     values.insert(QStringLiteral("view/mediaControlOpacityPercent"),
                       std::clamp(mediaControlOpacityPercent, 0, 100));
+    values.insert(QStringLiteral("view/theme"), theme);
     values.insert(QStringLiteral("view/enableNotifications"), enableNotifications);
     values.insert(QStringLiteral("view/notificationOpacityPercent"),
                       std::clamp(notificationOpacityPercent, 0, 100));
@@ -376,6 +397,13 @@ QVariantMap ViewerPreferences::settingsValues() const
     values.insert(QStringLiteral("view/useCustomCanvasBackgroundColor"),
                       useCustomCanvasBackgroundColor);
     values.insert(QStringLiteral("image/autoOrientation"), autoOrientation);
+    values.insert(QStringLiteral("video/enabled"), enableVideoPlayback);
+    values.insert(QStringLiteral("video/pauseOnClick"), pauseVideoOnClick);
+    values.insert(QStringLiteral("video/unloadPlayer"), unloadVideoPlayerWhenIdle);
+    values.insert(QStringLiteral("video/unloadPlayerDelaySeconds"),
+                  std::clamp(videoPlayerUnloadDelaySeconds, 0,
+                             MaximumVideoPlayerUnloadDelaySeconds));
+    logging.addSettingsValues(values);
     values.insert(
         QStringLiteral("image/archiveImageEntryLimitMiB"),
         archiveImageEntryLimitMiB < 0
@@ -418,6 +446,11 @@ void ViewerPreferences::save(QSettings &settings) const
     }
     // Legacy key, migrated to general/folderPageBoundary by load().
     settings.remove(QStringLiteral("general/pageBoundary"));
+    // Options of the former libmpv player; Qt Multimedia has no equivalent.
+    for (const char *key : {"video/mpvConfigDirectory", "video/hideMediaControls",
+                            "video/decoderThreads"}) {
+        settings.remove(QString::fromLatin1(key));
+    }
 }
 
 

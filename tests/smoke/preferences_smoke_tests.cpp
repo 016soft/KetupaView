@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "window/media_control_panel.h"
 #include "image/image_canvas.h"
 #include "image/image_source_catalog.h"
 #include "navigation/image_navigation_controller.h"
@@ -301,7 +302,7 @@ bool MainWindow::preferencesSmokeTest()
         return fail(62);
     }
     if (!configuredWindow.compactImageCounter_->styleSheet().contains(
-            QStringLiteral("color: #202124"))) {
+            QStringLiteral("color: rgba(32, 33, 36, 255)"))) {
         return fail(64);
     }
     configuredWindow.preferences_.appearanceMode = ketupaview::AppearanceMode::Dark;
@@ -318,7 +319,7 @@ bool MainWindow::preferencesSmokeTest()
         return fail(63);
     }
     if (!configuredWindow.compactImageCounter_->styleSheet().contains(
-            QStringLiteral("color: #f2f3f5"))) {
+            QStringLiteral("color: rgba(242, 243, 245, 255)"))) {
         return fail(65);
     }
     const WId initialWindowId = configuredWindow.winId();
@@ -517,6 +518,19 @@ bool MainWindow::preferencesSmokeTest()
         !configuredWindow.windowChrome_->overlayStatusBar()->isVisible() ||
         !configuredWindow.statusBar()->isHidden()) {
         return fail(56);
+    }
+    // The media controls sit above the status bar drawn over the image.
+    {
+        const QStatusBar *overlayStatus = configuredWindow.windowChrome_->overlayStatusBar();
+        const QRect statusInWindow(overlayStatus->mapTo(&configuredWindow, QPoint(0, 0)),
+                                   overlayStatus->size());
+        const QRect controlsInWindow(
+            configuredWindow.mediaControlPanel_->mapTo(&configuredWindow, QPoint(0, 0)),
+            configuredWindow.mediaControlPanel_->size());
+        if (controlsInWindow.intersects(statusInWindow) ||
+            controlsInWindow.bottom() >= statusInWindow.top()) {
+            return fail(91);
+        }
     }
     const QPoint originalMenuPosition = configuredWindow.windowChrome_->menuBar()->mapToGlobal(
         configuredWindow.windowChrome_->menuBar()->rect().center());

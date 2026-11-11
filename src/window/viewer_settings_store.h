@@ -45,6 +45,9 @@ public:
     void saveOnClose(const QByteArray &geometry, const QString &lastDirectory,
                      bool rememberLastDirectory) const;
 
+    // The settings file in use (the per-user INI file when none was given).
+    [[nodiscard]] QString filePath() const;
+
 private:
     [[nodiscard]] std::unique_ptr<QSettings> open() const;
 

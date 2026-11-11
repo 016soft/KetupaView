@@ -12,9 +12,12 @@
 *.ico binary
 *.jpg binary
 *.jpeg binary
+*.mkv binary
+*.mp4 binary
 *.png binary
 *.rar binary
 *.tif binary
 *.tiff binary
+*.webm binary
 *.webp binary
 *.zip binary

@@ -32,6 +32,11 @@ std::unique_ptr<QSettings> ViewerSettingsStore::open() const
                                        QStringLiteral("KetupaView"), QStringLiteral("KetupaView"));
 }
 
+QString ViewerSettingsStore::filePath() const
+{
+    return open()->fileName();
+}
+
 ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState()
 {
     const auto settings = open();

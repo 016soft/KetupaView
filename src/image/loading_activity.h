@@ -11,6 +11,7 @@ enum class LoadingActivityKind {
     Image,      // The displayed image's decode or archive member read.
     PageList,   // A page step queued until the folder/archive listing arrives.
     Collection, // Finding and opening the next or previous folder/archive.
+    Video,      // A video page waiting for its first frame (main window only).
 };
 
 // Combines the foreground waits reported by the loading and navigation

@@ -6,7 +6,7 @@ param(
  [switch]$RegisterGuiTask
 )
 $ErrorActionPreference = 'Stop'
-foreach($path in @((Join-Path $QtMsvcRoot 'bin\windeployqt.exe'),(Join-Path $QtMsvcRoot 'plugins\imageformats\qtiff.dll'),(Join-Path $VcpkgRoot 'scripts\buildsystems\vcpkg.cmake'))) {
+foreach($path in @((Join-Path $QtMsvcRoot 'bin\windeployqt.exe'),(Join-Path $QtMsvcRoot 'plugins\imageformats\qtiff.dll'),(Join-Path $QtMsvcRoot 'plugins\multimedia\ffmpegmediaplugin.dll'),(Join-Path $VcpkgRoot 'scripts\buildsystems\vcpkg.cmake'))) {
  if(-not (Test-Path $path)) { throw "Missing required dependency: $path" }
 }
 foreach($name in @('cmake.exe','ctest.exe','ninja.exe','git.exe','tar.exe','robocopy.exe')) {

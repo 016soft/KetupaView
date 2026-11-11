@@ -11,8 +11,10 @@ fallback. RAR3/RAR5 and CBR use the bundled libarchive runtime; see
 `docs/formats-and-archives.md` for test coverage and compatibility limitations.
 The distribution baseline is Ubuntu 24.04 or newer; no compatibility claim is
 made for older distributions.
-KetupaView is an image viewer and does not play video files such as MKV (.mkv)
-or WebM (.webm). WebP image decoding uses libwebp and does not include WebM video playback.
+Video playback (MP4, MKV, WebM and similar) uses Qt Multimedia with its FFmpeg
+backend. Whether this AppImage includes it is stated in
+usr/share/doc/ketupaview/VIDEO-RUNTIME.txt; without it, video files are not
+listed. WebP image decoding uses libwebp and is unrelated to WebM video.
 
 Image support includes the Qt/KImageFormats plugin set (including ANI, TGA,
 TIFF, JP2, RAW, PSD, XCF, KRA/ORA, HDR, PFM/PHM, IFF, Pixar, TIM, Scitex CT,

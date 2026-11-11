@@ -40,6 +40,26 @@ channels.
   KImageFormats plugins, and a `.dmg`. CMake already handles the macOS plugin
   suffixes and loader paths, but none of this has been verified.
 
+## Video playback in packages
+
+Playback uses Qt Multimedia's FFmpeg backend, so packages ship Qt's own
+multimedia plugins and FFmpeg libraries; nothing multimedia-specific is built
+from source.
+
+- [x] **Windows:** `windeployqt` deploys Qt Multimedia, its `multimedia`
+  plugins and Qt's LGPL FFmpeg DLLs; the packager checks the FFmpeg plugin's
+  imports survive pruning.
+- [ ] Pass native Windows playback and ZIP/installer smoke tests.
+- [ ] **Linux AppImage:** provide Qt Multimedia and an LGPL FFmpeg in the
+  Ubuntu 18.04 build environment, bundle them, and verify playback on X11 and
+  Wayland. The packager already refuses an AppDir whose FFmpeg resolves from
+  the host.
+- [ ] Review Qt Multimedia and FFmpeg notices and corresponding source before
+  enabling public video-enabled releases.
+
+See [development](development.md#video-playback-qt-multimedia) and
+[packaging](../packaging/README.md#video-playback-in-release-packages).
+
 ## Update checks
 
 **Help → Check for updates** exists but is disabled. The plan:

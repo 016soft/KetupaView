@@ -9,6 +9,9 @@
 #include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/core/viewer_command.h>
 #include "../performance/navigation_performance.h"
+#include "../theme/viewer_theme.h"
+#include "canvas_mouse_controller.h"
+#include "canvas_overlays.h"
 
 #include <QColor>
 #include <QMap>
@@ -26,6 +29,11 @@ namespace ketupaview::ui {
 class ScaledImageProvider;
 }
 
+// The image view: shows a still image, animation frames or video frames with
+// the current zoom, fit, rotation and flip, using an exact high-quality
+// downscale for still images (ScaledImageProvider). Mouse interaction is
+// delegated to CanvasMouseController and the information and warning boxes
+// to CanvasOverlays.
 class ImageCanvas final : public QWidget {
     Q_OBJECT
 
@@ -42,6 +50,24 @@ public:
 #ifdef KETUPAVIEW_HAS_WEBP
     [[nodiscard]] bool startWebPAnimation(QByteArray imageData);
 #endif
+    // Shows a decoded video frame (Qt Multimedia playback). Like an
+    // animation frame it keeps the current zoom, rotation and flip, and it is
+    // drawn with painter smoothing instead of an exact per-frame rescale.
+    void setVideoFrame(QImage frame);
+    // Ends video frame playback; the last frame stays until the next image.
+    void stopVideoFrames();
+    // A video page is shown but has no frame yet: paint only the background
+    // (and overlays) instead of the page's placeholder image, until the first
+    // setVideoFrame() or the next setImage().
+    void awaitVideoFrame();
+    [[nodiscard]] bool awaitingVideoFrame() const noexcept;
+    // Called for a left click (press and release without dragging) on video
+    // frames when the clicked input is bound to Pan or to nothing, so a click
+    // pauses or resumes while dragging still pans or moves the window. See
+    // CanvasMouseController for the timing details.
+    void setVideoClickHandler(std::function<void()> handler);
+    // The "pause on click" preference; off, clicks never reach the handler.
+    void setPauseVideoOnClick(bool enabled) noexcept;
     void fitToWindow();
     void fitToWidth();
     void showActualSize();
@@ -61,6 +87,8 @@ public:
     void setImageInformationOverlay(QString text, bool visible,
                                     ketupaview::ImageInformationPosition position,
                                     int backgroundOpacityPercent = 70, int topInset = 0);
+    // Colors, corners, padding and margin of the information box.
+    void setImageInformationTheme(const ketupaview::ui::themes::OverlayBoxTheme &theme);
     void setWarningOverlayMessage(QString message);
     [[nodiscard]] QString warningOverlayMessage() const;
     void setScalingMode(ketupaview::ImageScalingMode mode) noexcept;
@@ -89,43 +117,33 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
 
 private:
-    [[nodiscard]] bool performMouseAction(ketupaview::MouseInput input,
-                                          const QPointF &position);
-    [[nodiscard]] bool startSystemWindowMove();
     void setImageFrame(QImage image);
+    // Tells the transform the displayed (rotated) image size.
+    void updateDisplayedImageSize();
     // Device-pixel size for a high-quality downscale, or an invalid size when
     // the current mode/zoom draws the source image directly.
     [[nodiscard]] QSize highQualityTargetSize() const;
+    void paintImage(QPainter &painter);
+    // Records the navigation trace stages of the first paint of an image.
+    void recordFirstPaint(qint64 paintStartedNs);
+
     QImage image_;
     ketupaview::ui::ScaledImageProvider *scaledImages_ = nullptr;
-    ketupaview::ui::NavigationOperationId firstPaintOperationId_ = 0;
-    qint64 imageSetTimestampNs_ = 0;
     ImageAnimationPlayer *animationPlayer_ = nullptr;
     ketupaview::ViewTransform transform_;
-    QPointF lastMousePosition_;
-    QPointF dragStartGlobalPosition_;
-    QPoint dragStartWindowPosition_;
     int rotationDegrees_ = 0;
     bool flippedHorizontal_ = false;
     bool flippedVertical_ = false;
-    std::function<void(ketupaview::ViewerCommand, std::optional<QPointF>)> commandDispatcher_;
-    std::function<bool()> systemMoveHandler_;
-    QMap<int, ketupaview::MouseAction> mouseActions_;
-    QColor backgroundColor_;
-    ketupaview::AppearanceMode appearanceMode_ = ketupaview::AppearanceMode::Dark;
-    Qt::MouseButton draggingButton_ = Qt::LeftButton;
-    ketupaview::ImageScalingMode scalingMode_ = ketupaview::ImageScalingMode::HighQuality;
-    bool dragging_ = false;
-    bool movingWindow_ = false;
-    bool moveWindowByDraggingImage_ = false;
-    bool enableImagePanningAfterZoom_ = true;
+    // Zoomed since the image was set: a left drag then pans (see
+    // CanvasMouseController::Host::zoomUsed).
     bool zoomUsed_ = false;
-    QString imageInformationText_;
-    ketupaview::ImageInformationPosition imageInformationPosition_ =
-        ketupaview::ImageInformationPosition::TopLeft;
-    bool showImageInformationOverlay_ = false;
-    int imageInformationOverlayOpacityPercent_ = 70;
-    int imageInformationOverlayTopInset_ = 0;
+    bool videoFramesActive_ = false;
+    bool awaitingVideoFrame_ = false;
+    ketupaview::ImageScalingMode scalingMode_ = ketupaview::ImageScalingMode::HighQuality;
+    QColor backgroundColor_;
     QString placeholderMessage_;
-    QString warningOverlayMessage_;
+    ketupaview::ui::NavigationOperationId firstPaintOperationId_ = 0;
+    qint64 imageSetTimestampNs_ = 0;
+    ketupaview::ui::CanvasOverlays overlays_;
+    ketupaview::ui::CanvasMouseController mouse_;
 };

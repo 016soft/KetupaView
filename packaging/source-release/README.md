@@ -17,6 +17,11 @@ inspect the exact package being matched. Older artifact inspections recorded in
 [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) are not a substitute for matching
 the target binary. Include source packages, not just URLs.
 
+Video-enabled packages include Qt Multimedia and the FFmpeg libraries Qt's
+FFmpeg backend uses (on Windows, the LGPL FFmpeg DLLs shipped with Qt), not a
+locally built multimedia stack. Before distribution, review their precise
+licenses, corresponding source, notices and codec obligations.
+
 An optional compliance-review file must be a human review of these exact source
 inputs and redistribution terms, and contain `REVIEW-STATUS: APPROVED`. The
 script otherwise marks the archive `BLOCKED`. It cannot determine legal source

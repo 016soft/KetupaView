@@ -32,6 +32,9 @@ public:
     [[nodiscard]] QWidget *chromePanel() const noexcept;
     [[nodiscard]] QStatusBar *overlayStatusBar() const noexcept;
     [[nodiscard]] int imageInformationTopInset() const noexcept;
+    // Height of the status bar drawn over the bottom of the image area when
+    // it is enabled (also while auto-hidden); 0 when it sits below the image.
+    [[nodiscard]] int statusBarOverlayInset() const noexcept;
     [[nodiscard]] QWidget *titleBar() const noexcept;
     [[nodiscard]] QToolButton *minimizeButton() const noexcept;
     [[nodiscard]] QToolButton *maximizeButton() const noexcept;

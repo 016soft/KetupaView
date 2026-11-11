@@ -1,4 +1,5 @@
 #include "preferences/preferences_dialog.h"
+#include "preferences/preferences_page_navigator.h"
 #include "preferences_dialog_theme_diagnostics.h"
 #include "ui/application_theme.h"
 
@@ -22,6 +23,7 @@
 #include <QStyleOptionComboBox>
 #include <QStyleOptionSpinBox>
 #include <QTabBar>
+#include <QListWidget>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QVector>
@@ -233,7 +235,7 @@ DialogMetrics measureDialog(PreferencesDialog &dialog, QApplication &app)
     DialogMetrics metrics;
     metrics.size = dialog.size();
     metrics.styleClass = QString::fromLatin1(dialog.style()->metaObject()->className());
-    auto *tabs = dialog.findChild<QTabWidget *>(QStringLiteral("preferencesTabs"));
+    auto *tabs = dialog.findChild<PreferencesPageNavigator *>(QStringLiteral("preferencesPages"));
     if (tabs == nullptr) {
         return metrics;
     }
@@ -241,12 +243,12 @@ DialogMetrics measureDialog(PreferencesDialog &dialog, QApplication &app)
     for (int index = 0; index < tabs->count(); ++index) {
         tabs->setCurrentIndex(index);
         app.processEvents();
-        metrics.tabLabels.push_back(tabs->tabText(index));
-        metrics.tabRects.push_back(tabs->tabBar()->tabRect(index));
-        QWidget *page = tabs->widget(index);
+        metrics.tabLabels.push_back(tabs->pageTitle(index));
+        metrics.tabRects.push_back(tabs->pageList()->visualItemRect(tabs->pageList()->item(index)));
+        QWidget *page = tabs->page(index);
         metrics.pageGeometries.push_back(page->geometry());
         metrics.pageClasses.push_back(QString::fromLatin1(page->metaObject()->className()));
-        appendMetrics(metrics, page, tabs->tabText(index));
+        appendMetrics(metrics, page, tabs->pageTitle(index));
     }
     if (auto *buttonBox = dialog.findChild<QDialogButtonBox *>()) {
         metrics.buttonBoxGeometry = buttonBox->geometry();

@@ -12,6 +12,7 @@ Run this command explicitly if you agree to install system-wide packages:
 ```sh
 sudo pacman -S --needed base-devel cmake ninja git pkgconf gdb \
   qt6-base qt6-tools qt6-imageformats qt6-translations \
+  qt6-multimedia qt6-multimedia-ffmpeg \
   libraw openjpeg2 libwebp libzip libarchive lcms2 libheif libde265
 ```
 

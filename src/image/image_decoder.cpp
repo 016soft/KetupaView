@@ -1,6 +1,7 @@
 #include "image_decoder.h"
 
 #include "cancellable_read_device.h"
+#include "../video/video_formats.h"
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
@@ -281,6 +282,8 @@ QStringList supportedImageExtensions()
         QStringLiteral("im8"), QStringLiteral("im24"), QStringLiteral("im32"),
         QStringLiteral("ras"), QStringLiteral("sun"),
         QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("hif")});
+    // Video pages share folder/archive discovery and navigation with images.
+    extensions.append(supportedVideoExtensions());
     extensions.removeDuplicates();
     return extensions;
 }
@@ -325,13 +328,55 @@ bool isWebPSource(const ImageReference &source)
 
 bool mayBeAnimatedSource(const ImageReference &source)
 {
-    return isGifSource(source) || isAniSource(source) || isWebPSource(source);
+    // Videos are never decoded to pixels, so like animations they bypass the
+    // decoded-image cache and neighbour prefetch.
+    return isGifSource(source) || isAniSource(source) || isWebPSource(source) ||
+           isVideoSource(source);
 }
+
+namespace {
+
+// Video pages are played by Qt Multimedia, not decoded here. A file on disk is
+// opened by the player itself; an archive member is read into memory here, on
+// the worker, within the archive entry size limit, and played from that buffer.
+ImageDecodeResult loadVideoSource(const ImageReference &source, std::int64_t maxArchiveBytes)
+{
+    ImageDecodeResult result;
+    result.video = true;
+    result.format = sourceSuffix(source).toUpper();
+    if (source.isArchiveEntry()) {
+        auto bytes = readArchiveMember(source, maxArchiveBytes);
+        if (!bytes.error.isEmpty() || bytes.bytes.isEmpty()) {
+            result.error = bytes.error.isEmpty()
+                ? QCoreApplication::translate("ImageDecoder", "Archive video entry is empty")
+                : bytes.error;
+            result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
+            result.archivePasswordRequired = bytes.passwordRequired;
+            return result;
+        }
+        result.animationData = std::move(bytes.bytes);
+    } else if (!QFileInfo(fromUtf8(source.containerPath)).isReadable()) {
+        result.error = QCoreApplication::translate("ImageDecoder", "The video file cannot be read");
+        return result;
+    }
+    if (ketupaview::cancellationRequested()) {
+        return cancelledDecode();
+    }
+    // The canvas keeps a (hidden) frame so "has an image" checks hold for videos.
+    result.image = QImage(1, 1, QImage::Format_RGB32);
+    result.image.fill(Qt::black);
+    return result;
+}
+
+} // namespace
 
 ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation,
                               std::int64_t maxArchiveImageBytes)
 {
     ImageDecodeResult result;
+    if (isVideoSource(source)) {
+        return loadVideoSource(source, maxArchiveImageBytes);
+    }
 #ifdef KETUPAVIEW_HAS_WEBP
     if (isWebPSource(source)) {
         QByteArray webpBytes;

@@ -7,7 +7,10 @@ param(
     [string] $QtRoot,
     [Parameter(Mandatory = $true)]
     [string] $VcpkgInstalled,
-    [string] $Configuration = 'Release'
+    [string] $Configuration = 'Release',
+    # Video playback is Qt Multimedia (FFmpeg backend), deployed by windeployqt
+    # when the build links it. -RequireVideo refuses a build without it.
+    [switch] $RequireVideo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +38,17 @@ if (!(Test-Path (Join-Path $deploymentDirectory 'archive.dll')) -and
     throw 'libarchive runtime was not deployed beside ketupaview.exe; refusing to package a stub/incomplete build.'
 }
 
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+# windeployqt stages Qt6Multimedia.dll, the multimedia plugins and Qt's FFmpeg
+# DLLs only when ketupaview.exe links Qt Multimedia.
+$videoEnabled = (Test-Path (Join-Path $deploymentDirectory 'Qt6Multimedia.dll')) -or
+    (Test-Path (Join-Path $BuildDirectory 'Qt6Multimedia.dll'))
+if ($RequireVideo -and !$videoEnabled) {
+    throw '-RequireVideo: Qt6Multimedia.dll was not deployed; configure with KETUPAVIEW_ENABLE_VIDEO=ON.'
+}
+Write-Host "Video playback in this package: $(if ($videoEnabled) { 'Qt Multimedia' } else { 'not included' })"
+$excludedDlls = @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll')
+
 New-Item -ItemType Directory -Path $OutputDirectory | Out-Null
 Copy-Item $app $OutputDirectory
 Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
@@ -44,13 +58,13 @@ Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
     Get-ChildItem $_ -File -Filter '*.dll' -ErrorAction SilentlyContinue
 } |
     Where-Object {
-        $_.Name -notin @('libwebpmux.dll', 'dxcompiler.dll', 'dxil.dll') -and
+        $_.Name -notin $excludedDlls -and
         !($Configuration -eq 'Release' -and $_.Name -match 'd\.dll$')
     } |
     ForEach-Object {
         Copy-Item $_.FullName $OutputDirectory
     }
-@('iconengines', 'imageformats', 'platforms', 'styles') |
+@('iconengines', 'imageformats', 'multimedia', 'platforms', 'styles') |
     ForEach-Object {
         foreach ($baseDirectory in @($deploymentDirectory, $BuildDirectory) | Select-Object -Unique) {
             $source = Join-Path $baseDirectory $_
@@ -88,7 +102,13 @@ Remove-Item (Join-Path $packagedImageFormats 'qtgad.dll') -Force -ErrorAction Si
 Remove-Item (Join-Path $packagedImageFormats 'qwebp.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebpd.dll') -Force -ErrorAction SilentlyContinue
 
-& (Join-Path $PSScriptRoot 'prune-runtime.ps1') -PackageDirectory $OutputDirectory
+$pruneArguments = @{ PackageDirectory = $OutputDirectory }
+if ($videoEnabled) {
+    # The video module is loaded at run time (src/video/video_module_loader.h),
+    # so no PE import names it; keep it and Qt Multimedia/FFmpeg it imports.
+    $pruneArguments.DynamicRootDlls = @('ketupaview_video.dll')
+}
+& (Join-Path $PSScriptRoot 'prune-runtime.ps1') @pruneArguments
 
 $redist = Join-Path $deploymentDirectory 'vc_redist.x64.exe'
 if (!(Test-Path $redist)) {
@@ -108,39 +128,51 @@ if (!$redist -or !(Test-Path $redist)) {
 }
 Copy-Item $redist $OutputDirectory
 
-$licenseDirectory = Join-Path $OutputDirectory 'licenses'
-New-Item -ItemType Directory -Path $licenseDirectory | Out-Null
-$qtLicenses = Join-Path $QtRoot 'Licenses'
-if (Test-Path $qtLicenses) {
-    Copy-Item $qtLicenses (Join-Path $licenseDirectory 'Qt') -Recurse
-}
-$qtSbom = Join-Path $QtRoot 'sbom'
-if (Test-Path $qtSbom) {
-    $qtLicenseInventory = Join-Path $licenseDirectory 'Qt-SBOM'
-    New-Item -ItemType Directory -Path $qtLicenseInventory | Out-Null
-    Get-ChildItem $qtSbom -File -Filter 'qtbase-*.spdx*' | Copy-Item -Destination $qtLicenseInventory
-    Get-ChildItem $qtSbom -File -Filter 'qtsvg-*.spdx*' | Copy-Item -Destination $qtLicenseInventory
-    Get-ChildItem $qtSbom -File -Filter 'qtimageformats-*.spdx*' | Copy-Item -Destination $qtLicenseInventory
-    Get-ChildItem $qtSbom -File -Filter 'qttranslations-*.spdx*' | Copy-Item -Destination $qtLicenseInventory
-}
-$kimageformatsLicenses = Join-Path $BuildDirectory 'kimageformats-licenses'
-if (Test-Path $kimageformatsLicenses) {
-    $kimageformatsLicenseDestination = Join-Path $licenseDirectory 'KImageFormats'
-    New-Item -ItemType Directory -Path $kimageformatsLicenseDestination -Force | Out-Null
-    Get-ChildItem $kimageformatsLicenses -Force |
-        Copy-Item -Destination $kimageformatsLicenseDestination -Recurse -Force
-}
-$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-Copy-Item (Join-Path $projectRoot 'LICENSE') $licenseDirectory
-Copy-Item (Join-Path $projectRoot 'NOTICE') $licenseDirectory
-Copy-Item (Join-Path $projectRoot 'THIRD_PARTY.md') $licenseDirectory
-foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4', 'zstd', 'libwebp', 'libraw', 'openjpeg', 'libheif', 'libde265')) {
-    $source = Join-Path (Join-Path (Join-Path $VcpkgInstalled 'share') $package) 'copyright'
-    if (Test-Path $source) {
-        Copy-Item $source (Join-Path $licenseDirectory "$package-copyright.txt")
+# Licence notices: KetupaView's own LICENSE and NOTICE, and ONE generated
+# THIRD-PARTY-NOTICES.txt covering every shipped DLL (component list, then
+# each licence text once). Policy: AGENTS.md in KetupaView-CI and
+# packaging/third-party/README.md. The generator fails on an unattributed DLL
+# or a licence without text, so run it after pruning, on the final DLL set.
+Copy-Item (Join-Path $projectRoot 'LICENSE') (Join-Path $OutputDirectory 'LICENSE.txt')
+Copy-Item (Join-Path $projectRoot 'NOTICE') (Join-Path $OutputDirectory 'NOTICE.txt')
+$python = $null
+$pythonArguments = @()
+foreach ($candidate in @(@{ Exe = 'py.exe'; Args = @('-3') }, @{ Exe = 'python.exe'; Args = @() })) {
+    $command = Get-Command $candidate.Exe -ErrorAction SilentlyContinue
+    if (!$command) { continue }
+    $probe = @($candidate.Args) + @('-c', 'import sys; sys.exit(sys.version_info < (3, 9))')
+    # A missing py -3 version or the Microsoft Store python.exe stub writes to
+    # stderr, which Windows PowerShell turns into a terminating error here.
+    try { & $command.Source @probe 2>$null } catch { continue }
+    if ($LASTEXITCODE -eq 0) {
+        $python = $command.Source
+        $pythonArguments = @($candidate.Args)
+        break
     }
 }
+if (!$python) { throw 'Python 3.9+ (py.exe or python.exe) is required to generate THIRD-PARTY-NOTICES.txt.' }
+$thirdParty = Join-Path $projectRoot 'packaging\third-party'
+$noticeArguments = @(
+    (Join-Path $thirdParty 'generate-notices.py'),
+    '--manifest', (Join-Path $thirdParty 'components.json'),
+    '--package-dir', $OutputDirectory,
+    '--qt-sbom-dir', (Join-Path $QtRoot 'sbom'),
+    '--vcpkg-share', (Join-Path $VcpkgInstalled 'share'),
+    '--kde-licenses', (Join-Path $BuildDirectory 'kimageformats-licenses'),
+    '--license-texts', (Join-Path $thirdParty 'licenses'),
+    '--license-texts', (Join-Path $projectRoot 'packaging\licenses'),
+    '--existing-license', 'GPL-3.0-only=LICENSE.txt',
+    '--output', (Join-Path $OutputDirectory 'THIRD-PARTY-NOTICES.txt')
+)
+$noticeCommand = $pythonArguments + $noticeArguments
+& $python @noticeCommand
+if ($LASTEXITCODE -ne 0) { throw 'Generating THIRD-PARTY-NOTICES.txt failed; see the error above.' }
 
+$videoBuildInfo = @(if ($videoEnabled) {
+        'Video: Qt Multimedia 6.12.0, FFmpeg backend with the FFmpeg DLLs shipped by Qt (LGPL build)'
+    } else {
+        'Video: not included (KETUPAVIEW_ENABLE_VIDEO=OFF)'
+    })
 @(
     "Version: $($versionMetadata.version)",
     "Source commit: $($versionMetadata.source_commit)",
@@ -159,13 +191,13 @@ foreach ($package in @('libarchive', 'libzip', 'zlib', 'bzip2', 'liblzma', 'lz4'
     'Archive features: ZIP/CBZ listing and indexed reads (libzip); 7z/RAR/CBR (libarchive)',
     'Image formats: Qt image plugins, KImageFormats, LibRaw, OpenJPEG, and WebP',
     "Packaged: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')"
-) | Set-Content -Encoding UTF8 (Join-Path $licenseDirectory 'BUILD-INFO.txt')
+) + $videoBuildInfo | Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'BUILD-INFO.txt')
 
 $readme = Join-Path $PSScriptRoot 'README.txt'
 Copy-Item $readme $OutputDirectory
 
 $requiredFiles = @(
-    'ketupaview-version.json',
+    'ketupaview-version.json', 'LICENSE.txt', 'NOTICE.txt', 'THIRD-PARTY-NOTICES.txt', 'BUILD-INFO.txt',
     'ketupaview.exe', 'vc_redist.x64.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll',
     'archive.dll', 'zip.dll', 'KF6Archive.dll', 'openjp2.dll', 'raw.dll', 'heif.dll', 'libde265.dll',
     'platforms/qwindows.dll', 'imageformats/qjpeg.dll', 'imageformats/qgif.dll',
@@ -173,9 +205,26 @@ $requiredFiles = @(
     'imageformats/kimg_kra.dll', 'imageformats/kimg_raw.dll', 'imageformats/kimg_tga.dll',
     'imageformats/kimg_heif.dll'
 )
+if ($videoEnabled) {
+    $requiredFiles += @('ketupaview_video.dll', 'Qt6Multimedia.dll', 'multimedia/ffmpegmediaplugin.dll')
+}
 foreach ($relative in $requiredFiles) {
     if (!(Test-Path (Join-Path $OutputDirectory $relative))) {
         throw "Package is missing required runtime file: $relative"
+    }
+}
+if (Test-Path (Join-Path $OutputDirectory 'licenses')) {
+    throw 'The per-component licenses folder was replaced by THIRD-PARTY-NOTICES.txt; do not ship it.'
+}
+
+if ($videoEnabled) {
+    # The FFmpeg plugin's imports (avcodec, avformat, ...) must have survived pruning.
+    $dumpbin = (Get-Command dumpbin.exe -ErrorAction Stop).Source
+    $pluginImports = & $dumpbin /DEPENDENTS (Join-Path $OutputDirectory 'multimedia\ffmpegmediaplugin.dll') | Out-String
+    foreach ($match in [regex]::Matches($pluginImports, '(?im)^\s*((?:av|sw)[a-z]+-\d+\.dll)\s*$')) {
+        if (!(Test-Path (Join-Path $OutputDirectory $match.Groups[1].Value))) {
+            throw "Package is missing FFmpeg runtime file: $($match.Groups[1].Value)"
+        }
     }
 }
 
