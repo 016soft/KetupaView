@@ -20,6 +20,31 @@
 namespace ketupaview::ui {
 namespace {
 
+void reportGuiThreadFileOperation(const char *operation)
+{
+    qFatal("KetupaView file operation '%s' ran on the GUI thread", operation);
+}
+
+std::atomic<WorkerThreadViolationHandler> workerThreadViolationHandler{
+    reportGuiThreadFileOperation};
+
+#ifdef KETUPAVIEW_CHECK_WORKER_THREAD_IO
+template <typename Function>
+void addWorkerThreadCheck(Function &function, const char *name)
+{
+    if (!function) {
+        return;
+    }
+    function = [inner = std::move(function), name](auto &&...arguments) {
+        const QCoreApplication *application = QCoreApplication::instance();
+        if (application != nullptr && QThread::currentThread() == application->thread()) {
+            workerThreadViolationHandler.load()(name);
+        }
+        return inner(std::forward<decltype(arguments)>(arguments)...);
+    };
+}
+#endif
+
 // Fills in the production file operations; tests inject their own.
 ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations operations)
 {
@@ -41,7 +66,7 @@ ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations oper
     if (!operations.inspectOpenTarget) {
         operations.inspectOpenTarget = inspectOpenTarget;
     }
-    return operations;
+    return withWorkerThreadChecks(std::move(operations));
 }
 
 // Image sources and archives have revisions that do not depend on the page
@@ -57,6 +82,37 @@ std::function<CollectionRevision(const QString &, CollectionKind)> sourceRevisio
 
 } // namespace
 
+bool workerThreadChecksEnabled() noexcept
+{
+#ifdef KETUPAVIEW_CHECK_WORKER_THREAD_IO
+    return true;
+#else
+    return false;
+#endif
+}
+
+WorkerThreadViolationHandler setWorkerThreadViolationHandler(
+    WorkerThreadViolationHandler handler) noexcept
+{
+    return workerThreadViolationHandler.exchange(handler != nullptr
+                                                     ? handler
+                                                     : reportGuiThreadFileOperation);
+}
+
+ImageLoadingFileOperations withWorkerThreadChecks(ImageLoadingFileOperations operations)
+{
+#ifdef KETUPAVIEW_CHECK_WORKER_THREAD_IO
+    addWorkerThreadCheck(operations.collectionDiscovery.enumerateDirectory,
+                         "enumerateDirectory");
+    addWorkerThreadCheck(operations.listFolder, "listFolder");
+    addWorkerThreadCheck(operations.listArchive, "listArchive");
+    addWorkerThreadCheck(operations.getRevision, "getRevision");
+    addWorkerThreadCheck(operations.decode, "decode");
+    addWorkerThreadCheck(operations.loadVideo, "loadVideo");
+    addWorkerThreadCheck(operations.inspectOpenTarget, "inspectOpenTarget");
+#endif
+    return operations;
+}
 
 ImageLoadingController::ImageLoadingController(QObject *parent,
                                                ImageLoadingFileOperations operations)

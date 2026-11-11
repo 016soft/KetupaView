@@ -12,6 +12,7 @@
 #include <QSemaphore>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QThreadPool>
 
 #include <atomic>
 #include <functional>
@@ -427,6 +428,33 @@ int main(int argc, char **argv)
         cache.insert(key1, large, revision1);
         ok &= check(cache.object(key1) == nullptr,
                     "an oversized replacement does not leave the older image cached");
+    }
+
+    // Debug builds report a loading-layer file operation on the GUI thread.
+    {
+        static std::atomic<int> violations{0};
+        const auto previous = ketupaview::ui::setWorkerThreadViolationHandler(
+            [](const char *) { violations.fetch_add(1); });
+        ketupaview::ui::ImageLoadingFileOperations checkedOperations;
+        checkedOperations.getRevision = [](const QString &, ketupaview::CollectionKind,
+                                           const QStringList &) {
+            return ketupaview::ui::CollectionRevision{};
+        };
+        checkedOperations = ketupaview::ui::withWorkerThreadChecks(std::move(checkedOperations));
+        QThreadPool pool;
+        pool.start([&checkedOperations] {
+            (void)checkedOperations.getRevision({}, ketupaview::CollectionKind::Archive, {});
+        });
+        pool.waitForDone();
+        const int afterWorkerCall = violations.load();
+        (void)checkedOperations.getRevision({}, ketupaview::CollectionKind::Archive, {});
+        (void)ketupaview::ui::setWorkerThreadViolationHandler(previous);
+        if (ketupaview::ui::workerThreadChecksEnabled()) {
+            ok &= check(afterWorkerCall == 0 && violations.load() == 1,
+                        "debug builds report a file operation on the GUI thread, not on workers");
+        } else {
+            std::cout << "SKIP: worker-thread checks are compiled out of this build\n";
+        }
     }
 
     // No source revision is taken on the GUI thread. A cached page is shown at

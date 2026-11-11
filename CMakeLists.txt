@@ -213,7 +213,9 @@ set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
 target_link_libraries(ketupaview_ui PUBLIC Qt6::Widgets Qt6::Concurrent ketupaview_core ketupaview_archive)
 target_link_libraries(ketupaview_ui PRIVATE WebP::webp WebP::webpdemux)
-target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1)
+target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
+    # Debug builds fail when a loading-layer file operation runs on the GUI thread.
+    $<$<CONFIG:Debug>:KETUPAVIEW_CHECK_WORKER_THREAD_IO=1>)
 if(KETUPAVIEW_ENABLE_VIDEO)
     find_package(Qt6 6.12 REQUIRED COMPONENTS Multimedia)
     # Qt Multimedia lives only in this separately loaded module, never in the

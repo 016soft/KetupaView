@@ -43,6 +43,19 @@ struct ImageLoadingFileOperations final {
     std::function<OpenTarget(const QString &)> inspectOpenTarget;
 };
 
+// Debug builds (KETUPAVIEW_CHECK_WORKER_THREAD_IO) check that no file
+// operation of the loading layer runs on the GUI thread, so a regression of
+// "nothing blocks the GUI thread" fails the tests. A violation goes to the
+// handler, which by default ends the process with qFatal.
+using WorkerThreadViolationHandler = void (*)(const char *operation);
+[[nodiscard]] bool workerThreadChecksEnabled() noexcept;
+// Returns the previous handler; nullptr restores the default.
+WorkerThreadViolationHandler setWorkerThreadViolationHandler(
+    WorkerThreadViolationHandler handler) noexcept;
+// Wraps every set operation with the check (unchanged in other builds).
+[[nodiscard]] ImageLoadingFileOperations withWorkerThreadChecks(
+    ImageLoadingFileOperations operations);
+
 struct FolderListingResult final {
     std::vector<ImageReference> pages;
     CollectionRevision revision;
