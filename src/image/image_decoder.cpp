@@ -363,7 +363,7 @@ ImageDecodeResult loadVideoPage(const ImageReference &source, std::int64_t maxAr
             result.archivePasswordRequired = bytes.passwordRequired;
             return result;
         }
-        result.animationData = std::move(bytes.bytes);
+        result.videoData = std::move(bytes.bytes);
     } else if (!QFileInfo(fromUtf8(source.containerPath)).isReadable()) {
         result.error = QCoreApplication::translate("ImageDecoder", "The video file cannot be read");
         return result;

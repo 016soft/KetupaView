@@ -15,12 +15,14 @@ namespace ketupaview::ui {
 
 struct ImageDecodeResult final {
     QImage image;
+    // The encoded animation an archive member's animated image plays from.
     QByteArray animationData;
     QString format;
     bool animated = false;
     // A video page: `image` is only a placeholder frame and, for archive
-    // members, `animationData` holds the encoded video for the player.
+    // members, `videoData` holds the encoded video for the player.
     bool video = false;
+    QByteArray videoData;
     bool archiveSizeLimitExceeded = false;
     bool archivePasswordRequired = false;
     QString error;

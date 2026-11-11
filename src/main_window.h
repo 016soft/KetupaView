@@ -126,8 +126,9 @@ private:
                             const QString &archiveEntryPath);
     void requestImage(const ketupaview::ImageReference &source, bool resetSequence,
                       quint64 operationId = 0);
+    // `mediaData`: the bytes an archive member animation or video plays from.
     void displayImage(const ketupaview::ImageReference &source, QImage image,
-                      QByteArray animationData, bool animated, bool resetSequence,
+                      QByteArray mediaData, bool animated, bool resetSequence,
                       QString imageFormat = {},
                       quint64 operationId = 0, bool video = false);
     void prefetchNeighbors();

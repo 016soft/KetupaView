@@ -408,6 +408,7 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
                 if (after != revision) {
                     result.image = {};
                     result.animationData.clear();
+                    result.videoData.clear();
                     result.error = QCoreApplication::translate(
                         "ImageLoadingController", "Image source changed while loading");
                     if (trace) {

@@ -986,7 +986,9 @@ void MainWindow::requestImage(const ketupaview::ImageReference &source, bool res
                 return;
             }
             displayImage(loadedSource, std::move(result.image),
-                          std::move(result.animationData), result.animated,
+                          result.video ? std::move(result.videoData)
+                                       : std::move(result.animationData),
+                          result.animated,
                           resetCurrentSequence, std::move(result.format), operationId,
                           result.video);
         }, operationId);
@@ -1025,7 +1027,7 @@ void MainWindow::updateLoadingIndicator()
 }
 
 void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage image,
-                              QByteArray animationData, bool animated, bool resetSequence,
+                              QByteArray mediaData, bool animated, bool resetSequence,
                               QString imageFormat, quint64 operationId, bool video)
 {
     const QString archivePath = source.isArchiveEntry()
@@ -1055,7 +1057,7 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
         canvas_->awaitVideoFrame();
         startingVideoName_ = imageSourceDisplayName(source);
         setVideoStarting(true);
-        (void)videoPlayback_->play(source, std::move(animationData));
+        (void)videoPlayback_->play(source, std::move(mediaData));
     } else {
         videoPlayback_->stop();
         setVideoStarting(false);
@@ -1067,11 +1069,11 @@ void MainWindow::displayImage(const ketupaview::ImageReference &source, QImage i
                                                              : QByteArrayLiteral("gif"));
 #ifdef KETUPAVIEW_HAS_WEBP
         if (isWebPSource(source)) {
-            (void)canvas_->startWebPAnimation(std::move(animationData));
+            (void)canvas_->startWebPAnimation(std::move(mediaData));
         } else
 #endif
         if (source.isArchiveEntry()) {
-            (void)canvas_->startAnimation(std::move(animationData), format);
+            (void)canvas_->startAnimation(std::move(mediaData), format);
         } else {
             (void)canvas_->startAnimation(currentPath_, format);
         }
