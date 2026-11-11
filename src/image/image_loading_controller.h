@@ -88,10 +88,12 @@ public:
     // The foreground waits the window shows a loading indicator for.
     [[nodiscard]] LoadingActivity &loadingActivity() noexcept;
 
-    [[nodiscard]] QImage *cachedImage(const ImageReference &source,
-                                      bool autoOrientation = false);
+    // Test and diagnostics access to the decoded cache. Neither touches the
+    // file system: a cached image is returned whatever its recorded revision.
+    [[nodiscard]] const QImage *cachedImage(const ImageReference &source,
+                                            bool autoOrientation = false) const;
     void cacheImage(const ImageReference &source, const QImage &image,
-                    bool autoOrientation = false);
+                    bool autoOrientation = false, const CollectionRevision &revision = {});
     [[nodiscard]] int pendingLoadCount() const noexcept;
     [[nodiscard]] bool currentImageRequestPending() const noexcept;
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
@@ -135,6 +137,7 @@ private:
         NavigationOperationId operationId = 0;
         quint64 generation = 0;
         QString cacheKey;
+        // The cached revision being verified (verifyCachedImage only).
         CollectionRevision revision;
         bool video = false;
         std::int64_t maxArchiveImageEntryBytes = ketupaview::archive::MaxImageEntryBytes;
@@ -154,7 +157,14 @@ private:
     void deliverAdoptedPrefetch(const QString &cacheKey, ImageDecodeResult result);
     [[nodiscard]] quint64 beginImageLoad();
     void updateImageActivity();
-    [[nodiscard]] CollectionRevision sourceRevision(const ImageReference &source) const;
+    // Takes the current revision of a page just shown from the cache on a
+    // worker. If it differs from the cached one, the entry is dropped and,
+    // unless another page was requested since, the page is loaded again.
+    void verifyCachedImage(PendingImageRequest request);
+    // The source with the revision fields the decoder and the display cache
+    // identity use; unchanged when the revision is invalid.
+    [[nodiscard]] static ImageReference withSourceRevision(ImageReference source,
+                                                           const CollectionRevision &revision);
 
     quint64 imageGeneration_ = 0;
     quint64 collectionGeneration_ = 0;

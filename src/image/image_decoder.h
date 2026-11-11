@@ -1,5 +1,6 @@
 #pragma once
 
+#include "image_source_catalog.h"
 #include "page_formats.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -24,6 +25,9 @@ struct ImageDecodeResult final {
     bool archivePasswordRequired = false;
     QString error;
     qint64 workerCompletedAtNs = 0;
+    // Set by the loading layer, not the decoder: the revision of the file or
+    // outer archive the pixels were decoded from, taken on the worker.
+    CollectionRevision sourceRevision;
 };
 
 // Image suffixes only (no videos).

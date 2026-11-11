@@ -78,15 +78,9 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
 {
     const NavigationOperationId operationId = NavigationPerformance::currentOperation();
     const bool trace = NavigationPerformance::enabled();
-    const qint64 revisionStarted = trace ? NavigationPerformance::nowNs() : 0;
-    const CollectionRevision revision = imageSourceRevision(source, archiveRevision_);
-    if (trace) {
-        NavigationPerformance::record(operationId, NavigationPerfStage::PrefetchRevision,
-                                      revisionStarted, revision.valid ? 1 : 0,
-                                      revision.valid);
-    }
-    const QString cacheKey =
-        DecodedImageCache::key(source, autoOrientation, archiveLimitBytes, revision);
+    // The source revision is taken by the job, off the GUI thread. A page
+    // already cached is not prefetched again; showing it verifies it.
+    const QString cacheKey = DecodedImageCache::key(source, autoOrientation, archiveLimitBytes);
     if (source.containerPath.empty()) {
         return;
     }
@@ -118,7 +112,7 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
         NavigationPerformance::instant(operationId, NavigationPerfStage::PrefetchQueued);
     }
     startBackgroundTask<ImageDecodeResult>(this, pool_,
-        [source, autoOrientation, archiveLimitBytes, operationId, trace, revision, queuedAt,
+        [source, autoOrientation, archiveLimitBytes, operationId, trace, queuedAt,
          archiveRevision, decode, jobCancellation, cancellation = cancellation_] {
             const ketupaview::CancellationScope cancellationScope(cancellation);
             const ketupaview::CancellationScope jobScope(jobCancellation);
@@ -130,10 +124,22 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
             }
             const qint64 started = trace ? NavigationPerformance::nowNs() : 0;
             ImageDecodeResult result;
+            const qint64 revisionStarted = trace ? NavigationPerformance::nowNs() : 0;
+            const CollectionRevision revision = imageSourceRevision(source, archiveRevision);
+            if (trace) {
+                NavigationPerformance::record(operationId, NavigationPerfStage::PrefetchRevision,
+                                              revisionStarted, revision.valid ? 1 : 0,
+                                              revision.valid);
+            }
+            ImageReference revisedSource = source;
+            if (revision.valid) {
+                revisedSource.sourceSizeBytes = revision.sizeBytes;
+                revisedSource.sourceModifiedTimeMs = revision.modifiedTimeMs;
+            }
             const qint64 decodeStarted = trace ? NavigationPerformance::nowNs() : 0;
             // Skip a job cancelled while it waited for the worker.
             if (!ketupaview::cancellationRequested()) {
-                result = decode(source, autoOrientation, archiveLimitBytes);
+                result = decode(revisedSource, autoOrientation, archiveLimitBytes);
             }
             if (trace) {
                 NavigationPerformance::record(operationId,
@@ -157,6 +163,7 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
                     result.image = {};
                 }
             }
+            result.sourceRevision = revision;
             if (trace) {
                 NavigationPerformance::record(operationId,
                                               NavigationPerfStage::PrefetchFinished, started,
@@ -165,7 +172,7 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
             }
             return result;
         },
-        [this, cacheKey, job, revisionValid = revision.valid](ImageDecodeResult result) {
+        [this, cacheKey, job](ImageDecodeResult result) {
             --pending_;
             if (inFlight_.value(cacheKey) == job) {
                 inFlight_.remove(cacheKey);
@@ -173,8 +180,8 @@ void ImagePrefetcher::prefetch(const ImageReference &source, bool autoOrientatio
             const bool cancelled = job->cancellation->load(std::memory_order_acquire);
             if (cancelled) {
                 result = {};
-            } else if (revisionValid && !result.image.isNull()) {
-                cache_.insert(cacheKey, result.image);
+            } else if (result.sourceRevision.valid && !result.image.isNull()) {
+                cache_.insert(cacheKey, result.image, result.sourceRevision);
             }
             if (job->adopted && adoptedHandler_) {
                 adoptedHandler_(cacheKey, std::move(result));

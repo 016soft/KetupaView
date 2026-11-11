@@ -274,10 +274,9 @@ int main(int argc, char **argv)
     }
 
     ketupaview::ui::ImageLoadingFileOperations fakeOperations;
-    fakeOperations.getRevision = [&app](const QString &, ketupaview::CollectionKind, const QStringList &) {
-        if (QThread::currentThread() == app.thread()) {
-            QThread::msleep(125); // Inject bounded latency only in this synthetic fake operation.
-        }
+    fakeOperations.getRevision = [](const QString &, ketupaview::CollectionKind,
+                                    const QStringList &) {
+        QThread::msleep(125); // Inject bounded latency only in this synthetic fake operation.
         return ketupaview::ui::CollectionRevision{64, 1234, true};
     };
     fakeOperations.decode = [](const ketupaview::ImageReference &, bool, std::int64_t) {
@@ -308,6 +307,7 @@ int main(int argc, char **argv)
             [&ready, operationId](const ketupaview::ImageReference &,
                                   ketupaview::ui::ImageDecodeResult result, bool, bool current) {
                 ready = current && !result.image.isNull();
+                QThread::msleep(125); // A synthetic GUI stall for the event-loop gap probe.
                 ketupaview::ui::NavigationPerformance::instant(
                     operationId, ketupaview::ui::NavigationPerfStage::CanvasImageSet);
                 ketupaview::ui::NavigationPerformance::instant(
@@ -315,17 +315,22 @@ int main(int argc, char **argv)
             }, operationId);
         ok &= check(waitUntil([&] { return ready; }),
                     "fake archive operations complete through the real asynchronous image loader");
+        (void)waitUntil([] { return false; }, 300); // Let the event-loop probe tick.
     }
     const QJsonArray fakeRecords = readJsonLines(fakeTracePath);
-    bool guiRevisionAtLeast100ms = false;
+    bool guiRevisionRecorded = false;
+    bool workerRevisionAtLeast100ms = false;
     bool workerQueueObserved = false;
     bool measuredEventLoopGap = false;
     for (const QJsonValue &value : fakeRecords) {
         const QJsonObject object = value.toObject();
+        if (object.value(QStringLiteral("stage")) == QStringLiteral("gui_source_revision")) {
+            guiRevisionRecorded = true;
+        }
         if (object.value(QStringLiteral("record")) == QStringLiteral("event") &&
-            object.value(QStringLiteral("stage")) == QStringLiteral("gui_source_revision")) {
-            guiRevisionAtLeast100ms = object.value(QStringLiteral("duration_ns")).toInteger() >=
-                                      100'000'000;
+            object.value(QStringLiteral("stage")) == QStringLiteral("worker_source_revision") &&
+            object.value(QStringLiteral("duration_ns")).toInteger() >= 100'000'000) {
+            workerRevisionAtLeast100ms = true;
         }
         if (object.value(QStringLiteral("stage")) == QStringLiteral("worker_queue_wait")) {
             workerQueueObserved = true;
@@ -334,8 +339,10 @@ int main(int argc, char **argv)
             measuredEventLoopGap = true;
         }
     }
-    ok &= check(guiRevisionAtLeast100ms && workerQueueObserved && measuredEventLoopGap,
+    ok &= check(workerRevisionAtLeast100ms && workerQueueObserved && measuredEventLoopGap,
                 "fake revision wait, async queue, and event-loop lag are captured end-to-end");
+    ok &= check(!guiRevisionRecorded,
+                "the source revision is no longer taken on the GUI thread");
     QFile fakeLogPrivacy(fakeTracePath);
     if (fakeLogPrivacy.open(QIODevice::ReadOnly)) {
         const QByteArray content = fakeLogPrivacy.readAll();

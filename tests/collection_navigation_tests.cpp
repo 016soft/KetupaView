@@ -10,6 +10,7 @@
 #include <ketupaview/core/cancellation.h>
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QElapsedTimer>
@@ -534,29 +535,42 @@ bool listingCacheBudgetAndDecodedIdentity()
     ok &= check(loader.cachedImage(fileSource, false) == nullptr,
                 "decoded cache separates archive-entry limit options");
     loader.setMaxArchiveImageEntryBytes(ketupaview::archive::MaxImageEntryBytes);
-    QFile replacement(imagePath);
-    if (!replacement.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
-        replacement.write(QByteArray(1024, 'x')) != 1024) {
-        return false;
-    }
-    replacement.close();
-    ok &= check(loader.cachedImage(fileSource, false) == nullptr,
-                "decoded cache rejects an image after its local file revision changes");
 
-    const QString archivePath = QDir(temporary.path()).filePath(QStringLiteral("cache.zip"));
-    if (!writeFile(archivePath, QByteArray("archive revision one"))) {
+    // A cached page whose file was rewritten is replaced by the new pixels:
+    // shown from the cache first, then loaded again after the background
+    // revision check (see also image_loading_generation_tests).
+    QImage original(8, 8, QImage::Format_ARGB32);
+    original.fill(Qt::red);
+    QImage rewritten(8, 8, QImage::Format_ARGB32);
+    rewritten.fill(Qt::green);
+    if (!original.save(imagePath)) {
         return false;
     }
-    const ketupaview::ImageReference archiveSource{
-        ketupaview::ui::toUtf8Path(archivePath), "page.png", 1, 1};
-    loader.cacheImage(archiveSource, cachedImage, false);
-    ok &= check(loader.cachedImage(archiveSource, false) != nullptr,
-                "decoded archive member cache starts with the outer archive revision");
-    if (!writeFile(archivePath, QByteArray("a different outer archive revision"))) {
-        return false;
-    }
-    ok &= check(loader.cachedImage(archiveSource, false) == nullptr,
-                "outer archive modification invalidates a cached member image");
+    std::vector<QRgb> shownColors;
+    ketupaview::ui::ImageLoadingController revisionLoader;
+    const auto requestCachedPage = [&] {
+        revisionLoader.requestImage(fileSource, false, false,
+                            [&shownColors](const ketupaview::ImageReference &,
+                                           ketupaview::ui::ImageDecodeResult result, bool,
+                                           bool current) {
+                                if (current && !result.image.isNull()) {
+                                    shownColors.push_back(result.image.pixel(0, 0));
+                                }
+                            });
+        return revisionLoader.waitForPendingLoads(5000);
+    };
+    bool settled = requestCachedPage();
+    // A later modification time, so the rewrite is a new revision even on
+    // file systems with coarse timestamps.
+    QFile replacement(imagePath);
+    settled &= rewritten.save(imagePath) && replacement.open(QIODevice::ReadWrite) &&
+               replacement.setFileTime(QDateTime::currentDateTime().addSecs(10),
+                                       QFileDevice::FileModificationTime);
+    replacement.close();
+    settled &= requestCachedPage();
+    ok &= check(settled && shownColors.size() == 3 && shownColors.at(1) == original.pixel(0, 0) &&
+                    shownColors.at(2) == rewritten.pixel(0, 0),
+                "a cached image is replaced after its local file revision changes");
     return ok;
 }
 

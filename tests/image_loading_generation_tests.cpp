@@ -403,27 +403,94 @@ int main(int argc, char **argv)
         ok &= check(!queue.finishOne(), "cancelled listing queue starts nothing further");
     }
 
-    // DecodedImageCache keys separate revisions and archive limits, and an
-    // image larger than the whole budget is not retained.
+    // DecodedImageCache keys separate orientation and archive limits, entries
+    // record their source revision, and an image larger than the whole budget
+    // is not retained (nor is an older image under its key).
     {
         ketupaview::ui::DecodedImageCache cache;
         const ketupaview::ImageReference page{"/pics/a.png", {}};
         const ketupaview::ui::CollectionRevision revision1{10, 1000, true};
-        const ketupaview::ui::CollectionRevision revision2{10, 2000, true};
-        const QString key1 = ketupaview::ui::DecodedImageCache::key(page, false, 256, revision1);
-        ok &= check(key1 != ketupaview::ui::DecodedImageCache::key(page, false, 256, revision2) &&
-                        key1 != ketupaview::ui::DecodedImageCache::key(page, true, 256, revision1) &&
-                        key1 != ketupaview::ui::DecodedImageCache::key(page, false, 512, revision1),
-                    "decoded-image keys change with revision, orientation and archive limit");
+        const QString key1 = ketupaview::ui::DecodedImageCache::key(page, false, 256);
+        ok &= check(key1 != ketupaview::ui::DecodedImageCache::key(page, true, 256) &&
+                        key1 != ketupaview::ui::DecodedImageCache::key(page, false, 512),
+                    "decoded-image keys change with orientation and archive limit");
         cache.setMaximumCostKiB(16);
         QImage small(16, 16, QImage::Format_ARGB32);
         small.fill(Qt::red);
         QImage large(256, 256, QImage::Format_ARGB32);
         large.fill(Qt::red);
-        cache.insert(key1, small);
-        cache.insert(QStringLiteral("large"), large);
-        ok &= check(cache.object(key1) != nullptr && cache.object(QStringLiteral("large")) == nullptr,
+        cache.insert(key1, small, revision1);
+        cache.insert(QStringLiteral("large"), large, revision1);
+        ok &= check(cache.object(key1) != nullptr && cache.object(key1)->revision == revision1 &&
+                        cache.object(QStringLiteral("large")) == nullptr,
                     "decoded-image cache keeps images within budget and skips oversized ones");
+        cache.insert(key1, large, revision1);
+        ok &= check(cache.object(key1) == nullptr,
+                    "an oversized replacement does not leave the older image cached");
+    }
+
+    // No source revision is taken on the GUI thread. A cached page is shown at
+    // once; a worker then checks its revision, and a changed source is loaded
+    // again and reported a second time.
+    {
+        std::atomic<int> guiRevisions{0};
+        std::atomic<int> archiveRevision{1};
+        std::atomic<int> decodes{0};
+        ketupaview::ui::ImageLoadingFileOperations revisionOperations;
+        revisionOperations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                             const QStringList &) {
+            if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+                guiRevisions.fetch_add(1);
+            }
+            return ketupaview::ui::CollectionRevision{100, archiveRevision.load(), true};
+        };
+        revisionOperations.decode = [&](const ketupaview::ImageReference &, bool, std::int64_t) {
+            decodes.fetch_add(1);
+            ketupaview::ui::ImageDecodeResult result;
+            result.image = QImage(4, 4, QImage::Format_ARGB32);
+            result.image.fill(Qt::blue);
+            return result;
+        };
+        ketupaview::ui::ImageLoadingController revisionLoader(nullptr,
+                                                              std::move(revisionOperations));
+        const ketupaview::ImageReference member{"/books/a.cbz", "01.png"};
+        const ketupaview::ImageReference neighbor{"/books/a.cbz", "02.png"};
+        int delivered = 0;
+        std::int64_t deliveredRevision = -1;
+        const auto request = [&] {
+            revisionLoader.requestImage(
+                member, false, false,
+                [&](const ketupaview::ImageReference &source, ketupaview::ui::ImageDecodeResult result,
+                    bool, bool current) {
+                    if (current && !result.image.isNull()) {
+                        ++delivered;
+                        deliveredRevision = source.sourceModifiedTimeMs;
+                    }
+                });
+        };
+        request();
+        ok &= check(revisionLoader.waitForPendingLoads(5000) && delivered == 1 &&
+                        decodes.load() == 1 && deliveredRevision == 1,
+                    "a cache miss decodes once and reports the revision taken on the worker");
+        request();
+        const bool shownAtOnce = delivered == 2;
+        ok &= check(shownAtOnce && revisionLoader.waitForPendingLoads(5000) && delivered == 2 &&
+                        decodes.load() == 1,
+                    "an unchanged cached page is shown at once and not decoded again");
+        archiveRevision.store(2);
+        request();
+        const bool staleShownAtOnce = delivered == 3;
+        ok &= check(staleShownAtOnce && revisionLoader.waitForPendingLoads(5000) &&
+                        delivered == 4 && decodes.load() == 2 && deliveredRevision == 2,
+                    "a cached page whose source changed is loaded again and reported again");
+        ketupaview::ImageSequence sequence;
+        sequence.setPages({member, neighbor}, member);
+        revisionLoader.prefetchNeighbors(sequence, false);
+        ok &= check(revisionLoader.waitForPendingLoads(5000) &&
+                        revisionLoader.cachedImage(neighbor, false) != nullptr,
+                    "neighbor prefetch still fills the cache");
+        ok &= check(guiRevisions.load() == 0,
+                    "requests, cache hits and prefetch take no source revision on the GUI thread");
     }
 
     // Positive prefetch: an idle neighbor is decoded into the shared cache.

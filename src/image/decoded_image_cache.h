@@ -14,25 +14,32 @@
 namespace ketupaview::ui {
 
 // Cost-bounded (KiB) cache of fully decoded images shared by foreground loads
-// and neighbor prefetch. A key identifies the page, the orientation setting,
-// the source revision and the archive size limit, so a changed file or limit
-// never reuses stale pixels.
+// and neighbor prefetch. A key identifies the page, the orientation setting
+// and the archive size limit. Each entry also records the source revision it
+// was decoded from: finding the current revision needs file system access,
+// which the GUI thread must not wait for, so the owner shows a hit at once and
+// checks the revision in the background (ImageLoadingController::requestImage).
 class DecodedImageCache final {
 public:
-    [[nodiscard]] static QString key(const ImageReference &source, bool autoOrientation,
-                                     std::int64_t archiveLimitBytes,
-                                     const CollectionRevision &revision);
+    struct Entry final {
+        QImage image;
+        CollectionRevision revision;
+    };
 
-    [[nodiscard]] QImage *object(const QString &key) const;
+    [[nodiscard]] static QString key(const ImageReference &source, bool autoOrientation,
+                                     std::int64_t archiveLimitBytes);
+
+    [[nodiscard]] const Entry *object(const QString &key) const;
     // Images larger than the whole budget are not retained.
-    void insert(const QString &key, const QImage &image);
+    void insert(const QString &key, const QImage &image, const CollectionRevision &revision);
+    void remove(const QString &key);
 
     void setMaximumCostKiB(int costKiB);
     [[nodiscard]] int maximumCostKiB() const noexcept;
     [[nodiscard]] int costKiB() const noexcept;
 
 private:
-    QCache<QString, QImage> images_{ketupaview::DefaultDecodedImageCacheBudgetKiB};
+    QCache<QString, Entry> images_{ketupaview::DefaultDecodedImageCacheBudgetKiB};
 };
 
 } // namespace ketupaview::ui
