@@ -118,7 +118,10 @@ macOS is not supported yet.
   neighbouring folder or archive.
 - Files are sorted in natural order (`2.jpg` before `10.jpg`). You choose
   whether each boundary stops or wraps around.
-- Optionally reopens each folder or archive at the page you last viewed.
+- Optionally reopens each folder or archive at the page you last viewed. These
+  reading positions are kept without limit unless you set one, can be
+  forgotten from **Preferences → General**, and are stored without the names
+  or paths of what you opened.
 - Slideshow with 1–9 s intervals (`Ctrl+1`…`Ctrl+9`). Longer intervals,
   repeat and random order are optional.
 
@@ -142,7 +145,8 @@ macOS is not supported yet.
 - KetupaView is an image viewer, not a video player. When a folder or archive
   also holds the odd clip (MP4, MKV, WebM and other common formats), it can
   play it in place, so you do not have to leave the viewer. Videos inside
-  archives play straight from memory and are never extracted to disk.
+  archives play straight from memory; only one larger than 256 MiB is
+  extracted to a temporary file while it plays, and removed afterwards.
 - Videos are drawn by the image view itself: zoom, fit, rotate, flip and
   panning work exactly as for images, and paging with **Left/Right** works too.
 - Basic controls only: play/pause, a full-width seek bar with elapsed time and

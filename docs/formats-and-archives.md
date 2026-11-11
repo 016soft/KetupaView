@@ -5,11 +5,13 @@ it uses, and the known limits.
 
 ## Image formats
 
-`supportedImageExtensions()` in `src/image/image_decoder.cpp` builds the list
-of supported extensions at runtime. It combines the formats reported by the
-installed Qt image plugins with a few application aliases. File dialogs, folder
-discovery and archive listings all use this one list. Whether a file actually
-decodes depends on the plugins shipped with the build.
+`imageFileExtensions()` in `src/image/image_decoder.cpp` builds the list of
+supported image extensions at runtime. It combines the formats reported by the
+installed Qt image plugins with a few application aliases. `pageFormatsFor()`
+adds the video extensions while video playback is on; the resulting
+`PageFormats` value is what file dialogs, folder discovery and archive
+listings use, and cached listings are refreshed when it changes. Whether a
+file actually decodes depends on the plugins shipped with the build.
 
 | Source | Formats |
 | --- | --- |
@@ -41,8 +43,10 @@ limit is raised to 512 MiB at startup, so very large images (for example a
 CBR is a RAR archive with a comic-book extension, and CBZ is a ZIP. The outer
 extension never picks the image codec.
 
-Archive members are read into memory on demand and are never extracted to disk.
-Archives are treated as untrusted input:
+Image members are read into memory on demand and are never extracted to disk
+(large video members are the one exception; see
+[Video playback](#video-playback-optional)). Archives are treated as untrusted
+input:
 
 - Member paths are sanitised. Only safe relative paths to regular files are listed.
 - The number of entries is capped. Each image member has an uncompressed-size
@@ -111,15 +115,19 @@ meant to replace a video player. It is on by default and can be turned off in
 - **Extensions**: `mkv mp4 m4v webm mov avi wmv flv mpg mpeg ts m2ts mts ogv
   3gp` (`src/video/video_formats.cpp`). Codec support is whatever the FFmpeg
   build that Qt Multimedia uses provides. While playback is off, these files
-  are not listed.
+  are not listed; turning it on or off lists the open folder or archive again.
 - **AV1 on Windows**: the FFmpeg that Qt ships for Windows has no software AV1
   decoder (no libdav1d), only D3D11VA/DXVA2/D3D12VA hardware decoding, so AV1
   plays only with an AV1-capable GPU and driver. A video stream that yields
   no frame for 5 seconds is reported as not decodable on this system instead
   of staying blank.
-- **Archives**: a video member is read into memory (subject to the same
-  per-entry size limit as images, 256 MiB by default) and played from there.
-  Nothing is extracted to disk.
+- **Archives**: a video member up to 256 MiB (or the per-entry limit, if
+  lower) is read into memory and played from there. A larger one, still within
+  the per-entry limit and the 2 GiB cap, is extracted to a temporary file in
+  the system's temporary folder (after a free-space check) and played from
+  that file; the loading indicator says *Extracting video…* meanwhile, and
+  moving to another page cancels the extraction. The file is removed when the
+  video stops or another page is shown.
 - **View**: zoom, fit to window/width, actual size, rotate, flip and panning
   work exactly as for images, because the canvas draws the frames. A file's
   rotation metadata (for example a portrait phone video) is applied. The
@@ -174,7 +182,7 @@ logged as well; `QT_LOGGING_RULES="qt.multimedia.*=true"` and
 | Test | Covers |
 | --- | --- |
 | `ketupaview_image_format_tests` | Required plugin keys, extension discovery, aliases, ANI playback, real HEVC decoding of a HEIC sample |
-| `ketupaview_archive_tests` | ZIP/CBZ/7z listing and reads, natural/Unicode ordering, limits, encrypted ZIP passwords (wrong/right/reuse/opt-out, AES-256 where available) |
+| `ketupaview_archive_tests` | ZIP/CBZ/7z listing and reads, natural/Unicode ordering, limits, encrypted ZIP passwords (wrong/right/reuse/opt-out, AES-256 where available), video members in memory and extracted to a temporary file (removed afterwards; limits still apply; cancellation) |
 | `ketupaview_video_transport_tests` | Video row of the media controls: visibility, time formatting, seek/volume callbacks |
 | `ketupaview_qt_video_player_tests` | Real Qt Multimedia decoding of every video fixture (H.264, HEVC/AAC, VP9/Opus, AV1/Opus, a rotated MP4) and of a member in memory: frame size, duration, pause, seek, resume, volume/mute, no frames after stop; the canvas keeping zoom/rotation for frames; click-to-pause and Space. `--measure <video> <seconds>` logs frame statistics instead |
 | `ketupaview_logging_tests` | `KetupaView.log` format, levels, rotation and retention, restarts, concurrent writers, disabled and unwritable logs, recursion, JPEG cancellation filter |
