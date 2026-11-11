@@ -114,6 +114,12 @@ void ImageNavigationController::clearArchivePages(const QString &archivePath)
     collectionState_.clearArchivePages(archivePath);
 }
 
+void ImageNavigationController::supportedFormatsChanged()
+{
+    collectionState_.clearListings();
+    pageSequenceController_->reloadPages();
+}
+
 void ImageNavigationController::setListingCacheMaximumCostKiB(int costKiB)
 {
     collectionState_.setListingCacheMaximumCostKiB(costKiB);

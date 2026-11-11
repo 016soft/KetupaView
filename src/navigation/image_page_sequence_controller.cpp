@@ -102,6 +102,14 @@ void ImagePageSequenceController::cancelPendingListing()
     reportPageIntentWait();
 }
 
+void ImagePageSequenceController::reloadPages(NavigationOperationId operationId)
+{
+    if (currentSource_.containerPath.empty()) {
+        return;
+    }
+    loadPagesForSource(currentSource_, operationId);
+}
+
 void ImagePageSequenceController::restoreCurrentSequence(const ImageReference &source,
                                                          NavigationOperationId operationId)
 {

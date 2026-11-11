@@ -17,6 +17,8 @@ class ImageCollectionState final {
 public:
     // UI-thread-only state; worker threads return archive listings to be committed here.
     void clearArchivePages(const QString &archivePath);
+    // Drops every cached listing, for when the set of page formats changes.
+    void clearListings();
     void setListingCacheMaximumCostKiB(int costKiB);
     [[nodiscard]] CollectionListingCache::Lookup cachedListing(
         const QString &location, CollectionKind kind, const CollectionRevision &revision);

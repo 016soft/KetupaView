@@ -807,7 +807,12 @@ void MainWindow::applyPreferences()
     updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
+    const bool videoPagesBefore = ketupaview::ui::videoPlaybackEnabled();
     videoPlayback_->applyPreferences(preferences_);
+    if (videoPagesBefore != ketupaview::ui::videoPlaybackEnabled()) {
+        // Video files stop or start being pages; cached listings are outdated.
+        navigationController_->supportedFormatsChanged();
+    }
     if (slideshowController_ != nullptr) {
         slideshowController_->setRepeat(preferences_.slideshowRepeat);
         slideshowController_->setRandom(preferences_.slideshowRandom);

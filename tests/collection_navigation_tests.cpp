@@ -4,6 +4,7 @@
 #include "image/image_source_catalog.h"
 #include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
+#include "video/video_formats.h"
 
 #include <ketupaview/core/cancellation.h>
 
@@ -829,6 +830,66 @@ bool cancelledFolderListing()
                  "a cancelled folder listing stops without results");
 }
 
+// The video preference decides whether video files are pages. Turning it off
+// must not leave cached folder or archive listings that still contain videos.
+bool videoSwitchRefreshesCachedListings()
+{
+    if (!ketupaview::ui::videoPlaybackAvailable()) {
+        return check(true, "video switch listing test skipped: build without video");
+    }
+    QTemporaryDir directory;
+    const QString folder = directory.filePath(QStringLiteral("mixed"));
+    const QString archive = directory.filePath(QStringLiteral("mixed.cbz"));
+    const bool created = directory.isValid() && QDir().mkpath(folder) &&
+        QImage(2, 2, QImage::Format_RGB32).save(QDir(folder).filePath(QStringLiteral("a.png"))) &&
+        writeFile(QDir(folder).filePath(QStringLiteral("b.mp4"))) && writeFile(archive);
+
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    // Honours the requested extensions like the real archive backend does.
+    operations.listArchive = [](const QString &, const QStringList &extensions) {
+        ketupaview::archive::ListingResult listing;
+        listing.backendAvailable = true;
+        for (const QString &name : {QStringLiteral("a.png"), QStringLiteral("b.mp4")}) {
+            if (extensions.contains(QFileInfo(name).suffix())) {
+                listing.images.push_back({name, 1, 1});
+            }
+        }
+        return listing;
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader, [](const ketupaview::ImageReference &, bool,
+                    ketupaview::ui::NavigationOperationId) {},
+        [](const QString &, int) {});
+    const auto pageCountFor = [&](const ketupaview::ImageReference &source) {
+        navigation.setCurrentSource(source);
+        waitUntil([&] {
+            return !navigation.pageListingPending() && loader.pendingLoadCount() == 0;
+        });
+        return navigation.sequence().count();
+    };
+    const ketupaview::ImageReference folderPage{
+        ketupaview::ui::toUtf8Path(QDir(folder).filePath(QStringLiteral("a.png")))};
+    const ketupaview::ImageReference archivePage{ketupaview::ui::toUtf8Path(archive), "a.png"};
+
+    ketupaview::ui::setVideoPlaybackEnabled(true);
+    bool ok = check(created && pageCountFor(folderPage) == 2 && pageCountFor(archivePage) == 2,
+                    "with video playback on, folder and archive list the video page");
+    ketupaview::ui::setVideoPlaybackEnabled(false);
+    navigation.supportedFormatsChanged();
+    waitUntil([&] {
+        return !navigation.pageListingPending() && loader.pendingLoadCount() == 0;
+    });
+    ok &= check(navigation.sequence().count() == 1,
+                "turning video off lists the current archive again without the video page");
+    ok &= check(pageCountFor(folderPage) == 1,
+                "after turning video off, a cached folder listing drops the video page");
+    ok &= check(pageCountFor(archivePage) == 1,
+                "after turning video off, a cached archive listing drops the video page");
+    ketupaview::ui::setVideoPlaybackEnabled(true);
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -845,5 +906,6 @@ int main(int argc, char **argv)
     ok &= archiveOpenTargetRules();
     ok &= collectionPositionsForLongPaths();
     ok &= cancelledFolderListing();
+    ok &= videoSwitchRefreshesCachedListings();
     return ok ? 0 : 1;
 }

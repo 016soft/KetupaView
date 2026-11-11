@@ -27,6 +27,11 @@ void ImageCollectionState::clearArchivePages(const QString &archivePath)
     listingCache_.invalidate(archivePath);
 }
 
+void ImageCollectionState::clearListings()
+{
+    listingCache_.clear();
+}
+
 void ImageCollectionState::setListingCacheMaximumCostKiB(int costKiB)
 {
     listingCache_.setMaximumCostKiB(costKiB);

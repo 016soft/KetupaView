@@ -45,6 +45,9 @@ public:
     void setBoundaryReachedCallback(BoundaryReached callback);
 
     void clearArchivePages(const QString &archivePath);
+    // The page formats changed (the video preference): cached listings are
+    // dropped and the current collection is listed again.
+    void supportedFormatsChanged();
     void setListingCacheMaximumCostKiB(int costKiB);
     [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> cacheFolderListing(
         const QString &folderPath, const CollectionRevision &revision,

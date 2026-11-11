@@ -44,6 +44,9 @@ public:
         std::shared_ptr<const std::vector<ImageReference>> pages);
     void clearCurrentSource();
     void cancelPendingListing();
+    // Lists the current source's collection again and keeps the current page
+    // when it is still listed. Used when the set of page formats changes.
+    void reloadPages(NavigationOperationId operationId = 0);
     void restoreCurrentSequence(const ImageReference &source,
                                 NavigationOperationId operationId = 0);
     void rememberCurrentPosition(const ImageReference &source,
