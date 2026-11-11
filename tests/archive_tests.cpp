@@ -96,7 +96,7 @@ bool largeArchiveVideosAreExtracted(const QString &directory)
     const QByteArray smallClip = clip.left(4 * 1024);
     const QString zipPath = QDir(directory).filePath(QStringLiteral("videos.cbz"));
     const QString sevenZipPath = QDir(directory).filePath(QStringLiteral("videos.7z"));
-    const std::vector<ZipItem> items{{"clip.mp4", clip}, {"small.mp4", smallClip}};
+    const std::vector<ZipItem> items{{"clip.mp4", clip}, {"smallMember.mp4", smallClip}};
     bool ok = check(ketupaview::archive_test::writeZip(zipPath, items) &&
                         ketupaview::archive_test::write7Zip(sevenZipPath, items),
                     "video archive fixtures are written");
@@ -115,19 +115,19 @@ bool largeArchiveVideosAreExtracted(const QString &directory)
             });
             return found == pages.cend() ? ketupaview::ImageReference{} : *found;
         };
-        const ketupaview::ImageReference small = pageNamed("small.mp4");
-        const ketupaview::ImageReference large = pageNamed("clip.mp4");
+        const ketupaview::ImageReference smallMember = pageNamed("smallMember.mp4");
+        const ketupaview::ImageReference largeMember = pageNamed("clip.mp4");
         const bool zip = archivePath == zipPath;
-        ok &= check(!small.containerPath.empty() && !large.containerPath.empty() &&
-                        (!zip || large.zipCentralDirectoryIndex >= 0),
+        ok &= check(!smallMember.containerPath.empty() && !largeMember.containerPath.empty() &&
+                        (!zip || largeMember.zipCentralDirectoryIndex >= 0),
                     "video members are listed");
 
-        const auto inMemory = ketupaview::ui::loadVideoPage(small, 0, InMemoryLimit);
+        const auto inMemory = ketupaview::ui::loadVideoPage(smallMember, 0, InMemoryLimit);
         ok &= check(inMemory.error.isEmpty() && inMemory.videoData == smallClip &&
                         inMemory.videoFile == nullptr,
                     "a video member within the in-memory limit is read into memory");
 
-        auto extracted = ketupaview::ui::loadVideoPage(large, 0, InMemoryLimit);
+        auto extracted = ketupaview::ui::loadVideoPage(largeMember, 0, InMemoryLimit);
         QString extractedPath;
         QByteArray extractedBytes;
         if (extracted.videoFile != nullptr) {
@@ -145,7 +145,7 @@ bool largeArchiveVideosAreExtracted(const QString &directory)
         ok &= check(!extractedPath.isEmpty() && !QFileInfo::exists(extractedPath),
                     "the extracted file is removed with its last owner");
 
-        const auto limited = ketupaview::ui::loadVideoPage(large, InMemoryLimit, InMemoryLimit);
+        const auto limited = ketupaview::ui::loadVideoPage(largeMember, InMemoryLimit, InMemoryLimit);
         ok &= check(!limited.error.isEmpty() && limited.archiveSizeLimitExceeded &&
                         limited.videoFile == nullptr,
                     "the archive entry limit still applies to extracted videos");
@@ -153,7 +153,7 @@ bool largeArchiveVideosAreExtracted(const QString &directory)
         const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
         cancelled->store(true);
         const ketupaview::CancellationScope scope(cancelled);
-        const auto cancelledLoad = ketupaview::ui::loadVideoPage(large, 0, InMemoryLimit);
+        const auto cancelledLoad = ketupaview::ui::loadVideoPage(largeMember, 0, InMemoryLimit);
         ok &= check(cancelledLoad.image.isNull() && cancelledLoad.videoFile == nullptr,
                     "a cancelled extraction stops without a file");
     }
