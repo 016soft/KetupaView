@@ -155,6 +155,12 @@ if(Python3_Interpreter_FOUND)
             "${CMAKE_CURRENT_SOURCE_DIR}/translations")
     set_tests_properties(ketupaview_translation_catalog_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+    # AGENTS.md: files over 600 lines need a review; the script names the
+    # few kept larger and why.
+    add_test(NAME ketupaview_file_size_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-file-sizes.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 add_executable(ketupaview_preferences_tests tests/preferences_tests.cpp)
 target_link_libraries(ketupaview_preferences_tests PRIVATE ketupaview_core)
