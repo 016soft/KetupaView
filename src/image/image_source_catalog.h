@@ -41,6 +41,24 @@ struct CollectionRevision final {
 [[nodiscard]] CollectionRevision imageSourceRevision(
     const ImageReference &source,
     const std::function<CollectionRevision(const QString &, CollectionKind)> &archiveRevision);
+// What a path given to "open" is, found with file system access that must
+// stay off the GUI thread.
+struct OpenTarget final {
+    enum class Kind {
+        File,
+        Directory,
+        Archive,
+    };
+
+    Kind kind = Kind::File;
+    QString absolutePath;
+    // Only checked for directories; files and archives report their own
+    // read errors when they are loaded.
+    bool readable = true;
+};
+
+[[nodiscard]] OpenTarget inspectOpenTarget(const QString &path);
+
 [[nodiscard]] std::vector<ImageReference> folderImages(const QString &path,
                                                       const QStringList &pageExtensions);
 [[nodiscard]] std::vector<ImageReference> archivePages(const QString &archivePath,

@@ -38,6 +38,9 @@ ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations oper
     if (!operations.loadVideo) {
         operations.loadVideo = loadVideoPage;
     }
+    if (!operations.inspectOpenTarget) {
+        operations.inspectOpenTarget = inspectOpenTarget;
+    }
     return operations;
 }
 
@@ -595,6 +598,16 @@ void ImageLoadingController::requestCollections(const ImageReference &source,
                 NavigationTraceSession::completeOperation(
                     operationId, TraceOutcome::CancelledStale);
             }
+        });
+}
+
+void ImageLoadingController::requestOpenTarget(const QString &path,
+                                               OpenTargetCallback callback)
+{
+    runAsync<OpenTarget>(threadPool_,
+        [path, inspect = operations_.inspectOpenTarget] { return inspect(path); },
+        [callback = std::move(callback)](OpenTarget target) mutable {
+            callback(std::move(target));
         });
 }
 

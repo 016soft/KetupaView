@@ -167,6 +167,21 @@ CollectionRevision collectionRevision(const QString &path, CollectionKind kind,
     return revision;
 }
 
+OpenTarget inspectOpenTarget(const QString &path)
+{
+    OpenTarget target;
+    const QFileInfo info(path);
+    target.absolutePath = info.absoluteFilePath();
+    if (info.isDir()) {
+        target.kind = OpenTarget::Kind::Directory;
+        target.readable = QDir(target.absolutePath).isReadable();
+    } else if (ketupaview::archive::isArchiveFormat(
+                   ketupaview::archive::archiveFormatForPath(target.absolutePath))) {
+        target.kind = OpenTarget::Kind::Archive;
+    }
+    return target;
+}
+
 std::vector<ImageReference> folderImages(const QString &path, const QStringList &pageExtensions)
 {
     const bool trace = NavigationPerformance::enabled();

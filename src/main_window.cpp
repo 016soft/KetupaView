@@ -338,21 +338,40 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
     ketupaview::ui::NavigationPerformance::instant(
         operationId, ketupaview::ui::NavigationPerfStage::SourceOpen);
     navigationController_->sourceSelectionStarted(operationId);
-    const QString absolutePath = QFileInfo(path).absoluteFilePath();
+    // Whether the path is a folder needs file system access, which can block
+    // on a slow share; the loading indicator shows the source selection.
+    QPointer<MainWindow> guard(this);
+    imageLoadingController_->requestOpenTarget(
+        path, [guard, selectionGeneration, operationId, archiveIndex,
+               archiveEntryPath](ketupaview::ui::OpenTarget target) {
+            if (guard && selectionGeneration == guard->sourceSelectionGeneration_) {
+                guard->openResolvedTarget(target, selectionGeneration, operationId,
+                                          archiveIndex, archiveEntryPath);
+            }
+        });
+}
+
+void MainWindow::openResolvedTarget(const ketupaview::ui::OpenTarget &target,
+                                    quint64 selectionGeneration, quint64 operationId,
+                                    std::optional<std::size_t> archiveIndex,
+                                    const QString &archiveEntryPath)
+{
+    using OpenTarget = ketupaview::ui::OpenTarget;
+    const QString &absolutePath = target.absolutePath;
     attemptedArchivePasswordPaths_.remove(absolutePath);
-    const QFileInfo inputInfo(absolutePath);
     ketupaview::ui::NavigationPerformance::instant(
         operationId, ketupaview::ui::NavigationPerfStage::CollectionFormat,
-        ketupaview::ui::sourceFormatTraceCode(absolutePath, inputInfo.isDir(),
+        ketupaview::ui::sourceFormatTraceCode(absolutePath,
+                                              target.kind == OpenTarget::Kind::Directory,
                                               imageLoadingController_->pageFormats().extensions));
-    if (inputInfo.isDir()) {
-        const QDir directory(absolutePath);
-        if (!directory.isReadable()) {
+    if (target.kind == OpenTarget::Kind::Directory) {
+        if (!target.readable) {
             statusBar()->showMessage(tr("Cannot read folder: %1").arg(absolutePath), 8000);
             navigationController_->sourceSelectionFailed();
             return;
         }
-        statusBar()->showMessage(tr("Finding images in %1…").arg(inputInfo.fileName()), 0);
+        statusBar()->showMessage(
+            tr("Finding images in %1…").arg(QFileInfo(absolutePath).fileName()), 0);
         QPointer<MainWindow> guard(this);
         const quint64 formatsRevision = imageLoadingController_->pageFormats().revision;
         imageLoadingController_->requestFolderListing(
@@ -387,8 +406,7 @@ void MainWindow::openImage(const QString &path, quint64 operationId, const QStri
         return;
     }
 
-    if (ketupaview::archive::isArchiveFormat(
-            ketupaview::archive::archiveFormatForPath(absolutePath))) {
+    if (target.kind == OpenTarget::Kind::Archive) {
         navigationController_->clearArchivePages(absolutePath);
         navigationController_->setRememberCollectionPosition(
             preferences_.rememberCollectionPosition);

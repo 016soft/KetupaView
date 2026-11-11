@@ -38,6 +38,7 @@ class ImageDropController;
 class ImageLoadingController;
 class ImageNavigationController;
 class VideoPlaybackController;
+struct OpenTarget;
 }
 class QCloseEvent;
 class QLabel;
@@ -113,6 +114,11 @@ private:
     void updateCompactImageCounter();
     void positionCompactImageCounter();
     void updateExifInformationOverlay();
+    // The second half of openImage, once a worker has found out what the path is.
+    void openResolvedTarget(const ketupaview::ui::OpenTarget &target,
+                            quint64 selectionGeneration, quint64 operationId,
+                            std::optional<std::size_t> archiveIndex,
+                            const QString &archiveEntryPath);
     void requestImage(const ketupaview::ImageReference &source, bool resetSequence,
                       quint64 operationId = 0);
     void displayImage(const ketupaview::ImageReference &source, QImage image,

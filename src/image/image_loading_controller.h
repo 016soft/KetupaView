@@ -40,6 +40,7 @@ struct ImageLoadingFileOperations final {
         getRevision;
     std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t)> decode;
     std::function<ImageDecodeResult(const ImageReference &, std::int64_t)> loadVideo;
+    std::function<OpenTarget(const QString &)> inspectOpenTarget;
 };
 
 struct FolderListingResult final {
@@ -58,6 +59,7 @@ public:
         std::function<void(CollectionDiscoveryResult)>;
     using FolderReadyCallback = std::function<void(FolderListingResult)>;
     using RevisionReadyCallback = std::function<void(CollectionRevision)>;
+    using OpenTargetCallback = std::function<void(OpenTarget)>;
 
     explicit ImageLoadingController(QObject *parent = nullptr,
                                     ImageLoadingFileOperations operations = {});
@@ -78,6 +80,10 @@ public:
                                    NavigationOperationId operationId = 0);
     void requestCollections(const ImageReference &source, CollectionsReadyCallback callback,
                             NavigationOperationId operationId = 0);
+    // Finds out on a worker whether a path to open is a folder, an archive or
+    // a file. The callback runs on the GUI thread; owners discard a result
+    // that a newer source selection made stale.
+    void requestOpenTarget(const QString &path, OpenTargetCallback callback);
     // Reports a queued request through its callback, which may throw.
     void cancelCurrentImageRequest();
     void cancelQueuedArchiveListings() noexcept;

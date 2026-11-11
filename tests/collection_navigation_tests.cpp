@@ -984,6 +984,49 @@ bool listingUsesFormatsFromItsRequest()
     return ok;
 }
 
+// Opening a path needs to know whether it is a folder, which is file system
+// access; it runs on a worker and the answer arrives on the GUI thread.
+bool openTargetsAreResolvedOffTheGuiThread()
+{
+    QTemporaryDir directory;
+    const QString folder = directory.filePath(QStringLiteral("pages"));
+    const QString archive = directory.filePath(QStringLiteral("book.cbz"));
+    const QString image = directory.filePath(QStringLiteral("a.png"));
+    const bool created = directory.isValid() && QDir().mkpath(folder) && writeFile(archive) &&
+                         writeFile(image);
+    std::atomic<bool> inspectedOnGuiThread{false};
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.inspectOpenTarget = [&inspectedOnGuiThread](const QString &path) {
+        if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+            inspectedOnGuiThread = true;
+        }
+        return ketupaview::ui::inspectOpenTarget(path);
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    std::vector<ketupaview::ui::OpenTarget> targets;
+    bool callbacksOnGuiThread = true;
+    for (const QString &path : {folder, archive, image}) {
+        loader.requestOpenTarget(path, [&](ketupaview::ui::OpenTarget target) {
+            callbacksOnGuiThread &=
+                QThread::currentThread() == QCoreApplication::instance()->thread();
+            targets.push_back(std::move(target));
+        });
+    }
+    const bool answeredLater = targets.empty();
+    bool ok = check(created && answeredLater && loader.waitForPendingLoads(5000) &&
+                        targets.size() == 3 && callbacksOnGuiThread && !inspectedOnGuiThread,
+                    "open targets are inspected on a worker and answered on the GUI thread");
+    using Kind = ketupaview::ui::OpenTarget::Kind;
+    std::sort(targets.begin(), targets.end(), [](const auto &left, const auto &right) {
+        return left.absolutePath < right.absolutePath;
+    });
+    ok &= check(targets.size() == 3 && targets.at(0).kind == Kind::File &&
+                    targets.at(1).kind == Kind::Archive && targets.at(2).kind == Kind::Directory &&
+                    targets.at(2).readable && targets.at(2).absolutePath == folder,
+                "open targets classify a file, an archive and a readable folder");
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -1003,5 +1046,6 @@ int main(int argc, char **argv)
     ok &= videoSwitchRefreshesCachedListings();
     ok &= listingCacheKeysOnPageFormats();
     ok &= listingUsesFormatsFromItsRequest();
+    ok &= openTargetsAreResolvedOffTheGuiThread();
     return ok ? 0 : 1;
 }
