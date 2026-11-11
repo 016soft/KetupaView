@@ -77,11 +77,13 @@ private:
 };
 
 LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
-                                   LoadingIndicatorTiming timing)
+                                   LoadingIndicatorTiming timing,
+                                   std::unique_ptr<LoadingIndicatorClock> clock)
     : QWidget(canvas)
     , canvas_(canvas)
     , stackBelow_(stackBelow)
     , timing_(timing)
+    , clock_(std::move(clock))
 {
     setObjectName(QStringLiteral("loadingIndicator"));
     setAttribute(Qt::WA_StyledBackground);
@@ -106,18 +108,9 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
     textLayout->addWidget(detailLabel_);
     layout->addLayout(textLayout, 1);
 
-    showTimer_ = new QTimer(this);
-    showTimer_->setSingleShot(true);
-    connect(showTimer_, &QTimer::timeout, this, &LoadingIndicator::showNow);
-    hideTimer_ = new QTimer(this);
-    hideTimer_->setSingleShot(true);
-    // A minimum visible duration must never be shortened by Qt's coarse
-    // timer early-wakeup tolerance on Windows CI or under load.
-    hideTimer_->setTimerType(Qt::PreciseTimer);
-    connect(hideTimer_, &QTimer::timeout, this, &LoadingIndicator::hideNow);
-    elapsedTimer_ = new QTimer(this);
-    elapsedTimer_->setInterval(ElapsedRefreshMilliseconds);
-    connect(elapsedTimer_, &QTimer::timeout, this, &LoadingIndicator::updateTexts);
+    if (!clock_) {
+        clock_ = std::make_unique<QtLoadingIndicatorClock>(this);
+    }
 
     canvas_->installEventFilter(this);
     if (stackBelow_ != nullptr) {
@@ -126,6 +119,8 @@ LoadingIndicator::LoadingIndicator(QWidget *canvas, QWidget *stackBelow,
     applyStyle();
     hide();
 }
+
+LoadingIndicator::~LoadingIndicator() = default;
 
 void LoadingIndicator::setOpacityPercent(int opacityPercent)
 {
@@ -151,14 +146,15 @@ void LoadingIndicator::setBusy(const QString &title, const QString &detail)
     detail_ = detail;
     if (!busy_) {
         busy_ = true;
-        busyClock_.start();
+        busySince_ = clock_->nowMilliseconds();
         if (isHidden()) {
             // A new busy period restarts the delay, even after a short idle gap.
-            showTimer_->start(timing_.showDelayMilliseconds);
+            clock_->start(LoadingIndicatorClock::Timer::Show, timing_.showDelayMilliseconds,
+                          [this] { showNow(); });
         }
     }
     // Busy again while lingering after the last period: stay up.
-    hideTimer_->stop();
+    clock_->stop(LoadingIndicatorClock::Timer::Hide);
     if (!isHidden()) {
         updateTexts();
     }
@@ -170,14 +166,16 @@ void LoadingIndicator::setIdle()
         return;
     }
     busy_ = false;
-    showTimer_->stop();
+    clock_->stop(LoadingIndicatorClock::Timer::Show);
     if (isHidden()) {
         return;
     }
-    elapsedTimer_->stop();
-    const qint64 remaining = timing_.minimumVisibleMilliseconds - visibleClock_.elapsed();
+    clock_->stop(LoadingIndicatorClock::Timer::Refresh);
+    const qint64 remaining =
+        timing_.minimumVisibleMilliseconds - (clock_->nowMilliseconds() - visibleSince_);
     if (remaining > 0) {
-        hideTimer_->start(static_cast<int>(remaining));
+        clock_->start(LoadingIndicatorClock::Timer::Hide, static_cast<int>(remaining),
+                      [this] { hideNow(); });
     } else {
         hideNow();
     }
@@ -221,17 +219,30 @@ void LoadingIndicator::showNow()
     show();
     // Start after show() completes: its synchronous platform events can be
     // costly, and time spent there is not yet visible to the user.
-    visibleClock_.start();
+    visibleSince_ = clock_->nowMilliseconds();
     raise();
     updateTexts();
     spinner_->start();
-    elapsedTimer_->start();
+    scheduleRefresh();
+}
+
+void LoadingIndicator::scheduleRefresh()
+{
+    clock_->start(LoadingIndicatorClock::Timer::Refresh, ElapsedRefreshMilliseconds, [this] {
+        updateTexts();
+        scheduleRefresh();
+    });
+}
+
+qint64 LoadingIndicator::busyMilliseconds() const
+{
+    return busySince_ < 0 ? 0 : clock_->nowMilliseconds() - busySince_;
 }
 
 void LoadingIndicator::hideNow()
 {
-    hideTimer_->stop();
-    elapsedTimer_->stop();
+    clock_->stop(LoadingIndicatorClock::Timer::Hide);
+    clock_->stop(LoadingIndicatorClock::Timer::Refresh);
     spinner_->stop();
     hide();
 }
@@ -239,11 +250,10 @@ void LoadingIndicator::hideNow()
 void LoadingIndicator::updateTexts()
 {
     QString title = title_;
-    if (busy_ && busyClock_.isValid() &&
-        busyClock_.elapsed() >= timing_.elapsedTimeAfterMilliseconds) {
+    if (busy_ && busyMilliseconds() >= timing_.elapsedTimeAfterMilliseconds) {
         title = QCoreApplication::translate("LoadingIndicator", "%1 (%2 s)")
                     .arg(title_)
-                    .arg(busyClock_.elapsed() / 1000);
+                    .arg(busyMilliseconds() / 1000);
     }
     titleLabel_->setText(title);
 

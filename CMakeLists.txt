@@ -147,6 +147,7 @@ add_library(ketupaview_ui
     src/theme/viewer_theme.cpp
     src/window/toast_notification.cpp
     src/window/loading_indicator.cpp
+    src/window/loading_indicator_clock.cpp
     src/image/background_task.cpp
     src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
