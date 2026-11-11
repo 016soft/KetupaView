@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
 #include "image/image_load_generation.h"
@@ -44,7 +44,7 @@
 #include <vector>
 using ketupaview::ui::detail::runIfGenerationCurrent;
 
-bool MainWindow::viewerSmokeTest()
+bool MainWindowSmokeTests::viewerSmokeTest()
 {
     QString contextMenuDiagnostics;
     // Keep this aggregate integration coverage and its CLI result intact. Windows CTest may hide

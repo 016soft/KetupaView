@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "image/image_canvas.h"
 #include "navigation/image_navigation_controller.h"
 #include <ketupaview/archive/archive_backend.h>
@@ -22,7 +22,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 
-bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emptyArchivePath,
+bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QString &emptyArchivePath,
                                   int *failureStep)
 {
     if (!ketupaview::archive::isAvailable()) {
@@ -340,7 +340,7 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     return true;
 }
 
-bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *failureStep)
+bool MainWindowSmokeTests::archiveSizeLimitSmokeTest(const QString &archivePath, int *failureStep)
 {
     const int previousLimit = preferences_.archiveImageEntryLimitMiB;
     const auto finish = [this, previousLimit](bool result) {

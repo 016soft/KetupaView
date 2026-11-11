@@ -272,12 +272,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="97"/>
+        <location filename="../src/main.cpp" line="99"/>
         <source>%1 requires a value.</source>
         <translation>%1 erfordert einen Wert.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="125"/>
+        <location filename="../src/main.cpp" line="127"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -292,84 +292,84 @@
   Qt-Zeichenflächen werden gemessen; die native Compositor-Ausgabe nicht.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="135"/>
+        <location filename="../src/main.cpp" line="137"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView-Leistungsprotokollierung</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="146"/>
+        <location filename="../src/main.cpp" line="148"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView konnte nicht gestartet werden</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="154"/>
+        <location filename="../src/main.cpp" line="156"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log erfordert einen nicht leeren absoluten Dateipfad.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="159"/>
-        <location filename="../src/main.cpp" line="349"/>
+        <location filename="../src/main.cpp" line="161"/>
+        <location filename="../src/main.cpp" line="344"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario muss aus 1–48 ASCII-Buchstaben, Ziffern, &apos;_&apos; oder &apos;-&apos; bestehen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="248"/>
+        <location filename="../src/main.cpp" line="243"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView-Bildbetrachter mit optionalen privaten Navigationszeitprotokollen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="253"/>
+        <location filename="../src/main.cpp" line="248"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Eine optionale JSONL-Navigationsspur in einer neu ausgewählten lokalen Datei aufzeichnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="259"/>
+        <location filename="../src/main.cpp" line="254"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Der Spur eine bereinigte Szenariobezeichnung hinzufügen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="263"/>
+        <location filename="../src/main.cpp" line="258"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Datenschutz- und Nutzungshinweise zur Leistungsprotokollierung anzeigen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="277"/>
+        <location filename="../src/main.cpp" line="272"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Optionale Bild-, Ordner- oder Archivpfade; nur der erste wird geöffnet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="294"/>
-        <location filename="../src/main.cpp" line="344"/>
+        <location filename="../src/main.cpp" line="289"/>
+        <location filename="../src/main.cpp" line="339"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario erfordert --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="262"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Ein Bild über seinen nullbasierten Index aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="272"/>
+        <location filename="../src/main.cpp" line="267"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Dieses genaue Bild aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="305"/>
+        <location filename="../src/main.cpp" line="300"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Verwenden Sie entweder --archive-index oder --archive-entry, nicht beide.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="311"/>
+        <location filename="../src/main.cpp" line="306"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Die Archivbildoptionen erfordern einen Archivpfad als Quelle.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="320"/>
+        <location filename="../src/main.cpp" line="315"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index erfordert eine nichtnegative ganze Zahl.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="329"/>
+        <location filename="../src/main.cpp" line="324"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry erfordert einen nichtleeren Pfad innerhalb des Archivs.</translation>
     </message>
@@ -1030,6 +1030,7 @@
     </message>
     <message>
         <location filename="../src/main_window.cpp" line="387"/>
+        <location filename="../src/startup_smoke_test.cpp" line="27"/>
         <source>No supported images in folder: %1</source>
         <translation>Keine unterstützten Bilder im Ordner: %1</translation>
     </message>

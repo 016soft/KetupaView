@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
@@ -302,7 +302,7 @@ int main(int argc, char **argv)
     if (!uiSettings.isValid()) {
         return 2;
     }
-    MainWindow window(nullptr, uiSettings.filePath(QStringLiteral("viewer.ini")));
+    MainWindowSmokeTests window(nullptr, uiSettings.filePath(QStringLiteral("viewer.ini")));
     int smokeFailure = 0;
     std::vector<ketupaview::ui::NavigationPerfEvent> viewerTrace;
     QMutex viewerTraceMutex;

@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "image/image_canvas.h"
 #include <ketupaview/archive/archive_format.h>
 #include "image/image_loading_controller.h"
@@ -23,13 +23,7 @@
 #include <QToolButton>
 #include <QUrl>
 
-namespace {
-
-constexpr int kStartupSmokeImageLoadTimeoutMs = 30000;
-
-} // namespace
-
-bool MainWindow::smokeTest() const
+bool MainWindowSmokeTests::smokeTest() const
 {
     const QLayout *titleLayout = windowChrome_->titleBar() == nullptr ? nullptr : windowChrome_->titleBar()->layout();
     const QImage iconSource(QStringLiteral(":/icons/ketupaview.png"));
@@ -94,48 +88,7 @@ bool MainWindow::smokeTest() const
             aboutAction != nullptr;
 }
 
-bool MainWindow::startupSmokeTest(const QString &path, bool expectEmpty,
-                                  std::optional<std::size_t> archiveIndex,
-                                  const QString &archiveEntryPath)
-{
-    openImage(path, 0, QStringLiteral("programmatic"), archiveIndex, archiveEntryPath);
-    if (expectEmpty) {
-        return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) &&
-               imageLoadingController_->pendingLoadCount() == 0 && !canvas_->hasImage() &&
-               statusBar()->currentMessage().contains(tr("No supported images in folder"));
-    }
-    if (archiveIndex || !archiveEntryPath.isEmpty()) {
-        return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
-               currentPath_ == QFileInfo(path).absoluteFilePath() &&
-               !currentEntryPath_.isEmpty() &&
-               (!archiveEntryPath.isEmpty()
-                    ? currentEntryPath_ == archiveEntryPath
-                    : navigationController_->sequence().currentIndex() == *archiveIndex);
-    }
-    if (QFileInfo(path).isFile()) {
-        if (ketupaview::archive::isArchiveFormat(
-                ketupaview::archive::archiveFormatForPath(path))) {
-            return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) &&
-                   canvas_->hasImage() &&
-                   currentPath_ == QFileInfo(path).absoluteFilePath() &&
-                   !currentEntryPath_.isEmpty() &&
-                   navigationController_->sequence().count() > 0;
-        }
-        return waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) && canvas_->hasImage() &&
-               currentPath_ == QFileInfo(path).absoluteFilePath() &&
-               currentEntryPath_.isEmpty() && navigationController_->sequence().count() == 1;
-    }
-    if (!waitForPendingLoads(kStartupSmokeImageLoadTimeoutMs) || !canvas_->hasImage() ||
-        navigationController_->sequence().count() != 2 ||
-        navigationController_->sequence().currentIndex() != 0 ||
-        QFileInfo(currentPath_).fileName() != QStringLiteral("page2.png") ||
-        !currentEntryPath_.isEmpty()) {
-        return false;
-    }
-    return true;
-}
-
-bool MainWindow::dragDropSmokeTest(const QString &path, const QString &expectedEntryPath)
+bool MainWindowSmokeTests::dragDropSmokeTest(const QString &path, const QString &expectedEntryPath)
 {
     const QString absolutePath = QFileInfo(path).absoluteFilePath();
     const auto dropOn = [this, &absolutePath, &expectedEntryPath](QWidget *target) {

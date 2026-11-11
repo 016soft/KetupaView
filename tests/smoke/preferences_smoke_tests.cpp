@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "window/media_control_panel.h"
 #include "image/image_canvas.h"
 #include "image/image_source_catalog.h"
@@ -71,7 +71,7 @@ struct ApplicationAppearanceRestore final {
 
 } // namespace
 
-bool MainWindow::preferencesSmokeTest()
+bool MainWindowSmokeTests::preferencesSmokeTest()
 {
     // The Windows release executable uses the GUI subsystem, so Qt's stderr
     // messages are not always visible in CTest output. Keep a failure report

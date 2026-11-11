@@ -6,7 +6,7 @@
 
 #include "archive_test_fixtures.h"
 
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "image/image_decoder.h"
 #include "image/image_source_catalog.h"
 #include "video/video_playback_controller.h"
@@ -807,7 +807,7 @@ int main(int argc, char *argv[])
                         QDir(peerDirectory).filePath(QStringLiteral("page.png"))),
                 "peer image-folder fixture is created");
 
-    MainWindow window(nullptr, temporaryDirectory.filePath(QStringLiteral("archive-settings.ini")));
+    MainWindowSmokeTests window(nullptr, temporaryDirectory.filePath(QStringLiteral("archive-settings.ini")));
     const QString dragDropImagePath = temporaryDirectory.filePath(QStringLiteral("drag-drop.png"));
     ok &= check(QImage::fromData(page2).save(dragDropImagePath),
                 "regular image drag-and-drop fixture is written");

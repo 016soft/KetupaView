@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
@@ -15,7 +15,7 @@
 #include <QTextStream>
 #include <QTemporaryDir>
 
-bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar5Path,
+bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar5Path,
                                      const QString &solidRar5Path, const QString &cbrPath,
                                      int *failureStep)
 {

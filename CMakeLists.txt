@@ -171,6 +171,7 @@ add_library(ketupaview_ui
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
     src/main_window.cpp
+    src/app/application_bootstrap.cpp
     src/platform/new_instance_launcher.cpp
     src/platform/startup_diagnostics.cpp
     src/window/open_source_dialogs.cpp
@@ -178,14 +179,7 @@ add_library(ketupaview_ui
     src/window/viewer_dialogs.cpp
     src/window/viewer_settings_store.cpp
     src/window/viewer_text.cpp
-    tests/smoke/animation_playback_smoke_tests.cpp
-    tests/smoke/archive_navigation_smoke_tests.cpp
-    tests/smoke/rar_archive_smoke_tests.cpp
-    tests/smoke/preferences_smoke_tests.cpp
-    tests/smoke/preferences_dialog_smoke_support.cpp
-    tests/smoke/startup_smoke_tests.cpp
-    tests/smoke/viewer_behavior_smoke_tests.cpp
-    tests/smoke/viewer_canvas_transform_smoke_support.cpp
+    src/startup_smoke_test.cpp
     src/image/image_canvas.cpp
     src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
@@ -242,8 +236,20 @@ if(KETUPAVIEW_ENABLE_VIDEO)
 else()
     message(STATUS "Video playback: disabled (KETUPAVIEW_ENABLE_VIDEO=OFF)")
 endif()
-set_property(TARGET ketupaview_ui PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION
-    "tests/smoke/*")
+
+# The smoke-test scenarios (MainWindowSmokeTests). Test code: not translated.
+add_library(ketupaview_smoke STATIC
+    tests/smoke/animation_playback_smoke_tests.cpp
+    tests/smoke/archive_navigation_smoke_tests.cpp
+    tests/smoke/rar_archive_smoke_tests.cpp
+    tests/smoke/preferences_smoke_tests.cpp
+    tests/smoke/preferences_dialog_smoke_support.cpp
+    tests/smoke/startup_smoke_tests.cpp
+    tests/smoke/viewer_behavior_smoke_tests.cpp
+    tests/smoke/viewer_canvas_transform_smoke_support.cpp
+)
+target_include_directories(ketupaview_smoke PUBLIC src tests/smoke)
+target_link_libraries(ketupaview_smoke PUBLIC ketupaview_ui)
 if(WIN32)
     target_sources(ketupaview_ui PRIVATE src/window/windows_snap_controller.cpp)
     target_link_libraries(ketupaview_ui PRIVATE dwmapi shell32 ole32)
@@ -259,7 +265,7 @@ qt_add_executable(ketupaview WIN32
     resources/icons/ketupaview.qrc
 )
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)
-target_link_libraries(ketupaview PRIVATE ketupaview_ui)
+target_link_libraries(ketupaview PRIVATE ketupaview_ui ketupaview_smoke)
 add_dependencies(ketupaview ketupaview_version_metadata)
 if(KETUPAVIEW_ENABLE_VIDEO)
     # Loaded from beside the executable; build it with the application.
@@ -649,7 +655,7 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
         tests/archive_test_fixtures.cpp)
     target_include_directories(ketupaview_archive_tests PRIVATE src)
     target_link_libraries(ketupaview_archive_tests PRIVATE
-        Qt6::Widgets ketupaview_ui LibArchive::LibArchive libzip::zip)
+        Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     target_link_libraries(ketupaview_archive_tests PRIVATE WebP::webp WebP::libwebpmux)
     target_compile_definitions(ketupaview_archive_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
     configure_file(tests/fixtures/test_read_format_rar.rar
@@ -670,7 +676,7 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     add_executable(ketupaview_rar_archive_tests tests/rar_archive_tests.cpp)
     target_include_directories(ketupaview_rar_archive_tests PRIVATE src)
     target_link_libraries(ketupaview_rar_archive_tests PRIVATE
-        Qt6::Widgets ketupaview_ui LibArchive::LibArchive libzip::zip)
+        Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     add_test(NAME ketupaview_rar_archive_tests COMMAND ketupaview_rar_archive_tests)
     add_executable(ketupaview_navigation_performance_benchmark
         tests/navigation_performance_benchmark.cpp)

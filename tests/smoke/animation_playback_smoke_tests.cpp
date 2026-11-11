@@ -1,4 +1,4 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
 #include "image/image_canvas.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -7,7 +7,7 @@
 #include <QImage>
 #include <QThread>
 
-bool MainWindow::animationPlaybackSmokeTest(const QString &imagePath,
+bool MainWindowSmokeTests::animationPlaybackSmokeTest(const QString &imagePath,
                                            const QString &archivePath,
                                            const QString &archiveEntryPath)
 {

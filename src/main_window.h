@@ -49,7 +49,9 @@ class QShowEvent;
 class QSettings;
 class QWidget;
 
-class MainWindow final : public QMainWindow {
+// Not final only so that MainWindowSmokeTests (tests/smoke) can add the
+// smoke-test scenarios; it adds no state and overrides nothing.
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
@@ -64,28 +66,13 @@ public:
     // is still blocked after the timeout; main() then exits without running
     // the destructors that would wait for it (see main.cpp).
     [[nodiscard]] bool shutdownBackgroundWork(int timeoutMilliseconds);
-    [[nodiscard]] bool smokeTest() const;
-    [[nodiscard]] bool viewerSmokeTest();
-    [[nodiscard]] bool animationPlaybackSmokeTest(const QString &imagePath,
-                                                  const QString &archivePath,
-                                                  const QString &archiveEntryPath);
-    [[nodiscard]] bool preferencesSmokeTest();
+    // The packaged application's self-test (--startup-smoke-test): opens the
+    // source and checks that it is displayed (or, with expectEmpty, that the
+    // folder has no images). Used by CI on finished packages.
     [[nodiscard]] bool startupSmokeTest(
         const QString &path, bool expectEmpty,
         std::optional<std::size_t> archiveIndex = std::nullopt,
         const QString &archiveEntryPath = {});
-    [[nodiscard]] bool archiveSmokeTest(const QString &archivePath,
-                                        const QString &emptyArchivePath,
-                                        int *failureStep = nullptr);
-    [[nodiscard]] bool rarArchiveSmokeTest(const QString &rar3Path,
-                                           const QString &rar5Path,
-                                           const QString &solidRar5Path,
-                                           const QString &cbrPath,
-                                           int *failureStep = nullptr);
-    [[nodiscard]] bool archiveSizeLimitSmokeTest(const QString &archivePath,
-                                                 int *failureStep = nullptr);
-    [[nodiscard]] bool dragDropSmokeTest(const QString &path,
-                                         const QString &expectedEntryPath = {});
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -98,6 +85,7 @@ protected:
 private:
     static constexpr int PositionFlushTimeoutMilliseconds = 2000;
     friend class NavigationPerformanceBenchmark;
+    friend class MainWindowSmokeTests;
 
     void navigate(bool forward, quint64 operationId = 0);
     void deleteCurrentFile(quint64 operationId = 0);
