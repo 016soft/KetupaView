@@ -665,9 +665,12 @@ void MainWindow::applyPreferences()
     Qt::WindowFlags flags = windowFlags();
     flags.setFlag(Qt::WindowStaysOnTopHint, preferences_.alwaysOnTop);
     if (flags != windowFlags()) {
+        // setWindowFlags() hides the window, so read its state first.
+        const bool wasVisible = isVisible();
+        const bool wasFullScreen = isFullScreen();
         setWindowFlags(flags);
-        if (isVisible()) {
-            isFullScreen() ? showFullScreen() : show();
+        if (wasVisible) {
+            wasFullScreen ? showFullScreen() : show();
         }
     }
 

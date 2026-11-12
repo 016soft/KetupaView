@@ -838,6 +838,22 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
     if (menuTimer->interval() != 0) {
         return fail(90);
     }
+    // Changing the window flags hides the window; it must come back. Last,
+    // because the recreated native window may not be activated again (on
+    // Windows, a process without the foreground cannot activate it), and
+    // the shortcut steps above need an active window.
+    configuredWindow.preferences_.alwaysOnTop = true;
+    configuredWindow.applyPreferences();
+    if (!configuredWindow.isVisible() ||
+        !configuredWindow.windowFlags().testFlag(Qt::WindowStaysOnTopHint)) {
+        return fail(92);
+    }
+    configuredWindow.preferences_.alwaysOnTop = false;
+    configuredWindow.applyPreferences();
+    if (!configuredWindow.isVisible() ||
+        configuredWindow.windowFlags().testFlag(Qt::WindowStaysOnTopHint)) {
+        return fail(93);
+    }
     exitAction->trigger();
     if (!configuredWindow.isHidden()) {
         return fail(91, QStringLiteral("The Exit action did not hide the configured window"));
