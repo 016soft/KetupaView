@@ -54,7 +54,7 @@ ApplicationBootstrap::ApplicationBootstrap(QApplication &app)
                                QStringLiteral("KetupaView"), QStringLiteral("KetupaView"));
     const QString testLanguage = qEnvironmentVariable("KETUPAVIEW_TEST_LANGUAGE");
     if (!testSettingsRoot.isEmpty() && !testLanguage.isEmpty()) {
-        languageSettings.setValue(QStringLiteral("general/language"), testLanguage);
+        languageSettings.setValue(ketupaview::generalSettingsKey(u"language"), testLanguage);
         languageSettings.sync();
     }
     const ketupaview::ViewerPreferences startupPreferences =
@@ -71,7 +71,7 @@ ApplicationBootstrap::ApplicationBootstrap(QApplication &app)
     const QString effectiveLanguage = languageManager_->activate(startupPreferences.language);
     if (startupPreferences.language != QStringLiteral("system") &&
         startupPreferences.language != effectiveLanguage) {
-        languageSettings.setValue(QStringLiteral("general/language"), effectiveLanguage);
+        languageSettings.setValue(ketupaview::generalSettingsKey(u"language"), effectiveLanguage);
         languageSettings.sync();
     }
 

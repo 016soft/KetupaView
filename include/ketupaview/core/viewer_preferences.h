@@ -179,6 +179,12 @@ struct ViewerPreferences final {
     void save(QSettings &settings) const;
 };
 
+// The settings key of the preference `name` in the General group. QSettings'
+// INI writer stores a group named "general" (in any case) as [%General] and
+// reads it back as "General", so only this spelling survives a restart (and
+// files written with "general/" keys load with it).
+[[nodiscard]] QString generalSettingsKey(QStringView name);
+
 // Defined in viewer_display_names.cpp.
 [[nodiscard]] QString mouseInputName(MouseInput input);
 [[nodiscard]] QString mouseActionName(MouseAction action);

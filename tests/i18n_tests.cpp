@@ -3,6 +3,7 @@
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
 #include <ketupaview/core/supported_languages.h>
+#include <ketupaview/core/viewer_preferences.h>
 #include <ketupaview/version.h>
 
 #include <QAction>
@@ -254,7 +255,7 @@ int main(int argc, char **argv)
     const QString settingsPath = settingsDirectory.filePath(QStringLiteral("ketupaview.ini"));
     {
         QSettings settings(settingsPath, QSettings::IniFormat);
-        settings.setValue(QStringLiteral("general/language"), QStringLiteral("en"));
+        settings.setValue(ketupaview::generalSettingsKey(u"language"), QStringLiteral("en"));
         settings.sync();
     }
 
@@ -386,7 +387,7 @@ int main(int argc, char **argv)
                         QStringLiteral("A kezdéshez nyisson meg egy képet"),
                 "pressing OK applies the new UI language immediately");
     QSettings savedSettings(settingsPath, QSettings::IniFormat);
-    ok &= check(savedSettings.value(QStringLiteral("general/language")).toString() ==
+    ok &= check(savedSettings.value(ketupaview::generalSettingsKey(u"language")).toString() ==
                     QStringLiteral("hu"),
                 "language changes persist the stable language code");
     ok &= check(reopenPreferencesAndCancel(window, QStringLiteral("Beállítások"),
@@ -397,7 +398,7 @@ int main(int argc, char **argv)
                                         QDialogButtonBox::Cancel),
                 "Preferences dialog can be cancelled after editing language");
     ok &= check(manager.effectiveLanguage() == QStringLiteral("hu") &&
-                    savedSettings.value(QStringLiteral("general/language")).toString() ==
+                    savedSettings.value(ketupaview::generalSettingsKey(u"language")).toString() ==
                         QStringLiteral("hu"),
                 "Cancel leaves the active and persisted languages unchanged");
 

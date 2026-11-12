@@ -1,5 +1,6 @@
 #include <ketupaview/core/viewer_preferences.h>
 
+#include <QFile>
 #include <QTemporaryDir>
 
 #include <iostream>
@@ -286,6 +287,35 @@ int main()
         ok &= check(settings.status() == QSettings::NoError, "preferences serialize to INI without error");
     }
 
+    {
+        // QSettings caches a parsed file per path within one process, so the
+        // load above never reads the INI text back. A copy at a new path is
+        // parsed from disk, as after a restart.
+        const QString restartedPath = directory.filePath(QStringLiteral("restarted.ini"));
+        ok &= check(QFile::copy(settingsPath, restartedPath),
+                    "the saved settings file can be copied");
+        QSettings restartedSettings(restartedPath, QSettings::IniFormat);
+        const auto restarted = ketupaview::ViewerPreferences::load(restartedSettings);
+        ok &= check(restarted.alwaysOnTop && restarted.rememberCollectionPosition &&
+                        !restarted.rememberLastDirectory &&
+                        restarted.language == QStringLiteral("it") &&
+                        restarted.escapeBehavior == ketupaview::EscapeBehavior::CloseWindow &&
+                        restarted.folderPageBoundary == ketupaview::NavigationBoundary::Wrap,
+                    "general preferences survive a restart (the INI file parsed from disk)");
+
+        // Earlier versions wrote "general/" keys, stored as [%General].
+        const QString earlierPath = directory.filePath(QStringLiteral("earlier.ini"));
+        QFile earlier(earlierPath);
+        ok &= check(earlier.open(QIODevice::WriteOnly) &&
+                        earlier.write("[%General]\nalwaysOnTop=true\n"
+                                      "rememberCollectionPosition=true\n") > 0,
+                    "an earlier settings file can be written");
+        earlier.close();
+        QSettings earlierSettings(earlierPath, QSettings::IniFormat);
+        const auto loaded = ketupaview::ViewerPreferences::load(earlierSettings);
+        ok &= check(loaded.alwaysOnTop && loaded.rememberCollectionPosition,
+                    "general preferences of earlier settings files load");
+    }
     QSettings restoredSettings(settingsPath, QSettings::IniFormat);
     const auto restored = ketupaview::ViewerPreferences::load(restoredSettings);
     ok &= check(!restored.rememberLastDirectory && restored.rememberCollectionPosition &&
@@ -403,12 +433,12 @@ int main()
 
     QSettings invalidLanguageSettings(
         directory.filePath(QStringLiteral("invalid-language.ini")), QSettings::IniFormat);
-    invalidLanguageSettings.setValue(QStringLiteral("general/language"),
+    invalidLanguageSettings.setValue(ketupaview::generalSettingsKey(u"language"),
                                      QStringLiteral("unsupported"));
     ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
                     QStringLiteral("system"),
                 "unsupported language codes fall back to system mode");
-    invalidLanguageSettings.setValue(QStringLiteral("general/language"), QString());
+    invalidLanguageSettings.setValue(ketupaview::generalSettingsKey(u"language"), QString());
     ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
                     QStringLiteral("system"),
                 "empty language codes fall back to system mode");
@@ -508,15 +538,15 @@ int main()
         ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
                         500,
                     "a position limit is saved and loaded");
-        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"), -42);
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"), -42);
         ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
                         ketupaview::UnlimitedRememberedPositions,
                     "any negative position limit means unlimited");
-        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"), 999999999);
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"), 999999999);
         ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
                         ketupaview::MaximumRememberedPositionLimit,
                     "a too large position limit is clamped");
-        limitSettings.setValue(QStringLiteral("general/rememberedPositionLimit"),
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"),
                                QStringLiteral("many"));
         ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
                         ketupaview::UnlimitedRememberedPositions,

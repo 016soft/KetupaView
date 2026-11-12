@@ -24,9 +24,9 @@ QByteArray randomKey()
 const QString LastDirectoryKey = QStringLiteral("files/lastDirectory");
 // Replaced by per-collection position files; removed on startup.
 const QString LegacyRememberedPagesKey = QStringLiteral("files/rememberedPages");
-const QString FolderPageBoundaryKey = QStringLiteral("general/folderPageBoundary");
+const QString FolderPageBoundaryKey = ketupaview::generalSettingsKey(u"folderPageBoundary");
 // Replaced by FolderPageBoundaryKey; ViewerPreferences::load() still reads it.
-const QString LegacyPageBoundaryKey = QStringLiteral("general/pageBoundary");
+const QString LegacyPageBoundaryKey = ketupaview::generalSettingsKey(u"pageBoundary");
 
 } // namespace
 

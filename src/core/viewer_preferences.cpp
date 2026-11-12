@@ -7,6 +7,12 @@
 #include <algorithm>
 
 namespace ketupaview {
+
+QString generalSettingsKey(QStringView name)
+{
+    return QStringLiteral("General/") + name;
+}
+
 namespace {
 
 QString boundaryName(NavigationBoundary boundary)
@@ -40,7 +46,7 @@ QString escapeBehaviorName(EscapeBehavior behavior)
 
 EscapeBehavior readEscapeBehavior(const QSettings &settings)
 {
-    const QString value = settings.value(QStringLiteral("general/escapeBehavior")).toString();
+    const QString value = settings.value(generalSettingsKey(u"escapeBehavior")).toString();
     if (value == QStringLiteral("close-window")) {
         return EscapeBehavior::CloseWindow;
     }
@@ -76,18 +82,18 @@ ViewerPreferences ViewerPreferences::defaults()
 ViewerPreferences ViewerPreferences::load(QSettings &settings)
 {
     ViewerPreferences preferences = defaults();
-    const QString language = settings.value(QStringLiteral("general/language"),
+    const QString language = settings.value(generalSettingsKey(u"language"),
                                              preferences.language).toString();
     if (language == SystemLanguageCode || isSupportedLanguage(language)) {
         preferences.language = language;
     }
     preferences.rememberLastDirectory =
-        settings.value(QStringLiteral("general/rememberLastDirectory"), true).toBool();
+        settings.value(generalSettingsKey(u"rememberLastDirectory"), true).toBool();
     preferences.rememberCollectionPosition =
-        settings.value(QStringLiteral("general/rememberCollectionPosition"), false).toBool();
+        settings.value(generalSettingsKey(u"rememberCollectionPosition"), false).toBool();
     bool positionLimitValid = false;
     const int positionLimit =
-        settings.value(QStringLiteral("general/rememberedPositionLimit"),
+        settings.value(generalSettingsKey(u"rememberedPositionLimit"),
                        UnlimitedRememberedPositions)
             .toInt(&positionLimitValid);
     preferences.rememberedPositionLimit =
@@ -109,7 +115,7 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
             preferences.slideshowAdditionalIntervalsSeconds.push_back(interval);
         }
     }
-    preferences.alwaysOnTop = settings.value(QStringLiteral("general/alwaysOnTop"), false).toBool();
+    preferences.alwaysOnTop = settings.value(generalSettingsKey(u"alwaysOnTop"), false).toBool();
     preferences.borderlessWindow =
         settings.value(QStringLiteral("view/borderlessWindow"), false).toBool();
     preferences.showWindowBorder =
@@ -269,12 +275,12 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     }
     preferences.escapeBehavior = readEscapeBehavior(settings);
     preferences.folderPageBoundary = readBoundary(
-        settings, QStringLiteral("general/folderPageBoundary"),
-        readBoundary(settings, QStringLiteral("general/pageBoundary"), NavigationBoundary::Stop));
+        settings, generalSettingsKey(u"folderPageBoundary"),
+        readBoundary(settings, generalSettingsKey(u"pageBoundary"), NavigationBoundary::Stop));
     preferences.archivePageBoundary = readBoundary(
-        settings, QStringLiteral("general/archivePageBoundary"), NavigationBoundary::Stop);
+        settings, generalSettingsKey(u"archivePageBoundary"), NavigationBoundary::Stop);
     preferences.collectionBoundary = readBoundary(
-        settings, QStringLiteral("general/collectionBoundary"), NavigationBoundary::Stop);
+        settings, generalSettingsKey(u"collectionBoundary"), NavigationBoundary::Stop);
     const int appearanceMode = settings
                                    .value(QStringLiteral("view/appearanceMode"),
                                           static_cast<int>(preferences.appearanceMode))
@@ -334,11 +340,11 @@ QVariantMap ViewerPreferences::settingsValues() const
     QVariantMap values;
     const QString savedLanguage =
         isSupportedLanguage(language) ? language : SystemLanguageCode.toString();
-    values.insert(QStringLiteral("general/language"), savedLanguage);
-    values.insert(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
-    values.insert(QStringLiteral("general/rememberCollectionPosition"),
+    values.insert(generalSettingsKey(u"language"), savedLanguage);
+    values.insert(generalSettingsKey(u"rememberLastDirectory"), rememberLastDirectory);
+    values.insert(generalSettingsKey(u"rememberCollectionPosition"),
                       rememberCollectionPosition);
-    values.insert(QStringLiteral("general/rememberedPositionLimit"),
+    values.insert(generalSettingsKey(u"rememberedPositionLimit"),
                   rememberedPositionLimit < 0
                       ? UnlimitedRememberedPositions
                       : std::min(rememberedPositionLimit, MaximumRememberedPositionLimit));
@@ -355,13 +361,13 @@ QVariantMap ViewerPreferences::settingsValues() const
     }
     values.insert(QStringLiteral("slideshow/additionalIntervalsSeconds"),
                       additionalSlideshowIntervals);
-    values.insert(QStringLiteral("general/alwaysOnTop"), alwaysOnTop);
-    values.insert(QStringLiteral("general/escapeBehavior"), escapeBehaviorName(escapeBehavior));
-    values.insert(QStringLiteral("general/folderPageBoundary"),
+    values.insert(generalSettingsKey(u"alwaysOnTop"), alwaysOnTop);
+    values.insert(generalSettingsKey(u"escapeBehavior"), escapeBehaviorName(escapeBehavior));
+    values.insert(generalSettingsKey(u"folderPageBoundary"),
                       boundaryName(folderPageBoundary));
-    values.insert(QStringLiteral("general/archivePageBoundary"),
+    values.insert(generalSettingsKey(u"archivePageBoundary"),
                       boundaryName(archivePageBoundary));
-    values.insert(QStringLiteral("general/collectionBoundary"),
+    values.insert(generalSettingsKey(u"collectionBoundary"),
                       boundaryName(collectionBoundary));
     values.insert(QStringLiteral("view/appearanceMode"),
                       static_cast<int>(appearanceMode));
@@ -457,8 +463,8 @@ void ViewerPreferences::save(QSettings &settings) const
     for (auto it = values.cbegin(); it != values.cend(); ++it) {
         settings.setValue(it.key(), it.value());
     }
-    // Legacy key, migrated to general/folderPageBoundary by load().
-    settings.remove(QStringLiteral("general/pageBoundary"));
+    // Legacy key, migrated to folderPageBoundary by load().
+    settings.remove(generalSettingsKey(u"pageBoundary"));
     // Options of the former libmpv player; Qt Multimedia has no equivalent.
     for (const char *key : {"video/mpvConfigDirectory", "video/hideMediaControls",
                             "video/decoderThreads"}) {
