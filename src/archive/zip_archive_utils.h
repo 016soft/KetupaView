@@ -2,6 +2,18 @@
 
 #include <zip.h>
 
+// Distribution builds may use a libzip older than the pinned 1.11 (Ubuntu
+// 24.04 has 1.7.3). These identifiers are newer; their values are part of the
+// ZIP format and libzip's stable error numbering. An older libzip simply never
+// reports the error and does not support the method, so the existing
+// "method unsupported" fallback applies.
+#ifndef ZIP_CM_ZSTD
+#define ZIP_CM_ZSTD 93 // libzip 1.8
+#endif
+#ifndef ZIP_ER_DATA_LENGTH
+#define ZIP_ER_DATA_LENGTH 33 // libzip 1.10
+#endif
+
 #include <QString>
 
 #include <cstdint>
