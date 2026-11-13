@@ -313,6 +313,37 @@ Inspect package dependencies with `readelf`/`ldd`; test
 ordinary launch and extract-and-run mode where possible. Do not bundle glibc or
 claim compatibility beyond the tested Ubuntu baseline.
 
+### Experimental: distribution libraries instead of a dependency prefix
+
+`build-appimage.sh` also packages a Release tree configured with
+`KETUPAVIEW_DEPENDENCY_PROVIDER=SYSTEM` (the `linux-system-release` preset
+with `-DCMAKE_PREFIX_PATH` pointing at an official Qt 6.12 SDK that includes
+`qtimageformats` and, for video, `qtmultimedia`). It reads the provider from
+the build tree's `CMakeCache.txt`; nothing changes for `PREFIX` builds.
+
+In this mode LibRaw, OpenJPEG, WebP, libheif, libde265, libarchive and libzip
+are the build distribution's shared libraries. linuxdeploy bundles what the
+application and the KDE image plugins link, and its exclusion list applies
+unchanged: glibc, libstdc++, zlib, fontconfig, FreeType and HarfBuzz are taken
+from the host. Such an AppImage therefore runs only on distributions at least
+as new as the one it was built on. `packaging/linux/system-libraries.sh`
+
+- copies libheif's separately loaded HEVC decoder plugin (Ubuntu:
+  `libheif-plugin-libde265`) to `usr/lib/libheif-plugins`; the launcher sets
+  `LIBHEIF_PLUGIN_PATH` to that directory so a host's libheif plugins are
+  never loaded;
+- writes `BUNDLED-DISTRIBUTION-PACKAGES.txt` (bundled library, Debian package,
+  version) and ships each such package's `copyright` file. Without `dpkg`
+  the libraries are not mapped to packages.
+
+The CI repository builds this variant on Ubuntu 24.04
+(`docker/ubuntu24.04-system`). Qt's SDK FFmpeg decodes AV1 only in hardware;
+set `KETUPAVIEW_TEST_AV1_MAY_NEED_HARDWARE=1` for
+`ketupaview_qt_video_player_tests` on a machine without an AV1-capable GPU.
+Which libraries an Ubuntu build bundles (for example PulseAudio's client
+library and its dependencies through Qt Multimedia) still needs review, as
+does the notice layout; this is a private test variant, not a release format.
+
 ## Acceptance checklist
 
 Packaged ordinary builds include opt-in, private navigation tracing. The

@@ -24,6 +24,7 @@ output_dir=$(realpath -m "$2")
 source_dir=$(cd "$(dirname "$0")/../.." && pwd)
 source "${source_dir}/packaging/linux/appimage-tools.sh"
 source "${source_dir}/packaging/linux/qt-wayland.sh"
+source "${source_dir}/packaging/linux/system-libraries.sh"
 requested_tools_dir=${3:-${APPIMAGE_TOOLS_DIR:-}}
 if ! tools_dir=$(ketupaview_find_appimage_tools "$requested_tools_dir"); then
     exit 1
@@ -67,16 +68,33 @@ if [[ "$video_mode" == image-only && $require_video == 1 ]]; then
 fi
 echo "Video playback in this package: ${video_mode}"
 
-plugin_dir="$(dirname "$app_executable")/imageformats"
-[[ -r /usr/lib/x86_64-linux-gnu/libarchive.so.13 ]] || { echo "libarchive runtime not found" >&2; exit 1; }
-[[ -d "$plugin_dir" ]] || { echo "KImageFormats plugins were not staged beside the Release executable: $plugin_dir" >&2; exit 1; }
-[[ -d "${build_dir}/kimageformats-prefix/lib" ]] || { echo "KArchive runtime was not built" >&2; exit 1; }
-dependency_prefix=$(sed -n 's/^KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX:PATH=//p' \
+# PREFIX builds take the codec libraries from a controlled vcpkg prefix. SYSTEM
+# builds use the build distribution's packages; linuxdeploy then follows the
+# real link dependencies instead of the fixed Ubuntu paths below.
+dependency_provider=$(sed -n 's/^KETUPAVIEW_DEPENDENCY_PROVIDER:STRING=//p' \
     "${build_dir}/CMakeCache.txt" | tail -n 1)
-[[ -d "${dependency_prefix}/lib" ]] || {
-    echo "LibRaw/OpenJPEG runtime prefix is missing: ${dependency_prefix}" >&2
+dependency_provider=${dependency_provider:-PREFIX}
+[[ "$dependency_provider" == PREFIX || "$dependency_provider" == SYSTEM ]] || {
+    echo "Unsupported KETUPAVIEW_DEPENDENCY_PROVIDER in the build tree: $dependency_provider" >&2
     exit 1
 }
+echo "Library provider of this package: ${dependency_provider}"
+
+plugin_dir="$(dirname "$app_executable")/imageformats"
+if [[ "$dependency_provider" == PREFIX ]]; then
+    [[ -r /usr/lib/x86_64-linux-gnu/libarchive.so.13 ]] || { echo "libarchive runtime not found" >&2; exit 1; }
+fi
+[[ -d "$plugin_dir" ]] || { echo "KImageFormats plugins were not staged beside the Release executable: $plugin_dir" >&2; exit 1; }
+[[ -d "${build_dir}/kimageformats-prefix/lib" ]] || { echo "KArchive runtime was not built" >&2; exit 1; }
+dependency_prefix=
+if [[ "$dependency_provider" == PREFIX ]]; then
+    dependency_prefix=$(sed -n 's/^KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX:PATH=//p' \
+        "${build_dir}/CMakeCache.txt" | tail -n 1)
+    [[ -d "${dependency_prefix}/lib" ]] || {
+        echo "LibRaw/OpenJPEG runtime prefix is missing: ${dependency_prefix}" >&2
+        exit 1
+    }
+fi
 qt_core_dir=$(sed -n 's/^Qt6Core_DIR:PATH=//p' "${build_dir}/CMakeCache.txt" | tail -n 1)
 [[ -n "$qt_core_dir" ]] || { echo 'Qt6Core_DIR is missing from CMakeCache.txt' >&2; exit 1; }
 qt_root=$(realpath "${qt_core_dir}/../../..")
@@ -126,74 +144,86 @@ cp "${source_dir}/THIRD_PARTY.md" "${appdir}/usr/share/doc/ketupaview/"
 cp "${source_dir}/packaging/linux/README.txt" "${appdir}/usr/share/doc/ketupaview/"
 cp -R "${build_dir}/kimageformats-licenses/." \
     "${appdir}/usr/share/doc/ketupaview/licenses/"
-for copyright_file in \
-    /usr/share/doc/libarchive13t64/copyright \
-    /usr/share/doc/qt6-base-dev/copyright \
-    /usr/share/doc/qt6-base-dev-tools/copyright \
-    /usr/share/doc/qt6-qpa-plugins/copyright \
-    /usr/share/doc/qt6-image-formats-plugins/copyright \
-    /usr/share/doc/zlib1g/copyright \
-    /usr/share/doc/libbz2-1.0/copyright \
-    /usr/share/doc/liblzma5/copyright \
-    /usr/share/doc/liblz4-1/copyright \
-    /usr/share/doc/libzstd1/copyright \
-    /usr/share/doc/libxml2/copyright \
-    /usr/share/doc/libnettle8t64/copyright; do
-    if [[ -r "$copyright_file" ]]; then
-        cp "$copyright_file" "${appdir}/usr/share/doc/ketupaview/licenses/$(basename "$(dirname "$copyright_file")").copyright"
-    fi
-done
-while IFS= read -r copyright_file; do
-    package_name=$(basename "$(dirname "$copyright_file")")
-    cp "$copyright_file" \
-       "${appdir}/usr/share/doc/ketupaview/licenses/vcpkg-${package_name}.copyright"
-done < <(find "${dependency_prefix}/share" -maxdepth 2 -type f -name copyright -print)
+# SYSTEM packages are mapped to their copyright files after linuxdeploy has
+# decided which libraries are bundled (ketupaview_copy_distro_copyrights).
+if [[ "$dependency_provider" == PREFIX ]]; then
+    for copyright_file in \
+        /usr/share/doc/libarchive13t64/copyright \
+        /usr/share/doc/qt6-base-dev/copyright \
+        /usr/share/doc/qt6-base-dev-tools/copyright \
+        /usr/share/doc/qt6-qpa-plugins/copyright \
+        /usr/share/doc/qt6-image-formats-plugins/copyright \
+        /usr/share/doc/zlib1g/copyright \
+        /usr/share/doc/libbz2-1.0/copyright \
+        /usr/share/doc/liblzma5/copyright \
+        /usr/share/doc/liblz4-1/copyright \
+        /usr/share/doc/libzstd1/copyright \
+        /usr/share/doc/libxml2/copyright \
+        /usr/share/doc/libnettle8t64/copyright; do
+        if [[ -r "$copyright_file" ]]; then
+            cp "$copyright_file" "${appdir}/usr/share/doc/ketupaview/licenses/$(basename "$(dirname "$copyright_file")").copyright"
+        fi
+    done
+    while IFS= read -r copyright_file; do
+        package_name=$(basename "$(dirname "$copyright_file")")
+        cp "$copyright_file" \
+           "${appdir}/usr/share/doc/ketupaview/licenses/vcpkg-${package_name}.copyright"
+    done < <(find "${dependency_prefix}/share" -maxdepth 2 -type f -name copyright -print)
 
-if [[ -n ${LIBZIP_COPYRIGHT_FILE:-} ]]; then
-    libzip_copyright=$LIBZIP_COPYRIGHT_FILE
-else
-    libzip_copyright="${dependency_prefix}/share/libzip/copyright"
-    tools_dir_libzip_copyright="${tools_dir}/libzip-v1.11.4-LICENSE"
-    if [[ ! -r "$libzip_copyright" && -r "$tools_dir_libzip_copyright" ]]; then
-        libzip_copyright=$tools_dir_libzip_copyright
+    if [[ -n ${LIBZIP_COPYRIGHT_FILE:-} ]]; then
+        libzip_copyright=$LIBZIP_COPYRIGHT_FILE
+    else
+        libzip_copyright="${dependency_prefix}/share/libzip/copyright"
+        tools_dir_libzip_copyright="${tools_dir}/libzip-v1.11.4-LICENSE"
+        if [[ ! -r "$libzip_copyright" && -r "$tools_dir_libzip_copyright" ]]; then
+            libzip_copyright=$tools_dir_libzip_copyright
+        fi
     fi
+    cp "$libzip_copyright" \
+       "${appdir}/usr/share/doc/ketupaview/licenses/libzip-copyright.txt"
 fi
-cp "$libzip_copyright" \
-   "${appdir}/usr/share/doc/ketupaview/licenses/libzip-copyright.txt"
 
 for license_file in AppImage-runtime-LICENSE.txt musl-COPYRIGHT.txt squashfuse-LICENSE.txt; do
     cp "${source_dir}/packaging/licenses/${license_file}" \
        "${appdir}/usr/share/doc/ketupaview/licenses/${license_file}"
 done
-if [[ ! -r /usr/share/common-licenses/LGPL-2.1 ]]; then
-    echo 'Missing system LGPL-2.1 text needed for the embedded libfuse runtime notice' >&2
+# Debian and Ubuntu provide the text; other build distributions use the
+# identical tracked copy.
+libfuse_license=/usr/share/common-licenses/LGPL-2.1
+if [[ ! -r "$libfuse_license" ]]; then
+    libfuse_license="${source_dir}/packaging/licenses/libfuse-LGPL-2.1.txt"
+fi
+if [[ ! -r "$libfuse_license" ]]; then
+    echo 'Missing LGPL-2.1 text needed for the embedded libfuse runtime notice' >&2
     exit 1
 fi
-cp /usr/share/common-licenses/LGPL-2.1 \
+cp "$libfuse_license" \
    "${appdir}/usr/share/doc/ketupaview/licenses/libfuse-LGPL-2.1.txt"
 
 export APPIMAGE_EXTRACT_AND_RUN=1
 export QMAKE="$qmake"
 export LINUXDEPLOY_PLUGIN_QT="${tools_dir}/linuxdeploy-plugin-qt-x86_64.AppImage"
-plugin_library_path="${build_dir}/kimageformats-prefix/lib:${dependency_prefix}/lib"
-
 runtime_libraries=()
-for plugin_file in "${plugin_dir}"/*kimg_*.so; do
-    [[ -f "$plugin_file" ]] || continue
-    while IFS= read -r line; do
-        [[ "$line" == *"=>"* ]] || continue
-        library=${line#*=> }
-        [[ "$library" == /* ]] || continue
-        library=${library%% (*}
-        case "$library" in
-            "${build_dir}/kimageformats-prefix/"*|"${build_dir}/lib/"*|"${dependency_prefix}/"*)
-                runtime_libraries+=("$(realpath "$library")")
-                ;;
-        esac
-    done < <(LD_LIBRARY_PATH="$plugin_library_path${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ldd "$plugin_file")
-done
-if ((${#runtime_libraries[@]} > 0)); then
-    mapfile -t runtime_libraries < <(printf '%s\n' "${runtime_libraries[@]}" | sort -u)
+if [[ "$dependency_provider" == PREFIX ]]; then
+    plugin_library_path="${build_dir}/kimageformats-prefix/lib:${dependency_prefix}/lib"
+
+    for plugin_file in "${plugin_dir}"/*kimg_*.so; do
+        [[ -f "$plugin_file" ]] || continue
+        while IFS= read -r line; do
+            [[ "$line" == *"=>"* ]] || continue
+            library=${line#*=> }
+            [[ "$library" == /* ]] || continue
+            library=${library%% (*}
+            case "$library" in
+                "${build_dir}/kimageformats-prefix/"*|"${build_dir}/lib/"*|"${dependency_prefix}/"*)
+                    runtime_libraries+=("$(realpath "$library")")
+                    ;;
+            esac
+        done < <(LD_LIBRARY_PATH="$plugin_library_path${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ldd "$plugin_file")
+    done
+    if ((${#runtime_libraries[@]} > 0)); then
+        mapfile -t runtime_libraries < <(printf '%s\n' "${runtime_libraries[@]}" | sort -u)
+    fi
 fi
 
 deploy_args=(
@@ -201,18 +231,38 @@ deploy_args=(
     --executable "${appdir}/usr/bin/ketupaview"
     --desktop-file "${appdir}/usr/share/applications/ketupaview.desktop"
     --icon-file "${appdir}/usr/share/icons/hicolor/512x512/apps/ketupaview.png"
-    --library /usr/lib/x86_64-linux-gnu/libarchive.so.13
-    --library /usr/lib/x86_64-linux-gnu/libfontconfig.so.1
-    --library /usr/lib/x86_64-linux-gnu/libfreetype.so.6
-    --library /usr/lib/x86_64-linux-gnu/libharfbuzz.so.0
-    --library /usr/lib/x86_64-linux-gnu/libz.so.1
-    --library /usr/lib/x86_64-linux-gnu/libexpat.so.1
-    --library /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1
-    --library /usr/lib/x86_64-linux-gnu/libgraphite2.so.3
-    --library /usr/lib/x86_64-linux-gnu/libgpg-error.so.0
     --library "$qt_dbus_library"
     --library "$KETUPAVIEW_WAYLAND_CLIENT_LIBRARY"
 )
+if [[ "$dependency_provider" == PREFIX ]]; then
+    deploy_args+=(
+        --library /usr/lib/x86_64-linux-gnu/libarchive.so.13
+        --library /usr/lib/x86_64-linux-gnu/libfontconfig.so.1
+        --library /usr/lib/x86_64-linux-gnu/libfreetype.so.6
+        --library /usr/lib/x86_64-linux-gnu/libharfbuzz.so.0
+        --library /usr/lib/x86_64-linux-gnu/libz.so.1
+        --library /usr/lib/x86_64-linux-gnu/libexpat.so.1
+        --library /usr/lib/x86_64-linux-gnu/libbrotlidec.so.1
+        --library /usr/lib/x86_64-linux-gnu/libgraphite2.so.3
+        --library /usr/lib/x86_64-linux-gnu/libgpg-error.so.0
+    )
+else
+    # Stage the KDE image plugins first (linuxdeploy only follows files inside
+    # the AppDir) and let it deploy what they link: LibRaw, OpenJPEG, libheif,
+    # KArchive and Qt modules the application itself does not use. Its usual
+    # rules apply, so host desktop libraries such as glibc, fontconfig and
+    # zlib stay excluded.
+    mkdir -p "${appdir}/usr/plugins/imageformats"
+    cp -a "${plugin_dir}"/*kimg_*.so "${appdir}/usr/plugins/imageformats/"
+    kimg_heif_plugin=$(find "$plugin_dir" -maxdepth 1 -type f -name '*kimg_heif*.so' -print -quit)
+    heif_decoder_plugin=$(ketupaview_stage_libheif_decoder_plugin "$kimg_heif_plugin" "$appdir")
+    deploy_args+=(--deploy-deps-only "${appdir}/usr/plugins/imageformats")
+    if [[ -n "$heif_decoder_plugin" ]]; then
+        deploy_args+=(--deploy-deps-only "$heif_decoder_plugin")
+    fi
+    # These plugins carry only their AppDir-relative search path.
+    export LD_LIBRARY_PATH="${build_dir}/kimageformats-prefix/lib:${qt_root}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+fi
 for library in "${runtime_libraries[@]}"; do
     deploy_args+=(--library "$library")
 done
@@ -232,6 +282,10 @@ deploy_args+=(--plugin qt)
 "${tools_dir}/linuxdeploy-x86_64.AppImage" "${deploy_args[@]}"
 ketupaview_stage_wayland_integrations "$appdir"
 ketupaview_verify_wayland_appdir "$appdir"
+if [[ "$dependency_provider" == SYSTEM ]]; then
+    ketupaview_finish_libheif_decoder_plugin "$appdir"
+    ketupaview_copy_distro_copyrights "$appdir" "${appdir}/usr/share/doc/ketupaview/licenses"
+fi
 
 # linuxdeploy can copy a shared library by its fully resolved filename while
 # omitting the SONAME name required by ELF DT_NEEDED entries (notably KArchive).

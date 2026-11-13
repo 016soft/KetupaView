@@ -446,10 +446,14 @@ int main(int argc, char **argv)
     ok &= decodesFile(fixtures.filePath(QStringLiteral("video_clip.mp4")), {320, 180});
     ok &= decodesFile(fixtures.filePath(QStringLiteral("video_clip_hevc_aac.mkv")), {160, 90});
     ok &= decodesFile(fixtures.filePath(QStringLiteral("video_clip_vp9_opus.webm")), {160, 90});
+    // Qt's own FFmpeg builds (Windows, and the Linux SDK's that the Ubuntu
+    // 24.04 system-library AppImage bundles) decode AV1 only in hardware. A
+    // Linux package built with one sets the variable for its test runs.
 #ifdef Q_OS_WIN
-    constexpr bool av1MayNeedHardware = true;
+    const bool av1MayNeedHardware = true;
 #else
-    constexpr bool av1MayNeedHardware = false;
+    const bool av1MayNeedHardware =
+        qEnvironmentVariableIntValue("KETUPAVIEW_TEST_AV1_MAY_NEED_HARDWARE") == 1;
 #endif
     ok &= decodesFile(fixtures.filePath(QStringLiteral("video_clip_av1_opus.mp4")), {160, 90},
                       av1MayNeedHardware);
