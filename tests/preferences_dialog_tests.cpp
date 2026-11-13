@@ -713,8 +713,16 @@ int main(int argc, char **argv)
         auto *backups = loggingDialog.findChild<QSpinBox *>(QStringLiteral("loggingBackupCount"));
         auto *location = loggingDialog.findChild<QLabel *>(QStringLiteral("loggingFilePath"));
         auto *openFolder = loggingDialog.findChild<QPushButton *>(QStringLiteral("openLogFolder"));
+        auto *performance =
+            loggingDialog.findChild<QCheckBox *>(QStringLiteral("performanceDiagnosticsEnabled"));
+        auto *reportFolder =
+            loggingDialog.findChild<QLabel *>(QStringLiteral("performanceReportFolder"));
+        auto *openReportFolder =
+            loggingDialog.findChild<QPushButton *>(QStringLiteral("openPerformanceReportFolder"));
         const bool found = enabled != nullptr && level != nullptr && size != nullptr &&
-                           backups != nullptr && location != nullptr && openFolder != nullptr;
+                           backups != nullptr && location != nullptr && openFolder != nullptr &&
+                           performance != nullptr && reportFolder != nullptr &&
+                           openReportFolder != nullptr;
         ok &= check(found, "Diagnostics page offers the logging controls and log location");
         if (found) {
             ok &= check(enabled->isChecked() &&
@@ -724,6 +732,14 @@ int main(int argc, char **argv)
                             location->text() == QDir::toNativeSeparators(logFile) &&
                             openFolder->isEnabled(),
                         "Diagnostics page shows the stored logging settings");
+            ok &= check(!performance->isChecked() &&
+                            reportFolder->text() ==
+                                QDir::toNativeSeparators(
+                                    logDirectory.filePath(QStringLiteral("diagnostics"))) &&
+                            !openReportFolder->isEnabled(),
+                        "performance diagnostics start off; their report folder is shown beside "
+                        "the log and can be opened once it exists");
+            performance->setChecked(true);
             enabled->setChecked(false);
             ok &= check(!level->isEnabled() && !size->isEnabled() && !backups->isEnabled(),
                         "turning logging off disables its options");
@@ -735,10 +751,12 @@ int main(int argc, char **argv)
             const auto saved = loggingDialog.preferences().logging;
             ok &= check(saved.enabled && saved.level == ketupaview::LogLevel::Debug &&
                             saved.maxFileSizeMiB == ketupaview::MaximumLogFileSizeMiB &&
-                            saved.backupCount == 0,
+                            saved.backupCount == 0 && saved.performanceDiagnostics,
                         "edited logging settings are returned on OK, within their limits");
         }
-        PreferencesDialog resetLoggingDialog(loggingPreferences, nullptr, {}, logFile);
+        auto measuringPreferences = loggingPreferences;
+        measuringPreferences.logging.performanceDiagnostics = true;
+        PreferencesDialog resetLoggingDialog(measuringPreferences, nullptr, {}, logFile);
         for (QAbstractButton *button :
              resetLoggingDialog.findChild<QDialogButtonBox *>()->buttons()) {
             if (button->text() == QStringLiteral("Restore defaults")) {

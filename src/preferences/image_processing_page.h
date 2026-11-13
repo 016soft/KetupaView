@@ -8,8 +8,9 @@ class QCheckBox;
 class QComboBox;
 class QSpinBox;
 
-// Preferences "Image Processing" tab: EXIF orientation, scaling mode, the
-// archive image size limit and the cache budgets. With advanced cache
+// Preferences "Image Processing" tab: EXIF orientation, scaling mode,
+// decoding at window size, neighbor prefetch, the archive image size limit
+// and the cache budgets. With advanced cache
 // controls off, the per-cache fields show the split derived from the overall
 // budget while the user's manual values are stashed and restored when the
 // controls are re-enabled. Strings use the "PreferencesDialog" context.
@@ -25,11 +26,17 @@ public:
 
 private:
     void updateCacheBudgetControls();
+    void setLoadingValues(const ketupaview::ViewerPreferences &preferences);
 
     // Holds the manual per-cache values while advanced controls are off.
     ketupaview::ViewerPreferences values_;
     QCheckBox *autoOrientation_ = nullptr;
     QComboBox *imageScalingMode_ = nullptr;
+    QComboBox *reducedDecoding_ = nullptr;
+    QSpinBox *prefetchPagesAhead_ = nullptr;
+    QSpinBox *prefetchThreads_ = nullptr;
+    QSpinBox *prefetchMemoryPercent_ = nullptr;
+    QSpinBox *pageTurnSettleMilliseconds_ = nullptr;
     QSpinBox *archiveImageEntryLimitMiB_ = nullptr;
     QCheckBox *advancedCacheSizeControls_ = nullptr;
     QSpinBox *overallCacheBudgetMiB_ = nullptr;

@@ -62,14 +62,16 @@ void ImageCanvas::applyPreferences(const ketupaview::ViewerPreferences &preferen
 
 void ImageCanvas::setImage(QImage image,
                            ketupaview::ui::NavigationOperationId operationId,
-                           QString scaledCacheIdentity)
+                           QString scaledCacheIdentity, QSize fullSize)
 {
     animationPlayer_->stop();
     videoFramesActive_ = false;
     awaitingVideoFrame_ = false;
     zoomUsed_ = false;
     image_ = std::move(image);
-    scaledImages_->setCacheIdentity(std::move(scaledCacheIdentity));
+    reducedImage_.reset(image_.size(), fullSize);
+    scaledCacheIdentity_ = std::move(scaledCacheIdentity);
+    setScaledCacheIdentityForPixels();
     firstPaintOperationId_ = !image_.isNull() ? operationId : 0;
     imageSetTimestampNs_ = firstPaintOperationId_ != 0 &&
                                    ketupaview::ui::NavigationPerformance::enabled()
@@ -89,6 +91,74 @@ void ImageCanvas::setImage(QImage image,
     transform_.fitToViewport();
     setCursor(Qt::ArrowCursor);
     update();
+}
+
+void ImageCanvas::setScaledCacheIdentityForPixels()
+{
+    // A reduced and a sharper decode of one image scale to different pixels.
+    scaledImages_->setCacheIdentity(
+        scaledCacheIdentity_.isEmpty() || !showsReducedImage()
+            ? scaledCacheIdentity_
+            : scaledCacheIdentity_ + QStringLiteral("@%1x%2").arg(image_.width()).arg(
+                                         image_.height()));
+}
+
+void ImageCanvas::setSharperImageHandler(std::function<void(QSize)> handler)
+{
+    sharperImageHandler_ = std::move(handler);
+}
+
+void ImageCanvas::setSharperImage(QImage image)
+{
+    if (image.isNull() || image_.isNull() || videoFramesActive_ ||
+        animationPlayer_->isPlaying() || image.width() <= image_.width()) {
+        return;
+    }
+    image_ = std::move(image);
+    const auto waiters = reducedImage_.sharpened(image_.size());
+    setScaledCacheIdentityForPixels();
+    scaledImages_->setSource(image_);
+    for (const auto &use : waiters) {
+        use(image_);
+    }
+    update();
+}
+
+void ImageCanvas::withFullImage(std::function<void(const QImage &)> use)
+{
+    if (!showsReducedImage() || !sharperImageHandler_) {
+        use(image_);
+        return;
+    }
+    if (reducedImage_.waitForFullImage(std::move(use))) {
+        queueSharperImageRequest({});
+    }
+}
+
+void ImageCanvas::queueSharperImageRequest(QSize requiredSize)
+{
+    // Not from inside paintEvent: the handler starts a decode and may
+    // touch other widgets.
+    QMetaObject::invokeMethod(
+        this,
+        [this, requiredSize] {
+            if (sharperImageHandler_ && showsReducedImage()) {
+                sharperImageHandler_(requiredSize);
+            }
+        },
+        Qt::QueuedConnection);
+}
+
+void ImageCanvas::requestSharperImageIfNeeded()
+{
+    if (!showsReducedImage() || !sharperImageHandler_ || videoFramesActive_ ||
+        animationPlayer_->isPlaying()) {
+        return;
+    }
+    if (const auto required = reducedImage_.sharperSizeNeeded(transform_.scale() *
+                                                              devicePixelRatioF())) {
+        queueSharperImageRequest(*required);
+    }
 }
 
 void ImageCanvas::stopAnimation()
@@ -124,8 +194,9 @@ void ImageCanvas::setImageFrame(QImage image)
     if (image.isNull()) {
         return;
     }
-    const bool sizeChanged = image.size() != image_.size();
+    const bool sizeChanged = image.size() != logicalSize();
     image_ = std::move(image);
+    reducedImage_.reset(image_.size(), {});
     if (sizeChanged) {
         updateDisplayedImageSize();
     }
@@ -334,15 +405,15 @@ bool ImageCanvas::hasImage() const noexcept
 
 QSize ImageCanvas::imageSize() const noexcept
 {
-    return image_.size();
+    return logicalSize();
 }
 
 QSize ImageCanvas::displaySize() const noexcept
 {
     if (rotationDegrees_ % 180 == 0) {
-        return image_.size();
+        return logicalSize();
     }
-    return QSize(image_.height(), image_.width());
+    return logicalSize().transposed();
 }
 
 double ImageCanvas::zoomScale() const noexcept
@@ -391,12 +462,14 @@ QSize ImageCanvas::highQualityTargetSize() const
         animationPlayer_->isPlaying() || videoFramesActive_) {
         return {};
     }
+    // Device pixels per full-image pixel; a reduced image has fewer pixels,
+    // so it is downscaled less (or drawn directly when it has too few).
     const double deviceScale = transform_.scale() * devicePixelRatioF();
-    if (deviceScale >= 1.0) {
+    if (deviceScale * logicalSize().width() >= image_.width()) {
         return {};
     }
-    return {std::max(1, qRound(image_.width() * deviceScale)),
-            std::max(1, qRound(image_.height() * deviceScale))};
+    return {std::max(1, qRound(logicalSize().width() * deviceScale)),
+            std::max(1, qRound(logicalSize().height() * deviceScale))};
 }
 
 void ImageCanvas::paintEvent(QPaintEvent *event)
@@ -413,6 +486,7 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
     } else if (!awaitingVideoFrame_) {
         paintImage(painter);
         overlays_.paintInformation(painter, rect(), font());
+        requestSharperImageIfNeeded();
     }
     overlays_.paintWarning(painter, rect(), font());
     if (!image_.isNull() && firstPaintOperationId_ != 0) {
@@ -427,7 +501,6 @@ void ImageCanvas::paintImage(QPainter &painter)
     const QSize displayed = displaySize();
     // Work in device pixels: at 150% or 200% display scaling a logical-size
     // result would be upscaled again by Qt and look soft.
-    const double deviceScale = scale * devicePixelRatioF();
     const QSize targetSize = highQualityTargetSize();
     const bool highQualityDownscale = targetSize.isValid();
     const QImage &drawImage = highQualityDownscale
@@ -435,15 +508,15 @@ void ImageCanvas::paintImage(QPainter &painter)
                                   : image_;
     // Scale from the drawn image's pixels to logical widget pixels. For an
     // exact high-quality image this maps one image pixel to one device pixel.
-    const double drawScale = highQualityDownscale
-                                 ? scale * static_cast<double>(image_.width()) / drawImage.width()
-                                 : scale;
+    // The full image's width, which a reduced image_ is drawn at.
+    const double drawScale =
+        scale * static_cast<double>(logicalSize().width()) / drawImage.width();
     const bool exactDevicePixels = std::abs(drawScale * devicePixelRatioF() - 1.0) < 1e-6;
     painter.setRenderHint(QPainter::SmoothPixmapTransform,
                           highQualityDownscale
                               ? !exactDevicePixels
                               : scalingMode_ != ketupaview::ImageScalingMode::Fast &&
-                                    std::abs(deviceScale - 1.0) > 1e-6);
+                                    !exactDevicePixels);
     painter.save();
     // Transform around the displayed image center so quarter turns keep the same origin geometry.
     painter.translate(origin.x + displayed.width() * scale / 2.0,

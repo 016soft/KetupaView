@@ -47,6 +47,7 @@ using ketupaview::ui::detail::runIfGenerationCurrent;
 
 bool MainWindowSmokeTests::viewerSmokeTest()
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     QString contextMenuDiagnostics;
     // Keep this aggregate integration coverage and its CLI result intact. Windows CTest may hide
     // qWarning output from the GUI-subsystem executable; capture debugger output and use the

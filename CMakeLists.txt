@@ -90,6 +90,12 @@ add_library(ketupaview_core
     src/performance/navigation_performance.cpp
     src/performance/navigation_trace_writer.cpp
     src/performance/navigation_trace_session.cpp
+    src/performance/log_histogram.cpp
+    src/performance/image_trace.cpp
+    src/performance/storage_read_meter.cpp
+    src/performance/media_statistics.cpp
+    src/performance/performance_report.cpp
+    src/performance/performance_diagnostics.cpp
     src/core/view_transform.cpp
     src/core/keyboard_commands.cpp
     src/core/viewer_display_names.cpp
@@ -171,6 +177,11 @@ add_library(ketupaview_ui
     src/image/image_collection_state.cpp
     src/image/image_decoder.cpp
     src/image/cancellable_read_device.cpp
+    src/image/display_size_decoding.cpp
+    src/image/reduced_image_tracker.cpp
+    src/image/page_decode.cpp
+    src/image/sharper_image_loader.cpp
+    src/image/webp_decoder.cpp
     src/image/cancelled_decode_log_filter.cpp
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
@@ -208,6 +219,7 @@ add_library(ketupaview_ui
     src/window/video_transport_bar.cpp
     src/window/window_status_display.cpp
     src/window/source_session.cpp
+    src/window/page_step_scheduler.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)

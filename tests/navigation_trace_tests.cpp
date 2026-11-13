@@ -1,5 +1,6 @@
 #include "image/image_loading_controller.h"
 #include "performance/navigation_trace_session.h"
+#include "performance/navigation_trace_writer.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -266,11 +267,11 @@ int main(int argc, char **argv)
             record.operationId = 7;
             record.stage = ketupaview::ui::NavigationPerfStage::WorkerQueueWait;
             record.timestampNs = index;
-            writer.enqueue(std::move(record));
+            writer.accept(std::move(record), false);
         }
         ok &= check(writer.queueWatermark() <= 8192,
                     "trace queue memory remains within its fixed record bound");
-        writer.stop(5000);
+        writer.close(5000);
     }
 
     ketupaview::ui::ImageLoadingFileOperations fakeOperations;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "display_size_decoding.h"
+#include "../performance/image_trace.h"
 #include "image_source_catalog.h"
 #include "page_formats.h"
 
@@ -31,6 +33,16 @@ struct ImageDecodeResult final {
     // file that is removed when the last owner lets go of it. Created on the
     // worker and moved to the application thread.
     std::shared_ptr<QTemporaryFile> videoFile;
+    // Size of the encoded file or archive member read, for diagnostics; -1
+    // when not known.
+    qint64 encodedBytes = -1;
+    // The full size of the image as displayed (after EXIF rotation) when the
+    // decoder learned it; invalid otherwise. Kept for a cancelled decode.
+    QSize sourceSize;
+    // `image` was decoded smaller than sourceSize for display (see
+    // DisplayDecodeTarget); the full resolution needs another decode.
+    bool reducedForDisplay = false;
+    bool cancelled = false;
     bool archiveSizeLimitExceeded = false;
     bool archivePasswordRequired = false;
     QString error;
@@ -59,6 +71,11 @@ struct ImageDecodeResult final {
 [[nodiscard]] bool exceedsImageAllocationLimit(qint64 width, qint64 height);
 [[nodiscard]] QString imageAllocationLimitError();
 
+// The diagnostics facts of a decode result; the type falls back to the
+// source's suffix when the decode stopped before finding it.
+[[nodiscard]] DecodedImageFacts decodedImageFacts(const ImageDecodeResult &result,
+                                                  const ImageReference &source);
+
 // A video page: reads an archive member's bytes for the player (a file on disk
 // is only checked for readability) and returns a placeholder frame.
 // An archive member larger than `maxInMemoryBytes` is extracted to a
@@ -71,9 +88,13 @@ struct ImageDecodeResult final {
 // Decode a still or animated image (never a video, see loadVideoPage) on the
 // caller's worker thread. All readers and archive buffers are local to
 // the call so concurrent decodes do not share mutable Qt or codec state.
+// A still image may be decoded smaller for `display` (animations never are).
+// While tracing, the time spent waiting for storage is recorded separately
+// (StorageReadMeter).
 [[nodiscard]] ImageDecodeResult decodeImage(const ImageReference &source,
                                            bool autoOrientation,
                                            std::int64_t maxArchiveImageBytes =
-                                               ketupaview::archive::MaxImageEntryBytes);
+                                               ketupaview::archive::MaxImageEntryBytes,
+                                           const DisplayDecodeTarget &display = {});
 
 } // namespace ketupaview::ui

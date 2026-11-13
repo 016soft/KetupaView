@@ -13,7 +13,8 @@
 
 namespace ketupaview::ui {
 
-// Cost-bounded (KiB) cache of fully decoded images shared by foreground loads
+// Cost-bounded (KiB) cache of decoded images (full resolution, or reduced for
+// display, see DisplayDecodeTarget) shared by foreground loads
 // and neighbor prefetch. A key identifies the page, the orientation setting
 // and the archive size limit. Each entry also records the source revision it
 // was decoded from: finding the current revision needs file system access,
@@ -24,6 +25,9 @@ public:
     struct Entry final {
         QImage image;
         CollectionRevision revision;
+        // The full size of an image decoded smaller for display; invalid
+        // for a full-resolution image.
+        QSize reducedFrom;
     };
 
     [[nodiscard]] static QString key(const ImageReference &source, bool autoOrientation,
@@ -31,7 +35,8 @@ public:
 
     [[nodiscard]] const Entry *object(const QString &key) const;
     // Images larger than the whole budget are not retained.
-    void insert(const QString &key, const QImage &image, const CollectionRevision &revision);
+    void insert(const QString &key, const QImage &image, const CollectionRevision &revision,
+                QSize reducedFrom = {});
     void remove(const QString &key);
 
     void setMaximumCostKiB(int costKiB);

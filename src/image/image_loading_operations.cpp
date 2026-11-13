@@ -62,6 +62,7 @@ ImageLoadingFileOperations withWorkerThreadChecks(ImageLoadingFileOperations ope
     addWorkerThreadCheck(operations.listArchive, "listArchive");
     addWorkerThreadCheck(operations.getRevision, "getRevision");
     addWorkerThreadCheck(operations.decode, "decode");
+    addWorkerThreadCheck(operations.decodeForDisplay, "decodeForDisplay");
     addWorkerThreadCheck(operations.loadVideo, "loadVideo");
     addWorkerThreadCheck(operations.inspectOpenTarget, "inspectOpenTarget");
 #endif
@@ -80,8 +81,23 @@ ImageLoadingFileOperations withDefaultOperations(ImageLoadingFileOperations oper
     if (!operations.getRevision) {
         operations.getRevision = collectionRevision;
     }
+    if (!operations.decodeForDisplay) {
+        if (operations.decode) {
+            operations.decodeForDisplay = [decode = operations.decode](
+                                              const ImageReference &source, bool autoOrientation,
+                                              std::int64_t archiveLimit,
+                                              const DisplayDecodeTarget &) {
+                return decode(source, autoOrientation, archiveLimit);
+            };
+        } else {
+            operations.decodeForDisplay = decodeImage;
+        }
+    }
     if (!operations.decode) {
-        operations.decode = decodeImage;
+        operations.decode = [](const ImageReference &source, bool autoOrientation,
+                               std::int64_t archiveLimit) {
+            return decodeImage(source, autoOrientation, archiveLimit);
+        };
     }
     if (!operations.loadVideo) {
         operations.loadVideo = [](const ImageReference &source, std::int64_t maxBytes) {

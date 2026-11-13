@@ -1,5 +1,7 @@
 #include "navigation_trace_writer.h"
 
+#include "image_trace.h"
+
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonDocument>
@@ -20,6 +22,7 @@ namespace {
 constexpr std::size_t MaxQueuedRecords = 8192;
 constexpr std::size_t MaxBatchRecords = 256;
 
+// Null for the -1 "not measured" marker of nanosecond, byte or pixel values.
 QJsonValue optionalNanoseconds(qint64 value)
 {
     return value < 0 ? QJsonValue(QJsonValue::Null) : QJsonValue(value);
@@ -37,7 +40,8 @@ QJsonObject encode(const NavigationTraceRecord &record)
         object.insert(QStringLiteral("build"), record.build);
         object.insert(QStringLiteral("qt"), QString::fromLatin1(qVersion()));
         object.insert(QStringLiteral("os"), record.platform);
-        object.insert(QStringLiteral("trace_mode"), QStringLiteral("manual"));
+        object.insert(QStringLiteral("trace_mode"),
+                      record.kind.isEmpty() ? QStringLiteral("manual") : record.kind);
         object.insert(QStringLiteral("scenario"), record.scenario);
         object.insert(QStringLiteral("native_presentation"), QStringLiteral("unmeasured"));
         object.insert(QStringLiteral("storage_cache_state"), QStringLiteral("unknown"));
@@ -99,6 +103,15 @@ QJsonObject encode(const NavigationTraceRecord &record)
         object.insert(QStringLiteral("image_set_to_first_qt_paint_ns"),
                       optionalNanoseconds(record.imageSetToFirstPaintNs));
         object.insert(QStringLiteral("native_presentation"), QStringLiteral("unmeasured"));
+        object.insert(QStringLiteral("archive_bytes"), optionalNanoseconds(record.archiveBytes));
+        object.insert(QStringLiteral("container_format"),
+                      record.containerFormat.isEmpty() ? QJsonValue(QJsonValue::Null)
+                                                       : QJsonValue(record.containerFormat));
+        object.insert(QStringLiteral("image_format"),
+                      record.imageFormat < 0 ? QJsonValue(QJsonValue::Null)
+                                             : QJsonValue(imageFormatTraceName(record.imageFormat)));
+        object.insert(QStringLiteral("image_width"), optionalNanoseconds(record.imageWidth));
+        object.insert(QStringLiteral("image_height"), optionalNanoseconds(record.imageHeight));
         break;
     case NavigationTraceRecord::Type::Context:
         object.insert(QStringLiteral("record"), QStringLiteral("run_context"));
@@ -112,6 +125,12 @@ QJsonObject encode(const NavigationTraceRecord &record)
                       static_cast<qint64>(record.archiveEntryLimitBytes));
         object.insert(QStringLiteral("decoded_cache_cost_kib"), record.decodedCacheCostKiB);
         object.insert(QStringLiteral("scaled_cache_cost_kib"), record.scaledCacheCostKiB);
+        object.insert(QStringLiteral("decoded_cache_budget_kib"), record.decodedCacheBudgetKiB);
+        object.insert(QStringLiteral("scaled_cache_budget_kib"), record.scaledCacheBudgetKiB);
+        object.insert(QStringLiteral("reduced_decoding"), record.reducedDecoding);
+        object.insert(QStringLiteral("prefetch_pages_ahead"), record.prefetchPagesAhead);
+        object.insert(QStringLiteral("prefetch_threads"), record.prefetchThreads);
+        object.insert(QStringLiteral("prefetch_memory_percent"), record.prefetchMemoryPercent);
         object.insert(QStringLiteral("storage_cache_state"), QStringLiteral("unknown"));
         break;
     case NavigationTraceRecord::Type::SessionEnd:
@@ -245,7 +264,7 @@ NavigationTraceWriter::NavigationTraceWriter(const QString &absolutePath,
 
 NavigationTraceWriter::~NavigationTraceWriter()
 {
-    stop();
+    close(2000);
 }
 
 bool NavigationTraceWriter::isOpen() const noexcept
@@ -253,7 +272,7 @@ bool NavigationTraceWriter::isOpen() const noexcept
     return open_;
 }
 
-void NavigationTraceWriter::enqueue(NavigationTraceRecord record, bool critical) noexcept
+void NavigationTraceWriter::accept(NavigationTraceRecord record, bool critical) noexcept
 {
     if (!open_ || !state_) {
         return;
@@ -302,7 +321,7 @@ void NavigationTraceWriter::enqueue(NavigationTraceRecord record, bool critical)
     }
 }
 
-void NavigationTraceWriter::stop(qint64 timeoutMilliseconds) noexcept
+void NavigationTraceWriter::close(qint64 timeoutMilliseconds) noexcept
 {
     if (!state_ || !worker_.joinable()) {
         return;

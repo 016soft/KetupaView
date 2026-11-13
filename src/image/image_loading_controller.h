@@ -9,6 +9,7 @@
 #include "image_loading_operations.h"
 #include "loading_activity.h"
 #include "page_formats.h"
+#include "sharper_image_loader.h"
 #include "../performance/navigation_performance.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -74,7 +75,34 @@ public:
     void cancelCurrentImageRequest();
     void cancelQueuedArchiveListings() noexcept;
     void cancelQueuedFolderListings() noexcept;
+    // Prefetches the pages around the sequence's current one (see
+    // ImagePrefetcher). Called when a page is requested and when it is shown.
     void prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation);
+    void setPrefetchSettings(const ImagePrefetcher::Settings &settings)
+    {
+        prefetcher_.setSettings(settings);
+    }
+    // Stops every prefetch (see ImagePrefetcher::cancel).
+    void cancelPrefetch() noexcept { prefetcher_.cancel(); }
+    // The page is in the decoded cache: requesting it needs no read.
+    [[nodiscard]] bool pageDecoded(const ImageReference &source, bool autoOrientation) const;
+    // What later decodes may reduce still images to (the view's device-pixel
+    // size and the ReducedDecoding preference).
+    void setDisplayDecodeTarget(const DisplayDecodeTarget &target) noexcept
+    {
+        displayDecodeTarget_ = target;
+    }
+    [[nodiscard]] const DisplayDecodeTarget &displayDecodeTarget() const noexcept
+    {
+        return displayDecodeTarget_;
+    }
+    // Decodes the page on screen again for a view needing `requiredSize`
+    // device pixels (an empty size: the full image); see SharperImageLoader.
+    // The callback runs on the GUI thread, with no image when it failed or a
+    // newer page request cancelled it.
+    void requestSharperImage(const ImageReference &source, bool autoOrientation,
+                             QSize requiredSize,
+                             std::function<void(ImageDecodeResult)> callback);
     // Reports collection navigation to loadingActivity(); may run its observer.
     void setCollectionNavigationBusy(bool busy);
     // The foreground waits the window shows a loading indicator for.
@@ -113,6 +141,7 @@ private:
         CollectionRevision revision;
         bool video = false;
         std::int64_t maxArchiveImageEntryBytes = ketupaview::archive::MaxImageEntryBytes;
+        DisplayDecodeTarget display;
     };
 
     // Queues or starts a foreground decode (the newest queued one wins).
@@ -133,7 +162,10 @@ private:
     [[nodiscard]] static ImageReference withSourceRevision(ImageReference source,
                                                            const CollectionRevision &revision);
 
+    [[nodiscard]] PageDecodeOperations pageDecodeOperations() const;
+
     quint64 imageGeneration_ = 0;
+    DisplayDecodeTarget displayDecodeTarget_;
     bool collectionNavigationBusy_ = false;
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
     int activeImageRequestCount_ = 0;
@@ -165,6 +197,7 @@ private:
     // destroyed, and its worker drained, before either.
     DecodedImageCache cache_;
     ImagePrefetcher prefetcher_;
+    SharperImageLoader sharperImages_{this, imageThreadPool_, cache_, cancellation_};
 };
 
 } // namespace ketupaview::ui

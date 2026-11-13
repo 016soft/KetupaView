@@ -26,6 +26,7 @@
 bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QString &emptyArchivePath,
                                   int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     if (!ketupaview::archive::isAvailable()) {
         return false;
     }
@@ -347,6 +348,7 @@ bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QS
 
 bool MainWindowSmokeTests::archiveSizeLimitSmokeTest(const QString &archivePath, int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     const int previousLimit = preferences_.archiveImageEntryLimitMiB;
     const auto finish = [this, previousLimit](bool result) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;

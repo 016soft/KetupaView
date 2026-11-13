@@ -20,6 +20,7 @@ bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QS
                                      const QString &solidRar5Path, const QString &cbrPath,
                                      int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     const auto fail = [this, failureStep](int step) {
         if (failureStep != nullptr) {
             *failureStep = step;

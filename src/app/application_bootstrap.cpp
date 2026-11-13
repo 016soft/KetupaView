@@ -1,6 +1,7 @@
 #include "application_bootstrap.h"
 
 #include "../i18n/application_language_manager.h"
+#include "../performance/performance_diagnostics.h"
 #include "../image/cancelled_decode_log_filter.h"
 #include "../platform/startup_diagnostics.h"
 #include "../ui/application_theme.h"
@@ -66,6 +67,10 @@ ApplicationBootstrap::ApplicationBootstrap(QApplication &app)
         ketupaview::logFilePathForSettingsFile(languageSettings.fileName()),
         startupPreferences.logging));
     ketupaview::ui::logStartupDiagnostics();
+    // Measuring starts when the main window applies the preferences, after
+    // the command line had the chance to start a --perf-log trace instead.
+    ketupaview::ui::PerformanceDiagnostics::install(
+        ketupaview::diagnosticsDirectoryForSettingsFile(languageSettings.fileName()));
     ketupaview::ui::installCancelledDecodeLogFilter();
     languageManager_ = std::make_unique<ketupaview::i18n::ApplicationLanguageManager>(&app);
     const QString effectiveLanguage = languageManager_->activate(startupPreferences.language);
@@ -77,7 +82,12 @@ ApplicationBootstrap::ApplicationBootstrap(QApplication &app)
 
 }
 
-ApplicationBootstrap::~ApplicationBootstrap() = default;
+ApplicationBootstrap::~ApplicationBootstrap()
+{
+    // Every return from main() passes here, after the window is gone and its
+    // background work has stopped: write the performance report, if measuring.
+    ketupaview::ui::PerformanceDiagnostics::shutdown();
+}
 
 ketupaview::i18n::ApplicationLanguageManager &ApplicationBootstrap::languageManager() noexcept
 {

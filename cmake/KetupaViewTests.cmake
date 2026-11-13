@@ -113,6 +113,12 @@ add_executable(ketupaview_navigation_trace_tests tests/navigation_trace_tests.cp
 target_include_directories(ketupaview_navigation_trace_tests PRIVATE src)
 target_link_libraries(ketupaview_navigation_trace_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_navigation_trace_tests COMMAND ketupaview_navigation_trace_tests)
+add_executable(ketupaview_performance_diagnostics_tests
+    tests/performance_diagnostics_tests.cpp)
+target_include_directories(ketupaview_performance_diagnostics_tests PRIVATE src)
+target_link_libraries(ketupaview_performance_diagnostics_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_performance_diagnostics_tests
+    COMMAND ketupaview_performance_diagnostics_tests)
 add_executable(ketupaview_navigation_trace_overhead_benchmark
     tests/navigation_trace_overhead_benchmark.cpp)
 target_include_directories(ketupaview_navigation_trace_overhead_benchmark PRIVATE src)
@@ -281,6 +287,18 @@ target_link_libraries(ketupaview_fast_navigation_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_fast_navigation_tests COMMAND ketupaview_fast_navigation_tests)
 set_tests_properties(ketupaview_fast_navigation_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_reduced_decoding_tests tests/reduced_decoding_tests.cpp)
+target_include_directories(ketupaview_reduced_decoding_tests PRIVATE src)
+target_link_libraries(ketupaview_reduced_decoding_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_reduced_decoding_tests COMMAND ketupaview_reduced_decoding_tests)
+set_tests_properties(ketupaview_reduced_decoding_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_page_step_scheduler_tests tests/page_step_scheduler_tests.cpp)
+target_include_directories(ketupaview_page_step_scheduler_tests PRIVATE src)
+target_link_libraries(ketupaview_page_step_scheduler_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_page_step_scheduler_tests COMMAND ketupaview_page_step_scheduler_tests)
+set_tests_properties(ketupaview_page_step_scheduler_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
 target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)
 target_link_libraries(ketupaview_loading_indicator_tests PRIVATE ketupaview_ui)
@@ -302,6 +320,7 @@ add_executable(ketupaview_image_canvas_tests
     src/image/image_information_overlay.cpp
     src/image/image_warning_overlay.cpp
     src/image/scaled_image_provider.cpp
+    src/image/reduced_image_tracker.cpp
 )
 target_include_directories(ketupaview_image_canvas_tests PRIVATE src)
 target_link_libraries(ketupaview_image_canvas_tests PRIVATE Qt6::Widgets ketupaview_core)
@@ -437,7 +456,7 @@ set_tests_properties(
     ketupaview_core_tests ketupaview_collection_navigation_tests
     ketupaview_os_integration_tests
     ketupaview_image_loading_generation_tests
-    ketupaview_navigation_trace_tests
+    ketupaview_navigation_trace_tests ketupaview_performance_diagnostics_tests
     ketupaview_preferences_tests ketupaview_preferences_dialog_tests ketupaview_i18n_tests
     ketupaview_preferences_theme_parity_tests ketupaview_title_bar_button_tests
     ketupaview_image_canvas_tests ketupaview_logging_tests

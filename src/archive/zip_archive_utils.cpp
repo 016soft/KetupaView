@@ -1,5 +1,8 @@
 #include "zip_archive_utils.h"
 
+#include "../performance/navigation_performance.h"
+#include "../performance/storage_read_meter.h"
+
 #include <QFileInfo>
 
 #include <cerrno>
@@ -13,20 +16,25 @@ namespace {
 
 constexpr qsizetype MaxEntryPathBytes = 16 * 1024;
 
-// Indexed ZIP reads are used on every platform. Windows needs this libzip
-// source adapter solely to open the archive through a UTF-16 filesystem path;
-// central-directory lookup and member extraction remain platform-independent
+// Indexed ZIP reads are used on every platform, through this libzip source
+// adapter. It opens the archive through a UTF-16 path on Windows (UTF-8
+// elsewhere) and reports each read's wait to StorageReadMeter, so a
+// diagnostics report can tell storage time from decompression time.
+// Central-directory lookup and member extraction remain platform-independent
 // in zip_member_reader.cpp.
+struct ZipFileSource final {
+    explicit ZipFileSource(const QString &path, std::int64_t size)
 #if defined(Q_OS_WIN)
-struct WindowsZipFileSource final {
-    explicit WindowsZipFileSource(const QString &path, std::int64_t size)
-        : widePath(path.toStdWString())
+        : nativePath(path.toStdWString())
+#else
+        : nativePath(path.toUtf8().toStdString())
+#endif
         , fileSize(size >= 0 ? static_cast<std::uint64_t>(size) : 0)
     {
         zip_error_init(&error);
     }
 
-    ~WindowsZipFileSource()
+    ~ZipFileSource()
     {
         if (file != nullptr) {
             std::fclose(file);
@@ -34,19 +42,50 @@ struct WindowsZipFileSource final {
         zip_error_fini(&error);
     }
 
-    std::wstring widePath;
+#if defined(Q_OS_WIN)
+    std::wstring nativePath;
+#else
+    std::string nativePath;
+#endif
     std::FILE *file = nullptr;
     zip_error_t error{};
     std::uint64_t fileSize = 0;
 };
 
-zip_int64_t windowsZipFileSourceCallback(void *opaque, void *data, zip_uint64_t length,
-                                         zip_source_cmd_t command)
+std::FILE *openNativeFile(const ZipFileSource &source)
 {
-    auto &source = *static_cast<WindowsZipFileSource *>(opaque);
+#if defined(Q_OS_WIN)
+    return _wfopen(source.nativePath.c_str(), L"rb");
+#else
+    return std::fopen(source.nativePath.c_str(), "rb");
+#endif
+}
+
+std::int64_t tellNativeFile(std::FILE *file)
+{
+#if defined(Q_OS_WIN)
+    return _ftelli64(file);
+#else
+    return ftello(file);
+#endif
+}
+
+bool seekNativeFile(std::FILE *file, std::int64_t offset)
+{
+#if defined(Q_OS_WIN)
+    return _fseeki64(file, offset, SEEK_SET) == 0;
+#else
+    return fseeko(file, static_cast<off_t>(offset), SEEK_SET) == 0;
+#endif
+}
+
+zip_int64_t zipFileSourceCallback(void *opaque, void *data, zip_uint64_t length,
+                                  zip_source_cmd_t command)
+{
+    auto &source = *static_cast<ZipFileSource *>(opaque);
     switch (command) {
     case ZIP_SOURCE_OPEN:
-        source.file = _wfopen(source.widePath.c_str(), L"rb");
+        source.file = openNativeFile(source);
         if (source.file == nullptr) {
             zip_error_set(&source.error, ZIP_ER_OPEN, errno);
             return -1;
@@ -57,8 +96,15 @@ zip_int64_t windowsZipFileSourceCallback(void *opaque, void *data, zip_uint64_t 
             zip_error_set(&source.error, ZIP_ER_READ, EBADF);
             return -1;
         }
+        const bool measure = ketupaview::ui::StorageReadMeter::active();
+        const qint64 started = measure ? ketupaview::ui::NavigationPerformance::nowNs() : 0;
         const std::size_t bytes = std::fread(data, 1, static_cast<std::size_t>(length),
                                              source.file);
+        if (measure) {
+            ketupaview::ui::StorageReadMeter::add(
+                ketupaview::ui::NavigationPerformance::nowNs() - started,
+                static_cast<qint64>(bytes));
+        }
         if (bytes == 0 && std::ferror(source.file)) {
             zip_error_set(&source.error, ZIP_ER_READ, errno);
             return -1;
@@ -100,14 +146,14 @@ zip_int64_t windowsZipFileSourceCallback(void *opaque, void *data, zip_uint64_t 
         if (args == nullptr) {
             return -1;
         }
-        const __int64 current = _ftelli64(source.file);
+        const std::int64_t current = tellNativeFile(source.file);
         if (current < 0) {
             zip_error_set(&source.error, ZIP_ER_SEEK, errno);
             return -1;
         }
         const zip_int64_t target = zip_source_seek_compute_offset(
             static_cast<zip_uint64_t>(current), source.fileSize, args, length, &source.error);
-        if (target < 0 || _fseeki64(source.file, target, SEEK_SET) != 0) {
+        if (target < 0 || !seekNativeFile(source.file, target)) {
             if (target >= 0) {
                 zip_error_set(&source.error, ZIP_ER_SEEK, errno);
             }
@@ -120,7 +166,7 @@ zip_int64_t windowsZipFileSourceCallback(void *opaque, void *data, zip_uint64_t 
             zip_error_set(&source.error, ZIP_ER_TELL, EBADF);
             return -1;
         }
-        return static_cast<zip_int64_t>(_ftelli64(source.file));
+        return static_cast<zip_int64_t>(tellNativeFile(source.file));
     case ZIP_SOURCE_SUPPORTS:
         return ZIP_SOURCE_SUPPORTS_SEEKABLE;
     default:
@@ -128,7 +174,6 @@ zip_int64_t windowsZipFileSourceCallback(void *opaque, void *data, zip_uint64_t 
         return -1;
     }
 }
-#endif
 
 } // namespace
 
@@ -144,25 +189,15 @@ QString zipError(zip_t *reader, const QString &fallback)
     return message == nullptr ? fallback : QString::fromUtf8(message);
 }
 
-zip_source_t *createZipArchiveSource(const QString &archivePath,
-                                     [[maybe_unused]] std::int64_t archiveSize,
+zip_source_t *createZipArchiveSource(const QString &archivePath, std::int64_t archiveSize,
                                      zip_error_t *error)
 {
-#if defined(Q_OS_WIN)
-    // Preserve Unicode Windows archive paths while still exposing seek/read
-    // operations to the same indexed libzip reader used on POSIX.
-    auto state = std::make_unique<WindowsZipFileSource>(archivePath, archiveSize);
-    zip_source_t *source = zip_source_function_create(
-        windowsZipFileSourceCallback, state.get(), error);
+    auto state = std::make_unique<ZipFileSource>(archivePath, archiveSize);
+    zip_source_t *source = zip_source_function_create(zipFileSourceCallback, state.get(), error);
     if (source != nullptr) {
         state.release();
     }
     return source;
-#else
-    // POSIX paths are encoded as UTF-8 for libzip's seekable file source.
-    const QByteArray path = archivePath.toUtf8();
-    return zip_source_file_create(path.constData(), 0, -1, error);
-#endif
 }
 
 QString normalizedZipEntryPath(const char *entryName)

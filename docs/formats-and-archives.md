@@ -32,6 +32,36 @@ Camera RAW coverage varies by camera and file. Qt's decoded-image allocation
 limit is raised to 512 MiB at startup, so very large images (for example a
 51 MP CR2) can open.
 
+### Loading large images
+
+**Preferences → Image Processing** has these loading options (`[image]` group
+of the INI file):
+
+| Option | INI key | Default | Effect |
+| --- | --- | --- | --- |
+| Decode at window size | `reducedDecoding` (0 off, 1 fast formats, 2 all formats) | All formats | A still image at least about 1.4× larger than the window in both directions is decoded at the size it is shown (enough for fit to window and fit to width). JPEG uses libjpeg's 1/2, 1/4 or 1/8 decoding and WebP libwebp's scaling. Other Qt plugins that support scaled reading do it themselves. With *All formats* the rest are decoded fully and reduced on the worker. Animations are never reduced. |
+| Pages to load in advance | `prefetchPagesAhead` (0–32, 0 off) | 4 | Pages decoded ahead in the reading direction, plus one behind. |
+| Advance loading threads | `prefetchThreads` (1–8) | 2 | Prefetch decodes running at once. |
+| Advance loading memory | `prefetchMemoryPercent` (10–90) | 50 | The share of the decoded-image cache prefetched pages may fill; fewer pages are prefetched when they would not fit. |
+| Skip pages while turning quickly | `pageTurnSettleMs` (0–1000, 0 off) | 150 | While page steps come less than 250 ms apart (a spinning wheel, a held key), the pages in between are not loaded: the counter moves at once, and only the page you stop on is loaded once the steps pause this long. Pages already decoded still show at once; a page still being prefetched waits like the others (its read is stopped, not taken over). Entering fast page turning stops the load of the page left behind and the prefetches. |
+
+A reduced page uses about 1/16 of the memory at a quarter of the size, so the
+cache and the prefetch window hold many more pages. How much faster it decodes
+depends on the image. JPEG still has to decode all of its compressed data, so
+decoding at 1/4 size takes about 50–80% of the full decode time. Zoom, *actual
+size* and the size shown in the status bar refer to the full image. Zooming in
+past the reduced pixels, a larger window or **Copy image to clipboard** loads a
+sharper decode (the full image when it is needed) in the background. Until
+then the reduced image is shown enlarged.
+
+The prefetcher follows the reading direction from how the current page moved
+and starts on the pages around a page once it is shown. Turning to a page that
+is decoded already, or whose prefetch is running (which is taken over), keeps
+the window's other decodes; pages that leave the window are cancelled. A page
+that has to be read while you wait gets the storage to itself: every prefetch
+stops until it is shown. Until a page size is known, only the two neighbours
+are prefetched.
+
 ## Archives
 
 | Format | Backend | Passwords |
@@ -163,6 +193,7 @@ enabled=true
 level=info            ; error, warning, info or debug
 maxFileSizeMiB=4      ; 1-64; rotate before the file grows beyond this
 backupCount=3         ; 0-20 older files: KetupaView.log.1 (newest) ... .3
+performanceDiagnostics=false  ; opt-in performance report, see below
 ```
 
 Invalid values fall back to these defaults. Changes in Preferences apply
@@ -176,6 +207,33 @@ seconds (frames received, shown and dropped, conversion time), and every
 video error shown to the user. Qt's own `qt.multimedia.ffmpeg` messages are
 logged as well; `QT_LOGGING_RULES="qt.multimedia.*=true"` and
 `QT_FFMPEG_DEBUG=1` add more detail.
+
+### Performance diagnostics
+
+For slow folders, archives or page turns, turn on **Preferences →
+Diagnostics → Performance diagnostics** (off by default). While KetupaView
+runs it measures in memory how long each command takes, from the key press
+or click to the first paint, and every loading step in between (listing,
+archive reads, decoding, scaling, painting) per thread. Nothing is written
+while it runs. When KetupaView closes, or when the option is turned off, one
+JSON report is written to the `diagnostics` folder beside the settings file
+(`performance-<date>-<time>.json`); the newest 20 are kept. A session without
+any command writes no report, and a crash loses the measurements.
+
+It also records what the session worked with: the type and size of each
+archive (grouped as under 100 MiB, up to 1 GiB, up to 4 GiB, larger) and of
+each decoded or displayed image (JPEG, PNG, WebP, ...; width, height, file
+size; grouped by megapixels), so slow commands can be tied to large inputs.
+Folder and archive changes are grouped by format and by whether the
+in-process caches were cold or warm.
+
+The report holds only command and stage names, file type categories, counts,
+sizes and timings, never file, member or folder names or paths. Open
+`tools/performance_report_viewer.html` from the source tree in a browser and
+drop reports on it to see, per command, archive, image type and pipeline
+step, the count, sum, average, minimum, maximum and percentiles. The format
+is described in
+[benchmarking.md](benchmarking.md#performance-diagnostics-report).
 
 ## Tests
 

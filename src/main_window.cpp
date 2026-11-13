@@ -9,6 +9,7 @@
 #include "image/image_loading_controller.h"
 #include "performance/navigation_performance.h"
 #include "performance/navigation_trace_session.h"
+#include "performance/performance_diagnostics.h"
 #include "image/image_source_catalog.h"
 #include "navigation/image_navigation_controller.h"
 #include "navigation/slideshow_controller.h"
@@ -662,6 +663,7 @@ void MainWindow::applyPreferences()
 {
     // Logging changes apply at once; no-op when main() installed no log.
     ketupaview::ApplicationLog::configure(preferences_.logging);
+    ketupaview::ui::PerformanceDiagnostics::configure(preferences_.logging.performanceDiagnostics);
     Qt::WindowFlags flags = windowFlags();
     flags.setFlag(Qt::WindowStaysOnTopHint, preferences_.alwaysOnTop);
     if (flags != windowFlags()) {
@@ -688,6 +690,9 @@ void MainWindow::applyPreferences()
     imageLoadingController_->setMaxArchiveImageEntryBytes(
         static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024LL * 1024LL);
     imageLoadingController_->setCacheMaximumCostKiB(cacheBudgets.decodedImagesKiB);
+    imageLoadingController_->setPrefetchSettings({preferences_.prefetchPagesAhead,
+                                                  preferences_.prefetchThreads,
+                                                  preferences_.prefetchMemoryPercent});
     navigationController_->setListingCacheMaximumCostKiB(cacheBudgets.collectionListingsKiB);
     canvas_->applyPreferences(preferences_, colors.surface);
     updateCanvasToolTip();
@@ -747,12 +752,9 @@ void MainWindow::savePreferences()
 
 void MainWindow::updateTraceRunContext()
 {
-    const std::int64_t archiveLimit =
-        static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024LL * 1024LL;
-    ketupaview::ui::NavigationTraceSession::setRunContext(
-        preferences_.autoOrientation, static_cast<int>(preferences_.imageScalingMode),
-        archiveLimit, imageLoadingController_->cacheCostKiB(),
-        canvas_->scaledImageCacheCostKiB());
+    ketupaview::ui::NavigationTraceSession::setRunContext(ketupaview::ui::traceRunContext(
+        preferences_, imageLoadingController_->cacheCostKiB(),
+        canvas_->scaledImageCacheCostKiB()));
 }
 
 void MainWindow::requestImage(const ketupaview::ImageReference &source, bool resetSequence,

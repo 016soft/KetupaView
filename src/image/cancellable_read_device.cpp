@@ -1,11 +1,15 @@
 #include "cancellable_read_device.h"
 
+#include "../performance/navigation_performance.h"
+#include "../performance/storage_read_meter.h"
+
 #include <ketupaview/core/cancellation.h>
 
 namespace ketupaview::ui {
 
-CancellableReadDevice::CancellableReadDevice(QIODevice *source)
+CancellableReadDevice::CancellableReadDevice(QIODevice *source, bool measureStorage)
     : source_(source)
+    , measureStorage_(measureStorage)
 {
 }
 
@@ -31,7 +35,13 @@ qint64 CancellableReadDevice::readData(char *data, qint64 maxSize)
     if (ketupaview::cancellationRequested()) {
         return -1;
     }
-    return source_->read(data, maxSize);
+    if (!measureStorage_ || !StorageReadMeter::active()) {
+        return source_->read(data, maxSize);
+    }
+    const qint64 started = NavigationPerformance::nowNs();
+    const qint64 read = source_->read(data, maxSize);
+    StorageReadMeter::add(NavigationPerformance::nowNs() - started, read);
+    return read;
 }
 
 qint64 CancellableReadDevice::writeData(const char *, qint64)

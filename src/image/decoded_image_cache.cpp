@@ -21,11 +21,11 @@ const DecodedImageCache::Entry *DecodedImageCache::object(const QString &key) co
 }
 
 void DecodedImageCache::insert(const QString &key, const QImage &image,
-                               const CollectionRevision &revision)
+                               const CollectionRevision &revision, QSize reducedFrom)
 {
     const qint64 costKiB = (image.sizeInBytes() + 1023) / 1024;
     if (costKiB > 0 && costKiB <= images_.maxCost()) {
-        images_.insert(key, new Entry{image, revision}, static_cast<int>(costKiB));
+        images_.insert(key, new Entry{image, revision, reducedFrom}, static_cast<int>(costKiB));
     } else {
         // A replacement too large to keep must not leave older pixels behind.
         images_.remove(key);

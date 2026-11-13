@@ -1,6 +1,8 @@
 #include "image_decoder.h"
 
 #include "cancellable_read_device.h"
+#include "../performance/navigation_performance.h"
+#include "../performance/storage_read_meter.h"
 #include "../video/video_formats.h"
 
 #include <ketupaview/archive/archive_backend.h>
@@ -18,11 +20,11 @@
 #include <QCoreApplication>
 
 #ifdef KETUPAVIEW_HAS_WEBP
-#include <webp/decode.h>
-#include <webp/demux.h>
+#include "webp_decoder.h"
 #endif
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace ketupaview::ui {
@@ -37,17 +39,30 @@ ImageDecodeResult cancelledDecode()
 {
     ImageDecodeResult result;
     result.error = QCoreApplication::translate("ImageDecoder", "Image decoding was cancelled");
+    result.cancelled = true;
     return result;
+}
+
+// Drops what a cancelled decode produced but keeps what diagnostics know
+// about the image (its type and sizes).
+void markCancelled(ImageDecodeResult &result)
+{
+    ImageDecodeResult cancelled = cancelledDecode();
+    cancelled.format = result.format;
+    cancelled.encodedBytes = result.encodedBytes;
+    cancelled.sourceSize = result.sourceSize;
+    result = std::move(cancelled);
 }
 
 // Decodes through a CancellableReadDevice so a navigation that moves on stops
 // the read early. A read cut short still returns a partly grey image, so the
 // cancellation is checked again afterwards and the pixels are discarded.
 void readCancellably(QIODevice *input, QByteArray format, const ImageReference &source,
-                     bool autoOrientation, ImageDecodeResult &result)
+                     bool autoOrientation, const DisplayDecodeTarget &display,
+                     bool measureStorage, ImageDecodeResult &result)
 {
     if (ketupaview::cancellationRequested()) {
-        result = cancelledDecode();
+        markCancelled(result);
         return;
     }
     if (format.isEmpty()) {
@@ -57,18 +72,36 @@ void readCancellably(QIODevice *input, QByteArray format, const ImageReference &
         format = QImageReader(input).format();
         input->seek(0);
     }
-    CancellableReadDevice device(input);
+    CancellableReadDevice device(input, measureStorage);
     device.open(QIODevice::ReadOnly);
     QImageReader reader(&device, format);
     // With a known format, use only its handler; never fall back to probing.
     reader.setAutoDetectImageFormat(format.isEmpty());
     reader.setAutoTransform(autoOrientation);
     result.animated = mayBeAnimatedSource(source) && reader.supportsAnimation();
-    result.image = reader.read();
     result.format = imageFormatName(QString::fromLatin1(reader.format()));
+    // Animations play from the encoded data at full size.
+    std::optional<ReducedImageRead> reduced;
+    if (!result.animated) {
+        reduced.emplace(reader, reader.format(), display, autoOrientation);
+        result.sourceSize = reduced->sourceSize();
+    }
+    result.image = reader.read();
     result.error = reader.errorString();
     if (ketupaview::cancellationRequested()) {
-        result = cancelledDecode();
+        markCancelled(result);
+        return;
+    }
+    if (reduced) {
+        result.image = reduced->finish(std::move(result.image));
+        result.reducedForDisplay = reduced->reduced();
+        result.sourceSize = reduced->sourceSize();
+    }
+    if (!result.sourceSize.isValid() && !result.image.isNull()) {
+        result.sourceSize = result.image.size();
+    }
+    if (ketupaview::cancellationRequested()) {
+        markCancelled(result);
     }
 }
 
@@ -150,84 +183,6 @@ ketupaview::archive::ReadResult readArchiveMember(const ImageReference &source,
     return result;
 }
 
-#ifdef KETUPAVIEW_HAS_WEBP
-ImageDecodeResult decodeWebP(const QByteArray &bytes)
-{
-    ImageDecodeResult result;
-    result.format = QStringLiteral("WEBP");
-    WebPBitstreamFeatures features{};
-    const auto *data = reinterpret_cast<const uint8_t *>(bytes.constData());
-    const VP8StatusCode status = WebPGetFeatures(data, static_cast<size_t>(bytes.size()), &features);
-    if (status != VP8_STATUS_OK) {
-        result.error = QCoreApplication::translate("ImageDecoder", "Invalid WebP image");
-        return result;
-    }
-    // libwebp is called directly, so QImageReader's allocation limit does not
-    // apply. For animations these are the canvas dimensions, which the
-    // animation decoder allocates up front.
-    if (exceedsImageAllocationLimit(features.width, features.height)) {
-        result.error = imageAllocationLimitError();
-        return result;
-    }
-
-    if (features.has_animation) {
-        WebPData webpData;
-        WebPDataInit(&webpData);
-        // The decoder borrows this byte storage and is deleted before the source buffer leaves scope.
-        webpData.bytes = data;
-        webpData.size = static_cast<size_t>(bytes.size());
-        WebPAnimDecoderOptions options;
-        if (!WebPAnimDecoderOptionsInit(&options)) {
-            result.error = QCoreApplication::translate("ImageDecoder", "Cannot initialize WebP animation decoder");
-            return result;
-        }
-        options.color_mode = MODE_RGBA;
-        WebPAnimDecoder *decoder = WebPAnimDecoderNew(&webpData, &options);
-        if (decoder == nullptr) {
-            result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP animation");
-            return result;
-        }
-        WebPAnimInfo info{};
-        uint8_t *pixels = nullptr;
-        int timestamp = 0;
-        const bool decoded = WebPAnimDecoderGetInfo(decoder, &info) && info.frame_count > 0 &&
-                             WebPAnimDecoderGetNext(decoder, &pixels, &timestamp) &&
-                             pixels != nullptr;
-        if (decoded) {
-            result.image = QImage(pixels, static_cast<int>(info.canvas_width),
-                                  static_cast<int>(info.canvas_height),
-                                  static_cast<int>(info.canvas_width) * 4,
-                                  QImage::Format_RGBA8888).copy();
-            result.animated = info.frame_count > 1;
-            if (result.animated) {
-                result.animationData = bytes;
-            }
-        }
-        WebPAnimDecoderDelete(decoder);
-        if (!decoded || result.image.isNull()) {
-            result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP animation frame");
-        }
-        return result;
-    }
-
-    int width = 0;
-    int height = 0;
-    uint8_t *pixels = WebPDecodeRGBA(data, static_cast<size_t>(bytes.size()), &width, &height);
-    if (pixels == nullptr || width <= 0 || height <= 0) {
-        if (pixels != nullptr) {
-            WebPFree(pixels);
-        }
-        result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP image");
-        return result;
-    }
-    result.image = QImage(pixels, width, height, width * 4, QImage::Format_RGBA8888).copy();
-    WebPFree(pixels);
-    if (result.image.isNull()) {
-        result.error = QCoreApplication::translate("ImageDecoder", "Cannot decode WebP image");
-    }
-    return result;
-}
-#endif
 
 } // namespace
 
@@ -460,9 +415,29 @@ ImageDecodeResult loadVideoPage(const ImageReference &source, std::int64_t maxAr
     return result;
 }
 
-ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation,
-                              std::int64_t maxArchiveImageBytes)
+DecodedImageFacts decodedImageFacts(const ImageDecodeResult &result,
+                                    const ImageReference &source)
 {
+    DecodedImageFacts facts;
+    facts.formatName = result.format.isEmpty() ? imageFormatFromSource(source) : result.format;
+    facts.encodedBytes = result.encodedBytes;
+    facts.decodedSize = result.image.size();
+    facts.sourceSize = result.sourceSize;
+    facts.video = result.video;
+    facts.cancelled = result.cancelled ||
+                      (result.image.isNull() && ketupaview::cancellationRequested());
+    return facts;
+}
+
+ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation,
+                              std::int64_t maxArchiveImageBytes,
+                              const DisplayDecodeTarget &display)
+{
+    // Collects the storage waits of this decode while tracing.
+    std::optional<StorageReadMeter::Scope> storageReads;
+    if (NavigationPerformance::enabled()) {
+        storageReads.emplace(source.isArchiveEntry());
+    }
     ImageDecodeResult result;
 #ifdef KETUPAVIEW_HAS_WEBP
     if (isWebPSource(source)) {
@@ -492,13 +467,25 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
                     "ImageDecoder", "Image file exceeds the image allocation limit");
                 return result;
             }
+            const qint64 readStarted = storageReads ? NavigationPerformance::nowNs() : 0;
             webpBytes = file.readAll();
+            if (storageReads) {
+                StorageReadMeter::add(NavigationPerformance::nowNs() - readStarted,
+                                      webpBytes.size());
+            }
             if (file.error() != QFileDevice::NoError) {
                 result.error = file.errorString();
                 return result;
             }
         }
-        return decodeWebP(webpBytes);
+        // An animated WebP plays from the bytes at full size; decodeWebP
+        // only reduces still images.
+        ImageDecodeResult webp = decodeWebP(webpBytes, display);
+        webp.encodedBytes = webpBytes.size();
+        if (ketupaview::cancellationRequested()) {
+            markCancelled(webp);
+        }
+        return webp;
     }
 #endif
     if (ketupaview::cancellationRequested()) {
@@ -513,7 +500,8 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         }
         QFile file(path);
         if (!format.isEmpty() && file.open(QIODevice::ReadOnly)) {
-            readCancellably(&file, format, source, autoOrientation, result);
+            result.encodedBytes = file.size();
+            readCancellably(&file, format, source, autoOrientation, display, true, result);
             return result;
         }
         // Unknown format or unreadable file: keep QImageReader's own errors.
@@ -534,6 +522,7 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
     if (!bytes.error.isEmpty() || bytes.bytes.isEmpty()) {
         result.error = bytes.error.isEmpty() ? QCoreApplication::translate("ImageDecoder", "Archive image entry is empty")
                                              : bytes.error;
+        result.cancelled = ketupaview::cancellationRequested();
         result.archiveSizeLimitExceeded = bytes.sizeLimitExceeded;
         result.archivePasswordRequired = bytes.passwordRequired;
         return result;
@@ -544,7 +533,9 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         result.error = buffer.errorString();
         return result;
     }
-    readCancellably(&buffer, formatOverrideForAlias(source), source, autoOrientation, result);
+    result.encodedBytes = bytes.bytes.size();
+    readCancellably(&buffer, formatOverrideForAlias(source), source, autoOrientation, display,
+                    false, result);
     if (result.animated) {
         // Keep archive bytes in the result because playback starts after this reader is destroyed.
         result.animationData = bytes.bytes;

@@ -611,19 +611,23 @@ int main()
 
     // [logging]: defaults, persistence, and malformed values.
     ok &= check(defaults.logging.enabled && defaults.logging.level == ketupaview::LogLevel::Info &&
-                    defaults.logging.maxFileSizeMiB == 4 && defaults.logging.backupCount == 3,
-                "logging defaults: enabled, Info, 4 MiB files, 3 backups");
+                    defaults.logging.maxFileSizeMiB == 4 && defaults.logging.backupCount == 3 &&
+                    !defaults.logging.performanceDiagnostics,
+                "logging defaults: enabled, Info, 4 MiB files, 3 backups, no performance "
+                "diagnostics");
     {
         QSettings loggingSettings(directory.filePath(QStringLiteral("logging.ini")),
                                   QSettings::IniFormat);
         auto changed = defaults;
-        changed.logging = {false, ketupaview::LogLevel::Debug, 12, 7};
+        changed.logging = {false, ketupaview::LogLevel::Debug, 12, 7, true};
         changed.save(loggingSettings);
         loggingSettings.sync();
         ok &= check(loggingSettings.value(QStringLiteral("logging/level")).toString() ==
                             QStringLiteral("debug") &&
                         loggingSettings.value(QStringLiteral("logging/maxFileSizeMiB")).toInt() == 12 &&
-                        loggingSettings.value(QStringLiteral("logging/backupCount")).toInt() == 7,
+                        loggingSettings.value(QStringLiteral("logging/backupCount")).toInt() == 7 &&
+                        loggingSettings.value(QStringLiteral("logging/performanceDiagnostics"))
+                            .toBool(),
                     "logging settings are stored under readable [logging] keys");
         ok &= check(ketupaview::ViewerPreferences::load(loggingSettings).logging == changed.logging,
                     "logging settings round-trip through the INI file");
@@ -631,7 +635,9 @@ int main()
              {std::pair{QStringLiteral("logging/enabled"), QStringLiteral("maybe")},
               std::pair{QStringLiteral("logging/level"), QStringLiteral("loud")},
               std::pair{QStringLiteral("logging/maxFileSizeMiB"), QStringLiteral("big")},
-              std::pair{QStringLiteral("logging/backupCount"), QStringLiteral("-1")}}) {
+              std::pair{QStringLiteral("logging/backupCount"), QStringLiteral("-1")},
+              std::pair{QStringLiteral("logging/performanceDiagnostics"),
+                        QStringLiteral("sometimes")}}) {
             loggingSettings.setValue(key, value);
         }
         const auto malformed = ketupaview::ViewerPreferences::load(loggingSettings).logging;
@@ -641,9 +647,12 @@ int main()
         loggingSettings.setValue(QStringLiteral("logging/backupCount"), 1000);
         loggingSettings.setValue(QStringLiteral("logging/level"), QStringLiteral(" Warning "));
         loggingSettings.setValue(QStringLiteral("logging/enabled"), QStringLiteral("false"));
+        loggingSettings.setValue(QStringLiteral("logging/performanceDiagnostics"),
+                                 QStringLiteral("1"));
         const auto outOfRange = ketupaview::ViewerPreferences::load(loggingSettings).logging;
         ok &= check(outOfRange.maxFileSizeMiB == 4 && outOfRange.backupCount == 3 &&
-                        outOfRange.level == ketupaview::LogLevel::Warning && !outOfRange.enabled,
+                        outOfRange.level == ketupaview::LogLevel::Warning && !outOfRange.enabled &&
+                        outOfRange.performanceDiagnostics,
                     "out-of-range sizes use defaults; level spelling is lenient");
     }
     return ok ? 0 : 2;

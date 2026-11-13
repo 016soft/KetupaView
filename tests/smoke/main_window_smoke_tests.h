@@ -2,7 +2,10 @@
 
 #include "main_window.h"
 
+#include <QScopeGuard>
 #include <QString>
+
+#include <utility>
 
 // The smoke-test scenarios: they drive a real MainWindow through its private
 // state (MainWindow names this class a friend) and are not part of the
@@ -29,4 +32,15 @@ public:
                                                  int *failureStep = nullptr);
     [[nodiscard]] bool dragDropSmokeTest(const QString &path,
                                          const QString &expectedEntryPath = {});
+
+private:
+    // The scenarios step through pages programmatically and check that each
+    // one loads, so pages turned quickly must not be skipped (that skipping
+    // is covered by ketupaview_page_step_scheduler_tests). Restored when the
+    // returned guard ends.
+    [[nodiscard]] auto loadEveryPageStep()
+    {
+        const int previous = std::exchange(preferences_.pageTurnSettleMilliseconds, 0);
+        return qScopeGuard([this, previous] { preferences_.pageTurnSettleMilliseconds = previous; });
+    }
 };

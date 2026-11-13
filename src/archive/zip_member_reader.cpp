@@ -45,6 +45,11 @@ struct ZipMemberReadPerformance final {
                 operationId, NavigationPerfStage::ZipMemberReadCalls, readCalls, success);
             ketupaview::ui::NavigationPerformance::instant(
                 operationId, NavigationPerfStage::ZipMemberBackend, 1, success);
+            if (compressionMethod >= 0) {
+                ketupaview::ui::NavigationPerformance::instant(
+                    operationId, NavigationPerfStage::ZipMemberCompression,
+                    compressionMethod, success);
+            }
         }
         if (declaredBytes >= 0) {
             ketupaview::ui::NavigationPerformance::instant(
@@ -72,6 +77,7 @@ struct ZipMemberReadPerformance final {
     bool tracing = false;
     qint64 started = 0;
     qint64 declaredBytes = -1;
+    qint64 compressionMethod = -1;
     qint64 bytesRead = 0;
     qint64 readCalls = 0;
     qint64 indexOpenNs = 0;
@@ -267,6 +273,7 @@ ZipMemberReadResult readZipImageEntry(const QString &archivePath, const QString 
         performance.lookupNs = elapsedSince(lookupStarted, performance.tracing);
         return outcome;
     }
+    performance.compressionMethod = stat.comp_method;
     if (!zip_compression_method_supported(stat.comp_method, 0)) {
         const bool legacyMethod = legacySupportsZipMethod(stat.comp_method);
         // libarchive finds members by path, so the fallback is only safe when

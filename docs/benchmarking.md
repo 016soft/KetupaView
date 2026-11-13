@@ -16,6 +16,7 @@ conditions. None are CTest timing gates.
 | `ketupaview_archive_member_read_benchmark` + `run_archive_member_benchmarks.py` | Generated ZIP/CBZ member reads using libarchive and indexed libzip, with content-hash checks and listing/read/decode/paint stage timings. |
 | `ketupaview_archive_member_reuse_benchmark` + `run_archive_member_reuse_benchmarks.py` | Sequential reads of multiple members using libarchive, a fresh libzip handle per member, and a reused read-only libzip index. Reuse is a benchmark comparison mode, not the application's production handle policy. |
 | `ketupaview_navigation_trace_overhead_benchmark` | JSONL recording overhead with a fake decoder and callback workload. It does not measure native image rendering. |
+| Preferences → Diagnostics → Performance diagnostics | The same command and stage measurements as `--perf-log`, aggregated in memory over a whole session and written as one JSON report at exit. See [Performance diagnostics report](#performance-diagnostics-report). |
 | KetupaView `--perf-log` + `summarize_navigation_trace.py` | User-command-to-image-set/first-Qt-paint timings and instrumented stages from interactive runs. See [Interactive navigation trace](#interactive-navigation-trace). |
 | `ketupaview_rar_archive_tests` | Non-gating first/middle/last member-read p50 samples for stored RAR3/RAR5/CBR and a small solid-compressed RAR5 sample; also exercises the asynchronous viewer path. |
 
@@ -374,13 +375,15 @@ for what the trace records and how to read it.
 
 ### Trace privacy and interpretation
 
-`--perf-log <absolute-file>` is the only switch that turns the recorder on. It
+`--perf-log <absolute-file>` turns the recorder on from the command line (the
+other switch is the aggregated
+[performance diagnostics report](#performance-diagnostics-report)). It
 writes one schema-v1 JSONL session to exactly that file and refuses to
 overwrite an existing log. It never writes next to an image or archive. Choose
 a local destination yourself; KetupaView does not classify mounts. The trace
 contains no paths, file or member names, server addresses, credentials, EXIF
 data or image bytes. `collection_format` is only a category (`folder`, `zip`,
-`cbz`, `7z`, `image`, `other`). Keep host or share names out of
+`cbz`, `7z`, `rar`, `cbr`, `image`, `other`). Keep host or share names out of
 `--perf-scenario` labels (1–48 ASCII letters, digits, `_` or `-`).
 `--perf-help` lists the options.
 
@@ -403,6 +406,12 @@ data or image bytes. `collection_format` is only a category (`folder`, `zip`,
 - Linux aggregates QFile read/seek counts per archive operation. On Windows,
   libarchive uses its native wide-path opener, so OS-level I/O counts are not
   available.
+- `operation_end` also gives `archive_bytes` (largest archive the command
+  used), `container_format`, and the `image_format`, `image_width` and
+  `image_height` of the image it displayed (`null` when not measured). Each
+  decode reports `image_format` (a code; see `src/performance/image_trace.cpp`),
+  `image_encoded_bytes` and `image_decoded_width`/`height` events just before
+  its `image_decode` or `prefetch_decode` span.
 - In ZIP member events, `zip_member_backend` is `1` for indexed libzip and `2`
   for libarchive. `zip_member_fallback` is `1` when a reference has no
   central-directory index, and `2` when libzip cannot decode a method that
@@ -428,6 +437,87 @@ python3 tests/navigation_trace_summarizer_tests.py tools/summarize_navigation_tr
 
 When the project is configured with Python available, the same test is registered
 as `ketupaview_navigation_trace_summarizer_tests` in CTest.
+
+### Performance diagnostics report
+
+Users can turn the recorder on without the command line: **Preferences →
+Diagnostics → Performance diagnostics** (`[logging] performanceDiagnostics`,
+off by default). It runs the same `NavigationTraceSession` as `--perf-log`,
+but its sink, `PerformanceReport`, keeps no records: it folds them into
+fixed-size statistics, so memory stays bounded however long the app runs.
+`PerformanceDiagnostics` writes the report to
+`<settings folder>/diagnostics/performance-<yyyyMMdd-HHmmss>.json` when the
+app exits or the option is turned off, keeps the newest 20 such files and
+skips sessions without a command. A `--perf-log` trace takes precedence; the
+diagnostics do not start while one records.
+
+The report (`"report": "ketupaview_performance_diagnostics"`, schema 2)
+contains:
+
+- `session`: start/end (UTC), duration, command count, incomplete commands
+  (still running at exit), duplicate completions and recorder errors;
+- `settings`: scaling mode, auto-orientation, the decoded and scaled
+  caches' configured budgets and their use when the session started, the
+  archive entry limit and the loading options (`reduced_decoding`,
+  `prefetch_pages_ahead`, `prefetch_threads`, `prefetch_memory_percent`), as
+  in the trace's `run_context`;
+- `commands`: one entry per command kind × `collection_format` ×
+  `in_process_cache_state` with outcome counts and `command_to_image_set`,
+  `command_to_first_paint` and `image_set_to_first_paint` distributions for
+  successful commands;
+- `collection_changes`: open/next/previous collection commands per format,
+  with outcomes and cold/warm counts;
+- `archives`: commands by the type (`zip`, `cbz`, `7z`, `rar`, `cbr`) and
+  size class (`under_100_mib`, `100_mib_to_1_gib`, `1_to_4_gib`,
+  `4_gib_and_more`) of the largest archive they listed or read, with the
+  archive sizes and the command latencies;
+- `displayed_images`: commands by the type and megapixel class
+  (`under_4_mp`, `4_to_16_mp`, `16_to_32_mp`, `32_mp_and_more`) of the image
+  they showed, cache hits included, with pixel counts and latencies;
+- `decoded_images`: every decode by image type and megapixel class of the
+  full image. That includes prefetches, cancelled decodes (still under their
+  type, from the suffix if decoding had not found it) and sharper re-decodes
+  of a reduced page. Each row has how many were `prefetched`, `cancelled`,
+  `failed`, `reduced` (decoded at window size) or `sharper`; the decoded width,
+  height and `pixels`; the full image's `source_pixels`; the encoded file or
+  member size; the `decode` time (which includes reading the file or member);
+  and `decode_excluding_read` (without the member read, or without a file's
+  storage waits);
+- `storage_reads`: per `source` (`file`, `zip`, `other_archive`) and
+  `compression` (ZIP method: `stored`, `deflate`, ...), the time each decode
+  waited for the disk or network share (`storage_read`) and the bytes read.
+  `storage_mib_per_s` is computed over all reads together. For archive members
+  there is also the whole `archive_member_read` and
+  `member_read_beyond_storage_mean_ms`, the average time the member read added
+  to the storage waits (decompression, plus opening the archive and finding
+  the member). Storage waits are timed in the ZIP file source, the libarchive
+  read callback (not on Windows) and the image file device;
+- `stages`: every pipeline stage per thread with its count, the sum and
+  maximum of its amount, and a duration distribution when it has one.
+  Fast page turning shows up as `page_step_deferred` (one per step whose
+  load waited) and `page_step_settled` (how long the page finally loaded
+  waited); `page_step_interval` is the time between steps. The commands of
+  skipped steps count as `replaced_by_newer`.
+
+Image types are a fixed vocabulary (`jpeg`, `png`, `webp`, `gif`, `heif`,
+`avif`, `jxl`, `tiff`, `raw`, `video`, ...; anything unknown is `other`), so no
+text from a file reaches the report. Duration distributions give `count`,
+`sum_ms`, `mean_ms`, `min_ms`, `max_ms` (exact) and
+`p50_ms`/`p90_ms`/`p95_ms`/`p99_ms`; size distributions (bytes, pixels) give
+`count`, `sum`, `mean`, `min`, `max` (exact) and `p50`/`p90`. Percentiles come
+from a log-linear histogram with eight buckets per power of two (within about
+6%).
+
+To look at a report, open `tools/performance_report_viewer.html` in a browser
+and drop one or more reports on it. It runs offline and uploads nothing. It
+shows the session and settings, then sortable tables with min–max, p50–p90
+and mean ranges for commands (choose command → first paint, command → image
+set or image set → first paint, optionally merged per command), archives,
+displayed and decoded images, storage reads, collection changes and pipeline
+stages
+(filtered by thread, with a total-time bar). The interpretation notes
+of [Trace privacy and interpretation](#trace-privacy-and-interpretation)
+apply: stage durations overlap, and `first_paint` excludes presentation.
 
 ## Measurement and comparison notes
 

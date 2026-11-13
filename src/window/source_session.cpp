@@ -1,5 +1,6 @@
 #include "source_session.h"
 
+#include "page_step_scheduler.h"
 #include "viewer_command_trace.h"
 #include "viewer_dialogs.h"
 #include "viewer_text.h"
@@ -10,9 +11,11 @@
 #include "../navigation/image_navigation_controller.h"
 #include "../navigation/slideshow_controller.h"
 #include "../performance/navigation_performance.h"
+#include "../performance/image_trace.h"
 #include "../performance/navigation_trace_session.h"
 #include "../video/video_playback_controller.h"
 
+#include <ketupaview/archive/archive_format.h>
 #include <ketupaview/archive/archive_password_session.h>
 
 #include <QCoreApplication>
@@ -39,6 +42,47 @@ SourceSession::SourceSession(ImageLoadingController &loader,
     , preferences_(preferences)
     , callbacks_(std::move(callbacks))
 {
+    canvas_.setSharperImageHandler(
+        [this](QSize requiredSize) { requestSharperImage(requiredSize); });
+    PageStepScheduler::Callbacks steps;
+    steps.start = [this](const ImageReference &page, NavigationOperationId operationId) {
+        startImageRequest(page, false, operationId);
+    };
+    steps.pageDecoded = [this](const ImageReference &page) {
+        return loader_.pageDecoded(page, preferences_.autoOrientation);
+    };
+    steps.stopLoading = [this] {
+        loader_.cancelCurrentImageRequest();
+        loader_.cancelPrefetch();
+    };
+    pageSteps_ = new PageStepScheduler(std::move(steps), this);
+}
+
+void SourceSession::updateDisplayDecodeTarget()
+{
+    // Before the window is shown its size is not the one images appear at.
+    const QSize view = canvas_.isVisible()
+        ? (QSizeF(canvas_.size()) * canvas_.devicePixelRatioF()).toSize()
+        : QSize();
+    loader_.setDisplayDecodeTarget({view, preferences_.reducedDecoding});
+}
+
+void SourceSession::requestSharperImage(QSize requiredSize)
+{
+    if (!currentSource_) {
+        return;
+    }
+    const ImageReference source = *currentSource_;
+    QPointer<SourceSession> guard(this);
+    loader_.requestSharperImage(
+        source, preferences_.autoOrientation, requiredSize,
+        [guard, source](ImageDecodeResult result) {
+            if (!guard || result.image.isNull() || !guard->currentSource_ ||
+                !(*guard->currentSource_ == source)) {
+                return;
+            }
+            guard->canvas_.setSharperImage(std::move(result.image));
+        });
 }
 
 void SourceSession::showStatus(const QString &message, int timeoutMilliseconds) const
@@ -208,6 +252,8 @@ void SourceSession::clearCurrentImage()
 {
     ++sourceSelectionGeneration_;
     collectionNavigationNotificationOperation_.reset();
+    pageSteps_->cancel();
+    currentSource_.reset();
     currentPath_.clear();
     currentEntryPath_.clear();
     currentImageFormat_.clear();
@@ -232,6 +278,18 @@ void SourceSession::closeCurrentSource()
 void SourceSession::requestImage(const ImageReference &source, bool resetSequence,
                                  quint64 operationId)
 {
+    if (!resetSequence) {
+        pageSteps_->setSettleMilliseconds(preferences_.pageTurnSettleMilliseconds);
+        pageSteps_->request(source, operationId);
+        return;
+    }
+    pageSteps_->cancel();
+    startImageRequest(source, resetSequence, operationId);
+}
+
+void SourceSession::startImageRequest(const ImageReference &source, bool resetSequence,
+                                      quint64 operationId)
+{
     if (operationId == 0) {
         operationId = NavigationTraceSession::beginCommand(
             QStringLiteral("open_image"), QStringLiteral("programmatic"));
@@ -252,6 +310,7 @@ void SourceSession::requestImage(const ImageReference &source, bool resetSequenc
     }
     showStatus(QCoreApplication::translate("MainWindow", "Loading %1…").arg(imageSourceDisplayName(source)));
     loadingImageName_ = imageSourceDisplayName(source);
+    updateDisplayDecodeTarget();
     loader_.requestImage(
         source, resetSequence, preferences_.autoOrientation,
         [this, operationId](const ImageReference &loadedSource,
@@ -269,7 +328,7 @@ void SourceSession::requestImage(const ImageReference &source, bool resetSequenc
                 if (callbacks_.promptForArchivePassword(
                         archivePath, attemptedArchivePasswordPaths_.contains(archivePath))) {
                     attemptedArchivePasswordPaths_.insert(archivePath);
-                    requestImage(loadedSource, resetCurrentSequence, operationId);
+                    startImageRequest(loadedSource, resetCurrentSequence, operationId);
                     return;
                 }
                 attemptedArchivePasswordPaths_.remove(archivePath);
@@ -304,7 +363,8 @@ void SourceSession::requestImage(const ImageReference &source, bool resetSequenc
                                        : std::move(result.animationData),
                           result.animated,
                           resetCurrentSequence, std::move(result.format), operationId,
-                          result.video, std::move(result.videoFile));
+                          result.video, std::move(result.videoFile),
+                          result.reducedForDisplay ? result.sourceSize : QSize());
         }, operationId);
     // The loader reports busy-state changes itself; this refreshes the name
     // when one image request replaces another while the wait continues.
@@ -323,16 +383,30 @@ void SourceSession::setVideoStarting(bool starting)
 void SourceSession::displayImage(const ImageReference &source, QImage image,
                               QByteArray mediaData, bool animated, bool resetSequence,
                               QString imageFormat, quint64 operationId, bool video,
-                              std::shared_ptr<QTemporaryFile> videoFile)
+                              std::shared_ptr<QTemporaryFile> videoFile, QSize fullSize)
 {
     const QString archivePath = source.isArchiveEntry()
         ? fromUtf8Path(source.containerPath) : QString();
     attemptedArchivePasswordPaths_.remove(archivePath);
     ketupaview::archive::forgetUnrememberedArchivePasswordsExcept(archivePath);
+    if (NavigationPerformance::enabled()) {
+        NavigationPerformance::instant(
+            operationId, NavigationPerfStage::DisplayedImageFormat,
+            imageFormatTraceCode(
+                imageFormat.isEmpty() ? imageFormatFromSource(source) : imageFormat, video));
+        NavigationPerformance::instant(
+            operationId, NavigationPerfStage::DisplayedContainerFormat,
+            source.isArchiveEntry()
+                ? ketupaview::archive::collectionFormatTraceCode(
+                      ketupaview::archive::archiveFormatForPath(archivePath))
+                : 0);
+    }
+    // The image's own size, also when it is shown reduced.
+    const QSize pixelSize = fullSize.isValid() ? fullSize : image.size();
     NavigationPerformance::instant(
-        operationId, NavigationPerfStage::ImagePixelWidth, image.width());
+        operationId, NavigationPerfStage::ImagePixelWidth, pixelSize.width());
     NavigationPerformance::instant(
-        operationId, NavigationPerfStage::ImagePixelHeight, image.height());
+        operationId, NavigationPerfStage::ImagePixelHeight, pixelSize.height());
     canvas_.setWarningOverlayMessage({});
     currentImageError_.clear();
     currentImageErrorIsSizeLimit_ = false;
@@ -342,10 +416,12 @@ void SourceSession::displayImage(const ImageReference &source, QImage image,
     lastDirectory_ = QFileInfo(currentPath_).absolutePath();
     currentImageFormat_ = imageFormatName(
         imageFormat.isEmpty() ? imageFormatFromSource(source) : std::move(imageFormat));
+    currentSource_ = source;
     canvas_.setImage(
         std::move(image), operationId,
         imageDisplayCacheIdentity(source, preferences_.autoOrientation,
-                                                  preferences_.archiveImageEntryLimitMiB));
+                                                  preferences_.archiveImageEntryLimitMiB),
+        fullSize);
     if (video) {
         // Until the first frame, show the background and the loading
         // indicator instead of the page's (black, 1x1) placeholder image.
@@ -396,6 +472,7 @@ void SourceSession::displayImage(const ImageReference &source, QImage image,
 
 void SourceSession::prefetchNeighbors()
 {
+    updateDisplayDecodeTarget();
     loader_.prefetchNeighbors(navigation_.sequence(),
                                                preferences_.autoOrientation);
 }

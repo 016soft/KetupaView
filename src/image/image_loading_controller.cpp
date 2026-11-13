@@ -4,6 +4,8 @@
 #include "image_loading_operations.h"
 #include "image_load_generation.h"
 #include "image_source_catalog.h"
+#include "page_decode.h"
+#include "../performance/image_trace.h"
 #include "../performance/navigation_trace_session.h"
 #include "../video/video_formats.h"
 
@@ -25,8 +27,10 @@ ImageLoadingController::ImageLoadingController(QObject *parent,
                                                ImageLoadingFileOperations operations)
     : QObject(parent)
     , operations_(withDefaultOperations(std::move(operations)))
-    , prefetcher_(cache_, sourceRevisionReader(operations_.getRevision), operations_.decode)
+    , prefetcher_(cache_, sourceRevisionReader(operations_.getRevision),
+                  operations_.decodeForDisplay)
 {
+    sharperImages_.setOperations(pageDecodeOperations());
     threadPool_.setMaxThreadCount(3);
     imageThreadPool_.setMaxThreadCount(2);
     prefetcher_.setAdoptedHandler([this](const QString &cacheKey, ImageDecodeResult result) {
@@ -78,7 +82,6 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
     // Adopt before cancelling, so a running prefetch of exactly this page
     // carries on and is not decoded a second time.
     const bool adoptPrefetch = !mayBeAnimatedSource(imageSource) && prefetcher_.adopt(cacheKey);
-    prefetcher_.cancel();
     const qint64 cacheLookupStarted = trace ? NavigationPerformance::nowNs() : 0;
     if (!mayBeAnimatedSource(imageSource)) {
         // A cache hit supersedes the queued request. Its owner must learn
@@ -102,6 +105,8 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
             result.image = cached->image;
             result.format = imageFormatFromSource(imageSource);
             result.sourceRevision = cached->revision;
+            result.sourceSize = cached->reducedFrom;
+            result.reducedForDisplay = cached->reducedFrom.isValid();
             if (trace) {
                 NavigationPerformance::instant(operationId,
                                                NavigationPerfStage::ImageReady,
@@ -116,7 +121,7 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
             PendingImageRequest verification{imageSource, false, autoOrientation, callback,
                                              operationId, generation, cacheKey,
                                              cached->revision, false,
-                                             maxArchiveImageEntryBytes_};
+                                             maxArchiveImageEntryBytes_, displayDecodeTarget_};
             QPointer<ImageLoadingController> guard(this);
             callback(withSourceRevision(imageSource, result.sourceRevision), std::move(result),
                      resetSequence, true);
@@ -131,11 +136,17 @@ void ImageLoadingController::requestImage(const ImageReference &source, bool res
                                       cacheLookupStarted, 0, false);
         NavigationPerformance::instant(operationId, NavigationPerfStage::ImageCacheMiss);
     }
+    if (!adoptPrefetch) {
+        // The page must be read while the user waits for it: prefetches would
+        // share the storage with it (a slow network share most of all). They
+        // start again around the page once it is shown.
+        prefetcher_.cancel();
+    }
 
     PendingImageRequest request{imageSource, resetSequence, autoOrientation,
                                 std::move(callback), operationId, generation, cacheKey,
                                 {}, listings_.pageFormats().isVideo(imageSource),
-                                maxArchiveImageEntryBytes_};
+                                maxArchiveImageEntryBytes_, displayDecodeTarget_};
     if (adoptPrefetch) {
         if (!supersedeQueuedRequest(generation)) {
             updateImageActivity();
@@ -221,7 +232,7 @@ void ImageLoadingController::submitImageRequest(PendingImageRequest request)
         return;
     }
     awaitedImageGeneration_ = request.generation;
-        awaitedArchiveVideo_ = request.video && request.source.isArchiveEntry();
+    awaitedArchiveVideo_ = request.video && request.source.isArchiveEntry();
     startImageRequest(std::move(request));
     updateImageActivity();
 }
@@ -232,99 +243,51 @@ void ImageLoadingController::startImageRequest(PendingImageRequest request)
     const ketupaview::CancellationFlag requestCancellation = ketupaview::makeCancellationFlag();
     runningDecodeCancellations_.emplace_back(request.generation, requestCancellation);
     const auto generationToken = imageGenerationToken_;
-    const auto getRevision = sourceRevisionReader(operations_.getRevision);
-    const auto decode = operations_.decode;
-    const auto loadVideo = operations_.loadVideo;
-    const bool workerVideo = request.video;
-    const ImageReference workerSource = request.source;
+    PageDecodeRequest decode;
+    decode.source = request.source;
+    decode.autoOrientation = request.autoOrientation;
+    decode.archiveLimitBytes = request.maxArchiveImageEntryBytes;
+    // Animations play at full size, so they are never reduced.
+    decode.display = mayBeAnimatedSource(request.source) ? DisplayDecodeTarget{}
+                                                         : request.display;
+    decode.video = request.video;
+    decode.operationId = request.operationId;
     const quint64 workerGeneration = request.generation;
-    const bool workerAutoOrientation = request.autoOrientation;
-    const std::int64_t workerArchiveLimit = request.maxArchiveImageEntryBytes;
-    const NavigationOperationId workerOperationId = request.operationId;
     PendingImageRequest completionRequest = std::move(request);
-    const bool trace = NavigationPerformance::enabled();
-    const qint64 queuedAt = trace ? NavigationPerformance::nowNs() : 0;
+    const qint64 queuedAt = NavigationPerformance::enabled() ? NavigationPerformance::nowNs() : 0;
     QPointer<ImageLoadingController> guard(this);
     tasks_.run<ImageDecodeResult>(imageThreadPool_,
-        [source = workerSource, generation = workerGeneration, generationToken,
-         autoOrientation = workerAutoOrientation,
-         maxArchiveImageEntryBytes = workerArchiveLimit,
-         operationId = workerOperationId, queuedAt, trace = NavigationPerformance::enabled(),
-         getRevision, decode, loadVideo, video = workerVideo, requestCancellation] {
+        [decode, generation = workerGeneration, generationToken, queuedAt,
+         operations = pageDecodeOperations(), requestCancellation] {
             const ketupaview::CancellationScope requestScope(requestCancellation);
             NavigationPerformance::OperationScope operationScope(
-                operationId, NavigationPerfThread::ImageWorker);
-            if (trace) {
-                NavigationPerformance::record(operationId, NavigationPerfStage::WorkerQueueWait,
-                                              queuedAt);
+                decode.operationId, NavigationPerfThread::ImageWorker);
+            if (queuedAt > 0) {
+                NavigationPerformance::record(decode.operationId,
+                                              NavigationPerfStage::WorkerQueueWait, queuedAt);
             }
-            ImageDecodeResult result;
-            // The revision the pixels belong to, taken before reading them;
-            // the decoder also checks archive members against it.
-            const qint64 revisionStarted = trace ? NavigationPerformance::nowNs() : 0;
-            const CollectionRevision revision = imageSourceRevision(source, getRevision);
-            if (trace) {
-                NavigationPerformance::record(operationId,
-                                              NavigationPerfStage::WorkerSourceRevision,
-                                              revisionStarted, revision.valid ? 1 : 0,
-                                              revision.valid);
-            }
-            const ImageReference revisedSource = withSourceRevision(source, revision);
-            const qint64 decodeStarted = trace ? NavigationPerformance::nowNs() : 0;
-            detail::runIfGenerationCurrent(
-                generationToken, generation,
-                [&] {
-                    result = video
-                        ? loadVideo(revisedSource, maxArchiveImageEntryBytes)
-                        : decode(revisedSource, autoOrientation, maxArchiveImageEntryBytes);
-                });
-            if (trace) {
-                NavigationPerformance::record(operationId, NavigationPerfStage::ImageDecode,
-                                              decodeStarted, result.image.sizeInBytes(),
-                                              !result.image.isNull());
-            }
-            if (!result.image.isNull() && revision.valid) {
-                const qint64 verificationStarted = trace
-                    ? NavigationPerformance::nowNs()
-                    : 0;
-                const CollectionRevision after = imageSourceRevision(source, getRevision);
-                if (trace) {
-                    NavigationPerformance::record(
-                        operationId, NavigationPerfStage::WorkerSourceRevision,
-                        verificationStarted, after.valid ? 1 : 0, after.valid);
-                }
-                if (after != revision) {
-                    result.image = {};
-                    result.animationData.clear();
-                    result.videoData.clear();
-                    result.videoFile.reset();
-                    result.error = QCoreApplication::translate(
-                        "ImageLoadingController", "Image source changed while loading");
-                    if (trace) {
-                        NavigationPerformance::instant(operationId,
-                                                       NavigationPerfStage::ImageCacheStale);
-                    }
-                }
-            }
-            result.sourceRevision = revision;
-            if (trace) {
-                result.workerCompletedAtNs = NavigationPerformance::nowNs();
-            }
-            return result;
+            return decodePageAtRevision(decode, operations, [&] {
+                return detail::runIfGenerationCurrent(generationToken, generation, [] {});
+            });
         },
-        [guard, request = std::move(completionRequest)](
+        [guard, request = std::move(completionRequest), requestCancellation](
             ImageDecodeResult result) mutable {
             if (!guard) {
                 return;
             }
-            std::erase_if(guard->runningDecodeCancellations_, [&request](const auto &running) {
-                return running.first == request.generation;
-            });
+            std::erase_if(guard->runningDecodeCancellations_,
+                          [&requestCancellation](const auto &running) {
+                              return running.second == requestCancellation;
+                          });
             const bool current = request.generation == guard->imageGeneration_;
             NavigationPerformance::OperationScope operationScope(request.operationId);
             if (current && result.sourceRevision.valid && !result.image.isNull() &&
                 !result.animated && !mayBeAnimatedSource(request.source)) {
-                guard->cache_.insert(request.cacheKey, result.image, result.sourceRevision);
+                guard->cache_.insert(request.cacheKey, result.image, result.sourceRevision,
+                                     result.reducedForDisplay ? result.sourceSize : QSize());
+                if (!result.video) {
+                    guard->prefetcher_.noteDecodedBytes(result.image.sizeInBytes());
+                }
             }
             if (NavigationPerformance::enabled()) {
                 if (result.workerCompletedAtNs > 0) {
@@ -417,7 +380,34 @@ void ImageLoadingController::prefetchNeighbors(const ImageSequence &sequence,
                                        NavigationPerfStage::PrefetchSkippedBusy);
         return;
     }
-    prefetcher_.prefetchNeighbors(sequence, autoOrientation, maxArchiveImageEntryBytes_);
+    prefetcher_.prefetchAround(sequence, autoOrientation, maxArchiveImageEntryBytes_,
+                               displayDecodeTarget_);
+}
+
+bool ImageLoadingController::pageDecoded(const ImageReference &source, bool autoOrientation) const
+{
+    return cache_.object(DecodedImageCache::key(source, autoOrientation,
+                                                maxArchiveImageEntryBytes_)) != nullptr;
+}
+
+void ImageLoadingController::requestSharperImage(
+    const ImageReference &source, bool autoOrientation, QSize requiredSize,
+    std::function<void(ImageDecodeResult)> callback)
+{
+    // Reduced as far as the required size allows, in whatever mode the
+    // page was reduced; an empty size decodes the full image.
+    const DisplayDecodeTarget target{requiredSize, ketupaview::ReducedDecoding::AllFormats};
+    sharperImages_.request(source,
+                           DecodedImageCache::key(source, autoOrientation,
+                                                  maxArchiveImageEntryBytes_),
+                           autoOrientation, maxArchiveImageEntryBytes_, target,
+                           std::move(callback));
+}
+
+PageDecodeOperations ImageLoadingController::pageDecodeOperations() const
+{
+    return {sourceRevisionReader(operations_.getRevision), operations_.decodeForDisplay,
+            operations_.loadVideo};
 }
 
 const QImage *ImageLoadingController::cachedImage(const ImageReference &source,
@@ -484,7 +474,8 @@ LoadingActivity &ImageLoadingController::loadingActivity() noexcept
 
 int ImageLoadingController::pendingLoadCount() const noexcept
 {
-    return tasks_.pendingCount() + listings_.pendingCount() + prefetcher_.pendingCount();
+    return tasks_.pendingCount() + listings_.pendingCount() + prefetcher_.pendingCount() +
+           sharperImages_.pendingCount();
 }
 
 bool ImageLoadingController::currentImageRequestPending() const noexcept
@@ -539,6 +530,7 @@ quint64 ImageLoadingController::beginImageLoad()
         running.second->store(true, std::memory_order_release);
     }
     runningDecodeCancellations_.clear();
+    sharperImages_.cancel();
     for (const PendingImageRequest &adopted : adoptedImageRequests_) {
         prefetcher_.cancelJob(adopted.cacheKey);
     }

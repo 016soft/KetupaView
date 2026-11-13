@@ -28,6 +28,11 @@ struct ImageLoadingFileOperations final {
     std::function<CollectionRevision(const QString &, CollectionKind, const QStringList &)>
         getRevision;
     std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t)> decode;
+    // The decode the loading layer uses, which may reduce for display. When
+    // only `decode` is set (tests), this calls it and ignores the target.
+    std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t,
+                                    const DisplayDecodeTarget &)>
+        decodeForDisplay;
     std::function<ImageDecodeResult(const ImageReference &, std::int64_t)> loadVideo;
     std::function<OpenTarget(const QString &)> inspectOpenTarget;
 };

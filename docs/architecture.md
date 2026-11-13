@@ -59,6 +59,18 @@ system, exits without running the destructors that would wait for it.
    stops archive loops, folder scans and decoding (through
    `CancellableReadDevice`) once the user has moved on. A running prefetch for
    the requested page is adopted instead of starting a second decode.
+   `ImagePrefetcher` keeps a window of pages around the current one (more in
+   the reading direction, bounded by a share of the decoded cache); moving
+   within it keeps its jobs, leaving it cancels them.
+9. **Decode for the view, sharpen on demand.** Still images may be decoded at
+   the window's size (`DisplayDecodeTarget`, `ReducedImageRead`); the cache
+   and `ImageCanvas` keep the full size, and the canvas asks
+   `SharperImageLoader` for more pixels when zoomed in or copied
+   (`ReducedImageTracker`).
+10. **Fast page turning loads only where it stops.** `PageStepScheduler`
+   (in `SourceSession`) holds back the loads of page steps that come in
+   quick succession, unless the page is decoded already, and loads the last one when
+   the steps pause.
 5. **Caches are validated against revisions** (size + mtime, plus a content
    fingerprint for folders), so a changed file never shows stale pixels.
    Cached listings also record the page formats they were made with.

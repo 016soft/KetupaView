@@ -31,6 +31,9 @@ struct LoggingSettings final {
     int maxFileSizeMiB = DefaultLogFileSizeMiB;
     // Rotated files kept besides the active log (KetupaView.log.1 ... .N).
     int backupCount = DefaultLogBackupCount;
+    // Measure navigation performance in memory and write a report to the
+    // diagnostics folder when the app closes. Off unless the user opts in.
+    bool performanceDiagnostics = false;
 
     [[nodiscard]] static LoggingSettings load(const QSettings &settings);
     // Adds the persisted keys ("logging/...") with their stored values.
@@ -45,5 +48,8 @@ struct LoggingSettings final {
 
 // KetupaView.log beside the given settings file (its directory and base name).
 [[nodiscard]] QString logFilePathForSettingsFile(const QString &settingsFilePath);
+// The "diagnostics" folder beside the given settings file, for performance
+// reports.
+[[nodiscard]] QString diagnosticsDirectoryForSettingsFile(const QString &settingsFilePath);
 
 } // namespace ketupaview

@@ -7,6 +7,7 @@
 #include <QImage>
 #include <QObject>
 #include <QSet>
+#include <QSize>
 #include <QString>
 
 #include <cstddef>
@@ -21,6 +22,7 @@ class QTemporaryFile;
 namespace ketupaview::ui {
 
 class ImageLoadingController;
+class PageStepScheduler;
 class ImageNavigationController;
 class SlideshowController;
 class VideoPlaybackController;
@@ -61,11 +63,16 @@ public:
 
     void openImage(const QString &path, quint64 operationId, const QString &input,
                    std::optional<std::size_t> archiveIndex, const QString &archiveEntryPath);
+    // A page step (resetSequence false) may wait while pages are turned
+    // quickly; see PageStepScheduler.
     void requestImage(const ImageReference &source, bool resetSequence, quint64 operationId);
     void deleteCurrentFile(quint64 operationId);
     void closeCurrentSource();
     void clearCurrentImage();
     void prefetchNeighbors();
+    // Decodes the page on screen again with `requiredSize` device pixels (an
+    // empty size: the full image) and shows it; see ImageCanvas.
+    void requestSharperImage(QSize requiredSize);
     // Shows a toast naming the collection when this operation opens one.
     void notifyWhenCollectionOpens(quint64 operationId);
     // Shows "Loading video…" until the first frame, an error, or another page.
@@ -102,10 +109,15 @@ private:
     void openResolvedTarget(const OpenTarget &target, quint64 selectionGeneration,
                             quint64 operationId, std::optional<std::size_t> archiveIndex,
                             const QString &archiveEntryPath);
+    // `fullSize`: the full image's size when `image` was reduced for display.
     void displayImage(const ImageReference &source, QImage image, QByteArray mediaData,
                       bool animated, bool resetSequence, QString imageFormat,
                       quint64 operationId, bool video,
-                      std::shared_ptr<QTemporaryFile> videoFile);
+                      std::shared_ptr<QTemporaryFile> videoFile, QSize fullSize);
+    void startImageRequest(const ImageReference &source, bool resetSequence,
+                           quint64 operationId);
+    // Tells the loader the view size later decodes may reduce to.
+    void updateDisplayDecodeTarget();
     void showStatus(const QString &message, int timeoutMilliseconds = 0) const;
 
     ImageLoadingController &loader_;
@@ -115,7 +127,10 @@ private:
     SlideshowController &slideshow_;
     const ketupaview::ViewerPreferences &preferences_;
     SourceSessionCallbacks callbacks_;
+    PageStepScheduler *pageSteps_ = nullptr;
 
+    // The page on screen, for sharper decodes of it.
+    std::optional<ImageReference> currentSource_;
     QString currentPath_;
     QString currentEntryPath_;
     QString currentImageFormat_;

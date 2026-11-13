@@ -10,9 +10,12 @@ namespace ketupaview::ui {
 // chunks while decoding: libjpeg, for example, then finishes almost at once,
 // filling the rest of the image with grey. Callers must therefore discard
 // the result of a cancelled read.
+//
+// With `measureStorage`, each read's wait is reported to StorageReadMeter;
+// set it only when the source is a file, not an in-memory buffer.
 class CancellableReadDevice final : public QIODevice {
 public:
-    explicit CancellableReadDevice(QIODevice *source);
+    explicit CancellableReadDevice(QIODevice *source, bool measureStorage = false);
 
     [[nodiscard]] bool isSequential() const override;
     [[nodiscard]] qint64 size() const override;
@@ -24,6 +27,7 @@ protected:
 
 private:
     QIODevice *source_ = nullptr;
+    bool measureStorage_ = false;
 };
 
 } // namespace ketupaview::ui

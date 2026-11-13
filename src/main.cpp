@@ -18,6 +18,7 @@
 #include "image/cancelled_decode_log_filter.h"
 #include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
+#include "performance/performance_diagnostics.h"
 #include "ui/application_theme.h"
 #include <ketupaview/core/application_log.h>
 #include <ketupaview/core/log_categories.h>
@@ -386,11 +387,12 @@ int main(int argc, char *argv[])
         // window alive. Everything that must be saved is saved by now:
         // settings and geometry in closeEvent, reading positions in
         // shutdownBackgroundWork, log lines as they are written. The trace
-        // session writes its file when destroyed, so it is closed first.
-        // Anything new that saves state on destruction must be saved before
-        // this point instead.
+        // session and the performance diagnostics write their files when
+        // closed, so they are closed first. Anything new that saves state on
+        // destruction must be saved before this point instead.
         qCWarning(lcKetupaApp) << "Background I/O did not stop; exiting without waiting";
         traceSession.reset();
+        ketupaview::ui::PerformanceDiagnostics::shutdown();
         ketupaview::ApplicationLog::uninstall();
         std::_Exit(exitCode);
     }

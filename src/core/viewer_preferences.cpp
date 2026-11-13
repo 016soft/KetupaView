@@ -273,6 +273,32 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
         scalingMode <= static_cast<int>(ImageScalingMode::HighQuality)) {
         preferences.imageScalingMode = static_cast<ImageScalingMode>(scalingMode);
     }
+    const int reducedDecoding =
+        settings.value(QStringLiteral("image/reducedDecoding"),
+                       static_cast<int>(preferences.reducedDecoding)).toInt();
+    if (reducedDecoding >= static_cast<int>(ReducedDecoding::Off) &&
+        reducedDecoding <= static_cast<int>(ReducedDecoding::AllFormats)) {
+        preferences.reducedDecoding = static_cast<ReducedDecoding>(reducedDecoding);
+    }
+    const auto readBounded = [&settings](const QString &key, int fallback, int minimum,
+                                         int maximum) {
+        bool valid = false;
+        const int value = settings.value(key, fallback).toInt(&valid);
+        return valid ? std::clamp(value, minimum, maximum) : fallback;
+    };
+    preferences.prefetchPagesAhead =
+        readBounded(QStringLiteral("image/prefetchPagesAhead"), DefaultPrefetchPagesAhead, 0,
+                    MaximumPrefetchPagesAhead);
+    preferences.prefetchThreads = readBounded(QStringLiteral("image/prefetchThreads"),
+                                              DefaultPrefetchThreads, 1,
+                                              MaximumPrefetchThreads);
+    preferences.prefetchMemoryPercent =
+        readBounded(QStringLiteral("image/prefetchMemoryPercent"),
+                    DefaultPrefetchMemoryPercent, MinimumPrefetchMemoryPercent,
+                    MaximumPrefetchMemoryPercent);
+    preferences.pageTurnSettleMilliseconds =
+        readBounded(QStringLiteral("image/pageTurnSettleMs"), DefaultPageTurnSettleMilliseconds,
+                    0, MaximumPageTurnSettleMilliseconds);
     preferences.escapeBehavior = readEscapeBehavior(settings);
     preferences.folderPageBoundary = readBoundary(
         settings, generalSettingsKey(u"folderPageBoundary"),
@@ -443,6 +469,16 @@ QVariantMap ViewerPreferences::settingsValues() const
         QStringLiteral("image/collectionListingCacheMiB"),
         std::clamp(collectionListingCacheMiB, 0, MaximumOverallCacheBudgetMiB));
     values.insert(QStringLiteral("image/scalingMode"), static_cast<int>(imageScalingMode));
+    values.insert(QStringLiteral("image/reducedDecoding"), static_cast<int>(reducedDecoding));
+    values.insert(QStringLiteral("image/prefetchPagesAhead"),
+                  std::clamp(prefetchPagesAhead, 0, MaximumPrefetchPagesAhead));
+    values.insert(QStringLiteral("image/prefetchThreads"),
+                  std::clamp(prefetchThreads, 1, MaximumPrefetchThreads));
+    values.insert(QStringLiteral("image/prefetchMemoryPercent"),
+                  std::clamp(prefetchMemoryPercent, MinimumPrefetchMemoryPercent,
+                             MaximumPrefetchMemoryPercent));
+    values.insert(QStringLiteral("image/pageTurnSettleMs"),
+                  std::clamp(pageTurnSettleMilliseconds, 0, MaximumPageTurnSettleMilliseconds));
     // Keep the old setting in sync for older KetupaView versions.
     values.insert(QStringLiteral("image/smoothScaling"),
                       imageScalingMode != ImageScalingMode::Fast);
