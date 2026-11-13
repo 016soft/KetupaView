@@ -204,6 +204,9 @@ ExternalProject_Add(ketupaview_kimageformats
         "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
         "-DKETUPAVIEW_SYSTEM_LIBRARIES:BOOL=${_ketupaview_uses_system_libraries}"
         -P "${_ketupaview_source_root}/packaging/kimageformats/patch-libraw-linkage.cmake"
+        COMMAND "${CMAKE_COMMAND}"
+        "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
+        -P "${_ketupaview_source_root}/packaging/kimageformats/patch-libheif-reader.cmake"
     CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
         -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}

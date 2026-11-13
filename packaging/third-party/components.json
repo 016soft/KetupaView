@@ -27,7 +27,7 @@
     {"id": "kimageformats", "origin": "kde", "name": "KImageFormats", "version": "6.31.0", "kde_dir": "KImageFormats",
      "copyright": "Copyright (C) the KDE community and the KImageFormats authors.",
      "source": "https://download.kde.org/stable/frameworks/6.31/kimageformats-6.31.0.tar.xz",
-     "note": "Built with KetupaView's LibRaw linkage adjustment (packaging/kimageformats in the KetupaView source)."},
+     "note": "Built with KetupaView's LibRaw linkage adjustment and a libheif version guard in the HEIF plugin (packaging/kimageformats in the KetupaView source)."},
     {"id": "libarchive", "origin": "vcpkg", "port": "libarchive", "name": "libarchive", "license": "BSD-2-Clause",
      "source": "https://github.com/libarchive/libarchive/releases/tag/v{version}"},
     {"id": "libzip", "origin": "vcpkg", "port": "libzip", "name": "libzip", "license": "BSD-3-Clause",
