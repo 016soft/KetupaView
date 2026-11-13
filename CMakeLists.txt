@@ -25,6 +25,16 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Qt6::Gui's link interface adds the host OpenGL library to everything
+    # that links Qt. With GLVND development files installed CMake would choose
+    # libOpenGL.so.0 and libGLX.so.0, which the application then requires at
+    # startup although it calls neither; a host without libOpenGL.so.0 must
+    # still start KetupaView (see ketupaview_video below). libGL.so.1 is what
+    # Qt's own libraries already need.
+    set(OpenGL_GL_PREFERENCE LEGACY)
+endif()
+
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
