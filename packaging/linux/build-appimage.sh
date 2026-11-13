@@ -284,6 +284,7 @@ ketupaview_stage_wayland_integrations "$appdir"
 ketupaview_verify_wayland_appdir "$appdir"
 if [[ "$dependency_provider" == SYSTEM ]]; then
     ketupaview_finish_libheif_decoder_plugin "$appdir"
+    ketupaview_bundle_excluded_companions "$appdir"
     ketupaview_copy_distro_copyrights "$appdir" "${appdir}/usr/share/doc/ketupaview/licenses"
 fi
 

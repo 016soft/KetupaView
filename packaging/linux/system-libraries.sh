@@ -60,6 +60,27 @@ ketupaview_finish_libheif_decoder_plugin() {
     done < <(find "$appdir/$KETUPAVIEW_LIBHEIF_PLUGIN_SUBDIR" -type f -name '*.so' -print0)
 }
 
+# linuxdeploy leaves these two libraries to the host although it bundles the
+# libraries that need them (libgcrypt through libsystemd, MIT Kerberos through
+# CUPS). Minimal Debian and Rocky Linux installations lack libgpg-error, and
+# the application then fails to start. Bundle each one next to its user.
+ketupaview_bundle_excluded_companions() {
+    local appdir="$1" pair user companion resolved
+    for pair in 'libgcrypt.so.20:libgpg-error.so.0' 'libkrb5.so.3:libcom_err.so.2'; do
+        user="$appdir/usr/lib/${pair%%:*}"
+        companion=${pair##*:}
+        [[ -e "$user" && ! -e "$appdir/usr/lib/$companion" ]] || continue
+        resolved=$(LD_LIBRARY_PATH='' ldd "$user" |
+            awk -v name="$companion" '$1 == name && $2 == "=>" && $3 ~ /^\// { print $3; exit }')
+        [[ -n "$resolved" ]] || {
+            echo "Cannot locate $companion, needed by the bundled ${pair%%:*}" >&2
+            return 1
+        }
+        cp -L "$resolved" "$appdir/usr/lib/$companion"
+        echo "Bundled $companion for the bundled ${pair%%:*}"
+    done
+}
+
 # Record which distribution package every bundled library came from and ship
 # that package's copyright file. Libraries from the Qt SDK and the build tree
 # have no owning package and are skipped. Without dpkg (a developer build on
