@@ -89,7 +89,10 @@ bool writeFilteredTar(const QString &path, const QByteArray &memberBytes)
 bool largeArchiveVideosAreExtracted(const QString &directory)
 {
     using ketupaview::archive_test::ZipItem;
-    QByteArray clip(64 * 1024, Qt::Uninitialized);
+    // Not a multiple of 65536 bytes: libarchive before 3.7.5 (Ubuntu 24.04 has
+    // 3.7.2) misreads the member after a skipped first 7z member of such a
+    // size (libarchive #2245), which is not what this test is about.
+    QByteArray clip(64 * 1024 + 512, Qt::Uninitialized);
     for (qsizetype index = 0; index < clip.size(); ++index) {
         clip[index] = static_cast<char>((index * 131) % 251);
     }
