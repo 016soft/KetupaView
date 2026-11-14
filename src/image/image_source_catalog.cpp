@@ -2,6 +2,7 @@
 
 #include "image_decoder.h"
 #include "../performance/navigation_performance.h"
+#include "../platform/document_portal_path.h"
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
@@ -170,7 +171,9 @@ CollectionRevision collectionRevision(const QString &path, CollectionKind kind,
 OpenTarget inspectOpenTarget(const QString &path)
 {
     OpenTarget target;
-    const QFileInfo info(path);
+    // Inside a Flatpak a single opened file arrives through the document
+    // portal; its real location is what has the neighbouring images.
+    const QFileInfo info(ketupaview::platform::resolveDocumentPortalPath(path));
     target.absolutePath = info.absoluteFilePath();
     if (info.isDir()) {
         target.kind = OpenTarget::Kind::Directory;

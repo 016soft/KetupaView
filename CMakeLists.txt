@@ -154,6 +154,7 @@ add_library(ketupaview_ui
     src/window/viewer_context_menu.cpp
     src/window/about_dialog.cpp
     src/window/archive_password_dialog.h
+    src/platform/document_portal_path.cpp
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
     src/window/media_control_style.cpp

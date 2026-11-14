@@ -81,6 +81,12 @@ Neither is shipped. A Flatpak test bundle with the application ID
   inside the sandbox. They use the exported application icon; no icon files
   are written. Ownership is tied to the application ID, not to the install
   path, which changes with every update.
+- **Opened files**: a file manager hands a Flatpak a document-portal path
+  (`/run/user/<uid>/doc/<id>/<name>`) that has no sibling files. KetupaView
+  opens the real host path the portal records instead
+  (`src/platform/document_portal_path.cpp`), so the folder can be browsed.
+  This needs the package's read-only host access and xdg-desktop-portal 1.19
+  or newer; otherwise only the opened file is shown.
 - The package needs write access to exactly `xdg-data/kio/servicemenus` and
   `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
   uninstall; disable the groups in Preferences first.
