@@ -12,6 +12,7 @@ its facts into the relevant guide and remove it from this page.
 | Windows x64 | Microsoft Store | Planned |
 | Linux x86_64 | AppImage | Shipped (unsigned) |
 | Linux x86_64 | Flatpak | Private CI test bundle (`com.ketupaview.KetupaView`). On hold until KDE publishes a stable Qt 6.12 runtime; only `6.12-beta` exists |
+| Linux x86_64 | Snap | Planned. Nothing is built or tested yet; see [Snap](#snap) |
 | Linux x86_64 | Distribution packages (e.g. AUR) | Not started. `cmake --install` already provides the package contract |
 | macOS | `.dmg` disk image | Planned for the future. No build, preset or test exists yet |
 
@@ -32,6 +33,61 @@ channels.
   come from the runtime and the manifest, not from CMake downloads) and, since
   the build has no `.git`, the commit in `KETUPAVIEW_SOURCE_COMMIT`. The
   manifest and build script live in the CI repository.
+
+### Snap
+
+Planned, not started. The points below are an assessment made on 2026-11-14
+from how snaps work and from the existing builds; **none of it is tested**.
+
+Approach:
+
+- Base `core24` (Ubuntu 24.04) and strict confinement. The main AppImage is
+  already built against Ubuntu 24.04 libraries and the official Qt 6.12 SDK,
+  so the snap repacks that compiled tree with a `snap.yaml`, a launch wrapper
+  and an interface list. No second dependency stack.
+- Bundle our own Qt 6.12, as the AppImage does. Unlike the Flatpak, the snap
+  then does not wait for a runtime. KDE's snap extension with a shared Qt is
+  the alternative; whether it provides Qt 6.12 has not been checked.
+- Classic confinement is not planned: it removes the file-access limits but
+  needs a manual store approval an image viewer is unlikely to get.
+
+Known work and limits:
+
+- **Launch environment:** Qt plugin paths, fonts, icon themes and graphics
+  inside confinement. A `core24` snap gets its GPU drivers from a separate
+  content snap, not from the host, which affects OpenGL and video output.
+  This is the part most likely to take longer than estimated.
+- **File access** is narrower than the Flatpak's read-only host access:
+  non-hidden files in the home directory, plus `/media`, `/run/media` and
+  `/mnt` when the removable-media interface is connected. Files elsewhere
+  arrive through the document portal and, without access to their real
+  location, are shown alone without next/previous navigation (the
+  [limitation described for Flatpak](os-integration.md#flatpak-and-snap)).
+- **Host context menus** would need the `personal-files` interface, which
+  requires store approval. Not planned: Preferences keeps reporting them as
+  needing permission. *Open With* comes from the snap's own desktop entry.
+- **CI testing:** installing a snap needs snapd and root, and snapd does not
+  run in a plain Docker container. CI does not use `sudo` on the runner
+  today. Open decision: a narrowly scoped `sudo snap install --dangerous`,
+  a VM, or structural checks in CI with installed-snap tests by hand.
+- **Distribution:** a `.snap` file can be side-loaded with `--dangerous` but
+  does not update itself. The Snap Store needs a registered name and a
+  request to auto-connect removable media.
+- **Licence notices:** the same bundled libraries as the main AppImage, so
+  the snap inherits that package's open notice work.
+
+Rough effort:
+
+| Step | Effort | Needs |
+| --- | --- | --- |
+| Prototype from the Ubuntu 24.04 build, side-loaded and tried by hand | 1–2 days | a machine with snapd (for example an Ubuntu VM) |
+| CI job: build, provenance and structural checks | about 1 day | |
+| Installed-snap tests in CI | about 1 day | the decision on snapd and root on the runner |
+| Application changes | small | Snap detection and the document-portal path lookup exist |
+| Store registration and interface requests | little work, weeks of waiting | a Snapcraft account |
+
+Decide before starting: Snap Store or only a side-loadable test file, and
+how installed snaps are tested.
 
 ### Microsoft Store
 

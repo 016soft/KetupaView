@@ -97,9 +97,10 @@ Neither is shipped. A Flatpak test bundle with the application ID
   `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
   uninstall; disable the groups in Preferences first.
 
-Snap would need strict confinement, and writing hidden host file-manager
-folders would need a store-approved `personal-files` plug, so it is not
-planned. Inside a Snap, Preferences reports host integration as needing
+A Snap is planned but not started (see the [roadmap](roadmap.md#snap)). It
+would use strict confinement; writing hidden host file-manager folders would
+need a store-approved `personal-files` plug, so host context menus are not
+planned for it. Inside a Snap, Preferences reports host integration as needing
 permission instead of asking for broad access.
 
 ## Repair and removal
