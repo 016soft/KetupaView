@@ -57,6 +57,7 @@ class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(QWidget *parent = nullptr, QString settingsFilePath = {},
                         ketupaview::i18n::ApplicationLanguageManager *languageManager = nullptr);
+    ~MainWindow() override;
 
     void openImage(const QString &path, quint64 operationId = 0,
                    const QString &input = QStringLiteral("programmatic"),

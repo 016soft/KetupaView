@@ -1,5 +1,7 @@
 #include "performance_report.h"
 
+#include "process_memory.h"
+
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QSysInfo>
@@ -87,6 +89,18 @@ void PerformanceReport::close(qint64 timeoutMilliseconds) noexcept
 {
     // Nothing is buffered: the statistics are complete once the session ends.
     Q_UNUSED(timeoutMilliseconds)
+}
+
+void PerformanceReport::addMemorySample(const MemorySample &sample,
+                                        int sampleIntervalMilliseconds) noexcept
+{
+    try {
+        std::lock_guard lock(mutex_);
+        memory_.add(sample);
+        memorySampleIntervalMs_ = sampleIntervalMilliseconds;
+    } catch (...) {
+        ++failedRecords_;
+    }
 }
 
 void PerformanceReport::addEvent(const NavigationTraceRecord &record)
@@ -196,7 +210,7 @@ QJsonObject PerformanceReport::toJson() const
     std::lock_guard lock(mutex_);
     QJsonObject report;
     report.insert(QStringLiteral("report"), QStringLiteral("ketupaview_performance_diagnostics"));
-    report.insert(QStringLiteral("schema"), 2);
+    report.insert(QStringLiteral("schema"), 3);
     report.insert(QStringLiteral("app_version"), QCoreApplication::applicationVersion());
     report.insert(QStringLiteral("build"), build_);
     report.insert(QStringLiteral("qt"), QString::fromLatin1(qVersion()));
@@ -213,6 +227,9 @@ QJsonObject PerformanceReport::toJson() const
                                      "do not add them up."),
                       QStringLiteral("first_paint is the first Qt paint after an image is "
                                      "set; display presentation is not measured."),
+                      QStringLiteral("Memory is sampled periodically; only "
+                                     "process_peak_resident_bytes catches spikes between "
+                                     "samples, and it covers the whole process lifetime."),
                   });
     report.insert(QStringLiteral("session"), sessionJson());
 
@@ -262,6 +279,11 @@ QJsonObject PerformanceReport::toJson() const
     report.insert(QStringLiteral("displayed_images"), media_.displayedImagesJson());
     report.insert(QStringLiteral("decoded_images"), media_.decodedImagesJson());
     report.insert(QStringLiteral("storage_reads"), media_.storageReadsJson());
+    const QJsonObject memory =
+        memory_.toJson(memorySampleIntervalMs_, readProcessMemory().peakResidentBytes);
+    if (!memory.isEmpty()) {
+        report.insert(QStringLiteral("memory"), memory);
+    }
 
     QJsonArray stages;
     for (const auto &[key, statistics] : stages_) {

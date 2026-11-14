@@ -292,6 +292,9 @@ int main(int argc, char **argv)
         }
     }
 
+    PerformanceDiagnostics::setCacheUseProvider([] {
+        return PerformanceDiagnostics::CacheUse{3000, 500};
+    });
     PerformanceDiagnostics::configure(true);
     ok &= check(PerformanceDiagnostics::isMeasuring(), "diagnostics start again afterwards");
     NavigationTraceSession::setRunContext(true, 1, 256LL * 1024 * 1024, 4096, 2048);
@@ -308,7 +311,11 @@ int main(int argc, char **argv)
     ok &= check(reportFiles(reports).size() == PerformanceDiagnostics::MaxKeptReports + 5,
                 "measurements stay in memory until the session ends");
 
+    PerformanceDiagnostics::setCacheUseProvider([] {
+        return PerformanceDiagnostics::CacheUse{1000, 200};
+    });
     PerformanceDiagnostics::shutdown();
+    PerformanceDiagnostics::setCacheUseProvider({});
     const QString reportPath = PerformanceDiagnostics::lastReportPath();
     ok &= check(!PerformanceDiagnostics::isMeasuring() && QFileInfo(reportPath).isFile() &&
                     QFileInfo(reportPath).absolutePath() == QDir(reports).absolutePath(),
@@ -328,7 +335,7 @@ int main(int argc, char **argv)
 
     const QJsonObject report = readReport(reportPath);
     const QJsonObject session = report.value(QStringLiteral("session")).toObject();
-    ok &= check(report.value(QStringLiteral("schema")).toInt() == 2 &&
+    ok &= check(report.value(QStringLiteral("schema")).toInt() == 3 &&
                     report.value(QStringLiteral("app_version")).toString() ==
                         QStringLiteral("0.0-test") &&
                     session.value(QStringLiteral("operations")).toInt() == 5 &&
@@ -405,5 +412,31 @@ int main(int argc, char **argv)
                     decoded.value(QStringLiteral("decode")).toObject()
                             .value(QStringLiteral("count")).toInt() == 1,
                 "each decode records its image type, file size, pixel size and time");
+
+    const QJsonObject memory = report.value(QStringLiteral("memory")).toObject();
+    const QJsonObject lastSample = memory.value(QStringLiteral("last_sample")).toObject();
+    ok &= check(memory.value(QStringLiteral("sample_interval_ms")).toInt() ==
+                        PerformanceDiagnostics::MemorySampleIntervalMilliseconds &&
+                    memory.value(QStringLiteral("decoded_cache_peak_cost_kib")).toInt() == 3000 &&
+                    memory.value(QStringLiteral("scaled_cache_peak_cost_kib")).toInt() == 500 &&
+                    memory.value(QStringLiteral("caches_peak_cost_kib")).toInt() == 3500 &&
+                    lastSample.value(QStringLiteral("decoded_cache_cost_kib")).toInt() == 1000 &&
+                    lastSample.value(QStringLiteral("scaled_cache_cost_kib")).toInt() == 200,
+                "memory samples record the caches' use at start, while measuring and at the end");
+#if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
+    const QJsonObject atPeak = memory.value(QStringLiteral("at_sampled_resident_peak")).toObject();
+    const qint64 peakResident = atPeak.value(QStringLiteral("resident_bytes")).toInteger();
+    ok &= check(peakResident > 0 &&
+                    memory.value(QStringLiteral("sampled_resident_bytes")).toObject()
+                            .value(QStringLiteral("count")).toInt() >= 2 &&
+                    memory.value(QStringLiteral("process_peak_resident_bytes")).toInteger() >=
+                        peakResident &&
+                    atPeak.value(QStringLiteral("resident_outside_caches_bytes")).toInteger() ==
+                        peakResident - atPeak.value(QStringLiteral("decoded_cache_cost_kib"))
+                                               .toInteger() * 1024 -
+                            atPeak.value(QStringLiteral("scaled_cache_cost_kib")).toInteger() *
+                                1024,
+                "the report compares the process's resident memory with the caches' share");
+#endif
     return ok ? 0 : 1;
 }

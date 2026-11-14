@@ -2,6 +2,7 @@
 
 #include "log_histogram.h"
 #include "media_statistics.h"
+#include "memory_statistics.h"
 #include "navigation_trace_record.h"
 
 #include <QDateTime>
@@ -23,7 +24,9 @@ namespace ketupaview::ui {
 //   and archive changes can be compared by format and cold/warm cache;
 // - per pipeline stage and thread: how often it ran, its duration
 //   distribution and the sum/maximum of its amount (bytes, calls, pixels);
-// - the images and archives worked with, by type and size (MediaStatistics).
+// - the images and archives worked with, by type and size (MediaStatistics);
+// - the process's memory and the image caches' share of it, sampled
+//   periodically by PerformanceDiagnostics (MemoryStatistics).
 //
 // Records carry no paths or names, and the report adds none: it holds only
 // stage/command identifiers, format categories, counts and timings.
@@ -33,6 +36,8 @@ public:
 
     void accept(NavigationTraceRecord record, bool critical) noexcept override;
     void close(qint64 timeoutMilliseconds) noexcept override;
+    // Any thread; the interval is only reported.
+    void addMemorySample(const MemorySample &sample, int sampleIntervalMilliseconds) noexcept;
 
     // Commands seen so far; a session without any is not worth a report.
     [[nodiscard]] qint64 operationCount() const;
@@ -92,6 +97,8 @@ private:
     std::map<GroupKey, OperationGroup> groups_;
     std::map<StageKey, StageStatistics> stages_;
     MediaStatistics media_;
+    MemoryStatistics memory_;
+    int memorySampleIntervalMs_ = 0;
 };
 
 } // namespace ketupaview::ui

@@ -112,6 +112,8 @@ add_library(ketupaview_core
     src/performance/image_trace.cpp
     src/performance/storage_read_meter.cpp
     src/performance/media_statistics.cpp
+    src/performance/memory_statistics.cpp
+    src/performance/process_memory.cpp
     src/performance/performance_report.cpp
     src/performance/performance_diagnostics.cpp
     src/core/view_transform.cpp
@@ -128,7 +130,8 @@ target_compile_features(ketupaview_core PUBLIC cxx_std_20)
 target_link_libraries(ketupaview_core PUBLIC Qt6::Core)
 target_compile_definitions(ketupaview_core PRIVATE KETUPAVIEW_BUILD_ID="${PROJECT_VERSION}")
 if(WIN32)
-    target_link_libraries(ketupaview_core PRIVATE advapi32)
+    # psapi: GetProcessMemoryInfo for the performance diagnostics.
+    target_link_libraries(ketupaview_core PRIVATE advapi32 psapi)
 endif()
 
 if(KETUPAVIEW_ARCHIVES_FOUND)
@@ -206,6 +209,7 @@ add_library(ketupaview_ui
     src/image/image_source_catalog.cpp
     src/main_window.cpp
     src/app/application_bootstrap.cpp
+    src/app/process_heap.cpp
     src/platform/new_instance_launcher.cpp
     src/platform/startup_diagnostics.cpp
     src/window/open_source_dialogs.cpp

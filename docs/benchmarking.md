@@ -451,7 +451,7 @@ app exits or the option is turned off, keeps the newest 20 such files and
 skips sessions without a command. A `--perf-log` trace takes precedence; the
 diagnostics do not start while one records.
 
-The report (`"report": "ketupaview_performance_diagnostics"`, schema 2)
+The report (`"report": "ketupaview_performance_diagnostics"`, schema 3)
 contains:
 
 - `session`: start/end (UTC), duration, command count, incomplete commands
@@ -497,7 +497,27 @@ contains:
   Fast page turning shows up as `page_step_deferred` (one per step whose
   load waited) and `page_step_settled` (how long the page finally loaded
   waited); `page_step_interval` is the time between steps. The commands of
-  skipped steps count as `replaced_by_newer`.
+  skipped steps count as `replaced_by_newer`;
+- `memory` (new in schema 3): the process memory and the image caches' use,
+  sampled every `sample_interval_ms` (1 s) while measuring, at the start and
+  before the report is written. The `settings` cache costs are only a
+  snapshot from when the run context was set; these show the session.
+  `process_peak_resident_bytes` is the operating system's high-water mark
+  (Linux `VmHWM`, Windows peak working set) for the whole process lifetime,
+  so it also catches spikes between samples and anything before measuring
+  started. `sampled_resident_bytes` is the distribution of the samples.
+  `at_sampled_resident_peak` and `last_sample` give, for one sample:
+  `resident_bytes` (Linux `VmRSS`, Windows working set; includes shared
+  libraries), `anonymous_resident_bytes` (Linux `RssAnon`),
+  `committed_bytes` (Windows commit charge), `heap_in_use_bytes` and
+  `heap_free_bytes` (glibc `mallinfo2`: memory handed out, and memory the
+  allocator keeps free in its arenas instead of returning it), the decoded
+  and scaled cache costs in KiB, and `resident_outside_caches_bytes`: what
+  the cache budget does not cover. `decoded_cache_peak_cost_kib`,
+  `scaled_cache_peak_cost_kib` and `caches_peak_cost_kib` (both together)
+  are the largest sampled cache use. Fields a platform does not provide are
+  left out. At exit the window is already closed, so no final sample is
+  taken then.
 
 Image types are a fixed vocabulary (`jpeg`, `png`, `webp`, `gif`, `heif`,
 `avif`, `jxl`, `tiff`, `raw`, `video`, ...; anything unknown is `other`), so no
@@ -510,7 +530,7 @@ from a log-linear histogram with eight buckets per power of two (within about
 
 To look at a report, open `tools/performance_report_viewer.html` in a browser
 and drop one or more reports on it. It runs offline and uploads nothing. It
-shows the session and settings, then sortable tables with min–max, p50–p90
+shows the session and settings, the memory samples, then sortable tables with min–max, p50–p90
 and mean ranges for commands (choose command → first paint, command → image
 set or image set → first paint, optionally merged per command), archives,
 displayed and decoded images, storage reads, collection changes and pipeline

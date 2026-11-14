@@ -14,6 +14,7 @@
 #include "main_window.h"
 #include "main_window_smoke_tests.h"
 #include "app/application_bootstrap.h"
+#include "app/process_heap.h"
 #include "i18n/application_language_manager.h"
 #include "image/cancelled_decode_log_filter.h"
 #include "platform/startup_diagnostics.h"
@@ -195,6 +196,7 @@ int runSmokeMode(MainWindowSmokeTests &window, const QStringList &smokeArguments
 
 int main(int argc, char *argv[])
 {
+    ketupaview::app::configureProcessHeap();
     QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     // Hold the installer/uninstaller detection mutex until this process exits.

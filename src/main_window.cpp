@@ -325,10 +325,17 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         [this](ketupaview::ViewerCommand command, std::optional<QPointF> position) {
             dispatchCommand(command, position, QStringLiteral("mouse"));
         });
+    // Before applyPreferences() may start sampling; ~MainWindow() removes it.
+    ketupaview::ui::PerformanceDiagnostics::setCacheUseProvider([this] {
+        return ketupaview::ui::PerformanceDiagnostics::CacheUse{
+            imageLoadingController_->cacheCostKiB(), canvas_->scaledImageCacheCostKiB()};
+    });
     applyPreferences();
     updateTraceRunContext();
     statusBar()->showMessage(tr("Open an image to begin"));
 }
+
+MainWindow::~MainWindow() { ketupaview::ui::PerformanceDiagnostics::setCacheUseProvider({}); }
 
 void MainWindow::updateCompactImageCounter()
 {

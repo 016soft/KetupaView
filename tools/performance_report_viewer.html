@@ -259,6 +259,30 @@ function summarySection(r) {
     notes ? `<ul class="notes">${notes}</ul>` : "");
 }
 
+// Schema 3+: process memory against the image caches' share of it.
+function memorySection(r) {
+  const m = r.memory;
+  if (!m) return null;
+  const kib = v => v === undefined || v === null ? "–" : fmtBytes(v * 1024);
+  const peak = m.at_sampled_resident_peak || {};
+  const last = m.last_sample || {};
+  const cards = [
+    ["Process peak (OS)", fmtBytes(m.process_peak_resident_bytes)],
+    ["Sampled resident p50 / max", `${fmtBytes(m.sampled_resident_bytes?.p50)} / ${fmtBytes(m.sampled_resident_bytes?.max)}`],
+    ["At resident peak: caches", kib((peak.decoded_cache_cost_kib ?? 0) + (peak.scaled_cache_cost_kib ?? 0))],
+    ["At resident peak: outside caches", fmtBytes(peak.resident_outside_caches_bytes)],
+    ["Largest cache use (both)", kib(m.caches_peak_cost_kib)],
+    ["Largest decoded / scaled", `${kib(m.decoded_cache_peak_cost_kib)} / ${kib(m.scaled_cache_peak_cost_kib)}`],
+  ];
+  if (peak.anonymous_resident_bytes !== undefined) cards.push(["At resident peak: anonymous", fmtBytes(peak.anonymous_resident_bytes)]);
+  if (peak.committed_bytes !== undefined) cards.push(["At resident peak: committed", fmtBytes(peak.committed_bytes)]);
+  if (peak.heap_free_bytes !== undefined) cards.push(["At resident peak: heap in use / kept free", `${fmtBytes(peak.heap_in_use_bytes)} / ${fmtBytes(peak.heap_free_bytes)}`]);
+  if (last.resident_bytes !== undefined) cards.push(["Last sample", fmtBytes(last.resident_bytes)]);
+  return section("Memory",
+    `Sampled every ${fmtInt(m.sample_interval_ms)} ms. The cache budget covers only the cached images; "outside caches" is everything else (libraries, decodes in flight, the window, freed heap the allocator kept). The OS peak covers the whole process lifetime.`,
+    `<div class="cards">${cards.map(([k, v]) => `<div class="card"><div class="label">${esc(k)}</div><div class="value">${esc(v)}</div></div>`).join("")}</div>`);
+}
+
 const metrics = {
   command_to_first_paint: "command → first paint",
   command_to_image_set: "command → image set",
@@ -474,10 +498,10 @@ function show(index) {
   document.getElementById("drop").style.display = reports.length ? "none" : "";
   if (!current) return;
   const r = current.data;
-  content.append(summarySection(r), commandsSection(r), archivesSection(r),
+  content.append(...[summarySection(r), memorySection(r), commandsSection(r), archivesSection(r),
     displayedImagesSection(r), decodedImagesSection(r), storageReadsSection(r),
     collectionChangesSection(r),
-    stagesSection(r));
+    stagesSection(r)].filter(Boolean));
 }
 
 function refreshSelect(selectIndex) {

@@ -4,6 +4,7 @@
 
 #include "navigation_trace_session.h"
 #include "performance_report.h"
+#include "process_memory.h"
 
 #include <ketupaview/core/log_categories.h>
 
@@ -12,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QTimer>
 
 #include <algorithm>
 #include <memory>
@@ -27,6 +29,8 @@ struct DiagnosticsState final {
     QString lastReport;
     std::shared_ptr<PerformanceReport> report;
     std::unique_ptr<NavigationTraceSession> session;
+    std::unique_ptr<QTimer> memoryTimer;
+    PerformanceDiagnostics::CacheUseProvider cacheUse;
 };
 
 DiagnosticsState &state()
@@ -89,6 +93,12 @@ void finishMeasurement()
     if (!diagnostics.session) {
         return;
     }
+    diagnostics.memoryTimer.reset();
+    // At exit the window and its caches are already gone; a sample then
+    // would describe a process that is shutting down.
+    if (diagnostics.cacheUse) {
+        PerformanceDiagnostics::sampleMemory();
+    }
     // Destroying the session closes still-running commands as incomplete and
     // delivers its session_end record to the report.
     diagnostics.session.reset();
@@ -140,12 +150,39 @@ void PerformanceDiagnostics::configure(bool enabled)
     }
     diagnostics.report = std::move(report);
     diagnostics.session = std::move(session);
+    diagnostics.memoryTimer = std::make_unique<QTimer>();
+    diagnostics.memoryTimer->setInterval(MemorySampleIntervalMilliseconds);
+    QObject::connect(diagnostics.memoryTimer.get(), &QTimer::timeout,
+                     &PerformanceDiagnostics::sampleMemory);
+    diagnostics.memoryTimer->start();
+    sampleMemory();
     qCInfo(lcKetupaApp) << "Performance diagnostics started";
 }
 
 void PerformanceDiagnostics::shutdown()
 {
     finishMeasurement();
+}
+
+void PerformanceDiagnostics::setCacheUseProvider(CacheUseProvider provider)
+{
+    state().cacheUse = std::move(provider);
+}
+
+void PerformanceDiagnostics::sampleMemory()
+{
+    DiagnosticsState &diagnostics = state();
+    if (!diagnostics.report) {
+        return;
+    }
+    MemorySample sample;
+    sample.process = readProcessMemory();
+    if (diagnostics.cacheUse) {
+        const CacheUse use = diagnostics.cacheUse();
+        sample.decodedCacheCostKiB = use.decodedCacheCostKiB;
+        sample.scaledCacheCostKiB = use.scaledCacheCostKiB;
+    }
+    diagnostics.report->addMemorySample(sample, MemorySampleIntervalMilliseconds);
 }
 
 bool PerformanceDiagnostics::isMeasuring()
