@@ -13,9 +13,10 @@ namespace ketupaview::platform {
 namespace {
 
 #ifdef Q_OS_LINUX
-// Set by xdg-document-portal (xdg-desktop-portal 1.19 and newer) on every
-// file and folder it exposes. Older portals have no equivalent a sandboxed
-// app may query, so there the portal path is kept.
+// Set by xdg-document-portal since xdg-desktop-portal 1.19.0 (before 1.19.3
+// with a trailing NUL, and not on files inside an exported folder). Older
+// portals have no equivalent a sandboxed app may query, so there the portal
+// path is kept: a known limitation, see docs/os-integration.md.
 QByteArray hostPathAttribute(const QString &portalPath)
 {
     const QByteArray encodedPath = QFile::encodeName(portalPath);
