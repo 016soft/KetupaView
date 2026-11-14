@@ -473,6 +473,17 @@
     </message>
 </context>
 <context>
+    <name>FlatpakCodecHint</name>
+    <message>
+        <location filename="../src/video/flatpak_codec_hint.cpp" line="49"/>
+        <source>H.264 and HEVC videos need the Flatpak codec extension, which is not installed. Install it in a terminal, then restart KetupaView:
+%1</source>
+        <extracomment>%1 is a command line the user can copy; keep it on its own line.</extracomment>
+        <translation>H.264 と HEVC の動画には Flatpak のコーデック拡張が必要ですが、インストールされていません。ターミナルでインストールしてから KetupaView を再起動してください:
+%1</translation>
+    </message>
+</context>
+<context>
     <name>ImageCanvas</name>
     <message>
         <location filename="../src/image/image_canvas.cpp" line="34"/>
@@ -599,12 +610,12 @@
 <context>
     <name>ImageNavigation</name>
     <message>
-        <location filename="../src/image/image_source_catalog.cpp" line="51"/>
+        <location filename="../src/image/image_source_catalog.cpp" line="52"/>
         <source>The parent folder is unavailable.</source>
         <translation>親フォルダーを利用できません。</translation>
     </message>
     <message>
-        <location filename="../src/image/image_source_catalog.cpp" line="55"/>
+        <location filename="../src/image/image_source_catalog.cpp" line="56"/>
         <source>The parent folder cannot be read.</source>
         <translation>親フォルダーを読み取れません。</translation>
     </message>
@@ -2902,12 +2913,12 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="91"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="92"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>動画の再生は設定でオフになっています。</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="124"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="125"/>
         <source>This KetupaView build has no video player.</source>
         <translation>この KetupaView には動画プレーヤーが含まれていません。</translation>
     </message>

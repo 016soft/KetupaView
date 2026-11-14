@@ -1,5 +1,6 @@
 #include "video_playback_controller.h"
 
+#include "flatpak_codec_hint.h"
 #include "video_formats.h"
 
 #include <ketupaview/core/log_categories.h>
@@ -261,7 +262,9 @@ VideoPlayer *VideoPlaybackController::ensurePlayer()
             callbacks_.presentVideoFrame(frame);
         }
     };
-    callbacks.playbackFailed = [this](const QString &message) { reportError(message); };
+    callbacks.playbackFailed = [this](const QString &message) {
+        reportError(withFlatpakCodecHint(message, missingFlatpakCodecExtension()));
+    };
     callbacks.videoSizeChanged = [this](const QSize &size) {
         if (callbacks_.videoSizeChanged) {
             callbacks_.videoSizeChanged(size);

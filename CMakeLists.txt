@@ -47,6 +47,14 @@ option(KETUPAVIEW_REQUIRE_ARCHIVES "Fail unless libarchive and libzip are availa
 # frames are drawn by the image canvas. When enabled, a missing Qt Multimedia
 # module fails the configure instead of silently building without video.
 option(KETUPAVIEW_ENABLE_VIDEO "Play video files with Qt Multimedia" ON)
+# Set by the Flatpak build only, e.g. org.freedesktop.Platform.codecs-extra//26.08-extra:
+# the runtime extension with the H.264/HEVC decoders (src/video/flatpak_codec_hint.h).
+set(KETUPAVIEW_FLATPAK_CODEC_EXTENSION "" CACHE STRING
+    "Flatpak runtime extension to name when a video cannot be decoded (Flatpak builds only)")
+if(NOT KETUPAVIEW_FLATPAK_CODEC_EXTENSION MATCHES "^([A-Za-z0-9_.-]+//[A-Za-z0-9_.-]+)?$")
+    message(FATAL_ERROR
+        "KETUPAVIEW_FLATPAK_CODEC_EXTENSION must be <extension id>//<branch>: ${KETUPAVIEW_FLATPAK_CODEC_EXTENSION}")
+endif()
 option(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS
     "Build opt-in generated-fixture archive listing and member-read benchmarks" OFF)
 if(KETUPAVIEW_REQUIRE_ARCHIVES AND NOT KETUPAVIEW_ENABLE_ARCHIVES)
@@ -225,6 +233,7 @@ add_library(ketupaview_ui
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
+    src/video/flatpak_codec_hint.cpp
     src/video/video_formats.cpp
     src/video/video_playback_controller.cpp
     src/window/video_transport_bar.cpp
@@ -237,6 +246,7 @@ target_include_directories(ketupaview_ui PRIVATE src)
 target_link_libraries(ketupaview_ui PUBLIC Qt6::Widgets Qt6::Concurrent ketupaview_core ketupaview_archive)
 target_link_libraries(ketupaview_ui PRIVATE WebP::webp WebP::webpdemux)
 target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
+    "KETUPAVIEW_FLATPAK_CODEC_EXTENSION=\"${KETUPAVIEW_FLATPAK_CODEC_EXTENSION}\""
     # Debug builds fail when a loading-layer file operation runs on the GUI thread.
     $<$<CONFIG:Debug>:KETUPAVIEW_CHECK_WORKER_THREAD_IO=1>)
 if(KETUPAVIEW_ENABLE_VIDEO)

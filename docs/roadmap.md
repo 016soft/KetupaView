@@ -31,8 +31,10 @@ channels.
   still needs a test in Dolphin and Nautilus on a real desktop.
 - The build needs `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON` (image plugins
   come from the runtime and the manifest, not from CMake downloads) and, since
-  the build has no `.git`, the commit in `KETUPAVIEW_SOURCE_COMMIT`. The
-  manifest and build script live in the CI repository.
+  the build has no `.git`, the commit in `KETUPAVIEW_SOURCE_COMMIT`.
+  `-DKETUPAVIEW_FLATPAK_CODEC_EXTENSION=<id>//<branch>` names the runtime
+  codec extension for the in-app hint. The manifest and build script live in
+  the CI repository.
 
 ### Snap
 

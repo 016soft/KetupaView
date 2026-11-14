@@ -473,6 +473,17 @@
     </message>
 </context>
 <context>
+    <name>FlatpakCodecHint</name>
+    <message>
+        <location filename="../src/video/flatpak_codec_hint.cpp" line="49"/>
+        <source>H.264 and HEVC videos need the Flatpak codec extension, which is not installed. Install it in a terminal, then restart KetupaView:
+%1</source>
+        <extracomment>%1 is a command line the user can copy; keep it on its own line.</extracomment>
+        <translation>I video H.264 e HEVC richiedono l&apos;estensione codec di Flatpak, che non è installata. Installala da un terminale, quindi riavvia KetupaView:
+%1</translation>
+    </message>
+</context>
+<context>
     <name>ImageCanvas</name>
     <message>
         <location filename="../src/image/image_canvas.cpp" line="34"/>
@@ -599,12 +610,12 @@
 <context>
     <name>ImageNavigation</name>
     <message>
-        <location filename="../src/image/image_source_catalog.cpp" line="51"/>
+        <location filename="../src/image/image_source_catalog.cpp" line="52"/>
         <source>The parent folder is unavailable.</source>
         <translation>La cartella superiore non è disponibile.</translation>
     </message>
     <message>
-        <location filename="../src/image/image_source_catalog.cpp" line="55"/>
+        <location filename="../src/image/image_source_catalog.cpp" line="56"/>
         <source>The parent folder cannot be read.</source>
         <translation>Impossibile leggere la cartella superiore.</translation>
     </message>
@@ -2905,12 +2916,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>ketupaview::ui::VideoPlaybackController</name>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="91"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="92"/>
         <source>Video playback is turned off in Preferences.</source>
         <translation>La riproduzione video è disattivata nelle Preferenze.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_playback_controller.cpp" line="124"/>
+        <location filename="../src/video/video_playback_controller.cpp" line="125"/>
         <source>This KetupaView build has no video player.</source>
         <translation>Questa build di KetupaView non include un lettore video.</translation>
     </message>

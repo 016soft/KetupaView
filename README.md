@@ -77,7 +77,7 @@ running KetupaView windows first.
 | Option | Status | Best for |
 | --- | --- | --- |
 | AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Any x86_64 desktop |
-| Flatpak | Coming soon | Sandboxed with automatic updates |
+| Flatpak (`KetupaView-x86_64.flatpak`) | Beta test bundle | Sandboxed; needs KDE's beta Qt 6.12 runtime |
 | Build from source | Available | Distro packagers and developers |
 
 **AppImage**
@@ -93,7 +93,32 @@ a menu entry, *Open with* entries, or Dolphin/Nautilus context actions, turn
 them on in **Preferences → OS Integration**. They are added for your user only
 and can be removed from the same page.
 
-**Flatpak** — *coming soon.*
+**Flatpak (beta)**
+
+The Flatpak is a test bundle. KetupaView needs Qt 6.12, and KDE publishes its
+Flatpak runtime with Qt 6.12 only as a **beta** on Flathub Beta so far, so
+this adds the Flathub Beta remote for your user. It needs Flatpak 1.16 or
+newer. Download `KetupaView-x86_64.flatpak`, then run this in the folder that
+contains it:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists flathub-beta https://flathub.org/beta-repo/flathub-beta.flatpakrepo
+flatpak install --user -y flathub-beta org.kde.Platform//6.12-beta
+flatpak install --user -y flathub org.freedesktop.Platform.codecs-extra//26.08-extra
+flatpak install --user -y ./KetupaView-x86_64.flatpak
+```
+
+Run it:
+
+```sh
+flatpak run com.ketupaview.KetupaView
+```
+
+The codec extension is what plays H.264 and HEVC video. The bundle does not
+update itself. After opening a file from the file manager, next/previous
+navigation needs xdg-desktop-portal 1.19 or newer on the host; see
+[OS integration](docs/os-integration.md#flatpak-and-snap).
 
 **From source** — see [Developing KetupaView](#developing-ketupaview) below.
 `cmake --install` installs the executable, a desktop entry and icons for

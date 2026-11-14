@@ -93,6 +93,11 @@ Neither is shipped. A Flatpak test bundle with the application ID
   or folder from inside KetupaView, or starting
   `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal,
   passes the real path and avoids this.
+- **Video codecs**: H.264 and HEVC need the runtime's codec extension
+  (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
+  install by itself. When a video fails and the extension is missing, the
+  error ends with the command that installs it
+  (`src/video/flatpak_codec_hint.cpp`).
 - The package needs write access to exactly `xdg-data/kio/servicemenus` and
   `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
   uninstall; disable the groups in Preferences first.
