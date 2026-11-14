@@ -218,8 +218,9 @@ ZIP, 7z or RAR; those formats remain available from within KetupaView.
 Native Linux installs additionally install package-owned desktop metadata and
 hicolor icons via `cmake --install`. Preferences creates optional Dolphin and
 Nautilus integrations only below the current user's XDG data directory; it
-never writes `/usr` or changes `xdg-mime` defaults. Flatpak/Snap host context
-actions are not enabled in this build.
+never writes `/usr` or changes `xdg-mime` defaults. In the Flatpak test bundle
+the same opt-in actions start the app through `flatpak run`; Snap host context
+actions are not available. See [`docs/os-integration.md`](../docs/os-integration.md#flatpak-and-snap).
 See [`linux/native/README.md`](linux/native/README.md) for the native packaging
 contract and the current Arch/AUR follow-up status.
 The AppImage launcher defaults `QT_QPA_PLATFORMTHEME` to Qt's XDG desktop

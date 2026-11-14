@@ -1043,7 +1043,7 @@
         <location filename="../src/main_window.cpp" line="409"/>
         <location filename="../src/window/source_session.cpp" line="266"/>
         <location filename="../src/window/source_session.cpp" line="275"/>
-        <location filename="../src/window/source_session.cpp" line="419"/>
+        <location filename="../src/window/source_session.cpp" line="413"/>
         <source>Open an image to begin</source>
         <translation>開始するには画像を開いてください</translation>
     </message>
@@ -1428,87 +1428,87 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>OsIntegration</name>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="99"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="111"/>
         <source>Available</source>
         <translation>利用可能</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="100"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="112"/>
         <source>Enabled</source>
         <translation>有効</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="101"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="113"/>
         <source>Managed by package</source>
         <translation>パッケージ管理</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="114"/>
         <source>Permission required</source>
         <translation>アクセス許可が必要</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="103"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="115"/>
         <source>Repair needed</source>
         <translation>修復が必要</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="104"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="116"/>
         <source>Unsupported</source>
         <translation>非対応</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="105"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="117"/>
         <source>Registration conflict</source>
         <translation>登録の競合</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="62"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>同じ名前のファイルはKetupaViewの所有物ではありません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="69"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="74"/>
         <source>The KetupaView integration ownership marker is invalid.</source>
         <translation>KetupaView統合の所有者マーカーが無効です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="75"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="80"/>
         <source>A KetupaView integration file was edited; it was left unchanged.</source>
         <translation>KetupaViewの統合ファイルが編集されているため、変更しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="95"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="100"/>
         <source>This integration file belongs to a different KetupaView installation.</source>
         <translation>この統合ファイルは別のKetupaViewインストールに属しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="108"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="113"/>
         <source>Cannot create the user integration directory.</source>
         <translation>ユーザー統合用フォルダーを作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="119"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="124"/>
         <source>Cannot set integration file permissions.</source>
         <translation>統合ファイルのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="137"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="142"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>所有する統合ファイルを削除できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="122"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="129"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="138"/>
         <source>This selection type is not enabled.</source>
         <translation>この選択タイプは有効になっていません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="176"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="189"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>ユーザーのデスクトップエントリーキャッシュを更新できませんでした。「アプリで開く」にKetupaViewが表示されない場合は、デスクトップセッションを再起動してください。</translation>
     </message>
@@ -1530,19 +1530,9 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>別のアイコンがこの統合名を使用しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="45"/>
-        <source>No Flatpak application ID or package-exported handler metadata has been approved for this build.</source>
-        <translation>このビルドではFlatpakアプリIDおよびパッケージが提供するハンドラーメタデータが未承認です。</translation>
-    </message>
-    <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="46"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="52"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snapパッケージのメタデータは含まれていません。このビルドではSnapのハンドラーをサポートしません。</translation>
-    </message>
-    <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="80"/>
-        <source>Host metadata paths and narrow writable permissions have not been verified for Flatpak.</source>
-        <translation>Flatpakでのホストメタデータのパスと限定的な書き込み権限は未検証です。</translation>
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
@@ -1550,7 +1540,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>Snapの厳格な隔離ではホストメニューへの書き込みは許可されません。personal-filesアクセスにはストアの承認が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="52"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="57"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Open Withのデスクトップエントリーはパッケージが管理します。KetupaViewは既定のアプリを変更しません。</translation>
     </message>
@@ -1565,39 +1555,49 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>コンテキストメニューアイコンのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="67"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="170"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="179"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <source>Flatpak exports the Open With entry and icons. Change the default application in desktop settings.</source>
+        <translation>Flatpak が「このアプリケーションで開く」の項目とアイコンをエクスポートします。既定のアプリケーションはデスクトップの設定で変更してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="72"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="174"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="183"/>
         <source>The application launcher could not be located.</source>
         <translation>アプリケーションランチャーが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="69"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="74"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>移動前のAppImage登録が見つかりました。この項目を有効にすると、古い所有ファイルのみを置き換えます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="70"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="75"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Open Withの候補として登録するだけで、既定のアプリには設定しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="101"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
         <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
         <translation>ファイルマネージャーの登録が一部欠けています。このオプションを一度オフにしてからオンにし、修復してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="104"/>
+        <source>Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
+        <translation>ホスト側の Dolphin／Nautilus に追加する任意のアクションです。ファイル転送を使って Flatpak を起動します。この Flatpak を削除しても、これらのファイルは自動的には削除されません。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="106"/>
         <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
         <translation>ユーザーごとのDolphinおよびNautilusメニュー項目を追加します。Nautilusでは「スクリプト」内に表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="168"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>ファイルハンドラーのメタデータはパッケージまたはサンドボックスポリシーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="177"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="181"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>このサンドボックスパッケージではホストファイルマネージャーとの統合を利用できません。</translation>
     </message>
@@ -1618,7 +1618,7 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="85"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="94"/>
         <location filename="../src/platform/os_integration/windows_integration.cpp" line="153"/>
         <source>View with KetupaView</source>
         <translation>KetupaViewで表示</translation>

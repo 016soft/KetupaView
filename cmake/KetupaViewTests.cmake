@@ -71,6 +71,12 @@ set(_ketupaview_image_test_environment
     "PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
     "PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/bin"
     "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/lib")
+if(KETUPAVIEW_USE_RUNTIME_IMAGEFORMATS)
+    # No plugins are copied next to the test: keep Qt's own plugin paths
+    # (runtime, QT_PLUGIN_PATH) instead of replacing them with the build tree.
+    list(APPEND _ketupaview_image_test_environment
+        "KETUPAVIEW_TEST_USE_RUNTIME_PLUGINS=set:1")
+endif()
 if(KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "PREFIX")
     list(APPEND _ketupaview_image_test_environment
         "PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/bin"

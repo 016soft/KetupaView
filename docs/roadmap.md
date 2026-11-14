@@ -11,7 +11,7 @@ its facts into the relevant guide and remove it from this page.
 | Windows x64 | Inno Setup installer, portable ZIP | Shipped (unsigned) |
 | Windows x64 | Microsoft Store | Planned |
 | Linux x86_64 | AppImage | Shipped (unsigned) |
-| Linux x86_64 | Flatpak | Planned. Blocked until a stable reverse-DNS application ID is approved |
+| Linux x86_64 | Flatpak | Private CI test bundle (`com.ketupaview.KetupaView`). On hold until KDE publishes a stable Qt 6.12 runtime; only `6.12-beta` exists |
 | Linux x86_64 | Distribution packages (e.g. AUR) | Not started. `cmake --install` already provides the package contract |
 | macOS | `.dmg` disk image | Planned for the future. No build, preset or test exists yet |
 
@@ -25,8 +25,13 @@ channels.
   `--repo-url`/`--gpg-keys` so it can update itself.
 - Updates come from `flatpak update` or the software centre. The app never
   replaces its own files.
-- Host file-manager integration needs narrow, explicitly reviewed permissions.
-  Preferences currently reports it as unsupported inside a sandbox.
+- Host file-manager integration is opt-in and uses two narrow writable
+  directories; see [OS integration](os-integration.md#flatpak-and-snap). It
+  still needs a test in Dolphin and Nautilus on a real desktop.
+- The build needs `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON` (image plugins
+  come from the runtime and the manifest, not from CMake downloads) and, since
+  the build has no `.git`, the commit in `KETUPAVIEW_SOURCE_COMMIT`. The
+  manifest and build script live in the CI repository.
 
 ### Microsoft Store
 

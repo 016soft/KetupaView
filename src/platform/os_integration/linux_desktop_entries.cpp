@@ -77,14 +77,23 @@ QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &op
                         const IntegrationCatalog &catalog)
 {
     QStringList mimeTypes = groupMimes(feature, catalog);
+    // Host file managers cannot execute /app/bin paths. Use Flatpak's
+    // exported application ID and document-portal forwarding for selections.
+    const QString icon = options.flatpak
+        ? QString::fromLatin1(flatpakApplicationId) : contextMenuIconName(options);
+    const QString command = options.flatpak
+        ? QStringLiteral("flatpak run --file-forwarding ") +
+              QString::fromLatin1(flatpakApplicationId) +
+              QStringLiteral(" -- @@ %F @@")
+        : desktopQuote(launcherPath(options)) + QStringLiteral(" -- %F");
     QString body = QStringLiteral("[Desktop Entry]\nType=Service\n") +
                    QStringLiteral("X-KDE-ServiceTypes=KonqPopupMenu/Plugin\nMimeType=") +
                    mimeTypes.join(QLatin1Char(';')) + QStringLiteral(";\n") +
                    QStringLiteral("Actions=ViewWithKetupaView;\n\n") +
                    QStringLiteral("[Desktop Action ViewWithKetupaView]\nName=") +
                    QCoreApplication::translate("OsIntegration", "View with KetupaView") + QLatin1Char('\n') +
-                   QStringLiteral("Icon=") + contextMenuIconName(options) + QStringLiteral("\nExec=") +
-                   desktopQuote(launcherPath(options)) + QStringLiteral(" -- %F\n");
+                   QStringLiteral("Icon=") + icon + QStringLiteral("\nExec=") +
+                   command + QLatin1Char('\n');
     Q_UNUSED(feature);
     return body;
 }
@@ -128,7 +137,11 @@ QString nautilusScriptBody(const IntegrationOptions &options, const IntegrationC
         QStringLiteral("    *) echo ") +
         shellQuote(QCoreApplication::translate("OsIntegration", "This selection type is not enabled.")) +
         QStringLiteral(" >&2; exit 3 ;;\nesac\nexec ") +
-        shellQuote(launcherPath(options)) + QStringLiteral(" -- \"$selected\"\n");
+        (options.flatpak
+             ? QStringLiteral("flatpak run --file-forwarding ") +
+                   QString::fromLatin1(flatpakApplicationId) +
+                   QStringLiteral(" -- @@ \"$selected\" @@\n")
+             : shellQuote(launcherPath(options)) + QStringLiteral(" -- \"$selected\"\n"));
     return script;
 }
 

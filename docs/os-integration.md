@@ -68,12 +68,27 @@ that are remote only.
 
 ## Flatpak and Snap
 
-Neither is shipped. Flatpak waits for an approved application ID (see the
-[roadmap](roadmap.md#flatpak)). Snap would need strict confinement, and
-writing hidden host file-manager folders would need a store-approved
-`personal-files` plug, so it is not planned. Inside a sandbox, Preferences
-reports host integration as unsupported instead of asking for broad
-permissions.
+Neither is shipped. A Flatpak test bundle with the application ID
+`com.ketupaview.KetupaView` is built by CI but is on hold for release (see the
+[roadmap](roadmap.md#flatpak)). Inside it:
+
+- **Open With** is reported as *Managed by package*: Flatpak exports the
+  desktop entry and icons, and KetupaView cannot change it.
+- **Context menus** stay opt-in. The Dolphin service menus and the Nautilus
+  script are written to the host's `~/.local/share` (the sandbox's own
+  `XDG_DATA_HOME` is private to the app), and they start
+  `flatpak run --file-forwarding com.ketupaview.KetupaView` instead of a path
+  inside the sandbox. They use the exported application icon; no icon files
+  are written. Ownership is tied to the application ID, not to the install
+  path, which changes with every update.
+- The package needs write access to exactly `xdg-data/kio/servicemenus` and
+  `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
+  uninstall; disable the groups in Preferences first.
+
+Snap would need strict confinement, and writing hidden host file-manager
+folders would need a store-approved `personal-files` plug, so it is not
+planned. Inside a Snap, Preferences reports host integration as needing
+permission instead of asking for broad access.
 
 ## Repair and removal
 
