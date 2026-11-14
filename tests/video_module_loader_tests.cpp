@@ -6,6 +6,9 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
 
 #include <iostream>
 #include <memory>
@@ -49,12 +52,47 @@ bool messages()
     return ok;
 }
 
+// linuxdeploy's AppRun starts usr/bin/ketupaview through the symbolic link
+// AppRun.wrapped in the AppDir root, and Qt reports the link as the
+// application path. The module must still be found next to the real executable.
+bool candidatesThroughLauncherLink()
+{
+#ifdef Q_OS_WIN
+    return true;
+#else
+    QTemporaryDir appDir;
+    const QDir root(QDir(appDir.path()).canonicalPath());
+    bool ok = check(appDir.isValid() && root.mkpath(QStringLiteral("usr/bin")),
+                    "a temporary AppDir layout is created");
+    const QString executable = root.filePath(QStringLiteral("usr/bin/ketupaview"));
+    QFile file(executable);
+    ok &= check(file.open(QIODevice::WriteOnly), "the stand-in executable is created");
+    file.close();
+    const QString link = root.filePath(QStringLiteral("AppRun.wrapped"));
+    ok &= check(QFile::link(QStringLiteral("usr/bin/ketupaview"), link),
+                "the launcher link is created");
+    const QStringList candidates = videoModuleCandidatesFor(link);
+    ok &= check(candidates == videoModuleCandidatesFor(executable),
+                "a launcher link gives the same locations as the executable itself");
+    ok &= check(!candidates.isEmpty() &&
+                    candidates.first().startsWith(root.filePath(QStringLiteral("usr/bin/"))),
+                "the module is looked for beside the real executable, not beside the link");
+    bool inLibraryDirectory = false;
+    for (const QString &candidate : candidates) {
+        inLibraryDirectory |= candidate.startsWith(root.filePath(QStringLiteral("usr/lib")));
+    }
+    ok &= check(inLibraryDirectory, "and in the AppDir's usr/lib");
+    return ok;
+#endif
+}
+
 bool candidatesAndRealModule()
 {
     const QStringList candidates = videoModuleCandidates();
-    const QDir applicationDirectory(QCoreApplication::applicationDirPath());
+    const QDir applicationDirectory(
+        QFileInfo(QCoreApplication::applicationFilePath()).canonicalPath());
     bool ok = check(!candidates.isEmpty() &&
-                        candidates.first().startsWith(applicationDirectory.absolutePath()) &&
+                        candidates.first().startsWith(applicationDirectory.path()) &&
                         candidates.first().contains(QStringLiteral("ketupaview_video")),
                     "the module is looked for beside the executable first");
 #ifndef Q_OS_WIN
@@ -83,6 +121,7 @@ int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
     bool ok = messages();
+    ok &= candidatesThroughLauncherLink();
     ok &= candidatesAndRealModule();
     std::cout << (ok ? "ALL PASSED" : "FAILURES") << '\n';
     return ok ? 0 : 1;

@@ -76,8 +76,20 @@ VideoModule load()
 
 QStringList videoModuleCandidates()
 {
+    return videoModuleCandidatesFor(QCoreApplication::applicationFilePath());
+}
+
+QStringList videoModuleCandidatesFor(const QString &executableFilePath)
+{
     const QString name = QStringLiteral(KETUPAVIEW_VIDEO_MODULE_NAME);
-    const QDir applicationDirectory(QCoreApplication::applicationDirPath());
+    // Qt keeps an absolute argv[0] as the application path without resolving
+    // symbolic links, and linuxdeploy's AppRun starts the application through
+    // AppRun.wrapped -> usr/bin/ketupaview in the AppDir root. The module is
+    // installed relative to the real executable.
+    const QFileInfo executable(executableFilePath);
+    const QString canonicalDirectory = executable.canonicalPath();
+    const QDir applicationDirectory(canonicalDirectory.isEmpty() ? executable.absolutePath()
+                                                                 : canonicalDirectory);
     QStringList candidates{applicationDirectory.filePath(name)};
 #ifndef Q_OS_WIN
     for (const QString &libraryDirectory :
