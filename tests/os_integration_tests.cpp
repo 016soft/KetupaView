@@ -808,12 +808,16 @@ int main(int argc, char **argv)
             QStringLiteral("/kio/servicemenus/ketupaview-images-cbz.desktop");
         const QString scriptPath = flatpakOptions.dataHome +
             QStringLiteral("/nautilus/scripts/View with KetupaView");
-        QFile dolphin(folderPath);
-        QFile nautilus(scriptPath);
         QByteArray dolphinBody;
         QByteArray nautilusBody;
-        if (dolphin.open(QIODevice::ReadOnly)) dolphinBody = dolphin.readAll();
-        if (nautilus.open(QIODevice::ReadOnly)) nautilusBody = nautilus.readAll();
+        {
+            // Closed before the entries are removed below: Windows refuses
+            // to delete a file that is still open.
+            QFile dolphin(folderPath);
+            QFile nautilus(scriptPath);
+            if (dolphin.open(QIODevice::ReadOnly)) dolphinBody = dolphin.readAll();
+            if (nautilus.open(QIODevice::ReadOnly)) nautilusBody = nautilus.readAll();
+        }
         ok &= check(dolphinBody.contains("flatpak run --file-forwarding") &&
                         dolphinBody.contains("com.ketupaview.KetupaView") &&
                         dolphinBody.contains("@@ %F @@") &&
