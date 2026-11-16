@@ -135,11 +135,68 @@ See [development](development.md#video-playback-qt-multimedia) and
 3. Later, optional one-click updates:
    - **Windows**: download the matching installer, verify it, close
      KetupaView and run it. Never elevate silently.
-   - **AppImage**: embed `gh-releases-zsync` update information, publish
-     `.AppImage.zsync` files, and update through AppImageUpdate. Report the
-     problem and fall back to a manual download if the file is not writable.
+   - **AppImage**: see [AppImage self-update](#appimage-self-update).
 4. Use HTTPS throughout. A checksum hosted next to the asset does not prove who
    published it, so unattended installation requires real signatures.
+
+### AppImage self-update
+
+Planned; nothing below is built. Today `packaging/linux/build-appimage.sh`
+calls `appimagetool` without update information, no `.zsync` files are
+published, and the application links no network code.
+
+The work has three steps, each useful without the next:
+
+1. **Standard update information.** Embed it with `appimagetool -u` and
+   publish one `.zsync` file per AppImage, so AppImageUpdate, Gear Lever and
+   AppImageLauncher can update KetupaView with delta downloads:
+
+   | Package | Update information |
+   | --- | --- |
+   | AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64.AppImage.zsync` |
+   | Legacy AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64-Legacy.AppImage.zsync` |
+
+   The two patterns do not overlap, so each package updates to its own kind.
+   `latest` skips drafts and prereleases.
+2. **The checker** from step 1 of the plan above: notify and link to the
+   download.
+3. **One-click update inside the application.** Download the matching
+   AppImage in full, verify it, replace the running file and offer to restart.
+   Bundling `appimageupdatetool` for in-app delta downloads is not planned: it
+   is a second toolchain to ship and license.
+
+Constraints:
+
+- **Create the `.zsync` file after the release rename.** It records the file
+  name, and `scripts/publish-release.py` gives the packages their versioned
+  names after the build. Generate it there (`zsyncmake`), or have CI build
+  under the final name. Embedding the update information changes the AppImage
+  bytes, so that happens in the build, before the release manifest is written.
+- **Replace in place and keep the path.** Write the download next to
+  `$APPIMAGE`, make it executable and `rename()` it over the old file; the
+  running instance keeps its mounted image. Keeping the path keeps the
+  [OS integration](os-integration.md) entries valid. The cost: a file named
+  after one version then holds a newer one.
+- **Not writable** (read-only location, another owner): report it and open
+  the download page instead.
+- **Networking is a new dependency.** Qt Network and a TLS backend must be
+  deployed in both AppImages and listed in the third-party notices.
+- **Never in Flatpak or Snap builds**; they update through their platform.
+- **Trust.** The first version asks before every update and downloads over
+  HTTPS from GitHub. Updating without asking waits for
+  [signatures](#code-signing); AppImage's embedded GPG signature is the
+  candidate, as AppImageUpdate already checks it.
+
+Testing while the repository is private (anonymous requests for its releases
+and assets get 404):
+
+- Let an environment variable point the checker at another base URL, and serve
+  a saved releases response and a test AppImage from a local HTTP server.
+- Use a public throwaway repository with a few fake releases to exercise the
+  real `gh-releases-zsync` path with AppImageUpdate.
+- Once the repository is public no token is needed. Anonymous API access is
+  limited to 60 requests per hour per address, which an infrequent check does
+  not approach.
 
 ## Code signing
 

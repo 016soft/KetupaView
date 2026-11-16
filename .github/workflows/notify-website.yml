@@ -1,0 +1,43 @@
+# Tells the website repository to refresh its release data as soon as a
+# release is published, edited or removed here. The website's own "Sync
+# releases" workflow then reads the releases, commits releases.json and
+# Cloudflare Pages redeploys https://ketupaview.com.
+#
+# Requirements:
+#   - GitHub Actions enabled for this repository (allowing this workflow is enough);
+#   - secret WEBSITE_DISPATCH_TOKEN: a fine-grained personal access token limited
+#     to 016soft/KetupaView-Web with "Contents: read and write".
+# Without them nothing breaks: the website also checks for releases every hour.
+#
+# A release event runs the workflow file of the released tag's commit, so this
+# file has to be part of the tagged revision. Drafts do not trigger it.
+name: Notify website of a release
+
+on:
+  release:
+    types: [published, edited, deleted, unpublished]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: notify-website
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    name: Start "Sync releases" in KetupaView-Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send repository_dispatch
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::WEBSITE_DISPATCH_TOKEN is not set; the website picks the release up at its next hourly check."
+            exit 0
+          fi
+          gh api repos/016soft/KetupaView-Web/dispatches -f event_type=ketupaview-release
+          echo "Started Sync releases in 016soft/KetupaView-Web." >> "$GITHUB_STEP_SUMMARY"

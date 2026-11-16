@@ -76,8 +76,9 @@ running KetupaView windows first.
 
 | Option | Status | Best for |
 | --- | --- | --- |
-| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Any x86_64 desktop |
-| Flatpak (`KetupaView-x86_64.flatpak`) | Beta test bundle | Sandboxed; needs KDE's beta Qt 6.12 runtime |
+| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Current distributions: glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 44 and newer) |
+| AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | Older distributions: glibc 2.27+ (Ubuntu 18.04, Debian 10 and newer) |
+| Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Beta test bundle | Sandboxed; needs KDE's beta Qt 6.12 runtime |
 | Build from source | Available | Distro packagers and developers |
 
 **AppImage**
@@ -86,6 +87,10 @@ running KetupaView windows first.
 chmod +x KetupaView-<version>-Linux-x86_64.AppImage
 ./KetupaView-<version>-Linux-x86_64.AppImage
 ```
+
+Not sure which AppImage to take? Run `ldd --version`: 2.39 or higher means the
+AppImage, anything lower means the Legacy AppImage. The Legacy build also runs
+on current distributions.
 
 The AppImage needs FUSE. If FUSE is unavailable, run it with
 `APPIMAGE_EXTRACT_AND_RUN=1`. It includes Wayland and X11 (XCB) support. To add
@@ -98,7 +103,7 @@ and can be removed from the same page.
 The Flatpak is a test bundle. KetupaView needs Qt 6.12, and KDE publishes its
 Flatpak runtime with Qt 6.12 only as a **beta** on Flathub Beta so far, so
 this adds the Flathub Beta remote for your user. It needs Flatpak 1.16 or
-newer. Download `KetupaView-x86_64.flatpak`, then run this in the folder that
+newer. Download `KetupaView-<version>-Linux-x86_64.flatpak`, then run this in the folder that
 contains it:
 
 ```sh
@@ -106,7 +111,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak remote-add --user --if-not-exists flathub-beta https://flathub.org/beta-repo/flathub-beta.flatpakrepo
 flatpak install --user -y flathub-beta org.kde.Platform//6.12-beta
 flatpak install --user -y flathub org.freedesktop.Platform.codecs-extra//26.08-extra
-flatpak install --user -y ./KetupaView-x86_64.flatpak
+flatpak install --user -y ./KetupaView-<version>-Linux-x86_64.flatpak
 ```
 
 Run it:
