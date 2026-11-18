@@ -109,6 +109,26 @@ add_executable(ketupaview_document_portal_path_tests tests/document_portal_path_
 target_include_directories(ketupaview_document_portal_path_tests PRIVATE src)
 target_link_libraries(ketupaview_document_portal_path_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_document_portal_path_tests COMMAND ketupaview_document_portal_path_tests)
+# The self-updater: release logic without network, then transfers against
+# local loopback servers (127.0.0.1 and 127.0.0.2) and the AppImage swap.
+add_executable(ketupaview_update_release_tests tests/update_release_tests.cpp)
+target_include_directories(ketupaview_update_release_tests PRIVATE src)
+target_link_libraries(ketupaview_update_release_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_update_release_tests COMMAND ketupaview_update_release_tests)
+add_executable(ketupaview_update_transfer_tests tests/update_transfer_tests.cpp)
+target_include_directories(ketupaview_update_transfer_tests PRIVATE src)
+target_link_libraries(ketupaview_update_transfer_tests PRIVATE ketupaview_ui Qt6::Network)
+add_test(NAME ketupaview_update_transfer_tests COMMAND ketupaview_update_transfer_tests)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # The full flow with the AppImage package (the Windows one runs a real
+    # installer and is checked by hand, see docs/auto-update.md).
+    add_executable(ketupaview_update_controller_tests tests/update_controller_tests.cpp)
+    target_include_directories(ketupaview_update_controller_tests PRIVATE src)
+    target_link_libraries(ketupaview_update_controller_tests PRIVATE ketupaview_ui Qt6::Network)
+    add_test(NAME ketupaview_update_controller_tests COMMAND ketupaview_update_controller_tests)
+    set_tests_properties(ketupaview_update_controller_tests PROPERTIES
+        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+endif()
 add_executable(ketupaview_collection_navigation_tests tests/collection_navigation_tests.cpp)
 target_include_directories(ketupaview_collection_navigation_tests PRIVATE src)
 target_link_libraries(ketupaview_collection_navigation_tests PRIVATE ketupaview_ui)

@@ -186,7 +186,10 @@ The CI repository's older **Prepare KetupaView release** workflow (three
 separate run IDs, three assets) predates the single build workflow and does
 not accept its prereleases. Use `publish-release.py` instead.
 
-Draft creation does not implement in-app update checking or code signing.
+Publishing makes the release GitHub's `latest`, and installed copies offer
+it within a day ([automatic updates](auto-update.md)): the Windows installer
+and the AppImages download their own file by the names above and check it
+against `SHA256SUMS.txt`. Releases are not code-signed.
 Before public distribution, retain the existing packaging acceptance and
 corresponding-source requirements in [`packaging/README.md`](../packaging/README.md)
 and [`packaging/source-release/README.md`](../packaging/source-release/README.md).

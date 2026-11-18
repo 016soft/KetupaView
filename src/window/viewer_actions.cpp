@@ -334,7 +334,11 @@ void ViewerActions::createHelpMenu()
     QAction *checkForUpdatesAction =
         helpMenu->addAction(QCoreApplication::translate("MainWindow", "Check for updates"));
     checkForUpdatesAction->setObjectName(QStringLiteral("checkForUpdatesAction"));
-    checkForUpdatesAction->setEnabled(false);
+    connect(checkForUpdatesAction, &QAction::triggered, this, [this] {
+        if (callbacks_.checkForUpdates) {
+            callbacks_.checkForUpdates();
+        }
+    });
 
     QAction *aboutAction =
         helpMenu->addAction(QCoreApplication::translate("MainWindow", "About KetupaView"));

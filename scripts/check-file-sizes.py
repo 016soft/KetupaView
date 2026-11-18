@@ -12,8 +12,9 @@ LIMIT = 600
 ALLOWED = {
     # The composition root: window construction wires about forty callbacks,
     # and dispatchCommand maps every viewer command. The next cut would be a
-    # command dispatcher of its own (see the APP-1 review notes).
-    "src/main_window.cpp": 830,
+    # command dispatcher of its own (see the APP-1 review notes). 839: wiring
+    # of the self-updater (src/update/UpdateController owns its behaviour).
+    "src/main_window.cpp": 839,
 }
 
 

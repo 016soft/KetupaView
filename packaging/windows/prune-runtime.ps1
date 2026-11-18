@@ -55,7 +55,7 @@ function Get-PeImports([string] $Path) {
 
 $queue = New-Object 'System.Collections.Generic.Queue[string]'
 $queue.Enqueue($exe)
-foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'multimedia', 'styles')) {
+foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'multimedia', 'styles', 'tls')) {
     $pluginPath = Join-Path $PackageDirectory $folder
     if (Test-Path -LiteralPath $pluginPath) {
         foreach ($plugin in @(Get-ChildItem -LiteralPath $pluginPath -Recurse -File -Filter '*.dll')) {
@@ -134,7 +134,7 @@ foreach ($name in @($rootDlls.Keys | Sort-Object)) {
 }
 $kept = @(Get-ChildItem -LiteralPath $PackageDirectory -File -Filter '*.dll' |
           Sort-Object Name | Select-Object -ExpandProperty Name)
-$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'multimedia', 'styles') + $dynamicRoots
+$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'multimedia', 'styles', 'tls') + $dynamicRoots
 $lines = @(
     'KetupaView Windows x64 DLL dependency closure',
     "Roots: $($roots -join ', ')",

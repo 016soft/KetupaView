@@ -328,8 +328,8 @@ int main(int argc, char **argv)
     }
     ok &= check(helpMenu->actions().size() == 2 &&
                     helpMenu->actions().front() == checkForUpdatesAction &&
-                    !checkForUpdatesAction->isEnabled(),
-                "Help contains a disabled update placeholder and the About action");
+                    checkForUpdatesAction->isEnabled(),
+                "Help contains Check for updates and the About action");
 
     // Shortcuts are applied by QAction objectName, so every command ID in the
     // shared table must name an action that exists in the main window.

@@ -29,7 +29,8 @@ These pages are for contributors and maintainers.
 | --- | --- |
 | [Packaging](../packaging/README.md) | Windows ZIP/installer and Linux AppImage packaging, acceptance checklist |
 | [Releasing](releasing.md) | Version number, tags, preparing a draft GitHub Release |
-| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, video in the Linux AppImage, update checks, signing, 7z/RAR passwords |
+| [Automatic updates](auto-update.md) | How the Windows installer and AppImages update themselves, failure handling, testing while the repository is private |
+| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, video in the Linux AppImage, AppImage delta updates, signing, 7z/RAR passwords |
 | [Windows 11 context menu](windows11-context-menu.md) | Planned: compact Explorer menu entry through a signed sparse package |
 
 Keep each fact in one place. When planned work ships, move it out of the

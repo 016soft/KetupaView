@@ -30,6 +30,9 @@ class ViewerActions;
 namespace ketupaview::i18n {
 class ApplicationLanguageManager;
 }
+namespace ketupaview::update {
+class UpdateController;
+}
 #if defined(Q_OS_WIN)
 class WindowsSnapController;
 #endif
@@ -70,6 +73,10 @@ public:
     // The packaged application's self-test (--startup-smoke-test): opens the
     // source and checks that it is displayed (or, with expectEmpty, that the
     // folder has no images). Used by CI on finished packages.
+    // Reports the result of a self-update of the previous run and schedules
+    // the automatic update check. Called by main() for a normal start only,
+    // never in the smoke tests.
+    void startUpdateChecks();
     [[nodiscard]] bool startupSmokeTest(
         const QString &path, bool expectEmpty,
         std::optional<std::size_t> archiveIndex = std::nullopt,
@@ -127,6 +134,7 @@ private:
     ToastNotification *toastNotification_ = nullptr;
     LoadingIndicator *loadingIndicator_ = nullptr;
     ViewerActions *viewerActions_ = nullptr;
+    ketupaview::update::UpdateController *updateController_ = nullptr;
     ketupaview::ui::ImageLoadingController *imageLoadingController_ = nullptr;
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;
     ketupaview::ui::ImageNavigationController *navigationController_ = nullptr;

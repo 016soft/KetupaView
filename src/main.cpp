@@ -17,6 +17,7 @@
 #include "app/process_heap.h"
 #include "i18n/application_language_manager.h"
 #include "image/cancelled_decode_log_filter.h"
+#include "platform/installer_app_mutex.h"
 #include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
 #include "performance/performance_diagnostics.h"
@@ -33,45 +34,10 @@
 #include <memory>
 #include <optional>
 
-#ifdef Q_OS_WIN
-// Windows headers must not redefine std::min/std::max.
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
-
 namespace {
 
 // How long exit waits for background reads to stop (see the end of main).
 constexpr int BackgroundShutdownTimeoutMilliseconds = 3000;
-
-#ifdef Q_OS_WIN
-// Inno Setup's AppMutex looks for this named mutex before setup/uninstall.
-// Each KetupaView process keeps a handle until it exits. This intentionally
-// does NOT prevent multiple independent KetupaView instances from running.
-class InstallerAppMutex final {
-public:
-    InstallerAppMutex()
-        : handle_(::CreateMutexW(nullptr, FALSE, L"Local\\KetupaView.Running.B454A651-783F-4A39-8AF1-043EA3C08721"))
-    {
-    }
-
-    ~InstallerAppMutex()
-    {
-        if (handle_ != nullptr) {
-            ::CloseHandle(handle_);
-        }
-    }
-
-    InstallerAppMutex(const InstallerAppMutex &) = delete;
-    InstallerAppMutex &operator=(const InstallerAppMutex &) = delete;
-
-private:
-    HANDLE handle_ = nullptr;
-};
-#endif
-
 
 bool containsSmokeMode(const QStringList &arguments)
 {
@@ -198,10 +164,8 @@ int main(int argc, char *argv[])
 {
     ketupaview::app::configureProcessHeap();
     QApplication app(argc, argv);
-#ifdef Q_OS_WIN
     // Hold the installer/uninstaller detection mutex until this process exits.
-    const InstallerAppMutex installerAppMutex;
-#endif
+    ketupaview::platform::acquireInstallerAppMutex();
     ketupaview::app::ApplicationBootstrap bootstrap(app);
     ketupaview::i18n::ApplicationLanguageManager &languageManager = bootstrap.languageManager();
     const QStringList originalArguments = app.arguments();
@@ -380,6 +344,7 @@ int main(int argc, char *argv[])
                          initialArchiveIndex, initialArchiveEntryPath);
     }
     window.show();
+    window.startUpdateChecks();
     const int exitCode = app.exec();
     qCInfo(lcKetupaApp) << "KetupaView exiting with code" << exitCode;
     if (!window.shutdownBackgroundWork(BackgroundShutdownTimeoutMilliseconds)) {

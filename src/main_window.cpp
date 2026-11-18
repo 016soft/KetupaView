@@ -19,6 +19,7 @@
 #include "platform/new_instance_launcher.h"
 #include "window/open_source_dialogs.h"
 #include "window/viewer_actions.h"
+#include "update/update_controller.h"
 #include "window/viewer_command_trace.h"
 #include "window/viewer_dialogs.h"
 #include "window/viewer_text.h"
@@ -260,6 +261,11 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
         slideshowController_->setRandom(random);
         savePreferences();
     };
+    updateController_ = new ketupaview::update::UpdateController(
+        this, settingsStore_.filePath(), ketupaview::update::detectInstalledPackage(),
+        {[this](const QString &message) { toastNotification_->showToast(message); },
+         [this] { close(); QCoreApplication::quit(); }}, this);
+    actionCallbacks.checkForUpdates = [this] { updateController_->checkInteractively(); };
     viewerActions_ = new ViewerActions(this, windowChrome_->menuBar(),
                                        std::move(actionCallbacks));
     viewerActions_->create(preferences_);
@@ -334,6 +340,8 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     updateTraceRunContext();
     statusBar()->showMessage(tr("Open an image to begin"));
 }
+
+void MainWindow::startUpdateChecks() { updateController_->startAfterLaunch(); }
 
 MainWindow::~MainWindow() { ketupaview::ui::PerformanceDiagnostics::setCacheUseProvider({}); }
 
@@ -602,7 +610,8 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
                                                 themes_->filePath(),
                                                 ketupaview::logFilePathForSettingsFile(
                                                     settingsStore_.filePath()),
-                                                std::move(positions))) {
+                                                std::move(positions),
+                                                updateController_->automaticChecksAccess())) {
             preferences_ = std::move(*accepted);
             savePreferences();
             // The theme file may have been edited from the dialog.

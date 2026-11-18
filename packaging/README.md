@@ -369,6 +369,12 @@ Also drag a local image, folder, and archive onto both the window and image area
 8. Switch the interface language in Preferences → General, confirm the menu and
    controls update immediately, and reopen Preferences in the selected language.
 9. Test fullscreen, zoom, pan, and ordinary page navigation.
+10. **Help → Check for updates** answers (with a token while the repository is
+    private). The Windows ZIP must contain `tls/qschannelbackend.dll` (and no
+    other TLS plugin); each AppImage `usr/plugins/tls/libqopensslbackend.so`
+    and `usr/share/ketupaview/self-update.json` naming its own package. Run
+    the update checks of [automatic updates](../docs/auto-update.md) from an
+    older installed version.
 
 Video playback uses Qt Multimedia (see
 [Video playback in release packages](#video-playback-in-release-packages)).

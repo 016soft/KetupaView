@@ -35,7 +35,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OpenGL_GL_PREFERENCE LEGACY)
 endif()
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools)
+find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
 endif()
@@ -213,8 +213,16 @@ add_library(ketupaview_ui
     src/main_window.cpp
     src/app/application_bootstrap.cpp
     src/app/process_heap.cpp
+    src/platform/installer_app_mutex.cpp
     src/platform/new_instance_launcher.cpp
     src/platform/startup_diagnostics.cpp
+    src/update/installed_package.cpp
+    src/update/package_installer.cpp
+    src/update/update_client.cpp
+    src/update/update_controller.cpp
+    src/update/update_dialogs.cpp
+    src/update/update_release.cpp
+    src/update/update_settings.cpp
     src/window/open_source_dialogs.cpp
     src/window/viewer_command_trace.cpp
     src/window/viewer_dialogs.cpp
@@ -252,6 +260,7 @@ add_library(ketupaview_ui
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
 target_link_libraries(ketupaview_ui PUBLIC Qt6::Widgets Qt6::Concurrent ketupaview_core ketupaview_archive)
+target_link_libraries(ketupaview_ui PRIVATE Qt6::Network)
 target_link_libraries(ketupaview_ui PRIVATE WebP::webp WebP::webpdemux)
 target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
     "KETUPAVIEW_FLATPAK_CODEC_EXTENSION=\"${KETUPAVIEW_FLATPAK_CODEC_EXTENSION}\""

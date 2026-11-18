@@ -1,5 +1,6 @@
 #pragma once
 
+#include "automatic_update_checks.h"
 #include "remembered_positions_controls.h"
 
 #include <ketupaview/core/viewer_preferences.h>
@@ -9,6 +10,7 @@
 #include <vector>
 
 class QCheckBox;
+class QFormLayout;
 class QComboBox;
 class QLabel;
 class QLineEdit;
@@ -31,15 +33,18 @@ public:
     // `themeFile` is theme.ini beside the settings file;
     // `logFilePath` is the application log shown on the Diagnostics page.
     // `rememberedPositions` lets the General page count and forget the
-    // remembered reading positions.
+    // remembered reading positions. `updateChecks`, when available, adds the
+    // automatic update check option; it is saved when the dialog is accepted.
     explicit PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                QWidget *parent = nullptr,
                                QString themeFile = {}, QString logFilePath = {},
-                               RememberedPositionsAccess rememberedPositions = {});
+                               RememberedPositionsAccess rememberedPositions = {},
+                               AutomaticUpdateChecksAccess updateChecks = {});
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
 private:
+    void createUpdateCheckOption(QFormLayout *form, QWidget *page);
     void createGeneralPage(const ketupaview::ViewerPreferences &preferences,
                            RememberedPositionsAccess rememberedPositions);
     void createViewPage(const ketupaview::ViewerPreferences &preferences,
@@ -62,6 +67,8 @@ private:
     QCheckBox *rememberCollectionPosition_ = nullptr;
     RememberedPositionsControls *rememberedPositions_ = nullptr;
     QCheckBox *alwaysOnTop_ = nullptr;
+    AutomaticUpdateChecksAccess updateChecks_;
+    QCheckBox *automaticUpdateChecks_ = nullptr;
     QComboBox *language_ = nullptr;
     QComboBox *escapeBehavior_ = nullptr;
     QComboBox *folderPageBoundary_ = nullptr;

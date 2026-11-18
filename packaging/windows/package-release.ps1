@@ -64,7 +64,7 @@ Copy-Item -LiteralPath $versionMetadataPath -Destination $OutputDirectory
     ForEach-Object {
         Copy-Item $_.FullName $OutputDirectory
     }
-@('iconengines', 'imageformats', 'multimedia', 'platforms', 'styles') |
+@('iconengines', 'imageformats', 'multimedia', 'platforms', 'styles', 'tls') |
     ForEach-Object {
         foreach ($baseDirectory in @($deploymentDirectory, $BuildDirectory) | Select-Object -Unique) {
             $source = Join-Path $baseDirectory $_
@@ -101,6 +101,17 @@ Remove-Item (Join-Path $packagedImageFormats 'qtga.dll') -Force -ErrorAction Sil
 Remove-Item (Join-Path $packagedImageFormats 'qtgad.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebp.dll') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packagedImageFormats 'qwebpd.dll') -Force -ErrorAction SilentlyContinue
+
+# The updater's HTTPS uses Windows' own TLS (Schannel). Qt's OpenSSL backend
+# would need libssl, which is not shipped, and the certificate-only backend
+# cannot connect; keep exactly the Schannel plugin.
+$packagedTls = Join-Path $OutputDirectory 'tls'
+if (!(Test-Path (Join-Path $packagedTls 'qschannelbackend.dll'))) {
+    throw "Qt's Schannel TLS plugin was not staged: $packagedTls\qschannelbackend.dll"
+}
+Get-ChildItem $packagedTls -File |
+    Where-Object { $_.Name -ne 'qschannelbackend.dll' } |
+    Remove-Item -Force
 
 $pruneArguments = @{ PackageDirectory = $OutputDirectory }
 if ($videoEnabled) {

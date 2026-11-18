@@ -85,7 +85,7 @@ bool MainWindowSmokeTests::smokeTest() const
             windowChrome_->titleBar()->styleSheet().contains(QStringLiteral("border-radius: 0px")) &&
             findChild<QAction *>(QStringLiteral("exitAction")) != nullptr &&
             helpMenu != nullptr && helpMenu->actions().size() == 2 &&
-            checkForUpdatesAction != nullptr && !checkForUpdatesAction->isEnabled() &&
+            checkForUpdatesAction != nullptr && checkForUpdatesAction->isEnabled() &&
             aboutAction != nullptr;
 }
 

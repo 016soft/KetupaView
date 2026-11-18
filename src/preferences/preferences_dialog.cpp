@@ -38,9 +38,11 @@ QFormLayout *createPreferencesForm(QWidget *page)
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                      QWidget *parent, QString themeFile,
                                      QString logFilePath,
-                                     RememberedPositionsAccess rememberedPositions)
+                                     RememberedPositionsAccess rememberedPositions,
+                                     AutomaticUpdateChecksAccess updateChecks)
     : QDialog(parent)
     , result_(preferences)
+    , updateChecks_(std::move(updateChecks))
 {
     setObjectName(QStringLiteral("ketupaviewPreferencesDialog"));
     setWindowTitle(tr("Preferences"));
@@ -150,7 +152,22 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
     generalForm->addRow(tr("Folder image boundary"), folderPageBoundary_);
     generalForm->addRow(tr("Archive page boundary"), archivePageBoundary_);
     generalForm->addRow(tr("First/last folder/archive"), collectionBoundary_);
+    createUpdateCheckOption(generalForm, generalPage);
     pages_->addPage(generalPage, tr("General"));
+}
+
+void PreferencesDialog::createUpdateCheckOption(QFormLayout *form, QWidget *page)
+{
+    if (!updateChecks_.available()) {
+        return;
+    }
+    automaticUpdateChecks_ = new QCheckBox(tr("Check for updates automatically"), page);
+    automaticUpdateChecks_->setObjectName(QStringLiteral("automaticUpdateChecks"));
+    automaticUpdateChecks_->setToolTip(
+        tr("Once a day, look for a newer KetupaView release. Nothing is installed "
+           "without asking. Help > Check for updates works either way."));
+    automaticUpdateChecks_->setChecked(updateChecks_.enabled());
+    form->addRow(automaticUpdateChecks_);
 }
 
 void PreferencesDialog::createViewPage(const ketupaview::ViewerPreferences &preferences,
@@ -385,6 +402,9 @@ void PreferencesDialog::restoreDefaults()
     rememberCollectionPosition_->setChecked(result_.rememberCollectionPosition);
     rememberedPositions_->setLimit(result_.rememberedPositionLimit);
     alwaysOnTop_->setChecked(result_.alwaysOnTop);
+    if (automaticUpdateChecks_ != nullptr) {
+        automaticUpdateChecks_->setChecked(true);
+    }
     language_->setCurrentIndex(language_->findData(result_.language));
     escapeBehavior_->setCurrentIndex(escapeBehavior_->findData(static_cast<int>(result_.escapeBehavior)));
     folderPageBoundary_->setCurrentIndex(
@@ -500,5 +520,8 @@ void PreferencesDialog::acceptIfValid()
     videoPage_->applyTo(updated);
     diagnosticsPage_->applyTo(updated);
     result_ = std::move(updated);
+    if (automaticUpdateChecks_ != nullptr) {
+        updateChecks_.setEnabled(automaticUpdateChecks_->isChecked());
+    }
     accept();
 }

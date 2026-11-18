@@ -125,78 +125,29 @@ See [development](development.md#video-playback-qt-multimedia) and
 
 ## Update checks
 
-**Help → Check for updates** exists but is disabled. The plan:
+Checking, downloading and installing updates for the Windows installer and
+the AppImages is built; see [automatic updates](auto-update.md). Still open:
 
-1. Use one small GitHub Releases checker for the Windows installer and the
-   AppImage: manual check plus an optional, infrequent background check.
-   It notifies and asks, and never downloads on its own.
-2. Store and Flatpak builds leave updates to their platform. The portable ZIP
-   stays manual.
-3. Later, optional one-click updates:
-   - **Windows**: download the matching installer, verify it, close
-     KetupaView and run it. Never elevate silently.
-   - **AppImage**: see [AppImage self-update](#appimage-self-update).
-4. Use HTTPS throughout. A checksum hosted next to the asset does not prove who
-   published it, so unattended installation requires real signatures.
+- **AppImage delta updates with standard tools.** Embed update information
+  with `appimagetool -u` and publish one `.zsync` file per AppImage, so
+  AppImageUpdate, Gear Lever and AppImageLauncher can update KetupaView:
 
-### AppImage self-update
+  | Package | Update information |
+  | --- | --- |
+  | AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64.AppImage.zsync` |
+  | Legacy AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64-Legacy.AppImage.zsync` |
 
-Planned; nothing below is built. Today `packaging/linux/build-appimage.sh`
-calls `appimagetool` without update information, no `.zsync` files are
-published, and the application links no network code.
-
-The work has three steps, each useful without the next:
-
-1. **Standard update information.** Embed it with `appimagetool -u` and
-   publish one `.zsync` file per AppImage, so AppImageUpdate, Gear Lever and
-   AppImageLauncher can update KetupaView with delta downloads:
-
-   | Package | Update information |
-   | --- | --- |
-   | AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64.AppImage.zsync` |
-   | Legacy AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64-Legacy.AppImage.zsync` |
-
-   The two patterns do not overlap, so each package updates to its own kind.
-   `latest` skips drafts and prereleases.
-2. **The checker** from step 1 of the plan above: notify and link to the
-   download.
-3. **One-click update inside the application.** Download the matching
-   AppImage in full, verify it, replace the running file and offer to restart.
-   Bundling `appimageupdatetool` for in-app delta downloads is not planned: it
-   is a second toolchain to ship and license.
-
-Constraints:
-
-- **Create the `.zsync` file after the release rename.** It records the file
-  name, and `scripts/publish-release.py` gives the packages their versioned
-  names after the build. Generate it there (`zsyncmake`), or have CI build
-  under the final name. Embedding the update information changes the AppImage
-  bytes, so that happens in the build, before the release manifest is written.
-- **Replace in place and keep the path.** Write the download next to
-  `$APPIMAGE`, make it executable and `rename()` it over the old file; the
-  running instance keeps its mounted image. Keeping the path keeps the
-  [OS integration](os-integration.md) entries valid. The cost: a file named
-  after one version then holds a newer one.
-- **Not writable** (read-only location, another owner): report it and open
-  the download page instead.
-- **Networking is a new dependency.** Qt Network and a TLS backend must be
-  deployed in both AppImages and listed in the third-party notices.
-- **Never in Flatpak or Snap builds**; they update through their platform.
-- **Trust.** The first version asks before every update and downloads over
-  HTTPS from GitHub. Updating without asking waits for
-  [signatures](#code-signing); AppImage's embedded GPG signature is the
-  candidate, as AppImageUpdate already checks it.
-
-Testing while the repository is private (anonymous requests for its releases
-and assets get 404):
-
-- Let an environment variable point the checker at another base URL, and serve
-  a saved releases response and a test AppImage from a local HTTP server.
-- Use a public throwaway repository with a few fake releases to exercise the
-  real `gh-releases-zsync` path with AppImageUpdate.
-- Once the repository is public no token is needed. Anonymous API access is
-  limited to 60 requests per hour per address, which an infrequent check does
-  not approach.
+  Create the `.zsync` file after `publish-release.py` renames the packages (it
+  records the file name); embedding the update information changes the
+  AppImage bytes, so that happens in the build, before the release manifest
+  is written. Bundling `appimageupdatetool` for in-app delta downloads is not
+  planned.
+- **Signatures.** The updater verifies the release's SHA-256, which proves
+  integrity, not the publisher. Verify a signature (Authenticode on Windows,
+  AppImage's embedded GPG signature) before ever updating without asking.
+- **The Legacy AppImage on hosts without OpenSSL 3** (Ubuntu 18.04/20.04)
+  cannot check: bundling OpenSSL there needs a notice decision.
+- Store, Flatpak and Snap builds leave updates to their platform.
 
 ## Code signing
 

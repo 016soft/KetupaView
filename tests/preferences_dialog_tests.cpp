@@ -148,6 +148,60 @@ bool wrappedLabelsFitWithLargeFont(const ketupaview::ViewerPreferences &preferen
     return fits && checked > 0;
 }
 
+// The automatic update check option exists only for packages that update
+// themselves, shows the stored value, and is saved only on OK.
+bool testAutomaticUpdateChecksOption(const ketupaview::ViewerPreferences &defaults)
+{
+    bool ok = true;
+    {
+        PreferencesDialog dialog(defaults);
+        ok &= check(dialog.findChild<QCheckBox *>(QStringLiteral("automaticUpdateChecks")) == nullptr,
+                    "no automatic update option for a package that cannot update itself");
+    }
+    bool stored = false;
+    int writes = 0;
+    const auto access = [&] {
+        return AutomaticUpdateChecksAccess{[&] { return stored; },
+                                           [&](bool enabled) {
+                                               stored = enabled;
+                                               ++writes;
+                                           }};
+    };
+    {
+        PreferencesDialog dialog(defaults, nullptr, {}, {}, {}, access());
+        auto *option = dialog.findChild<QCheckBox *>(QStringLiteral("automaticUpdateChecks"));
+        ok &= check(option != nullptr && !option->isChecked(),
+                    "the automatic update option shows the stored setting");
+        if (option != nullptr) {
+            option->setChecked(true);
+        }
+        dialog.reject();
+        ok &= check(writes == 0 && !stored, "Cancel does not change the update setting");
+    }
+    {
+        PreferencesDialog dialog(defaults, nullptr, {}, {}, {}, access());
+        auto *option = dialog.findChild<QCheckBox *>(QStringLiteral("automaticUpdateChecks"));
+        QPushButton *restore = nullptr;
+        for (QPushButton *button : dialog.findChildren<QPushButton *>()) {
+            if (button->text() == QStringLiteral("Restore defaults")) {
+                restore = button;
+            }
+        }
+        if (restore != nullptr) {
+            restore->click();
+        }
+        ok &= check(option != nullptr && option->isChecked(),
+                    "Restore defaults turns automatic update checks back on");
+        auto *buttons = dialog.findChild<QDialogButtonBox *>();
+        if (buttons != nullptr) {
+            buttons->button(QDialogButtonBox::Ok)->click();
+        }
+        ok &= check(dialog.result() == QDialog::Accepted && writes == 1 && stored,
+                    "OK saves the automatic update setting");
+    }
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -223,6 +277,7 @@ int main(int argc, char **argv)
         app.processEvents();
     }
 
+    ok &= testAutomaticUpdateChecksOption(defaults);
     ok &= check(wrappedLabelsFitWithLargeFont(defaults, app),
                 "wrapped Preferences notes grow to their text height with a large font");
 

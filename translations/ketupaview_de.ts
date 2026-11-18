@@ -284,32 +284,32 @@
         <translation>Das Archiv wurde während der Auflistung seines Inhalts geändert</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="64"/>
+        <location filename="../src/archive/archive_errors.cpp" line="71"/>
         <source>the archive is damaged or not in a supported format</source>
         <translation>das Archiv ist beschädigt oder hat kein unterstütztes Format</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="67"/>
+        <location filename="../src/archive/archive_errors.cpp" line="74"/>
         <source>the archive uses a compression or encryption method that is not supported</source>
         <translation>das Archiv verwendet eine nicht unterstützte Komprimierungs- oder Verschlüsselungsmethode</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="70"/>
+        <location filename="../src/archive/archive_errors.cpp" line="77"/>
         <source>the password is missing or wrong</source>
         <translation>das Passwort fehlt oder ist falsch</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="73"/>
+        <location filename="../src/archive/archive_errors.cpp" line="80"/>
         <source>not enough memory</source>
         <translation>nicht genügend Arbeitsspeicher</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="75"/>
+        <location filename="../src/archive/archive_errors.cpp" line="82"/>
         <source>the archive file could not be read</source>
         <translation>die Archivdatei konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../src/archive/archive_errors.cpp" line="89"/>
+        <location filename="../src/archive/archive_errors.cpp" line="96"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -328,12 +328,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="101"/>
+        <location filename="../src/main.cpp" line="67"/>
         <source>%1 requires a value.</source>
         <translation>%1 erfordert einen Wert.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="129"/>
+        <location filename="../src/main.cpp" line="95"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -348,94 +348,94 @@
   Qt-Zeichenflächen werden gemessen; die native Compositor-Ausgabe nicht.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="139"/>
+        <location filename="../src/main.cpp" line="105"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView-Leistungsprotokollierung</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="150"/>
+        <location filename="../src/main.cpp" line="116"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView konnte nicht gestartet werden</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="158"/>
+        <location filename="../src/main.cpp" line="124"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log erfordert einen nicht leeren absoluten Dateipfad.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="163"/>
-        <location filename="../src/main.cpp" line="341"/>
+        <location filename="../src/main.cpp" line="129"/>
+        <location filename="../src/main.cpp" line="305"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario muss aus 1–48 ASCII-Buchstaben, Ziffern, &apos;_&apos; oder &apos;-&apos; bestehen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="229"/>
+        <location filename="../src/main.cpp" line="193"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView-Bildbetrachter mit optionalen privaten Navigationszeitprotokollen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="234"/>
+        <location filename="../src/main.cpp" line="198"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Eine optionale JSONL-Navigationsspur in einer neu ausgewählten lokalen Datei aufzeichnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="240"/>
+        <location filename="../src/main.cpp" line="204"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Der Spur eine bereinigte Szenariobezeichnung hinzufügen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="244"/>
+        <location filename="../src/main.cpp" line="208"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Datenschutz- und Nutzungshinweise zur Leistungsprotokollierung anzeigen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="259"/>
+        <location filename="../src/main.cpp" line="223"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnose: öffnet die Quelle, prüft, ob sie angezeigt wird, und beendet sich in diesem Fall mit Code 0 (für einen leeren Ordner zusätzlich --expect-empty angeben).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="264"/>
+        <location filename="../src/main.cpp" line="228"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnose: führt den eingebauten Selbsttest des Betrachters aus und beendet sich bei Erfolg mit Code 0.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="269"/>
+        <location filename="../src/main.cpp" line="233"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Optionale Bild-, Ordner- oder Archivpfade; nur der erste wird geöffnet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="286"/>
-        <location filename="../src/main.cpp" line="336"/>
+        <location filename="../src/main.cpp" line="250"/>
+        <location filename="../src/main.cpp" line="300"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario erfordert --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="248"/>
+        <location filename="../src/main.cpp" line="212"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Ein Bild über seinen nullbasierten Index aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="253"/>
+        <location filename="../src/main.cpp" line="217"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Dieses genaue Bild aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="297"/>
+        <location filename="../src/main.cpp" line="261"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Verwenden Sie entweder --archive-index oder --archive-entry, nicht beide.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="303"/>
+        <location filename="../src/main.cpp" line="267"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Die Archivbildoptionen erfordern einen Archivpfad als Quelle.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="312"/>
+        <location filename="../src/main.cpp" line="276"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index erfordert eine nichtnegative ganze Zahl.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="321"/>
+        <location filename="../src/main.cpp" line="285"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry erfordert einen nichtleeren Pfad innerhalb des Archivs.</translation>
     </message>
@@ -919,7 +919,7 @@
         <translation>Nach Updates suchen</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="340"/>
+        <location filename="../src/window/viewer_actions.cpp" line="344"/>
         <source>About KetupaView</source>
         <translation>Über KetupaView</translation>
     </message>
@@ -930,15 +930,15 @@
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
-        <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="496"/>
+        <location filename="../src/main_window.cpp" line="123"/>
+        <location filename="../src/main_window.cpp" line="504"/>
         <source>First image</source>
         <translation>Erstes Bild</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
-        <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="496"/>
+        <location filename="../src/main_window.cpp" line="123"/>
+        <location filename="../src/main_window.cpp" line="504"/>
         <source>Last image</source>
         <translation>Letztes Bild</translation>
     </message>
@@ -1071,23 +1071,23 @@
         <translation>Sammlung mit unlesbaren Bildern wird übersprungen…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="85"/>
+        <location filename="../src/main_window.cpp" line="86"/>
         <location filename="../src/window/viewer_text.cpp" line="15"/>
         <source>KetupaView</source>
         <translation>KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="167"/>
+        <location filename="../src/main_window.cpp" line="168"/>
         <source>Could not play video: %1</source>
         <translation>Video konnte nicht abgespielt werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="168"/>
+        <location filename="../src/main_window.cpp" line="169"/>
         <source>Could not play video</source>
         <translation>Video konnte nicht abgespielt werden</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="172"/>
+        <location filename="../src/main_window.cpp" line="173"/>
         <source>This video cannot be played.
 
 %1</source>
@@ -1096,19 +1096,19 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="250"/>
+        <location filename="../src/main_window.cpp" line="251"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Öffnen Sie ein Bild, um die Diashow zu starten.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="280"/>
+        <location filename="../src/main_window.cpp" line="286"/>
         <source>Slideshow finished.</source>
         <translation>Diashow beendet.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="335"/>
-        <location filename="../src/main_window.cpp" line="414"/>
-        <location filename="../src/main_window.cpp" line="416"/>
+        <location filename="../src/main_window.cpp" line="341"/>
+        <location filename="../src/main_window.cpp" line="422"/>
+        <location filename="../src/main_window.cpp" line="424"/>
         <location filename="../src/window/source_session.cpp" line="286"/>
         <location filename="../src/window/source_session.cpp" line="295"/>
         <location filename="../src/window/source_session.cpp" line="433"/>
@@ -1132,14 +1132,14 @@
         <translation>Keine unterstützten Bilder im Ordner: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="413"/>
-        <location filename="../src/main_window.cpp" line="415"/>
+        <location filename="../src/main_window.cpp" line="421"/>
+        <location filename="../src/main_window.cpp" line="423"/>
         <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>Wird geladen…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="420"/>
+        <location filename="../src/main_window.cpp" line="428"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
@@ -1174,12 +1174,12 @@
         <translation>Löschen bestätigen</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="316"/>
+        <location filename="../src/main_window.cpp" line="322"/>
         <source>Could not delete file</source>
         <translation>Datei konnte nicht gelöscht werden</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="317"/>
+        <location filename="../src/main_window.cpp" line="323"/>
         <source>Could not delete the file:
 
 %1
@@ -1289,22 +1289,22 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>ZIP-/CBZ-/7z-/RAR-/CBR-Archive (*.zip *.cbz *.7z *.rar *.cbr)</translation>
     </message>
     <message>
-        <location filename="../src/window/window_status_display.cpp" line="175"/>
+        <location filename="../src/window/window_status_display.cpp" line="181"/>
         <source>Image</source>
         <translation>Bild</translation>
     </message>
     <message>
-        <location filename="../src/window/window_status_display.cpp" line="237"/>
+        <location filename="../src/window/window_status_display.cpp" line="243"/>
         <source>%1 × %2</source>
         <translation>%1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/window/window_status_display.cpp" line="241"/>
+        <location filename="../src/window/window_status_display.cpp" line="247"/>
         <source>%1%</source>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../src/window/window_status_display.cpp" line="244"/>
+        <location filename="../src/window/window_status_display.cpp" line="250"/>
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
@@ -1315,7 +1315,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>In neuer Instanz öffnen</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="525"/>
+        <location filename="../src/main_window.cpp" line="533"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Eine neue KetupaView-Instanz konnte nicht geöffnet werden.</translation>
     </message>
@@ -1571,17 +1571,17 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Bildbetrachter mit Ordner- und Archivnavigation</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="148"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="147"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaView benötigt eine lokale Datei- oder Ordnerauswahl.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="165"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="164"/>
         <source>This selection type is not enabled.</source>
         <translation>Dieser Auswahltyp ist nicht aktiviert.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="216"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="215"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Der Desktop-Eintrag-Cache des Benutzers konnte nicht aktualisiert werden. Starten Sie die Sitzung neu, falls KetupaView nicht unter „Öffnen mit“ erscheint.</translation>
     </message>
@@ -1864,367 +1864,410 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
     </message>
 </context>
 <context>
+    <name>PackageInstaller</name>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="39"/>
+        <source>Cannot create a folder for the download in %1.</source>
+        <translation>In %1 kann kein Ordner für den Download erstellt werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="47"/>
+        <source>KetupaView cannot replace %1 because you do not have permission to change it or its folder.</source>
+        <translation>KetupaView kann %1 nicht ersetzen, weil Sie keine Berechtigung haben, die Datei oder ihren Ordner zu ändern.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="81"/>
+        <source>The installer could not be started.</source>
+        <translation>Das Installationsprogramm konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="124"/>
+        <source>The new version could not be started: %1</source>
+        <translation>Die neue Version konnte nicht gestartet werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="136"/>
+        <source>The new version did not start correctly on this system, so the current version was kept.</source>
+        <translation>Die neue Version ist auf diesem System nicht richtig gestartet, daher wurde die aktuelle Version behalten.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/package_installer.cpp" line="146"/>
+        <source>Cannot replace %1: %2</source>
+        <translation>%1 kann nicht ersetzt werden: %2</translation>
+    </message>
+</context>
+<context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="46"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="48"/>
         <source>Preferences</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="65"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="67"/>
         <source>Restore defaults</source>
         <translation>Standardeinstellungen wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="75"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="77"/>
         <source>OS Integration</source>
         <translation>Betriebssystemintegration</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="82"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="84"/>
         <source>Diagnostics</source>
         <translation>Diagnose</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="90"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="92"/>
         <source>Remember the last opened directory</source>
         <translation>Zuletzt geöffnetes Verzeichnis merken</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="93"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
         <source>Remember the last image when switching folders or archives</source>
         <translation>Letztes Bild beim Wechsel zwischen Ordnern oder Archiven merken</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="96"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
         <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
         <translation>Beim erneuten Öffnen eines Ordners oder Archivs das zuletzt angezeigte Bild öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="101"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="103"/>
         <source>Keep KetupaView above other windows</source>
         <translation>KetupaView über anderen Fenstern halten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="105"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="107"/>
         <source>System default</source>
         <translation>Systemstandard</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="109"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="111"/>
         <source>English</source>
         <translation>Englisch</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="115"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="117"/>
         <source>Exit fullscreen</source>
         <translation>Vollbild beenden</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="116"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="118"/>
         <source>Close the window</source>
         <translation>Fenster schließen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="117"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="119"/>
         <source>Do nothing</source>
         <translation>Nichts tun</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="121"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="123"/>
         <source>Stop at the first/last image</source>
         <translation>Beim ersten/letzten Bild anhalten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="123"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="125"/>
         <source>Wrap to the opposite image</source>
         <translation>Zum Bild am anderen Ende wechseln</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="129"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="131"/>
         <source>Stop at the first/last archive page</source>
         <translation>Auf der ersten/letzten Archivseite anhalten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="131"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="133"/>
         <source>Wrap within the archive</source>
         <translation>Innerhalb des Archivs zum anderen Ende wechseln</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="136"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="138"/>
         <source>Stop at the first/last collection</source>
         <translation>Bei der ersten/letzten Sammlung anhalten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="138"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="140"/>
         <source>Wrap to the opposite collection</source>
         <translation>Zur Sammlung am anderen Ende wechseln</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="148"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="150"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="151"/>
         <source>Escape key</source>
         <translation>Esc-Taste</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="150"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="152"/>
         <source>Folder image boundary</source>
         <translation>Grenze der Ordnerbilder</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="151"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
         <source>Archive page boundary</source>
         <translation>Grenze der Archivseiten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="152"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
         <source>First/last folder/archive</source>
         <translation>Erster/letzter Ordner bzw. erstes/letztes Archiv</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="163"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="164"/>
+        <source>Check for updates automatically</source>
+        <translation>Automatisch nach Updates suchen</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
+        <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
+        <translation>Einmal täglich nach einer neueren KetupaView-Version suchen. Ohne Nachfrage wird nichts installiert. Hilfe &gt; Nach Updates suchen funktioniert in jedem Fall.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="180"/>
         <source>Dark</source>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="164"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="181"/>
         <source>Light</source>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="169"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="186"/>
         <source>Borderless main window</source>
         <translation>Hauptfenster ohne Rahmen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="171"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="188"/>
         <source>Show a colored border around the main window</source>
         <translation>Farbigen Rahmen um das Hauptfenster anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="174"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
         <source>Keep the border visible when unfocused</source>
         <translation>Rahmen auch ohne Fokus anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="178"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="195"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>Rahmen ohne Fokus in den Fensterhintergrund einblenden</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="199"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>Der Platz für den Rahmen bleibt reserviert; ohne Fokus erhält er die Fensterfarbe.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="188"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="219"/>
         <source>Keep menu bar visible</source>
         <translation>Menüleiste dauerhaft anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>Wenn deaktiviert, den Mauszeiger in den oberen Titel- oder Menüleistenbereich bewegen, um die Menüleiste einzublenden.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="221"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="229"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="238"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="246"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="224"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Legt die Deckkraft des Hintergrunds von Titel-, Menü- und Statusleiste fest. 100% ist vollständig deckend, 0% vollständig transparent.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="232"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Legt die Deckkraft des kompakten Bildzählers und des EXIF-Informationsfelds fest. 100% ist vollständig deckend, 0% vollständig transparent.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="235"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>Titelleiste ausblenden, wenn die Menüleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="238"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>Bei aktivierter automatischer Ausblendung der Menüleiste auch die Titelleiste ausblenden und beide im oberen Fensterbereich wieder einblenden.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>Statusleiste ausblenden, wenn die Menüleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="244"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>Die untere Statusleiste ausblenden, wenn die Menüleiste automatisch ausgeblendet wird.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="247"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>Kompakten Bildzähler anzeigen, wenn die Statusleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="250"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>Nur das aktuelle Bild und die Gesamtzahl anzeigen, zum Beispiel 1/2.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="272"/>
         <source>Bottom left</source>
         <translation>Unten links</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="257"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="274"/>
         <source>Bottom right</source>
         <translation>Unten rechts</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="259"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="276"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
         <source>Top left</source>
         <translation>Oben links</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="269"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
         <source>Top right</source>
         <translation>Oben rechts</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="282"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="299"/>
         <source>Show bottom image information</source>
         <translation>Bildinformationen unten anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="301"/>
         <source>Show filename and image information</source>
         <translation>Dateiname und Bildinformationen anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
         <source>Show zoom information</source>
         <translation>Zoominformationen anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="288"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="305"/>
         <source>Show tooltips</source>
         <translation>Kurzinfos anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="292"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="309"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>Fenster durch Ziehen bewegen, statt das Bild zu verschieben</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="296"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="313"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>Bildverschiebung nach dem Zoomen aktivieren</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="320"/>
         <source>Use a custom image canvas background color</source>
         <translation>Benutzerdefinierte Hintergrundfarbe für die Bildfläche verwenden</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="329"/>
         <source>Appearance</source>
         <translation>Darstellung</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="313"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="330"/>
         <source>Theme</source>
         <translation>Design</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="318"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
         <source>Window border width</source>
         <translation>Fensterrahmenbreite</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="319"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="336"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Fensterrahmenfarbe (Name oder #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="321"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
         <source>Delay before hiding the menubar</source>
         <translation>Verzögerung vor dem Ausblenden der Menüleiste</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="361"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="378"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="214"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>So viele Sekunden nach dem Wegbewegen des Mauszeigers warten, bevor die Menüleiste ausgeblendet wird.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="340"/>
         <source>Chrome background opacity</source>
         <translation>Deckkraft des Fensterbereichs</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="322"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
         <source>Image overlay opacity</source>
         <translation>Deckkraft der Bildüberlagerung</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="144"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
         <source>Remembered folders and archives</source>
         <translation>Gemerkte Ordner und Archive</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="344"/>
         <source>Compact counter position</source>
         <translation>Position des kompakten Zählers</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="328"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="345"/>
         <source>Information overlay position</source>
         <translation>Position der Informationsüberlagerung</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="336"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>Farbe der Bildfläche (Name oder #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="337"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
         <source>View</source>
         <translation>Ansicht</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="210"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="227"/>
         <source>Immediately</source>
         <translation>Sofort</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="211"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="228"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="343"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
         <source>Media Controls</source>
         <translation>Mediensteuerung</translation>
     </message>
@@ -2240,12 +2283,12 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="349"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
         <source>Keyboard</source>
         <translation>Tastatur</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="355"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="372"/>
         <source>Slideshow</source>
         <translation>Diashow</translation>
     </message>
@@ -2260,7 +2303,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Mauseingabe</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="367"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="384"/>
         <source>Mouse</source>
         <translation>Maus</translation>
     </message>
@@ -2473,7 +2516,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Cache für Ordner-/Archivlisten</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="373"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="390"/>
         <source>Image Processing</source>
         <translation>Bildverarbeitung</translation>
     </message>
@@ -2611,6 +2654,241 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <location filename="../src/preferences/theme_selector.cpp" line="113"/>
         <source>%1 could not be created.</source>
         <translation>%1 konnte nicht erstellt werden.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateClient</name>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="138"/>
+        <source>The download is incomplete.</source>
+        <translation>Der Download ist unvollständig.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="143"/>
+        <source>The downloaded file does not match the release checksum.</source>
+        <translation>Die heruntergeladene Datei stimmt nicht mit der Prüfsumme der Version überein.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="151"/>
+        <source>Cannot write %1: %2</source>
+        <translation>%1 kann nicht geschrieben werden: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="181"/>
+        <source>Refusing to download from an insecure address: %1</source>
+        <translation>Download von einer unsicheren Adresse abgelehnt: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="188"/>
+        <source>Secure connections are not available on this system.</source>
+        <translation>Sichere Verbindungen sind auf diesem System nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="260"/>
+        <source>Cancelled.</source>
+        <translation>Abgebrochen.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="265"/>
+        <source>Cannot write the download: %1</source>
+        <translation>Der Download kann nicht geschrieben werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="271"/>
+        <source>The server sent more data than expected.</source>
+        <translation>Der Server hat mehr Daten als erwartet gesendet.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="276"/>
+        <source>No published release was found.</source>
+        <translation>Es wurde keine veröffentlichte Version gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_client.cpp" line="282"/>
+        <source>HTTP status %1</source>
+        <translation>HTTP-Status %1</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateController</name>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <source>Already checking for updates</source>
+        <translation>Es wird bereits nach Updates gesucht</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <source>KetupaView was updated to %1</source>
+        <translation>KetupaView wurde auf %1 aktualisiert</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <source>Could not check for updates</source>
+        <translation>Es konnte nicht nach Updates gesucht werden</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <source>Preparing the update…</source>
+        <translation>Update wird vorbereitet…</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <source>Downloading KetupaView %1…</source>
+        <translation>KetupaView %1 wird heruntergeladen…</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <source>Close the other KetupaView windows, then try again.</source>
+        <translation>Schließen Sie die anderen KetupaView-Fenster und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <source>Checking the new version…</source>
+        <translation>Die neue Version wird geprüft…</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <source>Update failed</source>
+        <translation>Update fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <source>Updating KetupaView</source>
+        <translation>KetupaView wird aktualisiert</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateDialogs</name>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="16"/>
+        <source>Check for updates automatically</source>
+        <translation>Automatisch nach Updates suchen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="31"/>
+        <source>Update available</source>
+        <translation>Update verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="32"/>
+        <source>KetupaView %1 is available. You have version %2.</source>
+        <translation>KetupaView %1 ist verfügbar. Sie haben Version %2.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="37"/>
+        <source>KetupaView will download the new version, close, update itself and start again.</source>
+        <translation>KetupaView lädt die neue Version herunter, schließt sich, aktualisiert sich und startet neu.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="41"/>
+        <source>Windows will ask for administrator permission, because KetupaView is installed for all users.</source>
+        <translation>Windows fragt nach Administratorrechten, weil KetupaView für alle Benutzer installiert ist.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="45"/>
+        <source>Download the new version from the KetupaView website.</source>
+        <translation>Laden Sie die neue Version von der KetupaView-Website herunter.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="57"/>
+        <source>Install and restart</source>
+        <translation>Installieren und neu starten</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="60"/>
+        <location filename="../src/update/update_dialogs.cpp" line="124"/>
+        <location filename="../src/update/update_dialogs.cpp" line="159"/>
+        <source>Open download page</source>
+        <translation>Download-Seite öffnen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="63"/>
+        <source>Skip this version</source>
+        <translation>Diese Version überspringen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="65"/>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="91"/>
+        <location filename="../src/update/update_dialogs.cpp" line="108"/>
+        <source>No update available</source>
+        <translation>Kein Update verfügbar</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="92"/>
+        <source>You are using the newest version of KetupaView (%1).</source>
+        <translation>Sie verwenden die neueste Version von KetupaView (%1).</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="109"/>
+        <source>No published KetupaView release was found.</source>
+        <translation>Es wurde keine veröffentlichte KetupaView-Version gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="122"/>
+        <source>You can also download the newest version from the KetupaView website.</source>
+        <translation>Sie können die neueste Version auch von der KetupaView-Website herunterladen.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="138"/>
+        <source>Update not completed</source>
+        <translation>Update nicht abgeschlossen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="139"/>
+        <source>The update to KetupaView %1 did not complete. Version %2 is still installed and works as before.</source>
+        <translation>Das Update auf KetupaView %1 wurde nicht abgeschlossen. Version %2 ist weiterhin installiert und funktioniert wie bisher.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="142"/>
+        <source>You can run the downloaded installer with its usual window, or download the new version from the KetupaView website.</source>
+        <translation>Sie können das heruntergeladene Installationsprogramm mit seinem üblichen Fenster ausführen oder die neue Version von der KetupaView-Website herunterladen.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="145"/>
+        <source>Installer log: %1</source>
+        <translation>Installationsprotokoll: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="151"/>
+        <source>Run installer</source>
+        <translation>Installationsprogramm ausführen</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_dialogs.cpp" line="156"/>
+        <source>Open log</source>
+        <translation>Protokoll öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateRelease</name>
+    <message>
+        <location filename="../src/update/update_release.cpp" line="102"/>
+        <source>The release information is not valid JSON.</source>
+        <translation>Die Versionsinformationen sind kein gültiges JSON.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_release.cpp" line="108"/>
+        <source>The newest release is not a published release.</source>
+        <translation>Die neueste Version ist nicht veröffentlicht.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_release.cpp" line="115"/>
+        <source>The newest release has an unexpected version tag: %1</source>
+        <translation>Die neueste Version hat ein unerwartetes Versions-Tag: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_release.cpp" line="189"/>
+        <source>The release lists two different checksums for %1.</source>
+        <translation>Die Version nennt zwei verschiedene Prüfsummen für %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_release.cpp" line="194"/>
+        <source>The release has no checksum for %1.</source>
+        <translation>Die Version enthält keine Prüfsumme für %1.</translation>
     </message>
 </context>
 <context>

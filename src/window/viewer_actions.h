@@ -31,6 +31,7 @@ public:
         std::function<void(int)> slideshowIntervalSelected;
         std::function<void(bool)> slideshowRepeatChanged;
         std::function<void(bool)> slideshowRandomChanged;
+        std::function<void()> checkForUpdates;
     };
 
     using ContextMenuState = ketupaview::ui::ViewerContextMenu::ContextMenuState;

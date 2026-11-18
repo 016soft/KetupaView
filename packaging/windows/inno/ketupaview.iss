@@ -182,9 +182,60 @@ Root: HKA; Subkey: "Software\Classes\.cbr\OpenWithProgids"; ValueType: none; Val
 ; Only install when required. Unlike the portable ZIP, the setup handles VC++
 ; prerequisites automatically, without changing Windows default associations.
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingVCRuntime}"; Check: NeedsVCRuntime
-Filename: "{app}\ketupaview.exe"; Description: "{cm:LaunchKetupaView}"; Flags: postinstall nowait skipifsilent
+; A self-update restarts KetupaView from DeinitializeSetup instead.
+Filename: "{app}\ketupaview.exe"; Description: "{cm:LaunchKetupaView}"; Flags: postinstall nowait skipifsilent; Check: not IsSelfUpdate
 
 [Code]
+// KetupaView's self-update (src/update/package_installer.cpp) starts this
+// setup with /KETUPAVIEWUPDATE=1 and /KETUPAVIEWRELAUNCH=<ketupaview.exe>,
+// then exits. The KetupaView process holds SelfUpdateMutex until it has
+// exited (src/platform/installer_app_mutex.cpp), so no file is replaced while
+// it still runs. Successful or not, the setup starts KetupaView again when it
+// ends; KetupaView then reports whether its version changed.
+const
+  SelfUpdateMutex = 'Local\KetupaView.SelfUpdate.B454A651-783F-4A39-8AF1-043EA3C08721';
+  SelfUpdateWaitMilliseconds = 60000;
+  SelfUpdatePollMilliseconds = 250;
+
+function IsSelfUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:KETUPAVIEWUPDATE|}') <> '';
+end;
+
+function InitializeSetup: Boolean;
+var
+  Waited: Integer;
+begin
+  Result := True;
+  if not IsSelfUpdate then
+    Exit;
+  Log('Self-update: waiting for KetupaView to exit.');
+  Waited := 0;
+  while CheckForMutexes(SelfUpdateMutex) and (Waited < SelfUpdateWaitMilliseconds) do
+  begin
+    Sleep(SelfUpdatePollMilliseconds);
+    Waited := Waited + SelfUpdatePollMilliseconds;
+  end;
+end;
+
+procedure DeinitializeSetup;
+var
+  Executable: String;
+  ResultCode: Integer;
+begin
+  if not IsSelfUpdate then
+    Exit;
+  Executable := ExpandConstant('{param:KETUPAVIEWRELAUNCH|}');
+  // Only ever KetupaView itself, and as the user who started the update even
+  // when this setup runs with administrator rights.
+  if (Executable <> '') and FileExists(Executable) and
+     (CompareText(ExtractFileName(Executable), 'ketupaview.exe') = 0) then
+  begin
+    Log('Self-update: starting ' + Executable);
+    ExecAsOriginalUser(Executable, '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+  end;
+end;
+
 function NeedsVCRuntime: Boolean;
 var
   Installed, Major, Minor, Build, Revision: Cardinal;
