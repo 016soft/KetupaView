@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../preferences/remembered_positions_controls.h"
+
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <QString>
@@ -34,6 +36,7 @@ namespace ketupaview::ui {
 [[nodiscard]] std::optional<ViewerPreferences> editPreferences(
     QWidget *parent, const ViewerPreferences &current,
     ketupaview::i18n::ApplicationLanguageManager *languageManager,
-    const QString &themeFile = {}, const QString &logFilePath = {});
+    const QString &themeFile = {}, const QString &logFilePath = {},
+    RememberedPositionsAccess rememberedPositions = {});
 
 } // namespace ketupaview::ui

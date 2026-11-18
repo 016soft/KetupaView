@@ -713,8 +713,16 @@ int main(int argc, char **argv)
         auto *backups = loggingDialog.findChild<QSpinBox *>(QStringLiteral("loggingBackupCount"));
         auto *location = loggingDialog.findChild<QLabel *>(QStringLiteral("loggingFilePath"));
         auto *openFolder = loggingDialog.findChild<QPushButton *>(QStringLiteral("openLogFolder"));
+        auto *performance =
+            loggingDialog.findChild<QCheckBox *>(QStringLiteral("performanceDiagnosticsEnabled"));
+        auto *reportFolder =
+            loggingDialog.findChild<QLabel *>(QStringLiteral("performanceReportFolder"));
+        auto *openReportFolder =
+            loggingDialog.findChild<QPushButton *>(QStringLiteral("openPerformanceReportFolder"));
         const bool found = enabled != nullptr && level != nullptr && size != nullptr &&
-                           backups != nullptr && location != nullptr && openFolder != nullptr;
+                           backups != nullptr && location != nullptr && openFolder != nullptr &&
+                           performance != nullptr && reportFolder != nullptr &&
+                           openReportFolder != nullptr;
         ok &= check(found, "Diagnostics page offers the logging controls and log location");
         if (found) {
             ok &= check(enabled->isChecked() &&
@@ -724,6 +732,14 @@ int main(int argc, char **argv)
                             location->text() == QDir::toNativeSeparators(logFile) &&
                             openFolder->isEnabled(),
                         "Diagnostics page shows the stored logging settings");
+            ok &= check(!performance->isChecked() &&
+                            reportFolder->text() ==
+                                QDir::toNativeSeparators(
+                                    logDirectory.filePath(QStringLiteral("diagnostics"))) &&
+                            !openReportFolder->isEnabled(),
+                        "performance diagnostics start off; their report folder is shown beside "
+                        "the log and can be opened once it exists");
+            performance->setChecked(true);
             enabled->setChecked(false);
             ok &= check(!level->isEnabled() && !size->isEnabled() && !backups->isEnabled(),
                         "turning logging off disables its options");
@@ -735,10 +751,12 @@ int main(int argc, char **argv)
             const auto saved = loggingDialog.preferences().logging;
             ok &= check(saved.enabled && saved.level == ketupaview::LogLevel::Debug &&
                             saved.maxFileSizeMiB == ketupaview::MaximumLogFileSizeMiB &&
-                            saved.backupCount == 0,
+                            saved.backupCount == 0 && saved.performanceDiagnostics,
                         "edited logging settings are returned on OK, within their limits");
         }
-        PreferencesDialog resetLoggingDialog(loggingPreferences, nullptr, {}, logFile);
+        auto measuringPreferences = loggingPreferences;
+        measuringPreferences.logging.performanceDiagnostics = true;
+        PreferencesDialog resetLoggingDialog(measuringPreferences, nullptr, {}, logFile);
         for (QAbstractButton *button :
              resetLoggingDialog.findChild<QDialogButtonBox *>()->buttons()) {
             if (button->text() == QStringLiteral("Restore defaults")) {
@@ -749,5 +767,36 @@ int main(int argc, char **argv)
         ok &= check(resetLoggingDialog.preferences().logging == ketupaview::LoggingSettings{},
                     "Restore defaults resets the logging settings");
     }
+    // The reading-position limit is edited on the General page (the minimum
+    // means unlimited) and the clear button needs access to the positions.
+    {
+        ketupaview::ViewerPreferences limitPreferences = ketupaview::ViewerPreferences::defaults();
+        PreferencesDialog withoutAccess(limitPreferences);
+        auto *limitBox =
+            withoutAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionLimit"));
+        auto *clearWithoutAccess =
+            withoutAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
+        ok &= check(limitBox != nullptr && limitBox->value() == limitBox->minimum() &&
+                        limitBox->text() == limitBox->specialValueText() &&
+                        clearWithoutAccess != nullptr && !clearWithoutAccess->isEnabled(),
+                    "the position limit starts unlimited; clearing needs position access");
+        RememberedPositionsAccess access;
+        access.count = [](std::function<void(int)> done) { done(0); };
+        access.clear = [](std::function<void(int)> done) { done(0); };
+        PreferencesDialog withAccess(limitPreferences, nullptr, {}, {}, std::move(access));
+        auto *clearWithAccess =
+            withAccess.findChild<QPushButton *>(QStringLiteral("clearRememberedPositions"));
+        auto *editedLimit =
+            withAccess.findChild<QSpinBox *>(QStringLiteral("rememberedPositionLimit"));
+        auto *buttons = withAccess.findChild<QDialogButtonBox *>();
+        if (clearWithAccess != nullptr && editedLimit != nullptr && buttons != nullptr) {
+            editedLimit->setValue(250);
+            buttons->button(QDialogButtonBox::Ok)->click();
+        }
+        ok &= check(clearWithAccess != nullptr && clearWithAccess->isEnabled() &&
+                        withAccess.preferences().rememberedPositionLimit == 250,
+                    "an edited position limit is returned with the preferences");
+    }
+
     return ok ? 0 : 2;
 }

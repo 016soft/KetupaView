@@ -5,32 +5,36 @@
 namespace ketupaview::ui {
 
 QString DecodedImageCache::key(const ImageReference &source, bool autoOrientation,
-                               std::int64_t archiveLimitBytes,
-                               const CollectionRevision &revision)
+                               std::int64_t archiveLimitBytes)
 {
     QString key = fromUtf8Path(source.cacheKey());
     key.append(QChar(0));
     key.append(autoOrientation ? QLatin1Char('1') : QLatin1Char('0'));
     key.append(QChar(0));
-    key.append(QString::number(revision.valid ? revision.sizeBytes : -1));
-    key.append(QChar(0));
-    key.append(QString::number(revision.valid ? revision.modifiedTimeMs : -1));
-    key.append(QChar(0));
     key.append(QString::number(archiveLimitBytes));
     return key;
 }
 
-QImage *DecodedImageCache::object(const QString &key) const
+const DecodedImageCache::Entry *DecodedImageCache::object(const QString &key) const
 {
     return images_.object(key);
 }
 
-void DecodedImageCache::insert(const QString &key, const QImage &image)
+void DecodedImageCache::insert(const QString &key, const QImage &image,
+                               const CollectionRevision &revision, QSize reducedFrom)
 {
     const qint64 costKiB = (image.sizeInBytes() + 1023) / 1024;
     if (costKiB > 0 && costKiB <= images_.maxCost()) {
-        images_.insert(key, new QImage(image), static_cast<int>(costKiB));
+        images_.insert(key, new Entry{image, revision, reducedFrom}, static_cast<int>(costKiB));
+    } else {
+        // A replacement too large to keep must not leave older pixels behind.
+        images_.remove(key);
     }
+}
+
+void DecodedImageCache::remove(const QString &key)
+{
+    images_.remove(key);
 }
 
 void DecodedImageCache::setMaximumCostKiB(int costKiB)

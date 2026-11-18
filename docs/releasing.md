@@ -74,62 +74,119 @@ Linux installs put it in `share/ketupaview` under the installation prefix
 packaging output names remain unchanged; release preparation gives the final
 uploads their versioned names.
 
-## Prepare the first draft
+## Release pipeline
 
-1. Merge the versioning changes in KetupaView and the release workflow changes
-   in KetupaView-CI. Configure the CI repository's `KETUPAVIEW_RELEASE_TOKEN`
-   secret with permission to create releases and upload assets in
-   `016soft/KetupaView`. See the CI repository's
-   [release publishing runbook](https://github.com/016soft/KetupaView-CI/blob/main/docs/release-publishing.md)
-   for the exact token setup and workflow details.
-2. Choose a committed application revision whose CMake version is the desired
-   release version. Create the matching source tag in **KetupaView**, for
-   example `v0.1.0`. The publisher requires an existing tag and does not create
-   or move it. All three packages must use the commit to which that tag resolves.
-3. Run a new Windows portable build and the **Ubuntu 18.04** Linux AppImage
-   build from that exact tag or commit. Build the Inno installer from that
-   portable ZIP, using the same application source revision. Keep the three
-   successful workflow run IDs.
-4. In KetupaView-CI, open Actions → **Prepare KetupaView release** → Run
-   workflow. Supply the following inputs:
+A release passes through three repositories. Only steps 2 and 4 are manual.
 
-   | Input | Value |
-   | --- | --- |
-   | `tag` | Existing application tag, for example `v0.1.0` |
-   | `portable_run_id` | Successful Windows portable workflow run ID |
-   | `installer_run_id` | Successful Inno installer workflow run ID |
-   | `appimage_run_id` | Successful Ubuntu 18.04 AppImage workflow run ID |
+1. **Tag the version here.** `scripts/new-version-tag.py` sets the CMake
+   version, creates `vX.Y.Z` and pushes it.
+2. **Build it in KetupaView-CI.** Actions → **Build KetupaView** → target
+   `all`, `source_ref` = the tag (`vX.Y.Z`). A successful run publishes every
+   package into one private prerelease in the CI repository, named
+   `ci-run-<run id>-attempt-<n>`. The run ID is the number at the end of the
+   run's URL.
+3. **Create the draft release** from this repository:
 
-5. Inspect the resulting draft under KetupaView's Releases. Download and test
-   the packages, check the About version, and review the release notes. The
-   action always leaves a **draft**; publishing is a separate manual step.
+   ```sh
+   python scripts/publish-release.py --ci-run <run id> --dry-run   # checks only
+   python scripts/publish-release.py --ci-run <run id>
+   ```
 
-The publisher checks the selected runs, source commit, version, package
-manifests, and asset hashes. It does not select whichever build happens to be
-latest. Older successful runs without release metadata must be rebuilt; adding
-a new filename or Git tag cannot change the version embedded in an existing
-binary. Installer previews using an older metadata-free portable ZIP also need
-a new portable build before they can use the current installer builder.
+4. **Review and publish on GitHub.** Open the draft under Releases, test the
+   downloads, edit the notes, and choose **Publish release**.
+5. **The website updates itself.** `.github/workflows/notify-website.yml`
+   starts the website repository's *Sync releases* workflow, which commits the
+   new release data; Cloudflare Pages then redeploys <https://ketupaview.com>.
+   The website also checks for releases every hour, so it catches up without
+   this workflow.
+
+### What `publish-release.py` checks and does
+
+It needs the [GitHub CLI](https://cli.github.com/) (`gh`), logged in with
+access to both repositories. Before anything is created it checks that:
+
+- the CI prerelease has every selected package with its
+  `release-manifest.json` and checksum file;
+- each manifest is for this run and attempt, a clean checkout
+  (`source_dirty: false`), the expected package kind and file name, and agrees
+  with its checksum file and with GitHub's size and digest of the asset;
+- all packages have the same version and the same source commit, and the
+  installer was built from this run's portable ZIP;
+- the tag `v<version>` exists here and is exactly that commit;
+- no release of that tag is published, and no draft exists (or
+  `--replace-draft` was given; only a draft is ever deleted).
+
+It then downloads the packages, verifies each file's SHA-256 against its
+manifest, gives the files their release names, writes `SHA256SUMS.txt`, and
+creates the draft with GitHub's generated notes. It never creates or moves a
+tag and never publishes.
+
+| Option | Effect |
+| --- | --- |
+| `--dry-run` | Run every check that needs no package download; create nothing |
+| `--attempt N` | Use attempt `N` of the CI run (default 1) |
+| `--without PACKAGE` | Leave out `windows-installer`, `windows-portable`, `linux-appimage`, `linux-appimage-legacy` or `linux-flatpak`; repeatable |
+| `--replace-draft` | Delete an existing draft of the same tag and create it again |
+| `--keep-downloads DIR` | Keep the downloaded and renamed files in `DIR` |
+
+The Flatpak is part of a release by default. While it depends on KDE's beta
+runtime (see the CI repository's `docs/flatpak-local-test.md`), decide per
+release whether to ship it, and use `--without linux-flatpak` if not.
+
+### Release notes and the website
+
+The draft's body has two parts, separated by the line `<!-- build-info -->`:
+
+- **Above it:** the changelog. GitHub's generated "What's Changed" is the
+  starting point; rewrite it for users. The website shows this part on
+  <https://ketupaview.com/en/releases/>.
+- **Below it:** source commit, CI run and the SHA-256 table. It stays on
+  GitHub only. Keep the marker line when editing.
+
+Editing the notes of a published release updates the website the same way.
+
+### One-time setup for the website notification
+
+- Enable GitHub Actions for this repository (allowing
+  `notify-website.yml` is enough).
+- Add the Actions secret `WEBSITE_DISPATCH_TOKEN`: a fine-grained personal
+  access token limited to `016soft/KetupaView-Web` with **Contents: read and
+  write**.
+- A release event runs the workflow file from the released tag's commit, so
+  the workflow must be part of the tagged revision.
+
+Without this setup the website still updates at its next hourly check, or
+when *Sync releases* is started by hand in the website repository.
+
+Release downloads are served from this repository's release assets. They
+work for visitors only once this repository is public.
 
 ## Assets and subsequent releases
 
-For version `0.1.0`, the three application downloads are:
+For version `0.2.0`, a release contains:
 
-- `KetupaView-0.1.0-Windows-x64-Portable.zip`
-- `KetupaView-0.1.0-Windows-x64-Setup.exe`
-- `KetupaView-0.1.0-Linux-x86_64.AppImage`
+| File | Package |
+| --- | --- |
+| `KetupaView-0.2.0-Windows-x64-Setup.exe` | Windows installer |
+| `KetupaView-0.2.0-Windows-x64-Portable.zip` | Windows portable ZIP |
+| `KetupaView-0.2.0-Linux-x86_64.AppImage` | AppImage for glibc 2.39+ (Ubuntu 24.04 and newer) |
+| `KetupaView-0.2.0-Linux-x86_64-Legacy.AppImage` | AppImage for glibc 2.27+ (Ubuntu 18.04 and newer) |
+| `KetupaView-0.2.0-Linux-x86_64.flatpak` | Flatpak bundle (without its runtime) |
+| `SHA256SUMS.txt` | SHA-256 of the files above |
 
-The `.AppImage` is uploaded directly; the Actions artifact ZIP is only a
-transport container. GitHub may also display its automatically generated
-source-code archives. Release and asset visibility follows repository
-visibility; a release in a private repository remains private.
+The website recognises packages by these names (`KINDS` in its
+`scripts/sync-releases.mjs`); change `PACKAGES` in `publish-release.py` and
+that table together. GitHub also shows its generated source-code archives.
 
-For a subsequent release, update the source version once, create the matching
-tag on the intended commit, and repeat the builds and draft preparation.
-Published versions and their source tags should retain their original meaning;
-ship changed code or a corrected package under a new version.
+For a subsequent release, repeat the pipeline with a new version. Published
+versions and their source tags keep their meaning; ship changed code or a
+corrected package under a new version.
 
-Draft preparation does not implement in-app update checking or code signing.
+The CI repository's older **Prepare KetupaView release** workflow (three
+separate run IDs, three assets) predates the single build workflow and does
+not accept its prereleases. Use `publish-release.py` instead.
+
+Draft creation does not implement in-app update checking or code signing.
 Before public distribution, retain the existing packaging acceptance and
 corresponding-source requirements in [`packaging/README.md`](../packaging/README.md)
 and [`packaging/source-release/README.md`](../packaging/source-release/README.md).
@@ -153,7 +210,9 @@ The draft workflow does not certify or replace those checks.
 ## Focused validation
 
 The regular CTest suite includes version metadata tests and About/i18n version
-checks. The metadata tests can also run without Qt:
+checks. The publish script's checks run without network access:
+`python3 tests/publish_release_tests.py`. The metadata tests can also run
+without Qt:
 
 ```bash
 python3 tests/version_metadata_tests.py \

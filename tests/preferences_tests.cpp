@@ -1,5 +1,6 @@
 #include <ketupaview/core/viewer_preferences.h>
 
+#include <QFile>
 #include <QTemporaryDir>
 
 #include <iostream>
@@ -286,6 +287,35 @@ int main()
         ok &= check(settings.status() == QSettings::NoError, "preferences serialize to INI without error");
     }
 
+    {
+        // QSettings caches a parsed file per path within one process, so the
+        // load above never reads the INI text back. A copy at a new path is
+        // parsed from disk, as after a restart.
+        const QString restartedPath = directory.filePath(QStringLiteral("restarted.ini"));
+        ok &= check(QFile::copy(settingsPath, restartedPath),
+                    "the saved settings file can be copied");
+        QSettings restartedSettings(restartedPath, QSettings::IniFormat);
+        const auto restarted = ketupaview::ViewerPreferences::load(restartedSettings);
+        ok &= check(restarted.alwaysOnTop && restarted.rememberCollectionPosition &&
+                        !restarted.rememberLastDirectory &&
+                        restarted.language == QStringLiteral("it") &&
+                        restarted.escapeBehavior == ketupaview::EscapeBehavior::CloseWindow &&
+                        restarted.folderPageBoundary == ketupaview::NavigationBoundary::Wrap,
+                    "general preferences survive a restart (the INI file parsed from disk)");
+
+        // Earlier versions wrote "general/" keys, stored as [%General].
+        const QString earlierPath = directory.filePath(QStringLiteral("earlier.ini"));
+        QFile earlier(earlierPath);
+        ok &= check(earlier.open(QIODevice::WriteOnly) &&
+                        earlier.write("[%General]\nalwaysOnTop=true\n"
+                                      "rememberCollectionPosition=true\n") > 0,
+                    "an earlier settings file can be written");
+        earlier.close();
+        QSettings earlierSettings(earlierPath, QSettings::IniFormat);
+        const auto loaded = ketupaview::ViewerPreferences::load(earlierSettings);
+        ok &= check(loaded.alwaysOnTop && loaded.rememberCollectionPosition,
+                    "general preferences of earlier settings files load");
+    }
     QSettings restoredSettings(settingsPath, QSettings::IniFormat);
     const auto restored = ketupaview::ViewerPreferences::load(restoredSettings);
     ok &= check(!restored.rememberLastDirectory && restored.rememberCollectionPosition &&
@@ -403,12 +433,12 @@ int main()
 
     QSettings invalidLanguageSettings(
         directory.filePath(QStringLiteral("invalid-language.ini")), QSettings::IniFormat);
-    invalidLanguageSettings.setValue(QStringLiteral("general/language"),
+    invalidLanguageSettings.setValue(ketupaview::generalSettingsKey(u"language"),
                                      QStringLiteral("unsupported"));
     ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
                     QStringLiteral("system"),
                 "unsupported language codes fall back to system mode");
-    invalidLanguageSettings.setValue(QStringLiteral("general/language"), QString());
+    invalidLanguageSettings.setValue(ketupaview::generalSettingsKey(u"language"), QString());
     ok &= check(ketupaview::ViewerPreferences::load(invalidLanguageSettings).language ==
                     QStringLiteral("system"),
                 "empty language codes fall back to system mode");
@@ -495,6 +525,56 @@ int main()
                     videoDefaults.videoPlayerUnloadDelaySeconds == 30,
                 "video defaults: playback on, click pauses and a kept player");
 
+    // Remembered reading positions are unlimited by default; any negative
+    // value means unlimited, large ones are clamped, invalid ones fall back.
+    {
+        ok &= check(ketupaview::ViewerPreferences::defaults().rememberedPositionLimit < 0,
+                    "remembered positions are unlimited by default");
+        QSettings limitSettings(directory.filePath(QStringLiteral("position-limit.ini")),
+                                QSettings::IniFormat);
+        ketupaview::ViewerPreferences edited = ketupaview::ViewerPreferences::defaults();
+        edited.rememberedPositionLimit = 500;
+        edited.save(limitSettings);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        500,
+                    "a position limit is saved and loaded");
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"), -42);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::UnlimitedRememberedPositions,
+                    "any negative position limit means unlimited");
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"), 999999999);
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::MaximumRememberedPositionLimit,
+                    "a too large position limit is clamped");
+        limitSettings.setValue(ketupaview::generalSettingsKey(u"rememberedPositionLimit"),
+                               QStringLiteral("many"));
+        ok &= check(ketupaview::ViewerPreferences::load(limitSettings).rememberedPositionLimit ==
+                        ketupaview::UnlimitedRememberedPositions,
+                    "an invalid position limit falls back to unlimited");
+    }
+
+    // The cache budget splits as the preferences say: the individual sizes
+    // with advanced controls, otherwise the overall budget.
+    {
+        ketupaview::ViewerPreferences budget = ketupaview::ViewerPreferences::defaults();
+        budget.advancedCacheSizeControls = false;
+        budget.overallCacheBudgetMiB = 512;
+        const auto overall = ketupaview::splitCacheBudget(budget);
+        const auto expectedOverall = ketupaview::imageCacheBudgetsForMiB(512);
+        budget.advancedCacheSizeControls = true;
+        budget.decodedImageCacheMiB = 100;
+        budget.scaledImageCacheMiB = 50;
+        budget.collectionListingCacheMiB = 10;
+        const auto individual = ketupaview::splitCacheBudget(budget);
+        ok &= check(overall.decodedImagesKiB == expectedOverall.decodedImagesKiB &&
+                        overall.scaledImagesKiB == expectedOverall.scaledImagesKiB &&
+                        overall.collectionListingsKiB == expectedOverall.collectionListingsKiB &&
+                        individual.decodedImagesKiB == 100 * 1024 &&
+                        individual.scaledImagesKiB == 50 * 1024 &&
+                        individual.collectionListingsKiB == 10 * 1024,
+                    "the cache budget splits by the overall or the individual sizes");
+    }
+
     QSettings legacyNotificationSettings(
         directory.filePath(QStringLiteral("legacy-notifications.ini")), QSettings::IniFormat);
     legacyNotificationSettings.setValue(QStringLiteral("view/mediaControlOpacityPercent"), 54);
@@ -531,19 +611,23 @@ int main()
 
     // [logging]: defaults, persistence, and malformed values.
     ok &= check(defaults.logging.enabled && defaults.logging.level == ketupaview::LogLevel::Info &&
-                    defaults.logging.maxFileSizeMiB == 4 && defaults.logging.backupCount == 3,
-                "logging defaults: enabled, Info, 4 MiB files, 3 backups");
+                    defaults.logging.maxFileSizeMiB == 4 && defaults.logging.backupCount == 3 &&
+                    !defaults.logging.performanceDiagnostics,
+                "logging defaults: enabled, Info, 4 MiB files, 3 backups, no performance "
+                "diagnostics");
     {
         QSettings loggingSettings(directory.filePath(QStringLiteral("logging.ini")),
                                   QSettings::IniFormat);
         auto changed = defaults;
-        changed.logging = {false, ketupaview::LogLevel::Debug, 12, 7};
+        changed.logging = {false, ketupaview::LogLevel::Debug, 12, 7, true};
         changed.save(loggingSettings);
         loggingSettings.sync();
         ok &= check(loggingSettings.value(QStringLiteral("logging/level")).toString() ==
                             QStringLiteral("debug") &&
                         loggingSettings.value(QStringLiteral("logging/maxFileSizeMiB")).toInt() == 12 &&
-                        loggingSettings.value(QStringLiteral("logging/backupCount")).toInt() == 7,
+                        loggingSettings.value(QStringLiteral("logging/backupCount")).toInt() == 7 &&
+                        loggingSettings.value(QStringLiteral("logging/performanceDiagnostics"))
+                            .toBool(),
                     "logging settings are stored under readable [logging] keys");
         ok &= check(ketupaview::ViewerPreferences::load(loggingSettings).logging == changed.logging,
                     "logging settings round-trip through the INI file");
@@ -551,7 +635,9 @@ int main()
              {std::pair{QStringLiteral("logging/enabled"), QStringLiteral("maybe")},
               std::pair{QStringLiteral("logging/level"), QStringLiteral("loud")},
               std::pair{QStringLiteral("logging/maxFileSizeMiB"), QStringLiteral("big")},
-              std::pair{QStringLiteral("logging/backupCount"), QStringLiteral("-1")}}) {
+              std::pair{QStringLiteral("logging/backupCount"), QStringLiteral("-1")},
+              std::pair{QStringLiteral("logging/performanceDiagnostics"),
+                        QStringLiteral("sometimes")}}) {
             loggingSettings.setValue(key, value);
         }
         const auto malformed = ketupaview::ViewerPreferences::load(loggingSettings).logging;
@@ -561,9 +647,12 @@ int main()
         loggingSettings.setValue(QStringLiteral("logging/backupCount"), 1000);
         loggingSettings.setValue(QStringLiteral("logging/level"), QStringLiteral(" Warning "));
         loggingSettings.setValue(QStringLiteral("logging/enabled"), QStringLiteral("false"));
+        loggingSettings.setValue(QStringLiteral("logging/performanceDiagnostics"),
+                                 QStringLiteral("1"));
         const auto outOfRange = ketupaview::ViewerPreferences::load(loggingSettings).logging;
         ok &= check(outOfRange.maxFileSizeMiB == 4 && outOfRange.backupCount == 3 &&
-                        outOfRange.level == ketupaview::LogLevel::Warning && !outOfRange.enabled,
+                        outOfRange.level == ketupaview::LogLevel::Warning && !outOfRange.enabled &&
+                        outOfRange.performanceDiagnostics,
                     "out-of-range sizes use defaults; level spelling is lenient");
     }
     return ok ? 0 : 2;

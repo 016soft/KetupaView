@@ -37,7 +37,8 @@ QFormLayout *createPreferencesForm(QWidget *page)
 
 PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &preferences,
                                      QWidget *parent, QString themeFile,
-                                     QString logFilePath)
+                                     QString logFilePath,
+                                     RememberedPositionsAccess rememberedPositions)
     : QDialog(parent)
     , result_(preferences)
 {
@@ -48,7 +49,7 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     pages_ = new PreferencesPageNavigator(this);
     layout->addWidget(pages_);
 
-    createGeneralPage(preferences);
+    createGeneralPage(preferences, std::move(rememberedPositions));
     createViewPage(preferences, themeFile);
     createMediaControlsPage(preferences);
     createSlideshowPage(preferences);
@@ -81,7 +82,8 @@ void PreferencesDialog::createDiagnosticsPage(const ketupaview::ViewerPreference
     pages_->addPage(diagnosticsPage_, tr("Diagnostics"));
 }
 
-void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &preferences)
+void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &preferences,
+                                          RememberedPositionsAccess rememberedPositions)
 {
     auto *generalPage = new QWidget(pages_);
     auto *generalForm = createPreferencesForm(generalPage);
@@ -93,6 +95,9 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
     rememberCollectionPosition_->setToolTip(
         tr("When revisiting a folder or archive, reopen the image you last viewed there."));
     rememberCollectionPosition_->setChecked(preferences.rememberCollectionPosition);
+    rememberedPositions_ = new RememberedPositionsControls(
+        rememberCollectionPosition_, preferences.rememberedPositionLimit,
+        std::move(rememberedPositions), generalPage);
     alwaysOnTop_ = new QCheckBox(tr("Keep KetupaView above other windows"), generalPage);
     alwaysOnTop_->setChecked(preferences.alwaysOnTop);
     language_ = new QComboBox(generalPage);
@@ -136,6 +141,9 @@ void PreferencesDialog::createGeneralPage(const ketupaview::ViewerPreferences &p
         collectionBoundary_->findData(static_cast<int>(preferences.collectionBoundary)));
     generalForm->addRow(rememberDirectory_);
     generalForm->addRow(rememberCollectionPosition_);
+    generalForm->addRow(tr("Remembered folders and archives"),
+                        rememberedPositions_->limitBox());
+    generalForm->addRow(rememberedPositions_->clearButton());
     generalForm->addRow(alwaysOnTop_);
     generalForm->addRow(tr("Language"), language_);
     generalForm->addRow(tr("Escape key"), escapeBehavior_);
@@ -375,6 +383,7 @@ void PreferencesDialog::restoreDefaults()
     result_ = ketupaview::ViewerPreferences::defaults();
     rememberDirectory_->setChecked(result_.rememberLastDirectory);
     rememberCollectionPosition_->setChecked(result_.rememberCollectionPosition);
+    rememberedPositions_->setLimit(result_.rememberedPositionLimit);
     alwaysOnTop_->setChecked(result_.alwaysOnTop);
     language_->setCurrentIndex(language_->findData(result_.language));
     escapeBehavior_->setCurrentIndex(escapeBehavior_->findData(static_cast<int>(result_.escapeBehavior)));
@@ -442,6 +451,7 @@ void PreferencesDialog::acceptIfValid()
     ketupaview::ViewerPreferences updated = result_;
     updated.rememberLastDirectory = rememberDirectory_->isChecked();
     updated.rememberCollectionPosition = rememberCollectionPosition_->isChecked();
+    updated.rememberedPositionLimit = rememberedPositions_->limit();
     updated.alwaysOnTop = alwaysOnTop_->isChecked();
     updated.language = language_->currentData().toString();
     updated.escapeBehavior = static_cast<ketupaview::EscapeBehavior>(

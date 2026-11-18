@@ -26,6 +26,10 @@ struct VideoModule final {
 // build trees) and the library directory next to it (AppImage, installs).
 [[nodiscard]] QStringList videoModuleCandidates();
 
+// The same for a given executable path. A symbolic link to the executable
+// (the AppImage launcher's AppRun.wrapped) is resolved first. Exposed for tests.
+[[nodiscard]] QStringList videoModuleCandidatesFor(const QString &executableFilePath);
+
 // The message shown for a failed load, from the system loader's error text.
 // Exposed for tests.
 [[nodiscard]] QString videoModuleLoadMessage(const QString &loaderError, bool moduleFound);

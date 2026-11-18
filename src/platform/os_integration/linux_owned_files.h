@@ -17,6 +17,9 @@ namespace ketupaview::platform::linux_detail {
 
 inline constexpr char ownershipPrefix[] = "# KetupaView-OS-Integration v1 sha256=";
 
+// Stable identifier exported by Flatpak. Keep in sync with the CI manifest.
+inline constexpr char flatpakApplicationId[] = "com.ketupaview.KetupaView";
+
 inline constexpr auto ownershipComment = "# KetupaView OS integration: generated; do not edit";
 
 QString launcherPath(const IntegrationOptions &options);

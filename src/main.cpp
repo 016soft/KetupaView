@@ -12,10 +12,14 @@
 #include <QTextStream>
 
 #include "main_window.h"
+#include "main_window_smoke_tests.h"
+#include "app/application_bootstrap.h"
+#include "app/process_heap.h"
 #include "i18n/application_language_manager.h"
 #include "image/cancelled_decode_log_filter.h"
 #include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
+#include "performance/performance_diagnostics.h"
 #include "ui/application_theme.h"
 #include <ketupaview/core/application_log.h>
 #include <ketupaview/core/log_categories.h>
@@ -25,6 +29,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 
@@ -37,6 +42,9 @@
 #endif
 
 namespace {
+
+// How long exit waits for background reads to stop (see the end of main).
+constexpr int BackgroundShutdownTimeoutMilliseconds = 3000;
 
 #ifdef Q_OS_WIN
 // Inno Setup's AppMutex looks for this named mutex before setup/uninstall.
@@ -67,10 +75,10 @@ private:
 
 bool containsSmokeMode(const QStringList &arguments)
 {
-    static const QStringList smokeOptions{
-        QStringLiteral("--startup-smoke-test"), QStringLiteral("--smoke-test"),
-        QStringLiteral("--preferences-smoke-test"), QStringLiteral("--viewer-smoke-test"),
-        QStringLiteral("--archive-smoke-test")};
+    // The diagnostics CI runs on finished packages; every other smoke
+    // scenario lives in ketupaview_smoke_tests (tests/smoke/main.cpp).
+    static const QStringList smokeOptions{QStringLiteral("--startup-smoke-test"),
+                                          QStringLiteral("--viewer-smoke-test")};
     return std::any_of(arguments.cbegin(), arguments.cend(), [&](const QString &argument) {
         return smokeOptions.contains(argument);
     });
@@ -159,66 +167,43 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
     return true;
 }
 
+// Runs the smoke-test scenario the arguments name and returns its exit code.
+int runSmokeMode(MainWindowSmokeTests &window, const QStringList &smokeArguments)
+{
+    if (smokeArguments.contains(QStringLiteral("--startup-smoke-test"))) {
+        const int optionIndex = smokeArguments.indexOf(QStringLiteral("--startup-smoke-test"));
+        if (smokeArguments.size() < 3) {
+            return 2;
+        }
+        const qsizetype sourceIndex =
+            optionIndex == 1 || smokeArguments.at(1) == QStringLiteral("--") ? 2 : 1;
+        if (sourceIndex >= smokeArguments.size()) {
+            return 2;
+        }
+        const QString path = smokeArguments.at(sourceIndex);
+        return window.startupSmokeTest(
+                   path, smokeArguments.contains(QStringLiteral("--expect-empty")))
+                   ? 0
+                   : 1;
+    }
+    if (smokeArguments.contains(QStringLiteral("--viewer-smoke-test"))) {
+        return window.viewerSmokeTest() ? 0 : 1;
+    }
+    return 2;
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
 {
+    ketupaview::app::configureProcessHeap();
     QApplication app(argc, argv);
 #ifdef Q_OS_WIN
     // Hold the installer/uninstaller detection mutex until this process exits.
     const InstallerAppMutex installerAppMutex;
 #endif
-    ketupaview::ui::applyPaletteAwareWindowsStyleFallback(app);
-#ifdef Q_OS_LINUX
-    if (qEnvironmentVariableIsSet("KETUPAVIEW_QT_STYLE_DIAGNOSTICS")) {
-        QTextStream(stderr)
-            << "KetupaView Qt " << qVersion()
-            << " platform=" << QGuiApplication::platformName()
-            << " style=" << app.style()->metaObject()->className()
-            << " availableStyles=" << QStyleFactory::keys().join(QLatin1Char(','))
-            << " font=" << app.font().family() << '/' << app.font().pointSizeF()
-            << " QT_STYLE_OVERRIDE=" << qEnvironmentVariable("QT_STYLE_OVERRIDE")
-            << Qt::endl;
-    }
-#endif
-    const QString testSettingsRoot = qEnvironmentVariable("KETUPAVIEW_TEST_SETTINGS_ROOT");
-    if (!testSettingsRoot.isEmpty()) {
-        QDir().mkpath(testSettingsRoot);
-        QSettings::setDefaultFormat(QSettings::IniFormat);
-        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, testSettingsRoot);
-    }
-    QImageReader::setAllocationLimit(512);
-    QCoreApplication::addLibraryPath(QCoreApplication::applicationDirPath());
-    QCoreApplication::setOrganizationName(QStringLiteral("KetupaView"));
-    QApplication::setApplicationName(QStringLiteral("KetupaView"));
-    QCoreApplication::setApplicationVersion(QStringLiteral(KETUPAVIEW_VERSION_STRING));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/ketupaview.png")));
-
-    QSettings languageSettings(QSettings::IniFormat, QSettings::UserScope,
-                               QStringLiteral("KetupaView"), QStringLiteral("KetupaView"));
-    const QString testLanguage = qEnvironmentVariable("KETUPAVIEW_TEST_LANGUAGE");
-    if (!testSettingsRoot.isEmpty() && !testLanguage.isEmpty()) {
-        languageSettings.setValue(QStringLiteral("general/language"), testLanguage);
-        languageSettings.sync();
-    }
-    const ketupaview::ViewerPreferences startupPreferences =
-        ketupaview::ViewerPreferences::load(languageSettings);
-    // The log lives beside the settings file (respecting test/custom settings
-    // roots) and starts before anything else can fail. The JPEG cancellation
-    // filter is installed after it, so the messages it drops are not logged.
-    ketupaview::ApplicationLog::install(ketupaview::ApplicationLog::optionsFor(
-        ketupaview::logFilePathForSettingsFile(languageSettings.fileName()),
-        startupPreferences.logging));
-    ketupaview::ui::logStartupDiagnostics();
-    ketupaview::ui::installCancelledDecodeLogFilter();
-    ketupaview::i18n::ApplicationLanguageManager languageManager(&app);
-    const QString effectiveLanguage = languageManager.activate(startupPreferences.language);
-    if (startupPreferences.language != QStringLiteral("system") &&
-        startupPreferences.language != effectiveLanguage) {
-        languageSettings.setValue(QStringLiteral("general/language"), effectiveLanguage);
-        languageSettings.sync();
-    }
-
+    ketupaview::app::ApplicationBootstrap bootstrap(app);
+    ketupaview::i18n::ApplicationLanguageManager &languageManager = bootstrap.languageManager();
     const QStringList originalArguments = app.arguments();
     const bool smokeMode = containsSmokeMode(originalArguments);
     QString perfLogPath;
@@ -269,6 +254,17 @@ int main(int argc, char *argv[])
                                "CommandLine",
                                "Open this exact image member from the archive source."),
                            QStringLiteral("member-path")});
+        // Handled before this parser runs (containsSmokeMode); listed for --help.
+        parser.addOption({QStringLiteral("startup-smoke-test"),
+                          QCoreApplication::translate(
+                              "CommandLine",
+                              "Diagnostic: open the source, check that it is shown, and exit "
+                              "with code 0 if it is (add --expect-empty for an empty folder).")});
+        parser.addOption({QStringLiteral("viewer-smoke-test"),
+                          QCoreApplication::translate(
+                              "CommandLine",
+                              "Diagnostic: run the built-in viewer self-test and exit with code "
+                              "0 if it passes.")});
         parser.addPositionalArgument(QStringLiteral("source"),
                                       QCoreApplication::translate(
                                           "CommandLine",
@@ -366,8 +362,12 @@ int main(int argc, char *argv[])
         }
     }
 
+    if (smokeMode) {
+        MainWindowSmokeTests window(nullptr, {}, &languageManager);
+        return runSmokeMode(window, smokeArguments);
+    }
     MainWindow window(nullptr, {}, &languageManager);
-    if (!smokeMode && qEnvironmentVariableIsSet("KETUPAVIEW_TEST_CLI_PROBE")) {
+    if (qEnvironmentVariableIsSet("KETUPAVIEW_TEST_CLI_PROBE")) {
         const bool expectEmpty = qEnvironmentVariable("KETUPAVIEW_TEST_CLI_EXPECT_EMPTY") ==
                                  QStringLiteral("1");
         return window.startupSmokeTest(initialSource, expectEmpty,
@@ -375,46 +375,6 @@ int main(int argc, char *argv[])
                    ? 0
                    : 1;
     }
-    if (smokeMode) {
-        if (smokeArguments.contains(QStringLiteral("--startup-smoke-test"))) {
-            const int optionIndex = smokeArguments.indexOf(QStringLiteral("--startup-smoke-test"));
-            if (smokeArguments.size() < 3) {
-                return 2;
-            }
-            const qsizetype sourceIndex =
-                optionIndex == 1 || smokeArguments.at(1) == QStringLiteral("--") ? 2 : 1;
-            if (sourceIndex >= smokeArguments.size()) {
-                return 2;
-            }
-            const QString path = smokeArguments.at(sourceIndex);
-            return window.startupSmokeTest(
-                       path, smokeArguments.contains(QStringLiteral("--expect-empty")))
-                       ? 0
-                       : 1;
-        }
-        if (smokeArguments.contains(QStringLiteral("--smoke-test"))) {
-            return window.smokeTest() ? 0 : 1;
-        }
-        if (smokeArguments.contains(QStringLiteral("--preferences-smoke-test"))) {
-            return window.preferencesSmokeTest() ? 0 : 1;
-        }
-        if (smokeArguments.contains(QStringLiteral("--viewer-smoke-test"))) {
-            return window.viewerSmokeTest() ? 0 : 1;
-        }
-        if (smokeArguments.contains(QStringLiteral("--archive-smoke-test"))) {
-            const int optionIndex = smokeArguments.indexOf(QStringLiteral("--archive-smoke-test"));
-            if (optionIndex < 1 || smokeArguments.size() < optionIndex + 3) {
-                return 2;
-            }
-            int failureStep = 0;
-            return window.archiveSmokeTest(smokeArguments.at(optionIndex + 1),
-                                           smokeArguments.at(optionIndex + 2), &failureStep)
-                       ? 0
-                       : 40 + failureStep;
-        }
-        return 2;
-    }
-
     if (!initialSource.isEmpty()) {
         window.openImage(initialSource, 0, QStringLiteral("programmatic"),
                          initialArchiveIndex, initialArchiveEntryPath);
@@ -422,5 +382,21 @@ int main(int argc, char *argv[])
     window.show();
     const int exitCode = app.exec();
     qCInfo(lcKetupaApp) << "KetupaView exiting with code" << exitCode;
+    if (!window.shutdownBackgroundWork(BackgroundShutdownTimeoutMilliseconds)) {
+        // A worker is blocked in a read the OS does not return from (an
+        // unreachable share). It cannot be cancelled portably, and the thread
+        // pool destructors would wait for it, keeping a process without a
+        // window alive. Everything that must be saved is saved by now:
+        // settings and geometry in closeEvent, reading positions in
+        // shutdownBackgroundWork, log lines as they are written. The trace
+        // session and the performance diagnostics write their files when
+        // closed, so they are closed first. Anything new that saves state on
+        // destruction must be saved before this point instead.
+        qCWarning(lcKetupaApp) << "Background I/O did not stop; exiting without waiting";
+        traceSession.reset();
+        ketupaview::ui::PerformanceDiagnostics::shutdown();
+        ketupaview::ApplicationLog::uninstall();
+        std::_Exit(exitCode);
+    }
     return exitCode;
 }

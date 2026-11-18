@@ -39,13 +39,18 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
     const bool sandboxed = options.flatpak || options.snap;
     const bool launcherAvailable = !launcherPath(options).isEmpty();
     QVector<IntegrationState> states;
-    if (options.flatpak || options.snap) {
-        const IntegrationStatus status = IntegrationStatus::Unsupported;
-        const QString explanation = options.flatpak
-            ? QCoreApplication::translate("OsIntegration", "No Flatpak application ID or package-exported handler metadata has been approved for this build.")
-            : QCoreApplication::translate("OsIntegration", "Snap package metadata is not shipped; this build does not claim a confined Snap handler.");
-        states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation, status, false, false,
-                               explanation));
+    if (options.flatpak) {
+        // The Flatpak export owns the .desktop launcher and MIME handlers.
+        // Keep user-selected default applications untouched.
+        states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
+            IntegrationStatus::PackageManaged, true, false,
+            QCoreApplication::translate("OsIntegration",
+                "Flatpak exports the Open With entry and icons. Change the default application in desktop settings.")));
+    } else if (options.snap) {
+        states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
+            IntegrationStatus::Unsupported, false, false,
+            QCoreApplication::translate("OsIntegration",
+                "Snap package metadata is not shipped; this build does not claim a confined Snap handler.")));
     } else if (!options.appImage && options.packageManagedDesktop) {
         states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
                                IntegrationStatus::PackageManaged, true, false,
@@ -71,14 +76,10 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
     }
 
     for (IntegrationFeature feature : contextFeatures()) {
-        if (sandboxed) {
-            const bool snapNeedsApproval = options.snap;
-            states.append(stateFor(feature, snapNeedsApproval ? IntegrationStatus::NeedsPermission
-                                                              : IntegrationStatus::Unsupported,
-                                   false, false,
-                                   options.flatpak
-                                       ? QCoreApplication::translate("OsIntegration", "Host metadata paths and narrow writable permissions have not been verified for Flatpak.")
-                                       : QCoreApplication::translate("OsIntegration", "Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.")));
+        if (options.snap) {
+            states.append(stateFor(feature, IntegrationStatus::NeedsPermission, false, false,
+                QCoreApplication::translate("OsIntegration",
+                    "Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.")));
             continue;
         }
         const QString dolphin = options.dataHome + QStringLiteral("/kio/servicemenus/") +
@@ -99,7 +100,10 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
         const bool canModify = launcherAvailable;
         const QString explanation = conflict ? (!error.isEmpty() ? error : scriptError)
             : partial ? QCoreApplication::translate("OsIntegration", "One file-manager registration is missing; use repair by toggling this option off and on.")
-            : QCoreApplication::translate("OsIntegration", "Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.");
+            : options.flatpak
+                ? QCoreApplication::translate("OsIntegration",
+                    "Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.")
+                : QCoreApplication::translate("OsIntegration", "Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.");
         states.append(stateFor(feature, conflict ? IntegrationStatus::Conflict
             : partial ? IntegrationStatus::NeedsRepair
             : any ? IntegrationStatus::Enabled
@@ -124,7 +128,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     // Validate every shared XDG target before making any changes. In particular,
     // do not install a Dolphin file from one copy and then discover that the
     // common Nautilus script belongs to a different KetupaView executable.
-    if (!options.flatpak && !options.snap && !launcherPath(options).isEmpty()) {
+    if (!options.snap && !launcherPath(options).isEmpty()) {
         QString conflict;
         const QString nautilusPath = nautilusScriptPath(options);
         for (const IntegrationRequest &request : requests) {
@@ -173,7 +177,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
             }
         } else if (!contextIconReady) {
             error = contextIconError;
-        } else if (options.flatpak || options.snap) {
+        } else if (options.snap) {
             error = QCoreApplication::translate("OsIntegration", "Host file-manager integration is not available for this sandbox package.");
         } else if (launcherPath(options).isEmpty()) {
             error = QCoreApplication::translate("OsIntegration", "The application launcher could not be located.");
@@ -195,7 +199,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
         results.append({request.feature, success, error});
     }
 
-    if (contextsChanged && contextIconReady && !options.flatpak && !options.snap &&
+    if (contextsChanged && contextIconReady && !options.snap &&
         !launcherPath(options).isEmpty()) {
         QSet<IntegrationFeature> enabled;
         for (IntegrationFeature feature : contextFeatures()) {

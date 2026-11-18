@@ -21,6 +21,7 @@ struct ZipMemberReadResult final {
 [[nodiscard]] ZipMemberReadResult readZipImageEntry(const QString &archivePath,
                                                     const QString &entryPath,
                                                     const ZipEntryLocator &locator,
-                                                    std::int64_t maxBytes);
+                                                    std::int64_t maxBytes,
+                                                    MemberSink *sink = nullptr);
 
 } // namespace ketupaview::archive::detail

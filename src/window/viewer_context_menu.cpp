@@ -252,7 +252,9 @@ void ViewerContextMenu::show(const QPoint &globalPosition, const ContextMenuStat
     copyImage->setEnabled(state.hasImage);
     connect(copyImage, &QAction::triggered, this, [imageCanvas, state] {
         if (state.hasImage && imageCanvas != nullptr) {
-            QApplication::clipboard()->setImage(imageCanvas->currentImage());
+            // A page shown reduced is decoded at full resolution first.
+            imageCanvas->withFullImage(
+                [](const QImage &image) { QApplication::clipboard()->setImage(image); });
         }
     });
     menu.addSeparator();

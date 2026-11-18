@@ -107,7 +107,7 @@ public:
     ketupaview::ui::ImageLoadingFileOperations operations()
     {
         ketupaview::ui::ImageLoadingFileOperations operations;
-        operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+        operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
             return ketupaview::ui::CollectionRevision{};
         };
         operations.decode = [this](const ImageReference &source, bool, std::int64_t) {
@@ -254,8 +254,7 @@ bool supersededWorkIsCancelled()
     {
         GatedDecoder decoder;
         ImageLoadingController loader(nullptr, decoder.operations());
-        // From b, the previous (a) and next (c) pages are prefetched on one
-        // worker: a runs, c waits behind it.
+        // From b, the previous (a) and next (c) pages are prefetched.
         loader.prefetchNeighbors(sequenceOf({QStringLiteral("a"), QStringLiteral("b"),
                                              QStringLiteral("c")},
                                             QStringLiteral("b")),
@@ -264,12 +263,18 @@ bool supersededWorkIsCancelled()
                     "precondition: the previous page is being prefetched");
         Delivery delivery;
         loader.requestImage(page(QStringLiteral("c")), false, false, delivery.callback());
+        // c is in the prefetch window, so the window's jobs keep running until
+        // it moves, as the source session does right after a page request.
+        loader.prefetchNeighbors(sequenceOf({QStringLiteral("a"), QStringLiteral("b"),
+                                             QStringLiteral("c")},
+                                            QStringLiteral("c")),
+                                 false);
         ok &= check(waitUntil([&] { return decoder.cancelled(QStringLiteral("a")); }, 2000),
-                    "a prefetch in the direction the user left is cancelled");
+                    "a prefetch that left the window is cancelled");
         decoder.releaseAll();
         ok &= check(waitUntil([&] { return delivery.delivered; }) && delivery.current &&
                         delivery.hasImage && decoder.calls(QStringLiteral("c")) == 1,
-                    "the queued prefetch of the requested page is delivered, decoded once");
+                    "the prefetch of the requested page is delivered, decoded once");
         ok &= check(loader.waitForPendingLoads(5000), "prefetch loads drain");
     }
     {

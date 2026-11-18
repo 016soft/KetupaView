@@ -1,19 +1,29 @@
 #include "image/image_loading_controller.h"
 #include "image/collection_listing_cache.h"
 #include "image/collection_position_store.h"
+#include "image/collection_position_writer.h"
+#include "image/image_decoder.h"
 #include "image/image_source_catalog.h"
 #include "navigation/archive_open_target.h"
 #include "navigation/image_navigation_controller.h"
+#include "video/video_formats.h"
 
 #include <ketupaview/core/cancellation.h>
+#include <ketupaview/core/collection_path.h>
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QSemaphore>
 #include <QThread>
 #include <QTemporaryDir>
@@ -104,7 +114,7 @@ struct ValidationLog final {
             discoveryEnumerations.fetch_add(1, std::memory_order_relaxed);
             return enumerate(path);
         };
-        result.listFolder = [this](const QString &path) {
+        result.listFolder = [this](const QString &path, const QStringList &) {
             folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
                 QThread::currentThread() != QCoreApplication::instance()->thread();
             folderPaths.push_back(QFileInfo(path).fileName());
@@ -462,7 +472,7 @@ bool listingCacheBudgetAndDecodedIdentity()
             QStringLiteral("collection-%1").arg(index));
         const ketupaview::ui::CollectionRevision revision{-1, index + 1, true};
         (void)listingCache.store(
-            location, ketupaview::CollectionKind::Directory, revision,
+            location, ketupaview::CollectionKind::Directory, revision, 1,
             {{ketupaview::ui::toUtf8Path(QDir(location).filePath(QStringLiteral("page.png"))),
               {}, 128, 1}});
     }
@@ -476,11 +486,11 @@ bool listingCacheBudgetAndDecodedIdentity()
     const ketupaview::ui::CollectionRevision newestRevision{
         -1, ketupaview::ui::CollectionListingCache::MaxEntries + 12, true};
     ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
-                                    newestRevision).status ==
+                                    newestRevision, 1).status ==
                     ketupaview::ui::CollectionListingCache::LookupStatus::Hit,
                 "the most recently inserted listing remains available");
     ok &= check(listingCache.lookup(newest, ketupaview::CollectionKind::Directory,
-                                    {-1, newestRevision.modifiedTimeMs + 1, true}).status ==
+                                    {-1, newestRevision.modifiedTimeMs + 1, true}, 1).status ==
                     ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
                 "revision mismatch invalidates a cached listing immediately");
 
@@ -488,7 +498,7 @@ bool listingCacheBudgetAndDecodedIdentity()
     disabledListingCache.setMaximumCostKiB(0);
     (void)disabledListingCache.store(
         QStringLiteral("/cache-disabled"), ketupaview::CollectionKind::Directory,
-        {-1, 1, true}, {{"/cache-disabled/image.png", {}, 10, 1}});
+        {-1, 1, true}, 1, {{"/cache-disabled/image.png", {}, 10, 1}});
     ok &= check(disabledListingCache.entryCount() == 0 &&
                     disabledListingCache.estimatedBytes() == 0,
                 "zero listing-cache budget prevents listings from being retained");
@@ -499,19 +509,19 @@ bool listingCacheBudgetAndDecodedIdentity()
         return false;
     }
     const auto folderRevisionBefore = ketupaview::ui::collectionRevision(
-        revisionFolder, ketupaview::CollectionKind::Directory);
+        revisionFolder, ketupaview::CollectionKind::Directory, ketupaview::ui::imageFileExtensions());
     (void)listingCache.store(
-        revisionFolder, ketupaview::CollectionKind::Directory, folderRevisionBefore,
+        revisionFolder, ketupaview::CollectionKind::Directory, folderRevisionBefore, 1,
         {{ketupaview::ui::toUtf8Path(revisionImage), {}, 10, 1}});
     if (!writeFile(revisionImage, QByteArray(100, 'b'))) {
         return false;
     }
     const auto folderRevisionAfter = ketupaview::ui::collectionRevision(
-        revisionFolder, ketupaview::CollectionKind::Directory);
+        revisionFolder, ketupaview::CollectionKind::Directory, ketupaview::ui::imageFileExtensions());
     ok &= check(folderRevisionBefore.valid && folderRevisionAfter.valid &&
                     folderRevisionBefore != folderRevisionAfter &&
                     listingCache.lookup(revisionFolder, ketupaview::CollectionKind::Directory,
-                                        folderRevisionAfter).status ==
+                                        folderRevisionAfter, 1).status ==
                         ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
                 "metadata fingerprint invalidates folder listings after an in-place image rewrite");
 
@@ -530,29 +540,42 @@ bool listingCacheBudgetAndDecodedIdentity()
     ok &= check(loader.cachedImage(fileSource, false) == nullptr,
                 "decoded cache separates archive-entry limit options");
     loader.setMaxArchiveImageEntryBytes(ketupaview::archive::MaxImageEntryBytes);
-    QFile replacement(imagePath);
-    if (!replacement.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
-        replacement.write(QByteArray(1024, 'x')) != 1024) {
-        return false;
-    }
-    replacement.close();
-    ok &= check(loader.cachedImage(fileSource, false) == nullptr,
-                "decoded cache rejects an image after its local file revision changes");
 
-    const QString archivePath = QDir(temporary.path()).filePath(QStringLiteral("cache.zip"));
-    if (!writeFile(archivePath, QByteArray("archive revision one"))) {
+    // A cached page whose file was rewritten is replaced by the new pixels:
+    // shown from the cache first, then loaded again after the background
+    // revision check (see also image_loading_generation_tests).
+    QImage original(8, 8, QImage::Format_ARGB32);
+    original.fill(Qt::red);
+    QImage rewritten(8, 8, QImage::Format_ARGB32);
+    rewritten.fill(Qt::green);
+    if (!original.save(imagePath)) {
         return false;
     }
-    const ketupaview::ImageReference archiveSource{
-        ketupaview::ui::toUtf8Path(archivePath), "page.png", 1, 1};
-    loader.cacheImage(archiveSource, cachedImage, false);
-    ok &= check(loader.cachedImage(archiveSource, false) != nullptr,
-                "decoded archive member cache starts with the outer archive revision");
-    if (!writeFile(archivePath, QByteArray("a different outer archive revision"))) {
-        return false;
-    }
-    ok &= check(loader.cachedImage(archiveSource, false) == nullptr,
-                "outer archive modification invalidates a cached member image");
+    std::vector<QRgb> shownColors;
+    ketupaview::ui::ImageLoadingController revisionLoader;
+    const auto requestCachedPage = [&] {
+        revisionLoader.requestImage(fileSource, false, false,
+                            [&shownColors](const ketupaview::ImageReference &,
+                                           ketupaview::ui::ImageDecodeResult result, bool,
+                                           bool current) {
+                                if (current && !result.image.isNull()) {
+                                    shownColors.push_back(result.image.pixel(0, 0));
+                                }
+                            });
+        return revisionLoader.waitForPendingLoads(5000);
+    };
+    bool settled = requestCachedPage();
+    // A later modification time, so the rewrite is a new revision even on
+    // file systems with coarse timestamps.
+    QFile replacement(imagePath);
+    settled &= rewritten.save(imagePath) && replacement.open(QIODevice::ReadWrite) &&
+               replacement.setFileTime(QDateTime::currentDateTime().addSecs(10),
+                                       QFileDevice::FileModificationTime);
+    replacement.close();
+    settled &= requestCachedPage();
+    ok &= check(settled && shownColors.size() == 3 && shownColors.at(1) == original.pixel(0, 0) &&
+                    shownColors.at(2) == rewritten.pixel(0, 0),
+                "a cached image is replaced after its local file revision changes");
     return ok;
 }
 
@@ -571,7 +594,7 @@ bool stableFailureAndStaleTarget()
 
     ValidationLog log;
     auto operations = log.operations();
-    operations.listFolder = [&log](const QString &path) {
+    operations.listFolder = [&log](const QString &path, const QStringList &) {
         log.folderListingRanOffGuiThread = QCoreApplication::instance() != nullptr &&
             QThread::currentThread() != QCoreApplication::instance()->thread();
         log.folderPaths.push_back(QFileInfo(path).fileName());
@@ -777,7 +800,8 @@ bool folderListingMatchesCurrentFileCase()
     const bool created = directory.isValid() &&
         QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("a.png"))) &&
         QImage(2, 2, QImage::Format_RGB32).save(directory.filePath(QStringLiteral("b.png")));
-    const auto pages = ketupaview::ui::folderImages(directory.filePath(QStringLiteral("B.PNG")));
+    const auto pages = ketupaview::ui::folderImages(directory.filePath(QStringLiteral("B.PNG")),
+                                                   ketupaview::ui::imageFileExtensions());
     ok &= check(created && pages.size() == 2,
                 "Windows folder listing does not duplicate a differently-cased current file");
 #endif
@@ -803,12 +827,66 @@ bool collectionPositionsForLongPaths()
     bool ok = check(directory.isValid() && written && restored && *restored == 7,
                     "a remembered position for a long non-ASCII path is restored");
 
-    QString oversizedPath = directory.path();
+    QString veryLongPath = directory.path();
     for (int segment = 0; segment < 200; ++segment) {
-        oversizedPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
+        veryLongPath += QLatin1Char('/') + QString(150, QChar(0x6F22));
     }
-    ok &= check(!store.write(oversizedPath, 1, 2) && !store.read(oversizedPath, 2),
-                "a position too large to read back is not written");
+    ok &= check(store.write(veryLongPath, 1, 2) && store.read(veryLongPath, 2) == 1u,
+                "a position for a very long path is remembered (the path is not stored)");
+    return ok;
+}
+
+// Position files do not reveal the collection; a different key cannot read
+// them; files of the older clear-text format are still read and are then
+// rewritten in the current format.
+bool positionFilesHideTheCollectionPath()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    const QString book = directory.filePath(QStringLiteral("secret-book.cbz"));
+    ketupaview::ui::CollectionPositionStore store;
+    store.setDirectory(positions);
+    store.setKey(QByteArray(32, '\x5a'));
+    const bool written = directory.isValid() && store.write(book, 3, 9);
+    const QStringList files = QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files);
+    QFile file(files.isEmpty() ? QString() : QDir(positions).filePath(files.front()));
+    const QByteArray content = file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    file.close();
+    bool ok = check(written && files.size() == 1 && !content.isEmpty() &&
+                        !content.contains("secret-book") && !content.contains("collectionPath") &&
+                        !files.front().contains(QStringLiteral("secret")) &&
+                        store.read(book, 9) == 3u,
+                    "a position file names neither the collection nor its path");
+    ketupaview::ui::CollectionPositionStore otherKey = store;
+    otherKey.setKey(QByteArray(32, '\x01'));
+    ok &= check(!otherKey.read(book, 9), "positions written under another key are not read");
+
+    // An older-format file: SHA-256 of the path as name, the path inside.
+    const QString legacyBook = directory.filePath(QStringLiteral("legacy-book"));
+    const QString normalized = ketupaview::normalizedCollectionPath(
+        QDir::cleanPath(QDir::fromNativeSeparators(QFileInfo(legacyBook).absoluteFilePath())));
+    const QString legacyName = QString::fromLatin1(
+        QCryptographicHash::hash(normalized.toUtf8(), QCryptographicHash::Sha256).toHex());
+    QJsonObject legacy;
+    legacy.insert(QStringLiteral("collectionPath"),
+                  QDir::cleanPath(QFileInfo(legacyBook).absoluteFilePath()));
+    legacy.insert(QStringLiteral("lastPageIndex"), 4);
+    legacy.insert(QStringLiteral("totalPages"), 7);
+    const QString legacyFile = QDir(positions).filePath(legacyName + QStringLiteral(".json"));
+    const bool legacyWritten =
+        writeFile(legacyFile, QJsonDocument(legacy).toJson(QJsonDocument::Compact));
+    ok &= check(legacyWritten && store.read(legacyBook, 7) == 4u,
+                "an older-format position is still restored");
+    ok &= check(store.migrateLegacy() == 1 && !QFileInfo::exists(legacyFile) &&
+                    store.read(legacyBook, 7) == 4u && store.storedCount() == 2,
+                "migration rewrites older-format positions without the path");
+    bool anyPathLeft = false;
+    for (const QString &name : QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files)) {
+        QFile migrated(QDir(positions).filePath(name));
+        anyPathLeft |= migrated.open(QIODevice::ReadOnly) &&
+                       migrated.readAll().contains("collectionPath");
+    }
+    ok &= check(!anyPathLeft, "no position file holds a collection path after migration");
     return ok;
 }
 
@@ -820,13 +898,313 @@ bool cancelledFolderListing()
     QString imagePath;
     const bool created = directory.isValid() &&
                          createImageFolder(directory.path(), QStringLiteral("pages"), &imagePath);
-    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const auto uncancelled = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath(),
+                                                               ketupaview::ui::imageFileExtensions());
     const ketupaview::CancellationFlag cancelled = ketupaview::makeCancellationFlag();
     cancelled->store(true);
     const ketupaview::CancellationScope scope(cancelled);
-    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath());
+    const auto pages = ketupaview::ui::folderImages(QFileInfo(imagePath).absolutePath(),
+                                                               ketupaview::ui::imageFileExtensions());
     return check(created && uncancelled.size() == 1 && pages.empty(),
                  "a cancelled folder listing stops without results");
+}
+
+// The video preference decides whether video files are pages. Turning it off
+// must not leave cached folder or archive listings that still contain videos.
+// The loader's page formats decide this, not a process-wide switch.
+bool videoSwitchRefreshesCachedListings()
+{
+    if (!ketupaview::ui::videoPlaybackAvailable()) {
+        return check(true, "video switch listing test skipped: build without video");
+    }
+    QTemporaryDir directory;
+    const QString folder = directory.filePath(QStringLiteral("mixed"));
+    const QString archive = directory.filePath(QStringLiteral("mixed.cbz"));
+    const bool created = directory.isValid() && QDir().mkpath(folder) &&
+        QImage(2, 2, QImage::Format_RGB32).save(QDir(folder).filePath(QStringLiteral("a.png"))) &&
+        writeFile(QDir(folder).filePath(QStringLiteral("b.mp4"))) && writeFile(archive);
+
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    // Honours the requested extensions like the real archive backend does.
+    operations.listArchive = [](const QString &, const QStringList &extensions) {
+        ketupaview::archive::ListingResult listing;
+        listing.backendAvailable = true;
+        for (const QString &name : {QStringLiteral("a.png"), QStringLiteral("b.mp4")}) {
+            if (extensions.contains(QFileInfo(name).suffix())) {
+                listing.images.push_back({name, 1, 1});
+            }
+        }
+        return listing;
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    ketupaview::ui::ImageNavigationController navigation(
+        &loader, [](const ketupaview::ImageReference &, bool,
+                    ketupaview::ui::NavigationOperationId) {},
+        [](const QString &, int) {});
+    const auto settle = [&] {
+        waitUntil([&] {
+            return !navigation.pageListingPending() && loader.pendingLoadCount() == 0;
+        });
+    };
+    const auto pageCountFor = [&](const ketupaview::ImageReference &source) {
+        navigation.setCurrentSource(source);
+        settle();
+        return navigation.sequence().count();
+    };
+    const ketupaview::ImageReference folderPage{
+        ketupaview::ui::toUtf8Path(QDir(folder).filePath(QStringLiteral("a.png")))};
+    const ketupaview::ImageReference archivePage{ketupaview::ui::toUtf8Path(archive), "a.png"};
+
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
+    bool ok = check(created && pageCountFor(folderPage) == 2 && pageCountFor(archivePage) == 2,
+                    "with video pages on, folder and archive list the video page");
+    const quint64 withVideo = loader.pageFormats().revision;
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(false));
+    ok &= check(loader.pageFormats().revision != withVideo &&
+                    loader.pageFormats().videoExtensions.isEmpty(),
+                "changed page formats get a new revision");
+    navigation.supportedFormatsChanged();
+    settle();
+    ok &= check(navigation.sequence().count() == 1,
+                "turning video off lists the current archive again without the video page");
+    ok &= check(pageCountFor(folderPage) == 1,
+                "after turning video off, a cached folder listing drops the video page");
+    ok &= check(pageCountFor(archivePage) == 1,
+                "after turning video off, a cached archive listing drops the video page");
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
+    // Without supportedFormatsChanged(): the cache alone must notice.
+    ok &= check(pageCountFor(archivePage) == 2 && pageCountFor(folderPage) == 2,
+                "a listing cached under other page formats is not reused");
+    return ok;
+}
+
+// A cached listing is valid only for the page formats it was made with.
+bool listingCacheKeysOnPageFormats()
+{
+    ketupaview::ui::CollectionListingCache cache;
+    const ketupaview::ui::CollectionRevision revision{10, 20, true};
+    (void)cache.store(QStringLiteral("/books/a.cbz"), ketupaview::CollectionKind::Archive,
+                      revision, 3, {{"/books/a.cbz", "1.png"}});
+    bool ok = check(cache.lookup(QStringLiteral("/books/a.cbz"),
+                                 ketupaview::CollectionKind::Archive, revision, 3).status ==
+                        ketupaview::ui::CollectionListingCache::LookupStatus::Hit,
+                    "a listing is found under the page formats it was made with");
+    ok &= check(cache.lookup(QStringLiteral("/books/a.cbz"), ketupaview::CollectionKind::Archive,
+                             revision, 4).status ==
+                    ketupaview::ui::CollectionListingCache::LookupStatus::Stale,
+                "a listing made under other page formats is stale");
+    return ok;
+}
+
+// One listing uses one set of suffixes from start to end, even when the
+// formats change while it runs.
+bool listingUsesFormatsFromItsRequest()
+{
+    QSemaphore listingStarted;
+    QSemaphore releaseListing;
+    std::vector<QStringList> revisionExtensions;
+    QStringList listedExtensions;
+    QMutex mutex;
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                 const QStringList &extensions) {
+        const QMutexLocker lock(&mutex);
+        revisionExtensions.push_back(extensions);
+        return ketupaview::ui::CollectionRevision{-1, 1, true};
+    };
+    operations.listFolder = [&](const QString &, const QStringList &extensions) {
+        {
+            const QMutexLocker lock(&mutex);
+            listedExtensions = extensions;
+        }
+        listingStarted.release();
+        releaseListing.acquire();
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    ketupaview::ui::PageFormats requested = ketupaview::ui::pageFormatsFor(false);
+    requested.extensions = {QStringLiteral("png"), QStringLiteral("mp4")};
+    requested.videoExtensions = {QStringLiteral("mp4")};
+    loader.setPageFormats(requested);
+    bool delivered = false;
+    loader.requestFolderListing(QStringLiteral("/folder"),
+                                [&delivered](ketupaview::ui::FolderListingResult) {
+                                    delivered = true;
+                                });
+    bool ok = check(listingStarted.tryAcquire(1, 5000), "the gated folder listing started");
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(false));
+    releaseListing.release();
+    ok &= check(waitUntil([&] { return delivered; }), "the gated folder listing is delivered");
+    const QMutexLocker lock(&mutex);
+    ok &= check(listedExtensions == requested.extensions && revisionExtensions.size() == 2 &&
+                    revisionExtensions.front() == requested.extensions &&
+                    revisionExtensions.back() == requested.extensions,
+                "a listing and its revision checks use the suffixes of its request");
+    return ok;
+}
+
+// Opening a path needs to know whether it is a folder, which is file system
+// access; it runs on a worker and the answer arrives on the GUI thread.
+bool openTargetsAreResolvedOffTheGuiThread()
+{
+    QTemporaryDir directory;
+    const QString folder = directory.filePath(QStringLiteral("pages"));
+    const QString archive = directory.filePath(QStringLiteral("book.cbz"));
+    const QString image = directory.filePath(QStringLiteral("a.png"));
+    const bool created = directory.isValid() && QDir().mkpath(folder) && writeFile(archive) &&
+                         writeFile(image);
+    std::atomic<bool> inspectedOnGuiThread{false};
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.inspectOpenTarget = [&inspectedOnGuiThread](const QString &path) {
+        if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+            inspectedOnGuiThread = true;
+        }
+        return ketupaview::ui::inspectOpenTarget(path);
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, operations);
+    std::vector<ketupaview::ui::OpenTarget> targets;
+    bool callbacksOnGuiThread = true;
+    for (const QString &path : {folder, archive, image}) {
+        loader.requestOpenTarget(path, [&](ketupaview::ui::OpenTarget target) {
+            callbacksOnGuiThread &=
+                QThread::currentThread() == QCoreApplication::instance()->thread();
+            targets.push_back(std::move(target));
+        });
+    }
+    const bool answeredLater = targets.empty();
+    bool ok = check(created && answeredLater && loader.waitForPendingLoads(5000) &&
+                        targets.size() == 3 && callbacksOnGuiThread && !inspectedOnGuiThread,
+                    "open targets are inspected on a worker and answered on the GUI thread");
+    using Kind = ketupaview::ui::OpenTarget::Kind;
+    std::sort(targets.begin(), targets.end(), [](const auto &left, const auto &right) {
+        return left.absolutePath < right.absolutePath;
+    });
+    ok &= check(targets.size() == 3 && targets.at(0).kind == Kind::File &&
+                    targets.at(1).kind == Kind::Archive && targets.at(2).kind == Kind::Directory &&
+                    targets.at(2).readable && targets.at(2).absolutePath == folder,
+                "open targets classify a file, an archive and a readable folder");
+    return ok;
+}
+
+// Reading positions are written off the GUI thread: not while the page is
+// shown, but shortly after, coalesced per collection, and at once when
+// another collection is recorded.
+bool positionsAreWrittenInTheBackground()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    const QString folder = directory.filePath(QStringLiteral("book"));
+    const bool created = directory.isValid() && QDir().mkpath(folder);
+    const ketupaview::ImageReference page{
+        ketupaview::ui::toUtf8Path(QDir(folder).filePath(QStringLiteral("02.png")))};
+    const auto stateFiles = [&positions] {
+        return QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files);
+    };
+    bool ok = true;
+    {
+        ketupaview::ui::ImageLoadingController loader;
+        ketupaview::ui::ImageNavigationController navigation(
+            &loader, [](const ketupaview::ImageReference &, bool,
+                        ketupaview::ui::NavigationOperationId) {},
+            [](const QString &, int) {});
+        navigation.setPositionStoreDirectory(positions);
+        (void)navigation.persistCurrentPosition(page, 1, 3, true);
+        ok &= check(created && stateFiles().isEmpty(),
+                    "showing a page does not write its position on the GUI thread");
+        ok &= check(waitUntil([&] { return stateFiles().size() == 1; }, 10000),
+                    "the position is written shortly afterwards");
+    }
+
+    std::vector<std::pair<QString, std::size_t>> writes;
+    QMutex mutex;
+    std::atomic<bool> wroteOnGuiThread{false};
+    ketupaview::ui::CollectionPositionWriter writer(
+        60'000, [&](const ketupaview::ui::CollectionPositionStore &, const QString &location,
+                    std::size_t index, std::size_t) {
+            if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+                wroteOnGuiThread = true;
+            }
+            const QMutexLocker lock(&mutex);
+            writes.emplace_back(location, index);
+            return true;
+        });
+    const auto writeCount = [&] {
+        const QMutexLocker lock(&mutex);
+        return writes.size();
+    };
+    writer.record(QStringLiteral("/books/a"), 1, 10);
+    writer.record(QStringLiteral("/books/a"), 2, 10);
+    writer.record(QStringLiteral("/books/b"), 5, 10);
+    ok &= check(waitUntil([&] { return writeCount() == 1; }) && writer.pendingCount() == 1,
+                "recording another collection writes the previous one at once");
+    ok &= check(writer.flushAndWait(5000) && writeCount() == 2 && !wroteOnGuiThread,
+                "a flush writes the rest, off the GUI thread");
+    const QMutexLocker lock(&mutex);
+    ok &= check(writes.size() == 2 && writes.at(0) == std::pair(QStringLiteral("/books/a"),
+                                                                 std::size_t{2}) &&
+                    writes.at(1) == std::pair(QStringLiteral("/books/b"), std::size_t{5}),
+                "only the newest position of each collection is written");
+    return ok;
+}
+
+// Reading positions are kept without limit by default; with a limit the
+// ones written longest ago go first. They can all be forgotten, and only
+// files named like the store's own are ever removed.
+bool positionStoreLimitAndClear()
+{
+    QTemporaryDir directory;
+    const QString positions = directory.filePath(QStringLiteral("positions"));
+    ketupaview::ui::CollectionPositionStore store;
+    store.setDirectory(positions);
+    const auto listing = [&positions] {
+        return QDir(positions).entryList({QStringLiteral("*.json")}, QDir::Files);
+    };
+    bool written = directory.isValid();
+    const QDateTime now = QDateTime::currentDateTime();
+    constexpr int Written = 5;
+    for (int index = 0; index < Written; ++index) {
+        const QStringList before = listing();
+        written &= store.write(directory.filePath(QStringLiteral("book-%1").arg(index)), 0, 1);
+        for (const QString &name : listing()) {
+            if (!before.contains(name)) {
+                // book-0 is the oldest, book-4 the newest.
+                QFile file(QDir(positions).filePath(name));
+                written &= file.open(QIODevice::ReadWrite) &&
+                           file.setFileTime(now.addDays(index - Written),
+                                            QFileDevice::FileModificationTime);
+            }
+        }
+    }
+    const QString foreign = QDir(positions).filePath(QStringLiteral("notes.json"));
+    written &= writeFile(foreign);
+    bool ok = check(written && store.storedCount() == Written && store.prune() == 0,
+                    "without a limit every position is kept");
+    store.setMaximumEntries(3);
+    ok &= check(store.prune() == 2 && store.storedCount() == 3 &&
+                    !store.read(directory.filePath(QStringLiteral("book-1")), 1) &&
+                    store.read(directory.filePath(QStringLiteral("book-2")), 1) &&
+                    QFileInfo::exists(foreign),
+                "with a limit the positions written longest ago are removed");
+    const QString recent = directory.filePath(QStringLiteral("recent"));
+    const QString aged = directory.filePath(QStringLiteral("aged"));
+    ok &= check(store.clear() == 3 && store.storedCount() == 0 && QFileInfo::exists(foreign),
+                "clearing removes every position and nothing else");
+
+    ketupaview::ui::CollectionPositionWriter writer(60'000);
+    writer.setDirectory(positions);
+    writer.record(recent, 0, 1);
+    int counted = -1;
+    writer.countStored([&counted](int count) { counted = count; });
+    ok &= check(waitUntil([&] { return counted >= 0; }) && counted == 1,
+                "counting includes the positions still waiting to be written");
+    writer.record(aged, 0, 1);
+    int removed = -1;
+    writer.clearStored([&removed](int count) { removed = count; });
+    ok &= check(waitUntil([&] { return removed >= 0; }) && removed == 1 &&
+                    writer.pendingCount() == 0 && writer.flushAndWait(5000) &&
+                    store.storedCount() == 0,
+                "clearing also forgets the positions waiting to be written");
+    return ok;
 }
 
 } // namespace
@@ -845,5 +1223,12 @@ int main(int argc, char **argv)
     ok &= archiveOpenTargetRules();
     ok &= collectionPositionsForLongPaths();
     ok &= cancelledFolderListing();
+    ok &= videoSwitchRefreshesCachedListings();
+    ok &= listingCacheKeysOnPageFormats();
+    ok &= listingUsesFormatsFromItsRequest();
+    ok &= openTargetsAreResolvedOffTheGuiThread();
+    ok &= positionsAreWrittenInTheBackground();
+    ok &= positionStoreLimitAndClear();
+    ok &= positionFilesHideTheCollectionPath();
     return ok ? 0 : 1;
 }

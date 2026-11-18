@@ -14,6 +14,17 @@ function(ketupaview_write_version_metadata source_dir output_file version)
 
     set(source_commit "")
     set(source_dirty false)
+    # A Flatpak builder receives an archive without .git. CI may supply the
+    # verified checkout SHA explicitly; never guess it from the CI repository.
+    if(DEFINED ENV{KETUPAVIEW_SOURCE_COMMIT} AND
+       NOT "$ENV{KETUPAVIEW_SOURCE_COMMIT}" STREQUAL "")
+        set(source_commit "$ENV{KETUPAVIEW_SOURCE_COMMIT}")
+        string(LENGTH "${source_commit}" flatpak_sha_length)
+        if(NOT flatpak_sha_length EQUAL 40 OR
+           NOT source_commit MATCHES "^[0-9a-f]+$")
+            message(FATAL_ERROR "KETUPAVIEW_SOURCE_COMMIT must be a full 40-character Git SHA")
+        endif()
+    endif()
     # Check this source root, not a parent repository containing an extracted
     # archive. .git may be a directory or a worktree's indirection file.
     if(EXISTS "${source_dir}/.git")
@@ -38,6 +49,10 @@ function(ketupaview_write_version_metadata source_dir output_file version)
         endif()
         if(NOT source_status STREQUAL "")
             set(source_dirty true)
+        endif()
+        if(DEFINED ENV{KETUPAVIEW_SOURCE_COMMIT} AND
+           NOT "$ENV{KETUPAVIEW_SOURCE_COMMIT}" STREQUAL "${source_commit}")
+            message(FATAL_ERROR "Specified KetupaView source SHA disagrees with Git checkout")
         endif()
     endif()
 

@@ -119,6 +119,26 @@ const char *stageName(NavigationPerfStage stage) noexcept
     case NavigationPerfStage::ZipMemberDataRead: return "zip_member_data_read";
     case NavigationPerfStage::ZipMemberReadBytes: return "zip_member_read_bytes";
     case NavigationPerfStage::ZipMemberReadCalls: return "zip_member_read_calls";
+    case NavigationPerfStage::ImageFormat: return "image_format";
+    case NavigationPerfStage::ImageEncodedBytes: return "image_encoded_bytes";
+    case NavigationPerfStage::ImageDecodedWidth: return "image_decoded_width";
+    case NavigationPerfStage::ImageDecodedHeight: return "image_decoded_height";
+    case NavigationPerfStage::DisplayedImageFormat: return "displayed_image_format";
+    case NavigationPerfStage::DisplayedContainerFormat: return "displayed_container_format";
+    case NavigationPerfStage::ImageSourceWidth: return "image_source_width";
+    case NavigationPerfStage::ImageSourceHeight: return "image_source_height";
+    case NavigationPerfStage::ImageDecodeCancelled: return "image_decode_cancelled";
+    case NavigationPerfStage::StorageRead: return "storage_read";
+    case NavigationPerfStage::StorageReadSource: return "storage_read_source";
+    case NavigationPerfStage::ZipMemberCompression: return "zip_member_compression";
+    case NavigationPerfStage::FullResolutionDecode: return "full_resolution_decode";
+    case NavigationPerfStage::PrefetchWindowPages: return "prefetch_window_pages";
+    case NavigationPerfStage::PrefetchWindowBytes: return "prefetch_window_bytes";
+    case NavigationPerfStage::PrefetchOutsideWindowCancelled:
+        return "prefetch_outside_window_cancelled";
+    case NavigationPerfStage::PageStepDeferred: return "page_step_deferred";
+    case NavigationPerfStage::PageStepSettled: return "page_step_settled";
+    case NavigationPerfStage::PageStepInterval: return "page_step_interval";
     }
     return "unknown";
 }
@@ -169,6 +189,13 @@ void dispatchEvent(const NavigationPerfEvent &event)
             << "ts_ns=" << event.timestampNs << "duration_ns=" << event.durationNs
             << "amount=" << event.amount << "flag=" << (event.flag ? 1 : 0);
     }
+}
+
+quint32 currentThreadIndex() noexcept
+{
+    static std::atomic<quint32> nextIndex{1};
+    thread_local const quint32 index = nextIndex.fetch_add(1, std::memory_order_relaxed);
+    return index;
 }
 
 } // namespace
@@ -252,7 +279,7 @@ void NavigationPerformance::duration(NavigationOperationId operationId,
     }
     const NavigationPerfEvent event{operationId, stage, nowNs(),
                                     std::max<qint64>(0, durationNs), amount, flag,
-                                    category};
+                                    category, currentThreadIndex()};
     dispatchEvent(event);
 }
 
@@ -263,7 +290,8 @@ void NavigationPerformance::globalDuration(NavigationPerfStage stage, qint64 dur
         return;
     }
     const NavigationPerfEvent event{0, stage, nowNs(), std::max<qint64>(0, durationNs),
-                                    amount, flag, NavigationPerfThread::Gui};
+                                    amount, flag, NavigationPerfThread::Gui,
+                                    currentThreadIndex()};
     dispatchEvent(event);
 }
 

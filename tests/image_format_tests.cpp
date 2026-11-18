@@ -114,6 +114,15 @@ int main(int argc, char *argv[])
     if (!testPluginRoot.isEmpty() && !pluginRoots.contains(testPluginRoot)) {
         pluginRoots.append(testPluginRoot);
     }
+    // Flatpak supplies Qt/KDE image plugins through its SDK and /app plugin
+    // prefix; replacing libraryPaths() with only executable paths would hide them.
+    if (qEnvironmentVariableIsSet("KETUPAVIEW_TEST_USE_RUNTIME_PLUGINS")) {
+        for (const QString &qtRoot : QCoreApplication::libraryPaths()) {
+            if (!pluginRoots.contains(qtRoot)) {
+                pluginRoots.append(qtRoot);
+            }
+        }
+    }
     QCoreApplication::setLibraryPaths(pluginRoots);
     QTextStream output(stdout);
 
@@ -155,7 +164,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    const QStringList advertisedExtensions = ketupaview::ui::supportedImageExtensions();
+    const QStringList advertisedExtensions = ketupaview::ui::imageFileExtensions();
     const QStringList requiredExtensions{
         "jpe", "jps", "pnm", "picon", "tga", "tiff", "jp2", "ani", "arw", "cr2",
         "cr3", "dcs", "dng", "ff", "xcf", "iff", "ilbm", "lbm", "kra", "ora", "pxr",

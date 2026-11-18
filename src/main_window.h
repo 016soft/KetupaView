@@ -16,6 +16,7 @@
 #include <QSet>
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 
 class ImageCanvas;
@@ -38,47 +39,41 @@ class ImageDropController;
 class ImageLoadingController;
 class ImageNavigationController;
 class VideoPlaybackController;
+class SourceSession;
 }
 class QCloseEvent;
+class QTemporaryFile;
 class QLabel;
 class QResizeEvent;
 class QShowEvent;
 class QSettings;
 class QWidget;
 
-class MainWindow final : public QMainWindow {
+// Not final only so that MainWindowSmokeTests (tests/smoke) can add the
+// smoke-test scenarios; it adds no state and overrides nothing.
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
     explicit MainWindow(QWidget *parent = nullptr, QString settingsFilePath = {},
                         ketupaview::i18n::ApplicationLanguageManager *languageManager = nullptr);
+    ~MainWindow() override;
 
     void openImage(const QString &path, quint64 operationId = 0,
                    const QString &input = QStringLiteral("programmatic"),
                    std::optional<std::size_t> archiveIndex = std::nullopt,
                    const QString &archiveEntryPath = {});
-    [[nodiscard]] bool smokeTest() const;
-    [[nodiscard]] bool viewerSmokeTest();
-    [[nodiscard]] bool animationPlaybackSmokeTest(const QString &imagePath,
-                                                  const QString &archivePath,
-                                                  const QString &archiveEntryPath);
-    [[nodiscard]] bool preferencesSmokeTest();
+    // Stops background loading after the event loop ended. False when a task
+    // is still blocked after the timeout; main() then exits without running
+    // the destructors that would wait for it (see main.cpp).
+    [[nodiscard]] bool shutdownBackgroundWork(int timeoutMilliseconds);
+    // The packaged application's self-test (--startup-smoke-test): opens the
+    // source and checks that it is displayed (or, with expectEmpty, that the
+    // folder has no images). Used by CI on finished packages.
     [[nodiscard]] bool startupSmokeTest(
         const QString &path, bool expectEmpty,
         std::optional<std::size_t> archiveIndex = std::nullopt,
         const QString &archiveEntryPath = {});
-    [[nodiscard]] bool archiveSmokeTest(const QString &archivePath,
-                                        const QString &emptyArchivePath,
-                                        int *failureStep = nullptr);
-    [[nodiscard]] bool rarArchiveSmokeTest(const QString &rar3Path,
-                                           const QString &rar5Path,
-                                           const QString &solidRar5Path,
-                                           const QString &cbrPath,
-                                           int *failureStep = nullptr);
-    [[nodiscard]] bool archiveSizeLimitSmokeTest(const QString &archivePath,
-                                                 int *failureStep = nullptr);
-    [[nodiscard]] bool dragDropSmokeTest(const QString &path,
-                                         const QString &expectedEntryPath = {});
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -89,7 +84,9 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    static constexpr int PositionFlushTimeoutMilliseconds = 2000;
     friend class NavigationPerformanceBenchmark;
+    friend class MainWindowSmokeTests;
 
     void navigate(bool forward, quint64 operationId = 0);
     void deleteCurrentFile(quint64 operationId = 0);
@@ -105,7 +102,6 @@ private:
                          std::optional<QPointF> pointerPosition = std::nullopt,
                          const QString &input = QStringLiteral("unknown"));
     void applyPreferences();
-    void applyMediaControlPreferences();
     // Restyles the overlays (controls, notifications, EXIF box, counter).
     void applyTheme();
     void updateMediaControlInsets();
@@ -115,11 +111,6 @@ private:
     void updateExifInformationOverlay();
     void requestImage(const ketupaview::ImageReference &source, bool resetSequence,
                       quint64 operationId = 0);
-    void displayImage(const ketupaview::ImageReference &source, QImage image,
-                      QByteArray animationData, bool animated, bool resetSequence,
-                      QString imageFormat = {},
-                      quint64 operationId = 0, bool video = false);
-    void prefetchNeighbors();
     [[nodiscard]] bool waitForPendingLoads(int timeoutMilliseconds);
     void updateWindowTitle();
     void updateStatus();
@@ -127,8 +118,6 @@ private:
     void updateCanvasToolTip();
     void updateImageErrorMessage();
     void updateLoadingIndicator();
-    // Shows "Loading video…" until the first frame, an error, or another page.
-    void setVideoStarting(bool starting);
     [[nodiscard]] QStringList supportedNameFilters() const;
 
     ImageCanvas *canvas_ = nullptr;
@@ -137,32 +126,20 @@ private:
     MediaControlPanel *mediaControlPanel_ = nullptr;
     ToastNotification *toastNotification_ = nullptr;
     LoadingIndicator *loadingIndicator_ = nullptr;
-    // Name of the newest requested image, shown under the loading indicator.
-    QString loadingImageName_;
-    // A video page is shown and waits for its first frame (loading indicator).
-    bool videoStarting_ = false;
-    QString startingVideoName_;
     ViewerActions *viewerActions_ = nullptr;
     ketupaview::ui::ImageLoadingController *imageLoadingController_ = nullptr;
     ketupaview::ui::ImageDropController *imageDropController_ = nullptr;
     ketupaview::ui::ImageNavigationController *navigationController_ = nullptr;
     ketupaview::ui::SlideshowController *slideshowController_ = nullptr;
     ketupaview::ui::VideoPlaybackController *videoPlayback_ = nullptr;
+    // The open -> load -> display flow and the current source's state.
+    ketupaview::ui::SourceSession *sourceSession_ = nullptr;
     ThemeStore *themes_ = nullptr;
 #if defined(Q_OS_WIN)
     WindowsSnapController *windowsSnapController_ = nullptr;
 #endif
     QLabel *compactImageCounter_ = nullptr;
     ketupaview::ViewerPreferences preferences_;
-    QString currentPath_;
-    QString currentEntryPath_;
-    QString currentImageFormat_;
-    QString lastDirectory_;
     ketupaview::ui::ViewerSettingsStore settingsStore_;
     ketupaview::i18n::ApplicationLanguageManager *languageManager_ = nullptr;
-    QString currentImageError_;
-    QSet<QString> attemptedArchivePasswordPaths_;
-    bool currentImageErrorIsSizeLimit_ = false;
-    std::optional<quint64> collectionNavigationNotificationOperation_;
-    quint64 sourceSelectionGeneration_ = 0;
 };

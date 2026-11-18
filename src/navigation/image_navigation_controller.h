@@ -45,10 +45,14 @@ public:
     void setBoundaryReachedCallback(BoundaryReached callback);
 
     void clearArchivePages(const QString &archivePath);
+    // The loader's page formats changed (the video preference). Cached
+    // listings are stale under the new PageFormats::revision anyway; they are
+    // dropped to free their memory, and the current collection is listed again.
+    void supportedFormatsChanged();
     void setListingCacheMaximumCostKiB(int costKiB);
     [[nodiscard]] std::shared_ptr<const std::vector<ImageReference>> cacheFolderListing(
         const QString &folderPath, const CollectionRevision &revision,
-        std::vector<ImageReference> pages);
+        quint64 pageFormatsRevision, std::vector<ImageReference> pages);
     [[nodiscard]] bool imageLoadFailed(const ImageReference &source,
                                        NavigationOperationId operationId);
     [[nodiscard]] qint64 listingCacheEstimatedBytes() const noexcept;
@@ -66,11 +70,19 @@ public:
     [[nodiscard]] ImageReference preferredPage(
         const std::vector<ImageReference> &pages, const QString &collectionLocation,
         bool rememberCollectionPosition) const;
-    void setPositionStoreDirectory(QString directory);
-    [[nodiscard]] bool persistCurrentPosition(const ImageReference &source,
-                                             std::size_t lastPageIndex,
-                                             std::size_t totalPages,
-                                             bool rememberCollectionPosition) const;
+    // `key` is the per-installation position key (ViewerSettingsStore).
+    void setPositionStoreDirectory(QString directory, QByteArray key = {});
+    // Remembers the position for writing in the background (see
+    // CollectionPositionWriter); false when there is nothing to remember.
+    bool persistCurrentPosition(const ImageReference &source, std::size_t lastPageIndex,
+                                std::size_t totalPages, bool rememberCollectionPosition);
+    // Writes the remembered positions now and waits, at most the timeout.
+    [[nodiscard]] bool flushPositions(int timeoutMilliseconds);
+    // How many reading positions are kept; negative keeps all of them.
+    void setPositionLimit(int maximumEntries);
+    // Asynchronous, reported on the GUI thread with the number of positions.
+    void countStoredPositions(std::function<void(int)> done);
+    void clearStoredPositions(std::function<void(int)> done);
     void restoreCurrentSequence(const ImageReference &source);
     void setCollectionBoundary(NavigationBoundary boundary);
     void setRememberCollectionPosition(bool rememberCollectionPosition);

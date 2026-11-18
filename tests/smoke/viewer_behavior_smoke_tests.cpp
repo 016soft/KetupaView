@@ -1,4 +1,5 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
 #include "image/image_load_generation.h"
@@ -7,6 +8,7 @@
 #include "viewer_canvas_transform_smoke_support.h"
 #include <ketupaview/archive/archive_backend.h>
 #include "video/video_formats.h"
+#include "video/video_playback_controller.h"
 #include "theme/notification_style.h"
 #include <QAction>
 #include <QAbstractButton>
@@ -43,8 +45,9 @@
 #include <vector>
 using ketupaview::ui::detail::runIfGenerationCurrent;
 
-bool MainWindow::viewerSmokeTest()
+bool MainWindowSmokeTests::viewerSmokeTest()
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     QString contextMenuDiagnostics;
     // Keep this aggregate integration coverage and its CLI result intact. Windows CTest may hide
     // qWarning output from the GUI-subsystem executable; capture debugger output and use the
@@ -92,7 +95,7 @@ bool MainWindow::viewerSmokeTest()
     }
     // With video playback on, videos get their own group after the images and
     // are part of "All supported", but not of "Supported images".
-    if (ketupaview::ui::videoPlaybackEnabled() &&
+    if (videoPlayback_->videoPagesEnabled() &&
         (filters.size() < 3 || !filters.at(2).contains(QStringLiteral("*.mp4")) ||
          !filters.first().contains(QStringLiteral("*.mp4")) ||
          filters.at(1).contains(QStringLiteral("*.mp4")))) {
@@ -129,7 +132,7 @@ bool MainWindow::viewerSmokeTest()
         return fail(5);
     }
     openImage(directoryOpenPath);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         navigationController_->sequence().count() != 2 || navigationController_->sequence().currentIndex() != 0 ||
         !windowTitle().startsWith(QStringLiteral("page2.png"))) {
         return fail(6);
@@ -270,7 +273,7 @@ bool MainWindow::viewerSmokeTest()
     mediaScrubber->setSliderDown(true);
     mediaScrubber->setValue(0);
     mediaScrubber->setSliderDown(false);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         navigationController_->sequence().currentIndex() != 0) {
         return fail(59);
     }
@@ -359,7 +362,7 @@ bool MainWindow::viewerSmokeTest()
         return fail(7);
     }
     openImage(emptyDirectoryPath);
-    if (!waitForPendingLoads(5000) || currentPath_ != directoryPage2 ||
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != directoryPage2 ||
         canvas_->imageSize() != sequenceImage.size() ||
         !statusBar()->currentMessage().contains(tr("No supported images"))) {
         return fail(8);
@@ -480,7 +483,7 @@ bool MainWindow::viewerSmokeTest()
         }
         openImage(finalBurstPath);
     }
-    if (!waitForPendingLoads(10000) || currentPath_ != finalBurstPath ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentPath() != finalBurstPath ||
         !windowTitle().startsWith(QStringLiteral("burst11.png")) ||
         canvas_->imageSize() != burstImage.size() || imageLoadingController_->pendingLoadCount() != 0) {
         return fail(44);
@@ -503,12 +506,12 @@ bool MainWindow::viewerSmokeTest()
     const QString settingsFile = directory.filePath(QStringLiteral("viewer-settings.ini"));
     MainWindow settingsToSave(nullptr, settingsFile);
     settingsToSave.resize(640, 480);
-    settingsToSave.lastDirectory_ = directory.path();
+    settingsToSave.sourceSession_->setLastDirectory(directory.path());
     QCloseEvent closeEvent;
     settingsToSave.closeEvent(&closeEvent);
     MainWindow settingsRestored(nullptr, settingsFile);
     if (settingsRestored.size() != QSize(640, 480) ||
-        settingsRestored.lastDirectory_ != directory.path()) {
+        settingsRestored.sourceSession_->lastDirectory() != directory.path()) {
         return fail(31);
     }
 
@@ -786,7 +789,7 @@ bool MainWindow::viewerSmokeTest()
     QAction *deleteAction =
         deleteWindow.findChild<QAction *>(QStringLiteral("deleteCurrentFileAction"));
     if (!deleteWindow.waitForPendingLoads(5000) ||
-        deleteWindow.currentPath_ != QFileInfo(deleteFirstPath).absoluteFilePath() ||
+        deleteWindow.sourceSession_->currentPath() != QFileInfo(deleteFirstPath).absoluteFilePath() ||
         deleteAction == nullptr) {
         return fail(78);
     }
@@ -822,14 +825,14 @@ bool MainWindow::viewerSmokeTest()
     };
     if (!answerDeleteConfirmation(QMessageBox::No,
                                   QFileInfo(deleteFirstPath).absoluteFilePath()) ||
-        !QFileInfo::exists(deleteFirstPath) || deleteWindow.currentPath_ !=
+        !QFileInfo::exists(deleteFirstPath) || deleteWindow.sourceSession_->currentPath() !=
             QFileInfo(deleteFirstPath).absoluteFilePath()) {
         return fail(79);
     }
     if (!answerDeleteConfirmation(QMessageBox::Yes,
                                   QFileInfo(deleteFirstPath).absoluteFilePath()) ||
         QFileInfo::exists(deleteFirstPath) || !deleteWindow.waitForPendingLoads(5000) ||
-        deleteWindow.currentPath_ != QFileInfo(deleteSecondPath).absoluteFilePath()) {
+        deleteWindow.sourceSession_->currentPath() != QFileInfo(deleteSecondPath).absoluteFilePath()) {
         return fail(80);
     }
     return true;

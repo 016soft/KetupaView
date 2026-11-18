@@ -27,15 +27,21 @@ void ImageCollectionState::clearArchivePages(const QString &archivePath)
     listingCache_.invalidate(archivePath);
 }
 
+void ImageCollectionState::clearListings()
+{
+    listingCache_.clear();
+}
+
 void ImageCollectionState::setListingCacheMaximumCostKiB(int costKiB)
 {
     listingCache_.setMaximumCostKiB(costKiB);
 }
 
 CollectionListingCache::Lookup ImageCollectionState::cachedListing(
-    const QString &location, CollectionKind kind, const CollectionRevision &revision)
+    const QString &location, CollectionKind kind, const CollectionRevision &revision,
+    quint64 pageFormatsRevision)
 {
-    return listingCache_.lookup(location, kind, revision);
+    return listingCache_.lookup(location, kind, revision, pageFormatsRevision);
 }
 
 std::optional<CollectionListingCache::Snapshot> ImageCollectionState::listingSnapshot(
@@ -46,18 +52,18 @@ std::optional<CollectionListingCache::Snapshot> ImageCollectionState::listingSna
 
 std::shared_ptr<const std::vector<ImageReference>> ImageCollectionState::storeArchivePages(
     const QString &archivePath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
     return listingCache_.store(archivePath, CollectionKind::Archive, revision,
-                               std::move(pages));
+                               pageFormatsRevision, std::move(pages));
 }
 
 std::shared_ptr<const std::vector<ImageReference>> ImageCollectionState::storeFolderPages(
     const QString &folderPath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
     return listingCache_.store(folderPath, CollectionKind::Directory, revision,
-                               std::move(pages));
+                               pageFormatsRevision, std::move(pages));
 }
 
 ImageReference ImageCollectionState::preferredPage(
@@ -101,15 +107,19 @@ void ImageCollectionState::rememberPage(const ImageReference &page,
                             fromUtf8Path(page.cacheKey()));
 }
 
-void ImageCollectionState::setPositionStoreDirectory(QString directory)
+void ImageCollectionState::setPositionStore(QString directory, QByteArray key)
 {
-    positionStore_.setDirectory(std::move(directory));
+    positionStore_.setDirectory(directory);
+    positionStore_.setKey(key);
+    positionWriter_.setDirectory(std::move(directory));
+    positionWriter_.setKey(std::move(key));
+    positionWriter_.migrateLegacy();
 }
 
-bool ImageCollectionState::persistPagePosition(const ImageReference &page,
-                                               std::size_t lastPageIndex,
-                                               std::size_t totalPages,
-                                               bool rememberCollectionPosition) const
+bool ImageCollectionState::recordPagePosition(const ImageReference &page,
+                                              std::size_t lastPageIndex,
+                                              std::size_t totalPages,
+                                              bool rememberCollectionPosition)
 {
     if (!rememberCollectionPosition || page.containerPath.empty()) {
         return false;
@@ -118,7 +128,30 @@ bool ImageCollectionState::persistPagePosition(const ImageReference &page,
     const QString collectionLocation = page.isArchiveEntry()
                                            ? containerPath
                                            : QFileInfo(containerPath).absolutePath();
-    return positionStore_.write(collectionLocation, lastPageIndex, totalPages);
+    positionWriter_.record(collectionLocation, lastPageIndex, totalPages);
+    return true;
+}
+
+bool ImageCollectionState::flushPagePositions(int timeoutMilliseconds)
+{
+    return positionWriter_.flushAndWait(timeoutMilliseconds);
+}
+
+void ImageCollectionState::setPositionLimit(int maximumEntries)
+{
+    positionWriter_.setMaximumEntries(maximumEntries);
+}
+
+void ImageCollectionState::countStoredPositions(std::function<void(int)> done)
+{
+    positionWriter_.countStored(std::move(done));
+}
+
+void ImageCollectionState::clearStoredPositions(std::function<void(int)> done)
+{
+    // The positions remembered in this session go too.
+    rememberedPages_.clear();
+    positionWriter_.clearStored(std::move(done));
 }
 
 qint64 ImageCollectionState::listingCacheEstimatedBytes() const noexcept

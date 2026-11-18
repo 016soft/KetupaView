@@ -14,6 +14,7 @@ const QString EnabledKey = QStringLiteral("logging/enabled");
 const QString LevelKey = QStringLiteral("logging/level");
 const QString MaxFileSizeKey = QStringLiteral("logging/maxFileSizeMiB");
 const QString BackupCountKey = QStringLiteral("logging/backupCount");
+const QString PerformanceDiagnosticsKey = QStringLiteral("logging/performanceDiagnostics");
 
 constexpr std::array<std::pair<LogLevel, const char *>, 4> LevelIds{{
     {LogLevel::Debug, "debug"},
@@ -21,6 +22,20 @@ constexpr std::array<std::pair<LogLevel, const char *>, 4> LevelIds{{
     {LogLevel::Warning, "warning"},
     {LogLevel::Error, "error"},
 }};
+
+// QVariant::toBool() turns any non-"false"/"0" text into true; accept only
+// real boolean spellings and keep the fallback otherwise.
+bool strictBoolean(const QSettings &settings, const QString &key, bool fallback)
+{
+    const QString value = settings.value(key).toString().trimmed().toLower();
+    if (value == QStringLiteral("false") || value == QStringLiteral("0")) {
+        return false;
+    }
+    if (value == QStringLiteral("true") || value == QStringLiteral("1")) {
+        return true;
+    }
+    return fallback;
+}
 
 int boundedInteger(const QSettings &settings, const QString &key, int fallback, int minimum,
                    int maximum)
@@ -56,19 +71,14 @@ std::optional<LogLevel> logLevelFromId(const QString &id)
 LoggingSettings LoggingSettings::load(const QSettings &settings)
 {
     LoggingSettings result;
-    // QVariant::toBool() turns any non-"false"/"0" text into true; accept
-    // only real boolean spellings and keep the default otherwise.
-    const QString enabled = settings.value(EnabledKey).toString().trimmed().toLower();
-    if (enabled == QStringLiteral("false") || enabled == QStringLiteral("0")) {
-        result.enabled = false;
-    } else if (enabled == QStringLiteral("true") || enabled == QStringLiteral("1")) {
-        result.enabled = true;
-    }
+    result.enabled = strictBoolean(settings, EnabledKey, result.enabled);
     result.level = logLevelFromId(settings.value(LevelKey).toString()).value_or(LogLevel::Info);
     result.maxFileSizeMiB = boundedInteger(settings, MaxFileSizeKey, DefaultLogFileSizeMiB,
                                            MinimumLogFileSizeMiB, MaximumLogFileSizeMiB);
     result.backupCount =
         boundedInteger(settings, BackupCountKey, DefaultLogBackupCount, 0, MaximumLogBackupCount);
+    result.performanceDiagnostics =
+        strictBoolean(settings, PerformanceDiagnosticsKey, result.performanceDiagnostics);
     return result;
 }
 
@@ -79,6 +89,7 @@ void LoggingSettings::addSettingsValues(QVariantMap &values) const
     values.insert(MaxFileSizeKey,
                   std::clamp(maxFileSizeMiB, MinimumLogFileSizeMiB, MaximumLogFileSizeMiB));
     values.insert(BackupCountKey, std::clamp(backupCount, 0, MaximumLogBackupCount));
+    values.insert(PerformanceDiagnosticsKey, performanceDiagnostics);
 }
 
 QString logFilePathForSettingsFile(const QString &settingsFilePath)
@@ -88,6 +99,11 @@ QString logFilePathForSettingsFile(const QString &settingsFilePath)
                                  ? QStringLiteral("KetupaView")
                                  : settingsFile.completeBaseName();
     return QDir(settingsFile.absolutePath()).filePath(baseName + QStringLiteral(".log"));
+}
+
+QString diagnosticsDirectoryForSettingsFile(const QString &settingsFilePath)
+{
+    return QDir(QFileInfo(settingsFilePath).absolutePath()).filePath(QStringLiteral("diagnostics"));
 }
 
 } // namespace ketupaview

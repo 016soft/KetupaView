@@ -13,7 +13,8 @@ namespace ketupaview::ui {
 CollectionListingCache::CollectionListingCache() = default;
 
 CollectionListingCache::Lookup CollectionListingCache::lookup(
-    const QString &location, CollectionKind kind, const CollectionRevision &revision)
+    const QString &location, CollectionKind kind, const CollectionRevision &revision,
+    quint64 pageFormatsRevision)
 {
     const QString key = keyFor(location, kind);
     Entry *entry = entries_.object(key);
@@ -25,7 +26,8 @@ CollectionListingCache::Lookup CollectionListingCache::lookup(
         leastToMostRecent_.removeAll(key);
         return {LookupStatus::Unverifiable, {}};
     }
-    if (entry->kind != kind || entry->revision != revision) {
+    if (entry->kind != kind || entry->revision != revision ||
+        entry->pageFormatsRevision != pageFormatsRevision) {
         entries_.remove(key);
         leastToMostRecent_.removeAll(key);
         return {LookupStatus::Stale, {}};
@@ -48,7 +50,7 @@ std::optional<CollectionListingCache::Snapshot> CollectionListingCache::snapshot
 
 std::shared_ptr<const std::vector<ImageReference>> CollectionListingCache::store(
     const QString &location, CollectionKind kind, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
     auto sharedPages = std::make_shared<const std::vector<ImageReference>>(std::move(pages));
     const QString key = keyFor(location, kind);
@@ -70,7 +72,7 @@ std::shared_ptr<const std::vector<ImageReference>> CollectionListingCache::store
         return sharedPages;
     }
 
-    auto *entry = new Entry{kind, revision, sharedPages, bytes};
+    auto *entry = new Entry{kind, revision, pageFormatsRevision, sharedPages, bytes};
     entries_.insert(key, entry, static_cast<int>(costKiB));
     touch(key);
     pruneQueue();

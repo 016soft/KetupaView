@@ -2,6 +2,8 @@
 
 #include "theme/viewer_theme.h"
 
+#include <ketupaview/core/viewer_preferences.h>
+
 #include <QWidget>
 
 class QLabel;
@@ -12,6 +14,8 @@ public:
     explicit ToastNotification(QWidget *canvas);
 
     void setPreferences(bool enabled, int opacityPercent);
+    // The notifications switch and opacity.
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences);
     void showToast(const QString &message);
     void setTheme(const ketupaview::ui::themes::NotificationTheme &theme);
 

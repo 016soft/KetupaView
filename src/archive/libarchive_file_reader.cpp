@@ -6,6 +6,7 @@
 #include <archive.h>
 
 #include "../performance/navigation_performance.h"
+#include "../performance/storage_read_meter.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -77,10 +78,15 @@ struct LibarchiveFileReader::State final {
                                    const void **buffer)
     {
         auto &state = *static_cast<State *>(clientData);
-        const qint64 started = state.tracing
+        const bool measure = ketupaview::ui::StorageReadMeter::active();
+        const qint64 started = state.tracing || measure
                                    ? ketupaview::ui::NavigationPerformance::nowNs()
                                    : 0;
         state.buffer = state.file.read(ReadBlockBytes);
+        if (measure) {
+            ketupaview::ui::StorageReadMeter::add(
+                ketupaview::ui::NavigationPerformance::nowNs() - started, state.buffer.size());
+        }
         if (state.tracing) {
             const qint64 elapsed = std::max<qint64>(
                 0, ketupaview::ui::NavigationPerformance::nowNs() - started);

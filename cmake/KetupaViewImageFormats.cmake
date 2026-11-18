@@ -142,6 +142,13 @@ else()
 endif()
 string(REPLACE ";" "|" _ketupaview_kif_install_rpath_arg
     "${_ketupaview_kif_install_rpath}")
+# The image plugins link Qt6::Gui; as in the application they must not require
+# the host's libOpenGL.so.0 (see OpenGL_GL_PREFERENCE in the top CMakeLists.txt).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(_ketupaview_kif_opengl_cmake_arg "-DOpenGL_GL_PREFERENCE:STRING=LEGACY")
+else()
+    set(_ketupaview_kif_opengl_cmake_arg "")
+endif()
 
 ExternalProject_Add(ketupaview_ecm
     GIT_REPOSITORY https://github.com/KDE/extra-cmake-modules.git
@@ -204,6 +211,9 @@ ExternalProject_Add(ketupaview_kimageformats
         "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
         "-DKETUPAVIEW_SYSTEM_LIBRARIES:BOOL=${_ketupaview_uses_system_libraries}"
         -P "${_ketupaview_source_root}/packaging/kimageformats/patch-libraw-linkage.cmake"
+        COMMAND "${CMAKE_COMMAND}"
+        "-DKIF_SOURCE=${KETUPAVIEW_KDE_SOURCE_ROOT}/kimageformats"
+        -P "${_ketupaview_source_root}/packaging/kimageformats/patch-libheif-reader.cmake"
     CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
         -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
@@ -211,6 +221,7 @@ ExternalProject_Add(ketupaview_kimageformats
         -DCMAKE_PREFIX_PATH:STRING=${_ketupaview_kif_cmake_prefix}
         -DCMAKE_INSTALL_RPATH:STRING=${_ketupaview_kif_install_rpath_arg}
         -DKETUPAVIEW_KIF_INSTALL_RPATH:STRING=${_ketupaview_kif_install_rpath_arg}
+        ${_ketupaview_kif_opengl_cmake_arg}
         -DKDE_INSTALL_LIBDIR:PATH=lib
         -DECM_DIR:PATH=<INSTALL_DIR>/share/ECM/cmake
         -DKF6Archive_DIR:PATH=<INSTALL_DIR>/lib/cmake/KF6Archive

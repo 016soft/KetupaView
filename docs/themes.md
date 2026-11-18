@@ -102,7 +102,8 @@ the edge of the image area instead, for example to place the controls lower.
 | File | Role |
 | --- | --- |
 | `src/theme/viewer_theme.{h,cpp}` | Theme values per part and the built-in themes |
-| `src/theme/theme_file.{h,cpp}` | Parsing `theme.ini`, the key table and the generated template |
+| `src/theme/theme_keys.{h,cpp}` | The key table: every `theme.ini` key with its parser and formatter |
+| `src/theme/theme_file.{h,cpp}` | Reading and parsing `theme.ini`, and the template generated from the key table |
 | `src/theme/theme_store.{h,cpp}` | Loads and watches the file for `MainWindow` |
 | `src/theme/notification_style.{h,cpp}` | Notification style sheets and placement |
 | `src/window/media_control_style.{h,cpp}` | Media control style sheets and icons |

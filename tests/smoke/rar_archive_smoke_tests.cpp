@@ -1,4 +1,5 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
@@ -15,17 +16,18 @@
 #include <QTextStream>
 #include <QTemporaryDir>
 
-bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar5Path,
+bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar5Path,
                                      const QString &solidRar5Path, const QString &cbrPath,
                                      int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     const auto fail = [this, failureStep](int step) {
         if (failureStep != nullptr) {
             *failureStep = step;
         }
         QTextStream(stderr) << "RAR/CBR smoke test failed at step " << step
-                            << " archive=" << currentPath_
-                            << " entry=" << currentEntryPath_
+                            << " archive=" << sourceSession_->currentPath()
+                            << " entry=" << sourceSession_->currentEntryPath()
                             << " status=" << statusBar()->currentMessage() << Qt::endl;
         return false;
     };
@@ -39,28 +41,28 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     }
 
     openImage(rar3Path);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         navigationController_->sequence().count() != 2 ||
         canvas_->currentImage().pixelColor(0, 0) != QColor(20, 60, 220)) {
         return fail(2);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page10.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png") ||
         canvas_->currentImage().pixelColor(0, 0) != QColor(220, 30, 40)) {
         return fail(3);
     }
     navigate(false);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page2.png")) {
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png")) {
         return fail(4);
     }
 
     openImage(rar5Path);
     const bool rar5Loaded = waitForPendingLoads(10000);
     const QColor rar5Pixel = canvas_->currentImage().pixelColor(0, 0);
-    if (!rar5Loaded || currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+    if (!rar5Loaded || sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         navigationController_->sequence().count() != 3 || rar5Pixel != QColor(20, 60, 220)) {
         QTextStream(stderr) << "RAR5 UI state loaded=" << rar5Loaded
-                            << " entry=" << currentEntryPath_
+                            << " entry=" << sourceSession_->currentEntryPath()
                             << " pages=" << navigationController_->sequence().count()
                             << " pixel=" << rar5Pixel.name()
                             << " warning=" << canvas_->warningOverlayMessage()
@@ -68,26 +70,26 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
         return fail(5);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(6);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("日本語/雪.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("日本語/雪.png") ||
         canvas_->currentImage().pixelColor(0, 0) != QColor(170, 50, 190)) {
         return fail(7);
     }
 
     openImage(solidRar5Path);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         navigationController_->sequence().count() != 3) {
         return fail(8);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(9);
     }
     navigate(false);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page2.png")) {
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png")) {
         return fail(10);
     }
 
@@ -95,7 +97,7 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     preferences_.archiveImageEntryLimitMiB = 1;
     applyPreferences();
     openImage(cbrPath);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page1.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page1.png") ||
         navigationController_->sequence().count() != 6) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
         applyPreferences();
@@ -105,14 +107,14 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     const auto &sequenceAfterOversize = navigationController_->sequence();
     if (!waitForPendingLoads(10000) || sequenceAfterOversize.currentIndex() != 1 ||
         sequenceAfterOversize.currentPage().entryPath != "nested/page2.png" ||
-        currentEntryPath_ != QStringLiteral("nested/page1.png") || !canvas_->hasImage() ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page1.png") || !canvas_->hasImage() ||
         !canvas_->warningOverlayMessage().contains(tr("configured size limit"))) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
         applyPreferences();
         return fail(12);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page3.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page3.png") ||
         !canvas_->warningOverlayMessage().isEmpty() ||
         canvas_->currentImage().pixelColor(0, 0) != QColor(30, 190, 70)) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
@@ -128,21 +130,21 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
         return fail(14);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
         applyPreferences();
         return fail(15);
     }
     navigate(true);
     if (!waitForPendingLoads(10000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png") || !canvas_->hasImage() ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png") || !canvas_->hasImage() ||
         !canvas_->warningOverlayMessage().contains(tr("Could not open image:"))) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
         applyPreferences();
         return fail(16);
     }
     navigate(true);
-    if (!waitForPendingLoads(10000) || currentEntryPath_ != QStringLiteral("日本語/雪.png") ||
+    if (!waitForPendingLoads(10000) || sourceSession_->currentEntryPath() != QStringLiteral("日本語/雪.png") ||
         !canvas_->warningOverlayMessage().isEmpty()) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
         applyPreferences();
@@ -208,7 +210,7 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
                 return fail(23);
             }
         }
-        if (rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        if (rememberingWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
             return fail(24);
         }
         rememberingWindow.savePreferences();
@@ -216,7 +218,7 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     MainWindow restoredWindow(nullptr, settingsFile);
     restoredWindow.openImage(cbrPath);
     if (!restoredWindow.waitForPendingLoads(10000) ||
-        restoredWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        restoredWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(25);
     }
 
@@ -239,7 +241,7 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     switchTimer.start();
     collectionWindow.navigateCollection(true);
     if (!collectionWindow.waitForPendingLoads(10000) ||
-        QFileInfo(collectionWindow.currentPath_).fileName() != QStringLiteral("02-comic.cbr")) {
+        QFileInfo(collectionWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("02-comic.cbr")) {
         return fail(31);
     }
     QTextStream(stdout) << "RAR_UI_PERF collection_rar_to_cbr_ns="
@@ -247,7 +249,7 @@ bool MainWindow::rarArchiveSmokeTest(const QString &rar3Path, const QString &rar
     switchTimer.restart();
     collectionWindow.navigateCollection(false);
     if (!collectionWindow.waitForPendingLoads(10000) ||
-        QFileInfo(collectionWindow.currentPath_).fileName() != QStringLiteral("01-rar.rar")) {
+        QFileInfo(collectionWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("01-rar.rar")) {
         return fail(32);
     }
     QTextStream(stdout) << "RAR_UI_PERF collection_cbr_to_rar_ns="

@@ -25,6 +25,16 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Qt6::Gui's link interface adds the host OpenGL library to everything
+    # that links Qt. With GLVND development files installed CMake would choose
+    # libOpenGL.so.0 and libGLX.so.0, which the application then requires at
+    # startup although it calls neither; a host without libOpenGL.so.0 must
+    # still start KetupaView (see ketupaview_video below). libGL.so.1 is what
+    # Qt's own libraries already need.
+    set(OpenGL_GL_PREFERENCE LEGACY)
+endif()
+
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent LinguistTools)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
@@ -37,6 +47,14 @@ option(KETUPAVIEW_REQUIRE_ARCHIVES "Fail unless libarchive and libzip are availa
 # frames are drawn by the image canvas. When enabled, a missing Qt Multimedia
 # module fails the configure instead of silently building without video.
 option(KETUPAVIEW_ENABLE_VIDEO "Play video files with Qt Multimedia" ON)
+# Set by the Flatpak build only, e.g. org.freedesktop.Platform.codecs-extra//26.08-extra:
+# the runtime extension with the H.264/HEVC decoders (src/video/flatpak_codec_hint.h).
+set(KETUPAVIEW_FLATPAK_CODEC_EXTENSION "" CACHE STRING
+    "Flatpak runtime extension to name when a video cannot be decoded (Flatpak builds only)")
+if(NOT KETUPAVIEW_FLATPAK_CODEC_EXTENSION MATCHES "^([A-Za-z0-9_.-]+//[A-Za-z0-9_.-]+)?$")
+    message(FATAL_ERROR
+        "KETUPAVIEW_FLATPAK_CODEC_EXTENSION must be <extension id>//<branch>: ${KETUPAVIEW_FLATPAK_CODEC_EXTENSION}")
+endif()
 option(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS
     "Build opt-in generated-fixture archive listing and member-read benchmarks" OFF)
 if(KETUPAVIEW_REQUIRE_ARCHIVES AND NOT KETUPAVIEW_ENABLE_ARCHIVES)
@@ -90,6 +108,14 @@ add_library(ketupaview_core
     src/performance/navigation_performance.cpp
     src/performance/navigation_trace_writer.cpp
     src/performance/navigation_trace_session.cpp
+    src/performance/log_histogram.cpp
+    src/performance/image_trace.cpp
+    src/performance/storage_read_meter.cpp
+    src/performance/media_statistics.cpp
+    src/performance/memory_statistics.cpp
+    src/performance/process_memory.cpp
+    src/performance/performance_report.cpp
+    src/performance/performance_diagnostics.cpp
     src/core/view_transform.cpp
     src/core/keyboard_commands.cpp
     src/core/viewer_display_names.cpp
@@ -104,7 +130,8 @@ target_compile_features(ketupaview_core PUBLIC cxx_std_20)
 target_link_libraries(ketupaview_core PUBLIC Qt6::Core)
 target_compile_definitions(ketupaview_core PRIVATE KETUPAVIEW_BUILD_ID="${PROJECT_VERSION}")
 if(WIN32)
-    target_link_libraries(ketupaview_core PRIVATE advapi32)
+    # psapi: GetProcessMemoryInfo for the performance diagnostics.
+    target_link_libraries(ketupaview_core PRIVATE advapi32 psapi)
 endif()
 
 if(KETUPAVIEW_ARCHIVES_FOUND)
@@ -138,23 +165,30 @@ add_library(ketupaview_ui
     src/window/viewer_context_menu.cpp
     src/window/about_dialog.cpp
     src/window/archive_password_dialog.h
+    src/platform/document_portal_path.cpp
     src/platform/file_manager_reveal.cpp
     src/window/media_control_panel.cpp
     src/window/media_control_style.cpp
     src/theme/notification_style.cpp
     src/theme/theme_file.cpp
+    src/theme/theme_keys.cpp
     src/theme/theme_store.cpp
     src/theme/viewer_theme.cpp
     src/window/toast_notification.cpp
     src/window/loading_indicator.cpp
+    src/window/loading_indicator_clock.cpp
     src/image/background_task.cpp
     src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
+    src/image/image_loading_operations.cpp
+    src/image/listing_service.cpp
     src/image/loading_activity.cpp
+    src/image/page_formats.cpp
     src/image/image_prefetcher.cpp
     src/image/image_drop_controller.cpp
     src/image/collection_listing_cache.cpp
     src/image/collection_position_store.cpp
+    src/image/collection_position_writer.cpp
     src/navigation/image_page_sequence_controller.cpp
     src/navigation/archive_open_target.cpp
     src/navigation/collection_catalog.cpp
@@ -165,10 +199,17 @@ add_library(ketupaview_ui
     src/image/image_collection_state.cpp
     src/image/image_decoder.cpp
     src/image/cancellable_read_device.cpp
+    src/image/display_size_decoding.cpp
+    src/image/reduced_image_tracker.cpp
+    src/image/page_decode.cpp
+    src/image/sharper_image_loader.cpp
+    src/image/webp_decoder.cpp
     src/image/cancelled_decode_log_filter.cpp
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
     src/main_window.cpp
+    src/app/application_bootstrap.cpp
+    src/app/process_heap.cpp
     src/platform/new_instance_launcher.cpp
     src/platform/startup_diagnostics.cpp
     src/window/open_source_dialogs.cpp
@@ -176,14 +217,7 @@ add_library(ketupaview_ui
     src/window/viewer_dialogs.cpp
     src/window/viewer_settings_store.cpp
     src/window/viewer_text.cpp
-    tests/smoke/animation_playback_smoke_tests.cpp
-    tests/smoke/archive_navigation_smoke_tests.cpp
-    tests/smoke/rar_archive_smoke_tests.cpp
-    tests/smoke/preferences_smoke_tests.cpp
-    tests/smoke/preferences_dialog_smoke_support.cpp
-    tests/smoke/startup_smoke_tests.cpp
-    tests/smoke/viewer_behavior_smoke_tests.cpp
-    tests/smoke/viewer_canvas_transform_smoke_support.cpp
+    src/startup_smoke_test.cpp
     src/image/image_canvas.cpp
     src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
@@ -197,21 +231,28 @@ add_library(ketupaview_ui
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
     src/preferences/preferences_page_navigator.cpp
+    src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
+    src/video/flatpak_codec_hint.cpp
     src/video/video_formats.cpp
     src/video/video_playback_controller.cpp
     src/window/video_transport_bar.cpp
     src/window/window_status_display.cpp
+    src/window/source_session.cpp
+    src/window/page_step_scheduler.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
 target_link_libraries(ketupaview_ui PUBLIC Qt6::Widgets Qt6::Concurrent ketupaview_core ketupaview_archive)
 target_link_libraries(ketupaview_ui PRIVATE WebP::webp WebP::webpdemux)
-target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1)
+target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
+    "KETUPAVIEW_FLATPAK_CODEC_EXTENSION=\"${KETUPAVIEW_FLATPAK_CODEC_EXTENSION}\""
+    # Debug builds fail when a loading-layer file operation runs on the GUI thread.
+    $<$<CONFIG:Debug>:KETUPAVIEW_CHECK_WORKER_THREAD_IO=1>)
 if(KETUPAVIEW_ENABLE_VIDEO)
     find_package(Qt6 6.12 REQUIRED COMPONENTS Multimedia)
     # Qt Multimedia lives only in this separately loaded module, never in the
@@ -237,8 +278,16 @@ if(KETUPAVIEW_ENABLE_VIDEO)
 else()
     message(STATUS "Video playback: disabled (KETUPAVIEW_ENABLE_VIDEO=OFF)")
 endif()
-set_property(TARGET ketupaview_ui PROPERTY QT_EXCLUDE_SOURCES_FROM_TRANSLATION
-    "tests/smoke/*")
+
+# The smoke-test scenarios (MainWindowSmokeTests). Test code: not translated.
+# The viewer scenario is the only one the shipped executable keeps: the
+# Flatpak check runs --viewer-smoke-test on the installed package.
+add_library(ketupaview_viewer_smoke STATIC
+    tests/smoke/viewer_behavior_smoke_tests.cpp
+    tests/smoke/viewer_canvas_transform_smoke_support.cpp
+)
+target_include_directories(ketupaview_viewer_smoke PUBLIC src tests/smoke)
+target_link_libraries(ketupaview_viewer_smoke PUBLIC ketupaview_ui)
 if(WIN32)
     target_sources(ketupaview_ui PRIVATE src/window/windows_snap_controller.cpp)
     target_link_libraries(ketupaview_ui PRIVATE dwmapi shell32 ole32)
@@ -254,7 +303,7 @@ qt_add_executable(ketupaview WIN32
     resources/icons/ketupaview.qrc
 )
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)
-target_link_libraries(ketupaview PRIVATE ketupaview_ui)
+target_link_libraries(ketupaview PRIVATE ketupaview_ui ketupaview_viewer_smoke)
 add_dependencies(ketupaview ketupaview_version_metadata)
 if(KETUPAVIEW_ENABLE_VIDEO)
     # Loaded from beside the executable; build it with the application.
@@ -316,243 +365,9 @@ else()
     include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewImageFormats.cmake")
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    include(GNUInstallDirs)
-    set(KETUPAVIEW_FILE_TYPES_CATALOG
-        "${CMAKE_CURRENT_SOURCE_DIR}/packaging/integration/file-types.json")
-    file(READ "${KETUPAVIEW_FILE_TYPES_CATALOG}" KETUPAVIEW_FILE_TYPES_JSON)
-    string(JSON KETUPAVIEW_HANDLER_MIME_COUNT LENGTH "${KETUPAVIEW_FILE_TYPES_JSON}"
-        fileHandlerMimeTypes)
-    set(KETUPAVIEW_HANDLER_MIME_LIST "")
-    if(KETUPAVIEW_HANDLER_MIME_COUNT GREATER 0)
-        math(EXPR KETUPAVIEW_HANDLER_MIME_LAST "${KETUPAVIEW_HANDLER_MIME_COUNT} - 1")
-        foreach(index RANGE 0 ${KETUPAVIEW_HANDLER_MIME_LAST})
-            string(JSON mime GET "${KETUPAVIEW_FILE_TYPES_JSON}" fileHandlerMimeTypes ${index})
-            if(index GREATER 0)
-                string(APPEND KETUPAVIEW_HANDLER_MIME_LIST ";")
-            endif()
-            string(APPEND KETUPAVIEW_HANDLER_MIME_LIST "${mime}")
-        endforeach()
-    endif()
-    set(KETUPAVIEW_DESKTOP_MIME_TYPES "${KETUPAVIEW_HANDLER_MIME_LIST}")
-    set(KETUPAVIEW_GENERATED_DESKTOP
-        "${CMAKE_CURRENT_BINARY_DIR}/generated/ketupaview.desktop")
-    get_filename_component(KETUPAVIEW_GENERATED_DESKTOP_DIR
-        "${KETUPAVIEW_GENERATED_DESKTOP}" DIRECTORY)
-    file(MAKE_DIRECTORY "${KETUPAVIEW_GENERATED_DESKTOP_DIR}")
-    configure_file(packaging/linux/ketupaview.desktop.in
-        "${KETUPAVIEW_GENERATED_DESKTOP}" @ONLY)
-    install(TARGETS ketupaview RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    if(KETUPAVIEW_ENABLE_VIDEO)
-        install(TARGETS ketupaview_video LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-    endif()
-    install(FILES "${KETUPAVIEW_VERSION_METADATA}"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/ketupaview")
-    install(FILES "${KETUPAVIEW_GENERATED_DESKTOP}"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
-    install(DIRECTORY packaging/linux/hicolor/
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor")
-endif()
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewInstall.cmake")
 
-enable_testing()
-set(KETUPAVIEW_TEST_STATE_DIR "${CMAKE_BINARY_DIR}/test-state")
-file(MAKE_DIRECTORY "${KETUPAVIEW_TEST_STATE_DIR}/settings"
-                    "${KETUPAVIEW_TEST_STATE_DIR}/config"
-                    "${KETUPAVIEW_TEST_STATE_DIR}/cache"
-                    "${KETUPAVIEW_TEST_STATE_DIR}/data")
-set(KETUPAVIEW_TEST_ENVIRONMENT
-    "KETUPAVIEW_TEST_SETTINGS_ROOT=${KETUPAVIEW_TEST_STATE_DIR}/settings"
-    "KETUPAVIEW_TEST_LANGUAGE=en"
-    "XDG_CONFIG_HOME=${KETUPAVIEW_TEST_STATE_DIR}/config"
-    "XDG_CACHE_HOME=${KETUPAVIEW_TEST_STATE_DIR}/cache"
-    "XDG_DATA_HOME=${KETUPAVIEW_TEST_STATE_DIR}/data"
-    "APPDATA=${KETUPAVIEW_TEST_STATE_DIR}/config"
-    "LOCALAPPDATA=${KETUPAVIEW_TEST_STATE_DIR}/cache"
-    "KETUPAVIEW_PERF_DISABLE_SCALED_IMAGE_CACHE=0"
-)
-if(UNIX AND NOT APPLE)
-    list(APPEND KETUPAVIEW_TEST_ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-endif()
-add_test(NAME ketupaview_widgets_smoke COMMAND ketupaview --smoke-test)
-add_test(NAME ketupaview_preferences_smoke COMMAND ketupaview --preferences-smoke-test)
-add_test(NAME ketupaview_viewer_smoke COMMAND ketupaview --viewer-smoke-test)
-add_executable(ketupaview_startup_integration_tests tests/startup_integration_tests.cpp)
-target_link_libraries(ketupaview_startup_integration_tests PRIVATE Qt6::Gui)
-add_test(NAME ketupaview_startup_integration_tests
-    COMMAND ketupaview_startup_integration_tests $<TARGET_FILE:ketupaview>)
-add_executable(ketupaview_logging_integration_tests tests/logging_integration_tests.cpp)
-target_link_libraries(ketupaview_logging_integration_tests PRIVATE Qt6::Gui)
-add_test(NAME ketupaview_logging_integration_tests
-    COMMAND ketupaview_logging_integration_tests $<TARGET_FILE:ketupaview>
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip.mp4"
-        $<BOOL:${KETUPAVIEW_ENABLE_VIDEO}>)
-add_executable(ketupaview_image_format_tests tests/image_format_tests.cpp)
-target_include_directories(ketupaview_image_format_tests PRIVATE src)
-target_link_libraries(ketupaview_image_format_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_image_format_tests COMMAND ketupaview_image_format_tests)
-# Small upstream KDE HEIC test image: exercise the decoder, not merely plugin discovery.
-configure_file(tests/fixtures/rgb.heic "${CMAKE_CURRENT_BINARY_DIR}/rgb.heic" COPYONLY)
-add_dependencies(ketupaview_image_format_tests ketupaview_image_format_plugins)
-set(_ketupaview_image_test_environment
-    "KETUPAVIEW_TEST_PLUGIN_ROOT=set:${CMAKE_BINARY_DIR}"
-    "QT_PLUGIN_PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
-    "PATH=path_list_prepend:${CMAKE_BINARY_DIR}"
-    "PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/bin"
-    "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_KF_INSTALL_PREFIX}/lib")
-if(KETUPAVIEW_DEPENDENCY_PROVIDER STREQUAL "PREFIX")
-    list(APPEND _ketupaview_image_test_environment
-        "PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/bin"
-        "LD_LIBRARY_PATH=path_list_prepend:${KETUPAVIEW_IMAGE_FORMATS_DEPENDENCY_PREFIX}/lib")
-endif()
-set_tests_properties(ketupaview_image_format_tests PROPERTIES
-    ENVIRONMENT_MODIFICATION "${_ketupaview_image_test_environment}")
-if(CMAKE_CONFIGURATION_TYPES)
-    add_custom_command(TARGET ketupaview_image_format_tests POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/still.webp"
-            "$<TARGET_FILE_DIR:ketupaview_image_format_tests>/still.webp"
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rgb.heic"
-            "$<TARGET_FILE_DIR:ketupaview_image_format_tests>/rgb.heic"
-        VERBATIM
-    )
-endif()
-add_executable(ketupaview_core_tests tests/core_tests.cpp)
-target_link_libraries(ketupaview_core_tests PRIVATE ketupaview_core)
-add_test(NAME ketupaview_core_tests COMMAND ketupaview_core_tests)
-add_executable(ketupaview_os_integration_tests
-    tests/os_integration_tests.cpp
-    resources/icons/ketupaview.qrc)
-target_include_directories(ketupaview_os_integration_tests PRIVATE src)
-set_target_properties(ketupaview_os_integration_tests PROPERTIES AUTORCC ON)
-target_link_libraries(ketupaview_os_integration_tests PRIVATE ketupaview_core)
-add_test(NAME ketupaview_os_integration_tests COMMAND ketupaview_os_integration_tests)
-add_executable(ketupaview_collection_navigation_tests tests/collection_navigation_tests.cpp)
-target_include_directories(ketupaview_collection_navigation_tests PRIVATE src)
-target_link_libraries(ketupaview_collection_navigation_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_collection_navigation_tests COMMAND ketupaview_collection_navigation_tests)
-add_executable(ketupaview_image_loading_generation_tests
-    tests/image_loading_generation_tests.cpp)
-target_include_directories(ketupaview_image_loading_generation_tests PRIVATE src)
-target_link_libraries(ketupaview_image_loading_generation_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_image_loading_generation_tests
-    COMMAND ketupaview_image_loading_generation_tests)
-add_executable(ketupaview_navigation_trace_tests tests/navigation_trace_tests.cpp)
-target_include_directories(ketupaview_navigation_trace_tests PRIVATE src)
-target_link_libraries(ketupaview_navigation_trace_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_navigation_trace_tests COMMAND ketupaview_navigation_trace_tests)
-add_executable(ketupaview_navigation_trace_overhead_benchmark
-    tests/navigation_trace_overhead_benchmark.cpp)
-target_include_directories(ketupaview_navigation_trace_overhead_benchmark PRIVATE src)
-target_link_libraries(ketupaview_navigation_trace_overhead_benchmark PRIVATE ketupaview_ui)
-find_package(Python3 COMPONENTS Interpreter QUIET)
-if(Python3_Interpreter_FOUND)
-    # THIRD-PARTY-NOTICES.txt generator used by the Windows packager.
-    add_test(NAME ketupaview_third_party_notices_tests
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_notices_tests.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/third-party/generate-notices.py")
-    add_test(NAME ketupaview_version_metadata_tests
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_metadata_tests.py"
-            --cmake "${CMAKE_COMMAND}"
-            --module "${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake"
-            --work-dir "${CMAKE_CURRENT_BINARY_DIR}/version-metadata-tests")
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        add_test(NAME ketupaview_os_integration_metadata_tests
-            COMMAND "${Python3_EXECUTABLE}"
-                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-os-integration-metadata.py"
-                "${CMAKE_CURRENT_SOURCE_DIR}/packaging/integration/file-types.json"
-                "${KETUPAVIEW_GENERATED_DESKTOP}"
-                --appimage-desktop "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/ketupaview.desktop"
-                --installer "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/inno/ketupaview.iss")
-        find_program(KETUPAVIEW_DESKTOP_FILE_VALIDATE desktop-file-validate)
-        if(KETUPAVIEW_DESKTOP_FILE_VALIDATE)
-            add_test(NAME ketupaview_desktop_file_validate
-                COMMAND "${KETUPAVIEW_DESKTOP_FILE_VALIDATE}"
-                    "${KETUPAVIEW_GENERATED_DESKTOP}")
-        endif()
-    endif()
-    add_test(NAME ketupaview_navigation_trace_summarizer_tests
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/navigation_trace_summarizer_tests.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tools/summarize_navigation_trace.py")
-    add_test(NAME ketupaview_translation_catalog_tests
-        COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-translations.py"
-            "${CMAKE_CURRENT_SOURCE_DIR}/translations")
-    set_tests_properties(ketupaview_translation_catalog_tests PROPERTIES
-        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-endif()
-add_executable(ketupaview_preferences_tests tests/preferences_tests.cpp)
-target_link_libraries(ketupaview_preferences_tests PRIVATE ketupaview_core)
-add_test(NAME ketupaview_preferences_tests COMMAND ketupaview_preferences_tests)
-add_executable(ketupaview_logging_tests tests/logging_tests.cpp
-    src/image/cancelled_decode_log_filter.cpp)
-target_include_directories(ketupaview_logging_tests PRIVATE src)
-target_link_libraries(ketupaview_logging_tests PRIVATE ketupaview_core)
-add_test(NAME ketupaview_logging_tests COMMAND ketupaview_logging_tests)
-add_executable(ketupaview_i18n_tests
-    tests/i18n_tests.cpp
-    resources/icons/ketupaview.qrc)
-target_include_directories(ketupaview_i18n_tests PRIVATE src)
-set_target_properties(ketupaview_i18n_tests PROPERTIES AUTORCC ON)
-list(JOIN KETUPAVIEW_TRANSLATED_LANGUAGES "," _ketupaview_translated_languages_csv)
-target_compile_definitions(ketupaview_i18n_tests PRIVATE
-    KETUPAVIEW_TRANSLATED_LANGUAGES="${_ketupaview_translated_languages_csv}")
-target_link_libraries(ketupaview_i18n_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_i18n_tests COMMAND ketupaview_i18n_tests)
-add_executable(ketupaview_preferences_dialog_tests
-    tests/preferences_dialog_tests.cpp
-    src/preferences/preferences_dialog.cpp
-    src/preferences/image_processing_page.cpp
-    src/preferences/keyboard_bindings_page.cpp
-    src/preferences/media_controls_preferences_page.cpp
-    src/preferences/mouse_bindings_page.cpp
-    src/preferences/os_integration_page.cpp
-    src/preferences/preferences_page_navigator.cpp
-    src/preferences/slideshow_preferences_page.cpp
-    src/preferences/theme_selector.cpp
-    src/preferences/wrapped_note.cpp
-    src/preferences/video_preferences_page.cpp
-    src/preferences/diagnostics_preferences_page.cpp
-    src/video/video_formats.cpp
-    src/theme/theme_file.cpp
-    src/theme/viewer_theme.cpp
-    src/ui/application_theme.cpp
-)
-target_include_directories(ketupaview_preferences_dialog_tests PRIVATE src)
-target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::Widgets ketupaview_core)
-add_test(NAME ketupaview_preferences_dialog_tests COMMAND ketupaview_preferences_dialog_tests)
-add_executable(ketupaview_preferences_theme_parity_tests
-    tests/preferences_dialog_theme_parity_tests.cpp
-    tests/preferences_dialog_theme_diagnostics.cpp
-    src/preferences/preferences_dialog.cpp
-    src/preferences/image_processing_page.cpp
-    src/preferences/keyboard_bindings_page.cpp
-    src/preferences/media_controls_preferences_page.cpp
-    src/preferences/mouse_bindings_page.cpp
-    src/preferences/os_integration_page.cpp
-    src/preferences/preferences_page_navigator.cpp
-    src/preferences/slideshow_preferences_page.cpp
-    src/preferences/theme_selector.cpp
-    src/preferences/wrapped_note.cpp
-    src/preferences/video_preferences_page.cpp
-    src/preferences/diagnostics_preferences_page.cpp
-    src/video/video_formats.cpp
-    src/theme/theme_file.cpp
-    src/theme/viewer_theme.cpp
-    src/ui/application_theme.cpp
-)
-target_include_directories(ketupaview_preferences_theme_parity_tests PRIVATE src)
-target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::Widgets ketupaview_core)
-if(KETUPAVIEW_ENABLE_VIDEO)
-    # The Video page reports playback as available, matching the application.
-    target_compile_definitions(ketupaview_preferences_dialog_tests PRIVATE KETUPAVIEW_HAS_VIDEO=1)
-    target_compile_definitions(ketupaview_preferences_theme_parity_tests PRIVATE KETUPAVIEW_HAS_VIDEO=1)
-endif()
-add_test(NAME ketupaview_preferences_theme_parity_tests
-    COMMAND ketupaview_preferences_theme_parity_tests)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewTests.cmake")
 
 qt_add_translations(
     TARGETS ketupaview ketupaview_i18n_tests
@@ -562,215 +377,3 @@ qt_add_translations(
     LUPDATE_OPTIONS -no-obsolete
     MERGE_QT_TRANSLATIONS
 )
-add_executable(ketupaview_theme_tests tests/theme_tests.cpp)
-target_include_directories(ketupaview_theme_tests PRIVATE src)
-target_link_libraries(ketupaview_theme_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_theme_tests COMMAND ketupaview_theme_tests)
-set_tests_properties(ketupaview_theme_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_window_helpers_tests tests/window_helpers_tests.cpp)
-target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
-target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
-set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_video_transport_tests tests/video_transport_tests.cpp)
-target_include_directories(ketupaview_video_transport_tests PRIVATE src)
-target_link_libraries(ketupaview_video_transport_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_video_transport_tests COMMAND ketupaview_video_transport_tests)
-set_tests_properties(ketupaview_video_transport_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-if(KETUPAVIEW_ENABLE_VIDEO)
-    # Real decoding of every video fixture through Qt Multimedia.
-    # QtVideoPlayer is compiled in directly; the controller test loads the
-    # real video module from the build directory.
-    add_executable(ketupaview_qt_video_player_tests tests/qt_video_player_tests.cpp
-        src/video/qt_video_player.cpp)
-    target_include_directories(ketupaview_qt_video_player_tests PRIVATE src)
-    target_link_libraries(ketupaview_qt_video_player_tests PRIVATE ketupaview_ui Qt6::Multimedia)
-    add_dependencies(ketupaview_qt_video_player_tests ketupaview_video)
-    add_executable(ketupaview_video_module_loader_tests tests/video_module_loader_tests.cpp)
-    target_include_directories(ketupaview_video_module_loader_tests PRIVATE src)
-    target_link_libraries(ketupaview_video_module_loader_tests PRIVATE ketupaview_ui)
-    add_dependencies(ketupaview_video_module_loader_tests ketupaview_video)
-    add_test(NAME ketupaview_video_module_loader_tests COMMAND ketupaview_video_module_loader_tests)
-    set_tests_properties(ketupaview_video_module_loader_tests PROPERTIES
-        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-    add_test(NAME ketupaview_qt_video_player_tests
-        COMMAND ketupaview_qt_video_player_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
-    set_tests_properties(ketupaview_qt_video_player_tests PROPERTIES
-        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-endif()
-add_executable(ketupaview_fast_navigation_tests tests/fast_navigation_tests.cpp)
-target_include_directories(ketupaview_fast_navigation_tests PRIVATE src)
-target_link_libraries(ketupaview_fast_navigation_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_fast_navigation_tests COMMAND ketupaview_fast_navigation_tests)
-set_tests_properties(ketupaview_fast_navigation_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
-target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)
-target_link_libraries(ketupaview_loading_indicator_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_loading_indicator_tests COMMAND ketupaview_loading_indicator_tests)
-set_tests_properties(ketupaview_loading_indicator_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_title_bar_button_tests tests/title_bar_button_tests.cpp)
-target_include_directories(ketupaview_title_bar_button_tests PRIVATE src)
-target_link_libraries(ketupaview_title_bar_button_tests PRIVATE ketupaview_ui)
-add_test(NAME ketupaview_title_bar_button_tests COMMAND ketupaview_title_bar_button_tests)
-add_executable(ketupaview_image_canvas_tests
-    tests/image_canvas_tests.cpp
-    src/ui/application_theme.cpp
-    src/image/image_animation.cpp
-    src/image/image_canvas.cpp
-    src/image/canvas_mouse_controller.cpp
-    src/image/canvas_mouse_mapping.cpp
-    src/image/canvas_overlays.cpp
-    src/image/image_information_overlay.cpp
-    src/image/image_warning_overlay.cpp
-    src/image/scaled_image_provider.cpp
-)
-target_include_directories(ketupaview_image_canvas_tests PRIVATE src)
-target_link_libraries(ketupaview_image_canvas_tests PRIVATE Qt6::Widgets ketupaview_core)
-add_test(NAME ketupaview_image_canvas_tests COMMAND ketupaview_image_canvas_tests)
-add_test(NAME ketupaview_image_canvas_hidpi_tests
-    COMMAND ketupaview_image_canvas_tests --hidpi)
-set_tests_properties(ketupaview_image_canvas_hidpi_tests PROPERTIES
-    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT};QT_SCALE_FACTOR=2")
-if(KETUPAVIEW_ARCHIVES_FOUND)
-    add_executable(ketupaview_archive_tests
-        tests/archive_tests.cpp
-        tests/archive_test_fixtures.cpp)
-    target_include_directories(ketupaview_archive_tests PRIVATE src)
-    target_link_libraries(ketupaview_archive_tests PRIVATE
-        Qt6::Widgets ketupaview_ui LibArchive::LibArchive libzip::zip)
-    target_link_libraries(ketupaview_archive_tests PRIVATE WebP::webp WebP::libwebpmux)
-    target_compile_definitions(ketupaview_archive_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
-    configure_file(tests/fixtures/test_read_format_rar.rar
-        ${CMAKE_CURRENT_BINARY_DIR}/test_read_format_rar.rar COPYONLY)
-    foreach(_rar_fixture rar3_images.rar rar5_images.rar rar5_solid_images.rar
-                         cbr_navigation.cbr rar5_encrypted.rar rar5_media.cbr
-                         rar5_many_headers.rar)
-        configure_file(tests/fixtures/${_rar_fixture}
-            ${CMAKE_CURRENT_BINARY_DIR}/${_rar_fixture} COPYONLY)
-    endforeach()
-    configure_file(tests/fixtures/animated.webp
-        ${CMAKE_CURRENT_BINARY_DIR}/animated.webp COPYONLY)
-    configure_file(tests/fixtures/still.webp
-        ${CMAKE_CURRENT_BINARY_DIR}/still.webp COPYONLY)
-    configure_file(tests/fixtures/animated.gif
-        ${CMAKE_CURRENT_BINARY_DIR}/animated.gif COPYONLY)
-    add_test(NAME ketupaview_archive_tests COMMAND ketupaview_archive_tests)
-    add_executable(ketupaview_rar_archive_tests tests/rar_archive_tests.cpp)
-    target_include_directories(ketupaview_rar_archive_tests PRIVATE src)
-    target_link_libraries(ketupaview_rar_archive_tests PRIVATE
-        Qt6::Widgets ketupaview_ui LibArchive::LibArchive libzip::zip)
-    add_test(NAME ketupaview_rar_archive_tests COMMAND ketupaview_rar_archive_tests)
-    add_executable(ketupaview_navigation_performance_benchmark
-        tests/navigation_performance_benchmark.cpp)
-    target_include_directories(ketupaview_navigation_performance_benchmark PRIVATE src)
-    target_link_libraries(ketupaview_navigation_performance_benchmark
-        PRIVATE ketupaview_ui LibArchive::LibArchive)
-    if(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS)
-        add_executable(ketupaview_archive_listing_benchmark
-            tests/archive_listing_benchmark.cpp)
-        target_include_directories(ketupaview_archive_listing_benchmark PRIVATE src)
-        target_link_libraries(ketupaview_archive_listing_benchmark
-            PRIVATE ketupaview_archive LibArchive::LibArchive)
-        add_executable(ketupaview_archive_member_read_benchmark
-            tests/archive_member_read_benchmark.cpp)
-        target_include_directories(ketupaview_archive_member_read_benchmark PRIVATE src)
-        target_link_libraries(ketupaview_archive_member_read_benchmark
-            PRIVATE Qt6::Widgets ketupaview_archive ketupaview_core libzip::zip)
-        add_executable(ketupaview_archive_member_reuse_benchmark
-            tests/archive_member_reuse_benchmark.cpp)
-        target_include_directories(ketupaview_archive_member_reuse_benchmark PRIVATE src)
-        target_link_libraries(ketupaview_archive_member_reuse_benchmark
-            PRIVATE Qt6::Core ketupaview_archive libzip::zip)
-    endif()
-    if(CMAKE_CONFIGURATION_TYPES)
-        add_custom_command(TARGET ketupaview_archive_tests POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/test_read_format_rar.rar"
-                "$<TARGET_FILE_DIR:ketupaview_archive_tests>/test_read_format_rar.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/still.webp"
-                "$<TARGET_FILE_DIR:ketupaview_archive_tests>/still.webp"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/animated.webp"
-                "$<TARGET_FILE_DIR:ketupaview_archive_tests>/animated.webp"
-            VERBATIM
-        )
-        add_custom_command(TARGET ketupaview_rar_archive_tests POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar3_images.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar3_images.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_images.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_images.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_solid_images.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_solid_images.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/cbr_navigation.cbr"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/cbr_navigation.cbr"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_encrypted.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_encrypted.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_many_headers.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_many_headers.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_media.cbr"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_media.cbr"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/rar5_many_headers.rar"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/rar5_many_headers.rar"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/animated.gif"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/animated.gif"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/animated.webp"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/animated.webp"
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/still.webp"
-                "$<TARGET_FILE_DIR:ketupaview_rar_archive_tests>/still.webp"
-            VERBATIM
-        )
-    endif()
-endif()
-
-if(UNIX AND NOT APPLE)
-    set_tests_properties(ketupaview_widgets_smoke ketupaview_preferences_smoke ketupaview_viewer_smoke
-        ketupaview_preferences_dialog_tests ketupaview_image_canvas_tests ketupaview_image_format_tests
-        ketupaview_startup_integration_tests ketupaview_i18n_tests PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-    )
-    if(KETUPAVIEW_ARCHIVES_FOUND)
-        set_tests_properties(ketupaview_archive_tests ketupaview_rar_archive_tests PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        )
-    endif()
-    set_tests_properties(ketupaview_title_bar_button_tests PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-    )
-    set_tests_properties(ketupaview_collection_navigation_tests PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-    )
-endif()
-set_tests_properties(
-    ketupaview_widgets_smoke ketupaview_preferences_smoke ketupaview_viewer_smoke
-    ketupaview_startup_integration_tests ketupaview_image_format_tests
-    ketupaview_core_tests ketupaview_collection_navigation_tests
-    ketupaview_os_integration_tests
-    ketupaview_image_loading_generation_tests
-    ketupaview_navigation_trace_tests
-    ketupaview_preferences_tests ketupaview_preferences_dialog_tests ketupaview_i18n_tests
-    ketupaview_preferences_theme_parity_tests ketupaview_title_bar_button_tests
-    ketupaview_image_canvas_tests ketupaview_logging_tests
-    ketupaview_logging_integration_tests
-    PROPERTIES ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}"
-)
-if(KETUPAVIEW_ARCHIVES_FOUND)
-    set_tests_properties(ketupaview_archive_tests ketupaview_rar_archive_tests PROPERTIES
-        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-endif()

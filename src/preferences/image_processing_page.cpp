@@ -27,6 +27,60 @@ ImageProcessingPage::ImageProcessingPage(const ketupaview::ViewerPreferences &pr
                                static_cast<int>(ketupaview::ImageScalingMode::HighQuality));
     imageScalingMode_->setCurrentIndex(
         imageScalingMode_->findData(static_cast<int>(preferences.imageScalingMode)));
+    reducedDecoding_ = new QComboBox(this);
+    reducedDecoding_->setObjectName(QStringLiteral("reducedDecoding"));
+    reducedDecoding_->addItem(QCoreApplication::translate("PreferencesDialog", "Off (always full resolution)"),
+                              static_cast<int>(ketupaview::ReducedDecoding::Off));
+    reducedDecoding_->addItem(QCoreApplication::translate("PreferencesDialog", "Formats that decode smaller directly"),
+                              static_cast<int>(ketupaview::ReducedDecoding::FastFormats));
+    reducedDecoding_->addItem(QCoreApplication::translate("PreferencesDialog", "All formats"),
+                              static_cast<int>(ketupaview::ReducedDecoding::AllFormats));
+    reducedDecoding_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "Decode large images at the size the window shows them. This uses far less memory, so "
+        "more pages fit in the cache, and JPEG and WebP images also decode faster. Other "
+        "formats are decoded fully and reduced afterwards. The full resolution is loaded when "
+        "you zoom in further or copy the image."));
+    prefetchPagesAhead_ = new QSpinBox(this);
+    prefetchPagesAhead_->setObjectName(QStringLiteral("prefetchPagesAhead"));
+    prefetchPagesAhead_->setRange(0, ketupaview::MaximumPrefetchPagesAhead);
+    prefetchPagesAhead_->setSpecialValueText(QCoreApplication::translate("PreferencesDialog", "Off"));
+    prefetchPagesAhead_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "How many pages to load in advance in the direction you are reading, plus the "
+        "previous page. Fewer are loaded when they would not fit in the prefetch memory."));
+    prefetchThreads_ = new QSpinBox(this);
+    prefetchThreads_->setObjectName(QStringLiteral("prefetchThreads"));
+    prefetchThreads_->setRange(1, ketupaview::MaximumPrefetchThreads);
+    prefetchThreads_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "Pages loaded in advance at the same time. More helps with many small images on a "
+        "fast disk; on a slow disk or network share one or two are usually best."));
+    prefetchMemoryPercent_ = new QSpinBox(this);
+    prefetchMemoryPercent_->setObjectName(QStringLiteral("prefetchMemoryPercent"));
+    prefetchMemoryPercent_->setRange(ketupaview::MinimumPrefetchMemoryPercent,
+                                     ketupaview::MaximumPrefetchMemoryPercent);
+    prefetchMemoryPercent_->setSuffix(QCoreApplication::translate("PreferencesDialog", "% of decoded image cache"));
+    prefetchMemoryPercent_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "How much of the decoded image cache pages loaded in advance may fill, so that they "
+        "do not push out the pages you have just seen."));
+    pageTurnSettleMilliseconds_ = new QSpinBox(this);
+    pageTurnSettleMilliseconds_->setObjectName(QStringLiteral("pageTurnSettleMilliseconds"));
+    pageTurnSettleMilliseconds_->setRange(0, ketupaview::MaximumPageTurnSettleMilliseconds);
+    pageTurnSettleMilliseconds_->setSingleStep(50);
+    pageTurnSettleMilliseconds_->setSpecialValueText(QCoreApplication::translate("PreferencesDialog", "Off"));
+    pageTurnSettleMilliseconds_->setSuffix(QCoreApplication::translate("PreferencesDialog", " ms"));
+    pageTurnSettleMilliseconds_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "While you turn pages faster than they load (a spinning mouse wheel or a held key), "
+        "the pages in between are skipped: the page counter moves at once, and a page is "
+        "loaded only after turning pauses for this long. Pages already loaded still show "
+        "immediately."));
+    connect(prefetchPagesAhead_, &QSpinBox::valueChanged, this, [this](int pages) {
+        prefetchThreads_->setEnabled(pages > 0);
+        prefetchMemoryPercent_->setEnabled(pages > 0);
+    });
     archiveImageEntryLimitMiB_ = new QSpinBox(this);
     archiveImageEntryLimitMiB_->setObjectName(QStringLiteral("archiveImageEntryLimitMiB"));
     archiveImageEntryLimitMiB_->setRange(
@@ -113,13 +167,31 @@ ImageProcessingPage::ImageProcessingPage(const ketupaview::ViewerPreferences &pr
     });
     imageForm->addRow(autoOrientation_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Image scaling"), imageScalingMode_);
+    imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Decode at window size"), reducedDecoding_);
+    imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Pages to load in advance"), prefetchPagesAhead_);
+    imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Advance loading threads"), prefetchThreads_);
+    imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Advance loading memory"), prefetchMemoryPercent_);
+    imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Skip pages while turning quickly"), pageTurnSettleMilliseconds_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Maximum archive image size"), archiveImageEntryLimitMiB_);
     imageForm->addRow(advancedCacheSizeControls_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Overall cache budget"), overallCacheBudgetMiB_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Decoded image cache"), decodedImageCacheMiB_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Scaled image cache"), scaledImageCacheMiB_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Folder/archive listing cache"), collectionListingCacheMiB_);
+    setLoadingValues(preferences);
     updateCacheBudgetControls();
+}
+
+void ImageProcessingPage::setLoadingValues(const ketupaview::ViewerPreferences &preferences)
+{
+    reducedDecoding_->setCurrentIndex(
+        reducedDecoding_->findData(static_cast<int>(preferences.reducedDecoding)));
+    prefetchPagesAhead_->setValue(preferences.prefetchPagesAhead);
+    prefetchThreads_->setValue(preferences.prefetchThreads);
+    prefetchMemoryPercent_->setValue(preferences.prefetchMemoryPercent);
+    pageTurnSettleMilliseconds_->setValue(preferences.pageTurnSettleMilliseconds);
+    prefetchThreads_->setEnabled(preferences.prefetchPagesAhead > 0);
+    prefetchMemoryPercent_->setEnabled(preferences.prefetchPagesAhead > 0);
 }
 
 void ImageProcessingPage::updateCacheBudgetControls()
@@ -137,6 +209,7 @@ void ImageProcessingPage::setPreferences(const ketupaview::ViewerPreferences &pr
     autoOrientation_->setChecked(values_.autoOrientation);
     imageScalingMode_->setCurrentIndex(
         imageScalingMode_->findData(static_cast<int>(values_.imageScalingMode)));
+    setLoadingValues(values_);
     archiveImageEntryLimitMiB_->setValue(values_.archiveImageEntryLimitMiB);
     overallCacheBudgetMiB_->setValue(values_.overallCacheBudgetMiB);
     decodedImageCacheMiB_->setValue(values_.decodedImageCacheMiB);
@@ -164,6 +237,12 @@ void ImageProcessingPage::applyTo(ketupaview::ViewerPreferences &preferences) co
     preferences.autoOrientation = autoOrientation_->isChecked();
     preferences.imageScalingMode = static_cast<ketupaview::ImageScalingMode>(
         imageScalingMode_->currentData().toInt());
+    preferences.reducedDecoding = static_cast<ketupaview::ReducedDecoding>(
+        reducedDecoding_->currentData().toInt());
+    preferences.prefetchPagesAhead = prefetchPagesAhead_->value();
+    preferences.prefetchThreads = prefetchThreads_->value();
+    preferences.prefetchMemoryPercent = prefetchMemoryPercent_->value();
+    preferences.pageTurnSettleMilliseconds = pageTurnSettleMilliseconds_->value();
     preferences.archiveImageEntryLimitMiB = archiveImageEntryLimitMiB_->value();
     preferences.advancedCacheSizeControls = advancedCacheSizeControls_->isChecked();
     preferences.overallCacheBudgetMiB = overallCacheBudgetMiB_->value();

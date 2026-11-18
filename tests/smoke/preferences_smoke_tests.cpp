@@ -1,4 +1,5 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "window/media_control_panel.h"
 #include "image/image_canvas.h"
 #include "image/image_source_catalog.h"
@@ -71,7 +72,7 @@ struct ApplicationAppearanceRestore final {
 
 } // namespace
 
-bool MainWindow::preferencesSmokeTest()
+bool MainWindowSmokeTests::preferencesSmokeTest()
 {
     // The Windows release executable uses the GUI subsystem, so Qt's stderr
     // messages are not always visible in CTest output. Keep a failure report
@@ -240,7 +241,7 @@ bool MainWindow::preferencesSmokeTest()
     }
     configuredWindow.canvas_->setImage(std::move(testImage));
     configuredWindow.canvas_->showActualSize();
-    configuredWindow.currentPath_ = firstCounterImagePath;
+    configuredWindow.sourceSession_->currentPath_ = firstCounterImagePath;
     const std::string firstCounterImage = toUtf8Path(firstCounterImagePath);
     const std::string secondCounterImage = toUtf8Path(secondCounterImagePath);
     configuredWindow.navigationController_->sequence().setFiles({firstCounterImage, secondCounterImage},
@@ -836,6 +837,22 @@ bool MainWindow::preferencesSmokeTest()
     configuredWindow.windowChrome_->applyPreferences(configuredWindow.preferences_);
     if (menuTimer->interval() != 0) {
         return fail(90);
+    }
+    // Changing the window flags hides the window; it must come back. Last,
+    // because the recreated native window may not be activated again (on
+    // Windows, a process without the foreground cannot activate it), and
+    // the shortcut steps above need an active window.
+    configuredWindow.preferences_.alwaysOnTop = true;
+    configuredWindow.applyPreferences();
+    if (!configuredWindow.isVisible() ||
+        !configuredWindow.windowFlags().testFlag(Qt::WindowStaysOnTopHint)) {
+        return fail(92);
+    }
+    configuredWindow.preferences_.alwaysOnTop = false;
+    configuredWindow.applyPreferences();
+    if (!configuredWindow.isVisible() ||
+        configuredWindow.windowFlags().testFlag(Qt::WindowStaysOnTopHint)) {
+        return fail(93);
     }
     exitAction->trigger();
     if (!configuredWindow.isHidden()) {

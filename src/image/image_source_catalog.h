@@ -8,6 +8,7 @@
 #include <QByteArray>
 #include <QFileInfo>
 #include <QFileInfoList>
+#include <QStringList>
 
 #include <functional>
 #include <string>
@@ -27,8 +28,11 @@ struct CollectionRevision final {
 [[nodiscard]] std::string toUtf8Path(const QString &path);
 [[nodiscard]] QString fromUtf8Path(const std::string &path);
 [[nodiscard]] QString collectionLocationForSource(const ImageReference &source);
+// For a directory the revision fingerprints only the files whose suffix is
+// in `pageExtensions`; an archive's revision ignores them.
 [[nodiscard]] CollectionRevision collectionRevision(const QString &path,
-                                                    CollectionKind kind);
+                                                    CollectionKind kind,
+                                                    const QStringList &pageExtensions);
 // Size + modification time of a plain image file; invalid if it is not a
 // readable regular file.
 [[nodiscard]] CollectionRevision imageFileRevision(const QString &path);
@@ -37,8 +41,28 @@ struct CollectionRevision final {
 [[nodiscard]] CollectionRevision imageSourceRevision(
     const ImageReference &source,
     const std::function<CollectionRevision(const QString &, CollectionKind)> &archiveRevision);
-[[nodiscard]] std::vector<ImageReference> folderImages(const QString &path);
-[[nodiscard]] std::vector<ImageReference> archivePages(const QString &archivePath);
+// What a path given to "open" is, found with file system access that must
+// stay off the GUI thread.
+struct OpenTarget final {
+    enum class Kind {
+        File,
+        Directory,
+        Archive,
+    };
+
+    Kind kind = Kind::File;
+    QString absolutePath;
+    // Only checked for directories; files and archives report their own
+    // read errors when they are loaded.
+    bool readable = true;
+};
+
+[[nodiscard]] OpenTarget inspectOpenTarget(const QString &path);
+
+[[nodiscard]] std::vector<ImageReference> folderImages(const QString &path,
+                                                      const QStringList &pageExtensions);
+[[nodiscard]] std::vector<ImageReference> archivePages(const QString &archivePath,
+                                                      const QStringList &pageExtensions);
 // Page references for an archive listing, carrying the archive revision and
 // the ZIP locator data of each entry.
 [[nodiscard]] std::vector<ImageReference> archiveListingPages(

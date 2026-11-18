@@ -2,6 +2,7 @@
 
 #include "image_decoder.h"
 #include "../performance/navigation_performance.h"
+#include "../platform/document_portal_path.h"
 
 #include <ketupaview/archive/archive_backend.h>
 #include <ketupaview/archive/archive_format.h>
@@ -106,7 +107,8 @@ CollectionRevision imageSourceRevision(
                                    : imageFileRevision(path);
 }
 
-CollectionRevision collectionRevision(const QString &path, CollectionKind kind)
+CollectionRevision collectionRevision(const QString &path, CollectionKind kind,
+                                      const QStringList &pageExtensions)
 {
     const QFileInfo info(path);
     if (!info.exists() ||
@@ -127,7 +129,7 @@ CollectionRevision collectionRevision(const QString &path, CollectionKind kind)
             qint64 modifiedMs = -1;
         };
         QSet<QString> supported;
-        for (const QString &extension : supportedImageExtensions()) {
+        for (const QString &extension : pageExtensions) {
             supported.insert(extension);
         }
         const QDir directory(path);
@@ -166,7 +168,24 @@ CollectionRevision collectionRevision(const QString &path, CollectionKind kind)
     return revision;
 }
 
-std::vector<ImageReference> folderImages(const QString &path)
+OpenTarget inspectOpenTarget(const QString &path)
+{
+    OpenTarget target;
+    // Inside a Flatpak a single opened file arrives through the document
+    // portal; its real location is what has the neighbouring images.
+    const QFileInfo info(ketupaview::platform::resolveDocumentPortalPath(path));
+    target.absolutePath = info.absoluteFilePath();
+    if (info.isDir()) {
+        target.kind = OpenTarget::Kind::Directory;
+        target.readable = QDir(target.absolutePath).isReadable();
+    } else if (ketupaview::archive::isArchiveFormat(
+                   ketupaview::archive::archiveFormatForPath(target.absolutePath))) {
+        target.kind = OpenTarget::Kind::Archive;
+    }
+    return target;
+}
+
+std::vector<ImageReference> folderImages(const QString &path, const QStringList &pageExtensions)
 {
     const bool trace = NavigationPerformance::enabled();
     const qint64 started = trace ? NavigationPerformance::nowNs() : 0;
@@ -174,7 +193,7 @@ std::vector<ImageReference> folderImages(const QString &path)
     const bool directoryInput = current.isDir();
     const QDir directory(directoryInput ? current.absoluteFilePath() : current.absolutePath());
     QSet<QString> supported;
-    for (const QString &extension : supportedImageExtensions()) {
+    for (const QString &extension : pageExtensions) {
         supported.insert(extension);
     }
 
@@ -225,10 +244,10 @@ std::vector<ImageReference> folderImages(const QString &path)
     return result;
 }
 
-std::vector<ImageReference> archivePages(const QString &archivePath)
+std::vector<ImageReference> archivePages(const QString &archivePath,
+                                         const QStringList &pageExtensions)
 {
-    const auto listing = ketupaview::archive::listImages(archivePath,
-                                                        supportedImageExtensions());
+    const auto listing = ketupaview::archive::listImages(archivePath, pageExtensions);
     if (!listing.error.isEmpty()) {
         return {};
     }

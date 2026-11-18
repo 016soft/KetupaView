@@ -6,9 +6,12 @@
 
 #include <ketupaview/core/cancellation.h>
 #include <ketupaview/core/image_sequence.h>
+#include <ketupaview/core/viewer_preferences.h>
 
+#include <QDeadlineTimer>
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QThreadPool>
 
 #include <atomic>
@@ -18,58 +21,99 @@
 
 namespace ketupaview::ui {
 
-// Speculatively decodes the previous and next page of the current sequence
-// into the shared DecodedImageCache on a single low-priority worker. At most
-// two prefetches are in flight; animated sources and already cached pages are
-// skipped. cancel() stops in-flight work (a newer foreground request or a
-// changed archive limit) through each job's cooperative cancellation flag, so
-// a running decode ends early; results whose source changed while decoding
-// are dropped. A foreground request for a page that is being prefetched can
+// Speculatively decodes the pages around the current one into the shared
+// DecodedImageCache on low-priority workers.
+//
+// The window: up to `pagesAhead` pages in the reading direction (learned
+// from how the current page moved) and one page the other way, nearest
+// first, for as long as their decoded size fits `memoryPercent` of the cache.
+// Sizes not decoded yet are estimated from recent decodes, so many small
+// pages are prefetched but only a few large ones; until a size is known only
+// the two neighbors are. Pages already cached count against the share too.
+//
+// Moving the window cancels jobs that left it; jobs still in it continue.
+// cancel() stops every job (a different collection, a changed archive limit,
+// or a page the user waits for that must be read: it gets the storage to
+// itself) through each job's cooperative cancellation flag, so a running
+// decode ends early; results whose source changed while decoding are
+// dropped. A foreground request for a page whose prefetch is running can
 // adopt() that job instead of decoding the page again: an adopted job is not
-// cancelled by cancel(), and its result is also handed to the adopted handler.
-// The owner must destroy this before the cache it fills.
+// cancelled by cancel() or by the window, and its result is also handed to
+// the adopted handler. The owner must destroy this before the cache it fills.
 class ImagePrefetcher final : public QObject {
     Q_OBJECT
 
 public:
-    using Decode = std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t)>;
+    using Decode = std::function<ImageDecodeResult(const ImageReference &, bool, std::int64_t,
+                                                   const DisplayDecodeTarget &)>;
     using ArchiveRevision = std::function<CollectionRevision(const QString &, CollectionKind)>;
     // Receives an adopted job's result (no image when it failed or was
     // cancelled) with the job's cache key.
     using AdoptedHandler = std::function<void(const QString &, ImageDecodeResult)>;
 
+    struct Settings final {
+        // 0 turns prefetching off.
+        int pagesAhead = ketupaview::DefaultPrefetchPagesAhead;
+        int threads = ketupaview::DefaultPrefetchThreads;
+        int memoryPercent = ketupaview::DefaultPrefetchMemoryPercent;
+    };
+
     ImagePrefetcher(DecodedImageCache &cache, ArchiveRevision archiveRevision, Decode decode);
     ~ImagePrefetcher() override;
 
-    void prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation,
-                           std::int64_t archiveLimitBytes);
+    void setSettings(const Settings &settings);
+    [[nodiscard]] const Settings &settings() const noexcept;
+
+    // Plans the window around the sequence's current page and starts the
+    // decodes it is missing.
+    void prefetchAround(const ImageSequence &sequence, bool autoOrientation,
+                        std::int64_t archiveLimitBytes, const DisplayDecodeTarget &display);
     void setAdoptedHandler(AdoptedHandler handler);
-    // Cancels every job that has not been adopted.
+    // Cancels every job that has not been adopted and forgets the window.
     void cancel() noexcept;
-    // Marks the in-flight, not cancelled job for this cache key as adopted.
+    // Marks the running, not cancelled job for this cache key as adopted. A
+    // job still waiting for a worker is not adopted (it would wait behind
+    // other prefetches); it is cancelled instead and false is returned.
     [[nodiscard]] bool adopt(const QString &cacheKey);
     // Cancels one job, adopted or not; an adopted one still reports to the
     // adopted handler.
     void cancelJob(const QString &cacheKey) noexcept;
+    // A decoded page's size, which improves the estimate for pages not
+    // decoded yet.
+    void noteDecodedBytes(qint64 bytes) noexcept;
     [[nodiscard]] int pendingCount() const noexcept;
+    // Cancels every job, drops the ones not started and waits for the running
+    // ones until the deadline. False when one is still running (blocked in I/O).
+    [[nodiscard]] bool shutdown(QDeadlineTimer deadline);
 
-    // Maximum prefetches in flight at once.
-    static constexpr int MaxInFlight = 2;
+    // Pages planned while no decoded size is known yet.
+    static constexpr int PagesWithoutEstimate = 2;
 
 private:
-    void prefetch(const ImageReference &source, bool autoOrientation,
-                  std::int64_t archiveLimitBytes);
-
     struct Job final {
         ketupaview::CancellationFlag cancellation = ketupaview::makeCancellationFlag();
+        std::shared_ptr<std::atomic<bool>> started = std::make_shared<std::atomic<bool>>(false);
         bool adopted = false;
     };
+
+    // +1 forward, -1 backward, from the move of the current page.
+    void updateDirection(const ImageSequence &sequence) noexcept;
+    void cancelOutsideWindow();
+    void prefetch(const ImageReference &source, const QString &cacheKey, bool autoOrientation,
+                  std::int64_t archiveLimitBytes, const DisplayDecodeTarget &display);
 
     DecodedImageCache &cache_;
     ArchiveRevision archiveRevision_;
     Decode decode_;
     AdoptedHandler adoptedHandler_;
+    Settings settings_;
     QHash<QString, std::shared_ptr<Job>> inFlight_;
+    QSet<QString> window_;
+    int direction_ = 1;
+    std::size_t lastIndex_ = 0;
+    std::size_t lastCount_ = 0;
+    // Running average of decoded page sizes; 0 until one is known.
+    qint64 averageDecodedBytes_ = 0;
     // Set on destruction so the pool does not wait for a full archive read.
     ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();
     int pending_ = 0;

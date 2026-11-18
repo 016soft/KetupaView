@@ -114,6 +114,12 @@ void ImageNavigationController::clearArchivePages(const QString &archivePath)
     collectionState_.clearArchivePages(archivePath);
 }
 
+void ImageNavigationController::supportedFormatsChanged()
+{
+    collectionState_.clearListings();
+    pageSequenceController_->reloadPages();
+}
+
 void ImageNavigationController::setListingCacheMaximumCostKiB(int costKiB)
 {
     collectionState_.setListingCacheMaximumCostKiB(costKiB);
@@ -121,9 +127,10 @@ void ImageNavigationController::setListingCacheMaximumCostKiB(int costKiB)
 
 std::shared_ptr<const std::vector<ImageReference>> ImageNavigationController::cacheFolderListing(
     const QString &folderPath, const CollectionRevision &revision,
-    std::vector<ImageReference> pages)
+    quint64 pageFormatsRevision, std::vector<ImageReference> pages)
 {
-    return collectionState_.storeFolderPages(folderPath, revision, std::move(pages));
+    return collectionState_.storeFolderPages(folderPath, revision, pageFormatsRevision,
+                                             std::move(pages));
 }
 
 bool ImageNavigationController::imageLoadFailed(const ImageReference &source,
@@ -167,11 +174,11 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
         QCoreApplication::translate("MainWindow", "Indexing archive %1…")
             .arg(QFileInfo(path).fileName()),
         0);
-    const QStringList extensions = supportedImageExtensions();
+    const quint64 formatsRevision = imageLoader_->pageFormats().revision;
     QPointer<ImageNavigationController> guard(this);
     imageLoader_->requestArchiveListing(
-        path, extensions,
-        [guard, path, restoreRememberedPosition, operationId, selectionGeneration,
+        path,
+        [guard, path, restoreRememberedPosition, operationId, selectionGeneration, formatsRevision,
          requestedIndex, requestedEntryPath = std::move(requestedEntryPath)](
             ketupaview::archive::ListingResult listing) {
             if (!guard || selectionGeneration != guard->sourceSelectionGeneration_) {
@@ -198,7 +205,7 @@ void ImageNavigationController::openArchive(const QString &path, bool restoreRem
             const auto cachedPages = guard->collectionState_.storeArchivePages(
                 path, {listing.archiveSizeBytes, listing.archiveModifiedTimeMs,
                        listing.archiveSizeBytes >= 0 && listing.archiveModifiedTimeMs >= 0},
-                std::move(pages));
+                formatsRevision, std::move(pages));
             if (!cachedPages || cachedPages->empty()) {
                 guard->sourceSelectionFailed();
                 return;
@@ -354,17 +361,37 @@ ImageReference ImageNavigationController::preferredPage(
                                           rememberCollectionPosition);
 }
 
-void ImageNavigationController::setPositionStoreDirectory(QString directory)
+void ImageNavigationController::setPositionStoreDirectory(QString directory, QByteArray key)
 {
-    collectionState_.setPositionStoreDirectory(std::move(directory));
+    collectionState_.setPositionStore(std::move(directory), std::move(key));
 }
 
 bool ImageNavigationController::persistCurrentPosition(
     const ImageReference &source, std::size_t lastPageIndex, std::size_t totalPages,
-    bool rememberCollectionPosition) const
+    bool rememberCollectionPosition)
 {
-    return collectionState_.persistPagePosition(source, lastPageIndex, totalPages,
-                                                rememberCollectionPosition);
+    return collectionState_.recordPagePosition(source, lastPageIndex, totalPages,
+                                               rememberCollectionPosition);
+}
+
+bool ImageNavigationController::flushPositions(int timeoutMilliseconds)
+{
+    return collectionState_.flushPagePositions(timeoutMilliseconds);
+}
+
+void ImageNavigationController::setPositionLimit(int maximumEntries)
+{
+    collectionState_.setPositionLimit(maximumEntries);
+}
+
+void ImageNavigationController::countStoredPositions(std::function<void(int)> done)
+{
+    collectionState_.countStoredPositions(std::move(done));
+}
+
+void ImageNavigationController::clearStoredPositions(std::function<void(int)> done)
+{
+    collectionState_.clearStoredPositions(std::move(done));
 }
 
 void ImageNavigationController::restoreCurrentSequence(const ImageReference &source)

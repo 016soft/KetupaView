@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QRandomGenerator>
 
 #include <utility>
 
@@ -9,12 +10,23 @@ namespace ketupaview::ui {
 namespace {
 
 const QString GeometryKey = QStringLiteral("window/geometry");
+const QString PositionStoreKeyKey = QStringLiteral("files/positionKey");
+constexpr int PositionStoreKeyBytes = 32;
+
+QByteArray randomKey()
+{
+    QByteArray key(PositionStoreKeyBytes, Qt::Uninitialized);
+    QRandomGenerator::system()->generate(
+        reinterpret_cast<quint32 *>(key.data()),
+        reinterpret_cast<quint32 *>(key.data() + key.size()));
+    return key;
+}
 const QString LastDirectoryKey = QStringLiteral("files/lastDirectory");
 // Replaced by per-collection position files; removed on startup.
 const QString LegacyRememberedPagesKey = QStringLiteral("files/rememberedPages");
-const QString FolderPageBoundaryKey = QStringLiteral("general/folderPageBoundary");
+const QString FolderPageBoundaryKey = ketupaview::generalSettingsKey(u"folderPageBoundary");
 // Replaced by FolderPageBoundaryKey; ViewerPreferences::load() still reads it.
-const QString LegacyPageBoundaryKey = QStringLiteral("general/pageBoundary");
+const QString LegacyPageBoundaryKey = ketupaview::generalSettingsKey(u"pageBoundary");
 
 } // namespace
 
@@ -44,6 +56,14 @@ ViewerSettingsStore::StartupState ViewerSettingsStore::loadStartupState()
     state.geometry = settings->value(GeometryKey).toByteArray();
     state.positionStoreDirectory = QDir(QFileInfo(settings->fileName()).absolutePath())
                                        .filePath(QStringLiteral("collection-positions"));
+    state.positionStoreKey =
+        QByteArray::fromHex(settings->value(PositionStoreKeyKey).toString().toLatin1());
+    if (state.positionStoreKey.size() != PositionStoreKeyBytes) {
+        state.positionStoreKey = randomKey();
+        settings->setValue(PositionStoreKeyKey,
+                           QString::fromLatin1(state.positionStoreKey.toHex()));
+        settings->sync();
+    }
     if (settings->contains(LegacyRememberedPagesKey)) {
         settings->remove(LegacyRememberedPagesKey);
         settings->sync();

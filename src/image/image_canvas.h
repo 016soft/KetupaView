@@ -12,6 +12,7 @@
 #include "../theme/viewer_theme.h"
 #include "canvas_mouse_controller.h"
 #include "canvas_overlays.h"
+#include "reduced_image_tracker.h"
 
 #include <QColor>
 #include <QMap>
@@ -41,8 +42,34 @@ public:
     explicit ImageCanvas(QWidget *parent = nullptr);
     ~ImageCanvas() override;
 
+    // The canvas's preferences: appearance, mouse actions, scaling, the
+    // scaled-image cache share and the background (the custom color, or
+    // `themeBackground`).
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences,
+                          const QColor &themeBackground);
+
+    // `fullSize` is the size of the whole image when `image` was decoded
+    // smaller for display (see DisplayDecodeTarget); zoom, actual size and
+    // imageSize() then refer to the full image, and the canvas asks for more
+    // pixels (setSharperImageHandler) when the view needs them.
     void setImage(QImage image, ketupaview::ui::NavigationOperationId operationId = 0,
-                  QString scaledCacheIdentity = {});
+                  QString scaledCacheIdentity = {}, QSize fullSize = {});
+    // Called, from the event loop, when the view needs more pixels than a
+    // reduced image has: zoomed in, a larger window, or withFullImage().
+    // `requiredSize` is the device-pixel size wanted for the whole image; an
+    // empty size asks for the full image. The answer is setSharperImage().
+    void setSharperImageHandler(std::function<void(QSize requiredSize)> handler);
+    // Replaces the current image's pixels with a sharper decode of the same
+    // image, keeping zoom, rotation and flip.
+    void setSharperImage(QImage image);
+    [[nodiscard]] bool showsReducedImage() const noexcept
+    {
+        return !image_.isNull() && reducedImage_.reduced();
+    }
+    // Calls `use` with the full-resolution image: at once, or after it has
+    // been decoded when a reduced image is shown. Dropped if another image
+    // is set first.
+    void withFullImage(std::function<void(const QImage &)> use);
     void stopAnimation();
     void setPlaceholderMessage(QString message);
     [[nodiscard]] bool startAnimation(const QString &filePath, const QByteArray &format);
@@ -99,6 +126,7 @@ public:
     [[nodiscard]] QSize imageSize() const noexcept;
     [[nodiscard]] QSize displaySize() const noexcept;
     [[nodiscard]] double zoomScale() const noexcept;
+    // The pixels shown, which may be reduced (see withFullImage).
     [[nodiscard]] QImage currentImage() const;
     [[nodiscard]] int scaledImageCacheCostKiB() const noexcept;
     // Diagnostics for the high-quality downscale path: the number of full
@@ -126,8 +154,17 @@ private:
     void paintImage(QPainter &painter);
     // Records the navigation trace stages of the first paint of an image.
     void recordFirstPaint(qint64 paintStartedNs);
+    // Asks for a sharper image when the view needs more pixels than shown.
+    void requestSharperImageIfNeeded();
+    void queueSharperImageRequest(QSize requiredSize);
+    void setScaledCacheIdentityForPixels();
+    [[nodiscard]] QSize logicalSize() const noexcept { return reducedImage_.fullSize(); }
 
     QImage image_;
+    // The full image's size; larger than image_ for a reduced image.
+    ketupaview::ui::ReducedImageTracker reducedImage_;
+    QString scaledCacheIdentity_;
+    std::function<void(QSize)> sharperImageHandler_;
     ketupaview::ui::ScaledImageProvider *scaledImages_ = nullptr;
     ImageAnimationPlayer *animationPlayer_ = nullptr;
     ketupaview::ViewTransform transform_;

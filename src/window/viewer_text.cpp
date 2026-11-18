@@ -100,6 +100,8 @@ QString loadingActivityTitle(LoadingActivityKind kind)
     switch (kind) {
     case LoadingActivityKind::Image:
         return QCoreApplication::translate("MainWindow", "Loading image…");
+    case LoadingActivityKind::VideoExtraction:
+        return QCoreApplication::translate("MainWindow", "Extracting video…");
     case LoadingActivityKind::PageList:
         return QCoreApplication::translate("MainWindow", "Loading image list…");
     case LoadingActivityKind::Collection:

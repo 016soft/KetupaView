@@ -14,6 +14,10 @@
 
 #include <zip.h>
 
+#ifndef ZIP_CM_ZSTD
+#define ZIP_CM_ZSTD 93 // libzip older than 1.8 (see zip_archive_utils.h)
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <cstdint>

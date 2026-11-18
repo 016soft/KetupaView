@@ -2,6 +2,8 @@
 
 #include "image_source_catalog.h"
 
+#include <ketupaview/core/cancellation.h>
+
 #include <QFutureWatcher>
 #include <QObject>
 #include <QString>
@@ -69,5 +71,41 @@ void startBackgroundTask(QObject *context, QThreadPool &pool, Worker worker,
         return runGuarded<Result>(worker);
     }));
 }
+
+// Runs an owner's background tasks under its shutdown cancellation flag and
+// counts the ones whose completion has not run yet (pendingCount()), so the
+// owner can report or wait for its outstanding work.
+class CountedBackgroundTasks final {
+public:
+    CountedBackgroundTasks(QObject *context, ketupaview::CancellationFlag cancellation)
+        : context_(context)
+        , cancellation_(std::move(cancellation))
+    {
+    }
+
+    template <typename Result, typename Worker, typename Completion>
+    void run(QThreadPool &pool, Worker worker, Completion completion)
+    {
+        ++pending_;
+        startBackgroundTask<Result>(context_, pool,
+                                    [cancellation = cancellation_,
+                                     worker = std::move(worker)]() mutable {
+                                        const ketupaview::CancellationScope scope(cancellation);
+                                        return worker();
+                                    },
+                                    [this, completion = std::move(completion)](
+                                        Result result) mutable {
+                                        --pending_;
+                                        completion(std::move(result));
+                                    });
+    }
+
+    [[nodiscard]] int pendingCount() const noexcept { return pending_; }
+
+private:
+    QObject *context_ = nullptr;
+    ketupaview::CancellationFlag cancellation_;
+    int pending_ = 0;
+};
 
 } // namespace ketupaview::ui

@@ -77,7 +77,32 @@ int main(int argc, char **argv)
         directory.path(), false);
     std::cout << (leadingDashPassed ? "PASS" : "FAIL")
               << ": -- permits a leading-dash source path\n";
-    return imagePassed && emptyPassed && firstOnlyPassed && leadingDashPassed ? 0 : 1;
+    // Test scenarios are not part of the shipped executable; its two
+    // diagnostics are documented in --help.
+    QProcess scenario;
+    scenario.start(executable, {QStringLiteral("--preferences-smoke-test")});
+    const bool scenarioFinished = scenario.waitForStarted(5000) &&
+                                  scenario.waitForFinished(15000);
+    if (!scenarioFinished) {
+        scenario.kill();
+        scenario.waitForFinished();
+    }
+    const bool scenarioRejected = scenarioFinished &&
+        scenario.exitStatus() == QProcess::NormalExit && scenario.exitCode() != 0;
+    std::cout << (scenarioRejected ? "PASS" : "FAIL")
+              << ": the application does not run test-only smoke scenarios\n";
+    QProcess help;
+    help.start(executable, {QStringLiteral("--help")});
+    const bool helpFinished = help.waitForStarted(5000) && help.waitForFinished(15000);
+    const QByteArray helpText = helpFinished ? help.readAllStandardOutput() : QByteArray();
+    const bool helpListsDiagnostics = helpText.contains("--startup-smoke-test") &&
+                                      helpText.contains("--viewer-smoke-test");
+    std::cout << (helpListsDiagnostics ? "PASS" : "FAIL")
+              << ": --help lists the package diagnostics\n";
+    return imagePassed && emptyPassed && firstOnlyPassed && leadingDashPassed &&
+                   scenarioRejected && helpListsDiagnostics
+               ? 0
+               : 1;
 }
 
 bool runCliProbe(const QString &executable, const QStringList &arguments,

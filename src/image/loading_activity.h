@@ -9,6 +9,7 @@ namespace ketupaview::ui {
 enum class LoadingActivityKind {
     None,
     Image,      // The displayed image's decode or archive member read.
+    VideoExtraction, // A video page's archive member being read or extracted.
     PageList,   // A page step queued until the folder/archive listing arrives.
     Collection, // Finding and opening the next or previous folder/archive.
     Video,      // A video page waiting for its first frame (main window only).
@@ -23,7 +24,8 @@ public:
 
     void setChangedCallback(Changed changed);
 
-    void setImageLoading(bool loading);
+    // `archiveVideo`: the awaited page is a video read from an archive.
+    void setImageLoading(bool loading, bool archiveVideo = false);
     void setPageListAwaited(bool awaited);
     void setCollectionNavigation(bool navigating);
 
@@ -35,6 +37,7 @@ private:
     Changed changed_;
     LoadingActivityKind published_ = LoadingActivityKind::None;
     bool imageLoading_ = false;
+    bool archiveVideo_ = false;
     bool pageListAwaited_ = false;
     bool collectionNavigation_ = false;
 };

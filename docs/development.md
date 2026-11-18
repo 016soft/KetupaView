@@ -165,6 +165,20 @@ On Windows, use the selected `build/ide/windows-debug` or Release directory and
 add `--build-config Debug` or `Release` to CTest when using a multi-config
 generator.
 
+### Smoke tests and diagnostics
+
+The end-to-end window scenarios (`tests/smoke/`) run from a separate test
+executable, `ketupaview_smoke_tests` (`--smoke-test`,
+`--preferences-smoke-test`, `--viewer-smoke-test`, `--archive-smoke-test`,
+`--startup-smoke-test`); CTest calls it. The shipped `ketupaview` keeps only
+the two diagnostics that are run on finished packages, both listed in
+`--help`: `--startup-smoke-test <source> [--expect-empty]` and
+`--viewer-smoke-test`.
+
+`ketupaview_file_size_tests` fails when a `src/**/*.cpp` file exceeds 600
+lines and is not on the allow-list in `scripts/check-file-sizes.py`, which
+states why the file stays whole.
+
 ## Isolated Codex/agent builds
 
 Agents must not configure or clean `build/ide/`. Reuse the shared CMake

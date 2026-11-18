@@ -20,8 +20,13 @@ QString launcherPath(const IntegrationOptions &options)
 
 QString ownerIdentity(const IntegrationOptions &options)
 {
-    return QString::fromLatin1(QCryptographicHash::hash(launcherPath(options).toUtf8(),
-                                                         QCryptographicHash::Sha256).toHex().left(16));
+    // Flatpak deployments move during updates. Native and AppImage ownership
+    // remains tied to the exact launcher path.
+    const QByteArray identity = options.flatpak
+        ? QByteArray("flatpak:") + QByteArray(flatpakApplicationId)
+        : launcherPath(options).toUtf8();
+    return QString::fromLatin1(
+        QCryptographicHash::hash(identity, QCryptographicHash::Sha256).toHex().left(16));
 }
 
 QString ownerFromHeader(const QString &path)

@@ -68,12 +68,45 @@ that are remote only.
 
 ## Flatpak and Snap
 
-Neither is shipped. Flatpak waits for an approved application ID (see the
-[roadmap](roadmap.md#flatpak)). Snap would need strict confinement, and
-writing hidden host file-manager folders would need a store-approved
-`personal-files` plug, so it is not planned. Inside a sandbox, Preferences
-reports host integration as unsupported instead of asking for broad
-permissions.
+Neither is shipped. A Flatpak test bundle with the application ID
+`com.ketupaview.KetupaView` is built by CI but is on hold for release (see the
+[roadmap](roadmap.md#flatpak)). Inside it:
+
+- **Open With** is reported as *Managed by package*: Flatpak exports the
+  desktop entry and icons, and KetupaView cannot change it.
+- **Context menus** stay opt-in. The Dolphin service menus and the Nautilus
+  script are written to the host's `~/.local/share` (the sandbox's own
+  `XDG_DATA_HOME` is private to the app), and they start
+  `flatpak run --file-forwarding com.ketupaview.KetupaView` instead of a path
+  inside the sandbox. They use the exported application icon; no icon files
+  are written. Ownership is tied to the application ID, not to the install
+  path, which changes with every update.
+- **Opened files**: a file manager hands a Flatpak a document-portal path
+  (`/run/user/<uid>/doc/<id>/<name>`) that has no sibling files. KetupaView
+  opens the real host path the portal records instead
+  (`src/platform/document_portal_path.cpp`), so the folder can be browsed.
+  This needs the package's read-only host access.
+- **Known limitation:** the portal records the real path only since
+  xdg-desktop-portal 1.19.0 (first stable series: 1.20). On a host with an
+  older portal, such as Ubuntu 24.04 with 1.18, a file opened from the file
+  manager is shown alone, without next/previous navigation. Opening the file
+  or folder from inside KetupaView, or starting
+  `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal,
+  passes the real path and avoids this.
+- **Video codecs**: H.264 and HEVC need the runtime's codec extension
+  (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
+  install by itself. When a video fails and the extension is missing, the
+  error ends with the command that installs it
+  (`src/video/flatpak_codec_hint.cpp`).
+- The package needs write access to exactly `xdg-data/kio/servicemenus` and
+  `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
+  uninstall; disable the groups in Preferences first.
+
+A Snap is planned but not started (see the [roadmap](roadmap.md#snap)). It
+would use strict confinement; writing hidden host file-manager folders would
+need a store-approved `personal-files` plug, so host context menus are not
+planned for it. Inside a Snap, Preferences reports host integration as needing
+permission instead of asking for broad access.
 
 ## Repair and removal
 

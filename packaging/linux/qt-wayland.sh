@@ -44,9 +44,15 @@ ketupaview_stage_wayland_integrations() {
             [[ "$library" == *' => '* ]] || continue
             resolved=${library#* => }
             resolved=${resolved%% (*}
+            # ldd reports a library found through the plugin's own RPATH as
+            # <plugin dir>/../../lib/<name>; compare its canonical location.
+            [[ "$resolved" == /* ]] || continue
+            resolved=$(realpath -m -- "$resolved")
             case "$resolved" in
                 "$KETUPAVIEW_WAYLAND_LIBRARY_ROOT"/libQt6*.so*)
                     soname=${library%% => *}
+                    # ldd indents its lines with a tab.
+                    soname=${soname##*[[:space:]]}
                     [[ "$soname" == libQt6*.so.* ]] || continue
                     if [[ ! -e "$appdir/usr/lib/$soname" ]]; then
                         cp -L "$resolved" "$appdir/usr/lib/$soname"

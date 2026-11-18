@@ -9,9 +9,11 @@
 #include <QImage>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QProcess>
 #include <QSemaphore>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QThreadPool>
 
 #include <atomic>
 #include <functional>
@@ -20,6 +22,8 @@
 #include <new>
 #include <stdexcept>
 #include <utility>
+#include <cstdlib>
+#include <thread>
 
 namespace {
 
@@ -54,9 +58,33 @@ bool waitUntil(const std::function<bool()> &predicate, int timeoutMs = 5000)
 
 } // namespace
 
+// Child process for the shutdown test: a folder listing blocks for 30 s, as
+// a read on an unreachable share would. The process must still end soon
+// after the loader's shutdown deadline, the way main() ends KetupaView.
+int blockedShutdownProbe()
+{
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.listFolder = [](const QString &, const QStringList &) {
+        QThread::sleep(30);
+        return std::vector<ketupaview::ImageReference>{};
+    };
+    auto *loader = new ketupaview::ui::ImageLoadingController(nullptr, std::move(operations));
+    loader->requestFolderListing(QStringLiteral("/unreachable"),
+                                 [](ketupaview::ui::FolderListingResult) {});
+    QThread::msleep(100); // Let the listing start and block.
+    if (!loader->shutdown(500)) {
+        std::_Exit(0); // What main() does when background I/O does not stop.
+    }
+    delete loader;
+    return 3; // The blocked listing was expected to outlive the deadline.
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
+    if (app.arguments().contains(QStringLiteral("--blocked-shutdown-probe"))) {
+        return blockedShutdownProbe();
+    }
     QTemporaryDir temporary;
     if (!temporary.isValid()) {
         return 2;
@@ -296,7 +324,7 @@ int main(int argc, char **argv)
     {
         QSemaphore listingStarted;
         ketupaview::ui::ImageLoadingFileOperations slowOperations;
-        slowOperations.listFolder = [&listingStarted](const QString &) {
+        slowOperations.listFolder = [&listingStarted](const QString &, const QStringList &) {
             listingStarted.release();
             QElapsedTimer slow;
             slow.start();
@@ -356,7 +384,7 @@ int main(int argc, char **argv)
                                     });
         waitUntil([&] { return recoveredAfterThrow; });
         throwingLoader.requestArchiveListing(
-            sourceA, {QStringLiteral("png")},
+            sourceA,
             [&throwingListingReported](ketupaview::archive::ListingResult result) {
                 throwingListingReported = result.images.empty() && !result.error.isEmpty();
             });
@@ -403,27 +431,121 @@ int main(int argc, char **argv)
         ok &= check(!queue.finishOne(), "cancelled listing queue starts nothing further");
     }
 
-    // DecodedImageCache keys separate revisions and archive limits, and an
-    // image larger than the whole budget is not retained.
+    // DecodedImageCache keys separate orientation and archive limits, entries
+    // record their source revision, and an image larger than the whole budget
+    // is not retained (nor is an older image under its key).
     {
         ketupaview::ui::DecodedImageCache cache;
         const ketupaview::ImageReference page{"/pics/a.png", {}};
         const ketupaview::ui::CollectionRevision revision1{10, 1000, true};
-        const ketupaview::ui::CollectionRevision revision2{10, 2000, true};
-        const QString key1 = ketupaview::ui::DecodedImageCache::key(page, false, 256, revision1);
-        ok &= check(key1 != ketupaview::ui::DecodedImageCache::key(page, false, 256, revision2) &&
-                        key1 != ketupaview::ui::DecodedImageCache::key(page, true, 256, revision1) &&
-                        key1 != ketupaview::ui::DecodedImageCache::key(page, false, 512, revision1),
-                    "decoded-image keys change with revision, orientation and archive limit");
+        const QString key1 = ketupaview::ui::DecodedImageCache::key(page, false, 256);
+        ok &= check(key1 != ketupaview::ui::DecodedImageCache::key(page, true, 256) &&
+                        key1 != ketupaview::ui::DecodedImageCache::key(page, false, 512),
+                    "decoded-image keys change with orientation and archive limit");
         cache.setMaximumCostKiB(16);
         QImage small(16, 16, QImage::Format_ARGB32);
         small.fill(Qt::red);
         QImage large(256, 256, QImage::Format_ARGB32);
         large.fill(Qt::red);
-        cache.insert(key1, small);
-        cache.insert(QStringLiteral("large"), large);
-        ok &= check(cache.object(key1) != nullptr && cache.object(QStringLiteral("large")) == nullptr,
+        cache.insert(key1, small, revision1);
+        cache.insert(QStringLiteral("large"), large, revision1);
+        ok &= check(cache.object(key1) != nullptr && cache.object(key1)->revision == revision1 &&
+                        cache.object(QStringLiteral("large")) == nullptr,
                     "decoded-image cache keeps images within budget and skips oversized ones");
+        cache.insert(key1, large, revision1);
+        ok &= check(cache.object(key1) == nullptr,
+                    "an oversized replacement does not leave the older image cached");
+    }
+
+    // Debug builds report a loading-layer file operation on the GUI thread.
+    {
+        static std::atomic<int> violations{0};
+        const auto previous = ketupaview::ui::setWorkerThreadViolationHandler(
+            [](const char *) { violations.fetch_add(1); });
+        ketupaview::ui::ImageLoadingFileOperations checkedOperations;
+        checkedOperations.getRevision = [](const QString &, ketupaview::CollectionKind,
+                                           const QStringList &) {
+            return ketupaview::ui::CollectionRevision{};
+        };
+        checkedOperations = ketupaview::ui::withWorkerThreadChecks(std::move(checkedOperations));
+        QThreadPool pool;
+        pool.start([&checkedOperations] {
+            (void)checkedOperations.getRevision({}, ketupaview::CollectionKind::Archive, {});
+        });
+        pool.waitForDone();
+        const int afterWorkerCall = violations.load();
+        (void)checkedOperations.getRevision({}, ketupaview::CollectionKind::Archive, {});
+        (void)ketupaview::ui::setWorkerThreadViolationHandler(previous);
+        if (ketupaview::ui::workerThreadChecksEnabled()) {
+            ok &= check(afterWorkerCall == 0 && violations.load() == 1,
+                        "debug builds report a file operation on the GUI thread, not on workers");
+        } else {
+            std::cout << "SKIP: worker-thread checks are compiled out of this build\n";
+        }
+    }
+
+    // No source revision is taken on the GUI thread. A cached page is shown at
+    // once; a worker then checks its revision, and a changed source is loaded
+    // again and reported a second time.
+    {
+        std::atomic<int> guiRevisions{0};
+        std::atomic<int> archiveRevision{1};
+        std::atomic<int> decodes{0};
+        ketupaview::ui::ImageLoadingFileOperations revisionOperations;
+        revisionOperations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                             const QStringList &) {
+            if (QThread::currentThread() == QCoreApplication::instance()->thread()) {
+                guiRevisions.fetch_add(1);
+            }
+            return ketupaview::ui::CollectionRevision{100, archiveRevision.load(), true};
+        };
+        revisionOperations.decode = [&](const ketupaview::ImageReference &, bool, std::int64_t) {
+            decodes.fetch_add(1);
+            ketupaview::ui::ImageDecodeResult result;
+            result.image = QImage(4, 4, QImage::Format_ARGB32);
+            result.image.fill(Qt::blue);
+            return result;
+        };
+        ketupaview::ui::ImageLoadingController revisionLoader(nullptr,
+                                                              std::move(revisionOperations));
+        const ketupaview::ImageReference member{"/books/a.cbz", "01.png"};
+        const ketupaview::ImageReference neighbor{"/books/a.cbz", "02.png"};
+        int delivered = 0;
+        std::int64_t deliveredRevision = -1;
+        const auto request = [&] {
+            revisionLoader.requestImage(
+                member, false, false,
+                [&](const ketupaview::ImageReference &source, ketupaview::ui::ImageDecodeResult result,
+                    bool, bool current) {
+                    if (current && !result.image.isNull()) {
+                        ++delivered;
+                        deliveredRevision = source.sourceModifiedTimeMs;
+                    }
+                });
+        };
+        request();
+        ok &= check(revisionLoader.waitForPendingLoads(5000) && delivered == 1 &&
+                        decodes.load() == 1 && deliveredRevision == 1,
+                    "a cache miss decodes once and reports the revision taken on the worker");
+        request();
+        const bool shownAtOnce = delivered == 2;
+        ok &= check(shownAtOnce && revisionLoader.waitForPendingLoads(5000) && delivered == 2 &&
+                        decodes.load() == 1,
+                    "an unchanged cached page is shown at once and not decoded again");
+        archiveRevision.store(2);
+        request();
+        const bool staleShownAtOnce = delivered == 3;
+        ok &= check(staleShownAtOnce && revisionLoader.waitForPendingLoads(5000) &&
+                        delivered == 4 && decodes.load() == 2 && deliveredRevision == 2,
+                    "a cached page whose source changed is loaded again and reported again");
+        ketupaview::ImageSequence sequence;
+        sequence.setPages({member, neighbor}, member);
+        revisionLoader.prefetchNeighbors(sequence, false);
+        ok &= check(revisionLoader.waitForPendingLoads(5000) &&
+                        revisionLoader.cachedImage(neighbor, false) != nullptr,
+                    "neighbor prefetch still fills the cache");
+        ok &= check(guiRevisions.load() == 0,
+                    "requests, cache hits and prefetch take no source revision on the GUI thread");
     }
 
     // Positive prefetch: an idle neighbor is decoded into the shared cache.
@@ -456,7 +578,7 @@ int main(int argc, char **argv)
         auto listedPaths = std::make_shared<QStringList>();
         auto listedMutex = std::make_shared<QMutex>();
         ketupaview::ui::ImageLoadingFileOperations listingOperations;
-        listingOperations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+        listingOperations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
             return ketupaview::ui::CollectionRevision{};
         };
         listingOperations.listArchive = [&listingsStarted, &releaseListings, listedPaths,
@@ -474,7 +596,7 @@ int main(int argc, char **argv)
             result.images.push_back({path + QStringLiteral("/page.png")});
             return result;
         };
-        listingOperations.listFolder = [&listingsStarted, &releaseListings](const QString &path) {
+        listingOperations.listFolder = [&listingsStarted, &releaseListings](const QString &path, const QStringList &) {
             if (path.startsWith(QStringLiteral("busy"))) {
                 listingsStarted.release();
                 releaseListings.acquire();
@@ -494,16 +616,16 @@ int main(int argc, char **argv)
             };
         };
         for (const QString &busy : {QStringLiteral("busy-1"), QStringLiteral("busy-2")}) {
-            listingLoader.requestArchiveListing(busy, {QStringLiteral("png")},
+            listingLoader.requestArchiveListing(busy,
                                                 archiveCallback(busy));
         }
         ok &= check(listingsStarted.tryAcquire(2, 5000),
                     "both archive listing workers are occupied");
-        listingLoader.requestArchiveListing(QStringLiteral("owner-a"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-a"),
                                             archiveCallback(QStringLiteral("owner-a")));
-        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"),
                                             archiveCallback(QStringLiteral("owner-b")));
-        listingLoader.requestArchiveListing(QStringLiteral("owner-b"), {QStringLiteral("png")},
+        listingLoader.requestArchiveListing(QStringLiteral("owner-b"),
                                             archiveCallback(QStringLiteral("owner-b")));
         releaseListings.release(2);
         ok &= check(waitUntil([&] { return archiveResults.size() == 5; }) &&
@@ -541,5 +663,78 @@ int main(int argc, char **argv)
         ok &= check(listingLoader.waitForPendingLoads(5000),
                     "listing queues drain after independent owners complete");
     }
+
+    // Shutdown: queued work is dropped, waiting is bounded by a deadline, and
+    // a process whose reads are blocked still ends (APP-7).
+    {
+        QSemaphore revisionsStarted;
+        QSemaphore releaseRevisions;
+        std::atomic<int> revisionCalls{0};
+        std::thread releaser;
+        {
+            ketupaview::ui::ImageLoadingFileOperations blockingOperations;
+            blockingOperations.getRevision = [&](const QString &, ketupaview::CollectionKind,
+                                                 const QStringList &) {
+                revisionCalls.fetch_add(1);
+                revisionsStarted.release();
+                releaseRevisions.acquire();
+                return ketupaview::ui::CollectionRevision{};
+            };
+            ketupaview::ui::ImageLoadingController blockedLoader(nullptr,
+                                                                 std::move(blockingOperations));
+            // The general pool runs three at once; the fourth waits in its queue.
+            for (int index = 0; index < 4; ++index) {
+                blockedLoader.requestCollectionRevision(
+                    QStringLiteral("/blocked"), ketupaview::CollectionKind::Directory,
+                    [](ketupaview::ui::CollectionRevision) {});
+            }
+            ok &= check(revisionsStarted.tryAcquire(3, 5000),
+                        "three blocked revision reads are running");
+            // Released while the destructor waits for the three running reads.
+            releaser = std::thread([&releaseRevisions] {
+                QThread::msleep(200);
+                releaseRevisions.release(3);
+            });
+        }
+        releaser.join();
+        ok &= check(revisionCalls.load() == 3,
+                    "destroying the loader drops queued work instead of running it");
+
+        QSemaphore listingStarted;
+        QSemaphore releaseListing;
+        ketupaview::ui::ImageLoadingFileOperations slowListing;
+        slowListing.listFolder = [&](const QString &, const QStringList &) {
+            listingStarted.release();
+            releaseListing.acquire();
+            return std::vector<ketupaview::ImageReference>{};
+        };
+        ketupaview::ui::ImageLoadingController shutdownLoader(nullptr, std::move(slowListing));
+        shutdownLoader.requestFolderListing(QStringLiteral("/slow"),
+                                            [](ketupaview::ui::FolderListingResult) {});
+        ok &= check(listingStarted.tryAcquire(1, 5000), "the blocked listing is running");
+        QElapsedTimer shutdownTimer;
+        shutdownTimer.start();
+        const bool stopped = shutdownLoader.shutdown(200);
+        const qint64 waited = shutdownTimer.elapsed();
+        ok &= check(!stopped && waited >= 150 && waited < 2000,
+                    "shutdown reports a blocked task when its deadline passes");
+        releaseListing.release();
+        ok &= check(shutdownLoader.shutdown(5000), "shutdown succeeds once the task returns");
+
+        QProcess probe;
+        QElapsedTimer probeTimer;
+        probeTimer.start();
+        probe.start(QCoreApplication::applicationFilePath(),
+                    {QStringLiteral("--blocked-shutdown-probe")});
+        const bool finished = probe.waitForFinished(15000);
+        ok &= check(finished && probe.exitStatus() == QProcess::NormalExit &&
+                        probe.exitCode() == 0 && probeTimer.elapsed() < 10000,
+                    "a process with a read blocked for 30 s ends soon after the deadline");
+        if (!finished) {
+            probe.kill();
+            probe.waitForFinished(5000);
+        }
+    }
+
     return ok ? 0 : 1;
 }

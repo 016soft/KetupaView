@@ -1,0 +1,538 @@
+<!doctype html>
+<!--
+  KetupaView performance report viewer.
+
+  Open this file in a browser and drop one or more
+  performance-<date>-<time>.json reports on it (written to the "diagnostics"
+  folder beside KetupaView.ini when Preferences -> Diagnostics -> Performance
+  diagnostics is on). Everything runs locally: no network access, nothing is
+  uploaded. The report format is described in docs/benchmarking.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KetupaView performance report</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6676; --line: #dfe3ea;
+  --accent: #2f6fde; --accent-soft: rgba(47, 111, 222, .18); --range: #9aa8bf;
+  --good: #2e8b57; --warn: #c27c0e; --bad: #c0392b; --row: #f0f3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181e; --panel: #1d2129; --text: #e4e8ef; --muted: #98a2b3; --line: #313846;
+    --accent: #6ea0ff; --accent-soft: rgba(110, 160, 255, .22); --range: #5d6a80;
+    --good: #5cc28b; --warn: #e3a948; --bad: #ef6f61; --row: #232834;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel);
+  display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+header h1 { font-size: 18px; margin: 0; }
+main { padding: 16px 24px 48px; max-width: 1500px; margin: 0 auto; }
+#drop { border: 2px dashed var(--line); border-radius: 10px; padding: 40px; text-align: center;
+  color: var(--muted); margin: 24px 0; }
+#drop.over { border-color: var(--accent); background: var(--accent-soft); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  margin: 16px 0; padding: 14px 16px; }
+section h2 { font-size: 15px; margin: 0 0 4px; }
+section p.hint { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.card .label { color: var(--muted); font-size: 12px; }
+.card .value { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 6px 0 10px;
+  font-size: 13px; }
+select, input[type=search], button { font: inherit; color: inherit; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right;
+  white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600;
+  cursor: pointer; user-select: none; }
+th.sorted::after { content: " \25BE"; }
+th.sorted.asc::after { content: " \25B4"; }
+td.text, th.text { text-align: left; }
+tbody tr:hover { background: var(--row); }
+td.viz { width: 240px; min-width: 160px; padding-right: 14px; }
+.range { position: relative; height: 16px; }
+.range .track { position: absolute; top: 7px; height: 2px; background: var(--range);
+  border-radius: 1px; }
+.range .box { position: absolute; top: 3px; height: 10px; background: var(--accent-soft);
+  border: 1px solid var(--accent); border-radius: 2px; }
+.range .mean { position: absolute; top: 1px; width: 2px; height: 14px; background: var(--accent); }
+.bar { height: 10px; background: var(--accent); border-radius: 2px; min-width: 1px; }
+.muted { color: var(--muted); }
+.ok { color: var(--good); } .warn { color: var(--warn); } .err { color: var(--bad); }
+.legend { color: var(--muted); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 8px;
+  margin-right: 5px; vertical-align: middle; }
+.legend .l-range::before { height: 2px; background: var(--range); }
+.legend .l-box::before { background: var(--accent-soft); border: 1px solid var(--accent); }
+.legend .l-mean::before { width: 2px; height: 12px; background: var(--accent); }
+ul.notes { margin: 6px 0 0 18px; padding: 0; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KetupaView performance report</h1>
+  <label>Report <select id="reportSelect" disabled><option>none loaded</option></select></label>
+  <label><input type="file" id="fileInput" accept=".json,application/json" multiple></label>
+</header>
+<main>
+  <div id="drop">Drop <code>performance-*.json</code> reports here, or choose them above.<br>
+    They are read locally in this browser; nothing is uploaded.</div>
+  <div id="content"></div>
+</main>
+<script>
+"use strict";
+
+const reports = [];
+let current = null;
+
+// ---------- formatting ----------
+const fmtMs = ms => {
+  if (ms === null || ms === undefined || Number.isNaN(ms)) return "–";
+  if (ms >= 60000) return (ms / 60000).toFixed(1) + " min";
+  if (ms >= 1000) return (ms / 1000).toFixed(ms >= 10000 ? 1 : 2) + " s";
+  if (ms >= 100) return ms.toFixed(0) + " ms";
+  if (ms >= 10) return ms.toFixed(1) + " ms";
+  return ms.toFixed(2) + " ms";
+};
+const fmtBytes = b => {
+  if (b === null || b === undefined) return "–";
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let value = b, unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; ++unit; }
+  return (unit === 0 ? value.toFixed(0) : value.toFixed(value >= 100 ? 0 : 1)) + " " + units[unit];
+};
+const fmtMp = px => (px === null || px === undefined) ? "–" : (px / 1e6).toFixed(px >= 1e7 ? 0 : 1) + " MP";
+const fmtPx = px => (px === null || px === undefined) ? "–" : Math.round(px).toLocaleString("en-US");
+const fmtInt = n => (n === null || n === undefined) ? "–" : Number(n).toLocaleString("en-US");
+const label = s => String(s ?? "").replace(/_/g, " ");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+const sizeClassNames = {
+  under_4_mp: "< 4 MP", "4_to_16_mp": "4–16 MP", "16_to_32_mp": "16–32 MP", "32_mp_and_more": "≥ 32 MP",
+  under_100_mib: "< 100 MiB", "100_mib_to_1_gib": "100 MiB–1 GiB", "1_to_4_gib": "1–4 GiB",
+  "4_gib_and_more": "≥ 4 GiB", unknown: "unknown",
+};
+const sizeClassLabel = c => sizeClassNames[c] ?? label(c);
+const sizeClassOrder = ["under_4_mp", "4_to_16_mp", "16_to_32_mp", "32_mp_and_more",
+  "under_100_mib", "100_mib_to_1_gib", "1_to_4_gib", "4_gib_and_more", "unknown"];
+
+function outcomesHtml(outcomes) {
+  const entries = Object.entries(outcomes || {}).sort((a, b) => b[1] - a[1]);
+  return entries.map(([name, count]) => {
+    const cls = name === "success" ? "ok" : (name === "error" || name === "incomplete") ? "err" : "warn";
+    return `<span class="${cls}">${esc(label(name))} ${fmtInt(count)}</span>`;
+  }).join(", ") || "–";
+}
+
+// ---------- range visualization (log scale shared per table) ----------
+function scaleFor(values) {
+  const positive = values.filter(v => v !== null && v !== undefined && v > 0);
+  if (!positive.length) return null;
+  let lo = Math.min(...positive), hi = Math.max(...positive);
+  if (lo === hi) { lo /= 2; hi *= 2; }
+  const a = Math.log10(lo), b = Math.log10(hi);
+  return v => {
+    if (v === null || v === undefined) return 0;
+    const clamped = Math.max(lo, Math.min(hi, v <= 0 ? lo : v));
+    return (Math.log10(clamped) - a) / (b - a) * 100;
+  };
+}
+function rangeHtml(stats, scale, unit) {
+  if (!scale || !stats || !stats.count) return '<span class="muted">–</span>';
+  const g = k => stats[k + unit];
+  const min = scale(g("min")), max = scale(g("max")), mean = scale(g("mean"));
+  // Rows merged from several groups have no percentiles: no box then.
+  const hasPercentiles = g("p50") !== null && g("p50") !== undefined;
+  const p50 = hasPercentiles ? scale(g("p50")) : 0, p90 = hasPercentiles ? scale(g("p90")) : 0;
+  const tip = unit === "_ms"
+    ? `min ${fmtMs(g("min"))} · p50 ${fmtMs(g("p50"))} · mean ${fmtMs(g("mean"))} · p90 ${fmtMs(g("p90"))} · max ${fmtMs(g("max"))}`
+    : "";
+  return `<div class="range" title="${esc(tip)}">
+    <div class="track" style="left:${min}%;width:${Math.max(0.5, max - min)}%"></div>
+    ${hasPercentiles ? `<div class="box" style="left:${p50}%;width:${Math.max(0.5, p90 - p50)}%"></div>` : ""}
+    <div class="mean" style="left:${mean}%"></div></div>`;
+}
+const legendHtml = `<div class="legend"><span class="l-range">min – max</span>
+  <span class="l-box">p50 – p90</span><span class="l-mean">mean</span>
+  <span>(log scale, shared by the rows of a table)</span></div>`;
+
+// ---------- generic sortable table ----------
+// columns: {title, value(row) -> sortable, html(row) -> string, text?: bool, viz?: bool}
+function table(id, columns, rows, defaultSort) {
+  const state = {key: defaultSort ?? null, asc: false};
+  const host = document.createElement("div");
+  host.className = "scroll";
+  function render() {
+    let sorted = rows.slice();
+    if (state.key !== null) {
+      const col = columns[state.key];
+      sorted.sort((x, y) => {
+        const a = col.value(x), b = col.value(y);
+        const cmp = (a ?? -Infinity) < (b ?? -Infinity) ? -1 : (a ?? -Infinity) > (b ?? -Infinity) ? 1 : 0;
+        return state.asc ? cmp : -cmp;
+      });
+    }
+    host.innerHTML = `<table id="${id}"><thead><tr>${columns.map((c, i) =>
+      `<th data-i="${i}" class="${c.text ? "text" : ""}${c.viz ? " viz" : ""}${state.key === i ? " sorted" + (state.asc ? " asc" : "") : ""}">${esc(c.title)}</th>`
+    ).join("")}</tr></thead><tbody>${sorted.length ? sorted.map(r => `<tr>${columns.map(c =>
+      `<td class="${c.text ? "text" : ""}${c.viz ? " viz" : ""}">${c.html(r)}</td>`).join("")}</tr>`).join("")
+      : `<tr><td class="text muted" colspan="${columns.length}">No entries.</td></tr>`}</tbody></table>`;
+    host.querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
+      const i = Number(th.dataset.i);
+      if (columns[i].viz) return;
+      state.asc = state.key === i ? !state.asc : !!columns[i].text;
+      state.key = i;
+      render();
+    }));
+  }
+  render();
+  return host;
+}
+
+// Duration columns (count, sum, mean, min, p50, p90, max + range) for a stats getter.
+function durationColumns(get, scale, prefix = "") {
+  const v = k => r => get(r)?.[k];
+  return [
+    {title: prefix + "n", value: v("count"), html: r => fmtInt(get(r)?.count ?? 0)},
+    {title: prefix + "sum", value: v("sum_ms"), html: r => fmtMs(get(r)?.sum_ms)},
+    {title: prefix + "avg", value: v("mean_ms"), html: r => fmtMs(get(r)?.mean_ms)},
+    {title: prefix + "min", value: v("min_ms"), html: r => fmtMs(get(r)?.min_ms)},
+    {title: prefix + "p50", value: v("p50_ms"), html: r => fmtMs(get(r)?.p50_ms)},
+    {title: prefix + "p90", value: v("p90_ms"), html: r => fmtMs(get(r)?.p90_ms)},
+    {title: prefix + "max", value: v("max_ms"), html: r => fmtMs(get(r)?.max_ms)},
+    {title: "distribution", viz: true, value: () => 0, html: r => rangeHtml(get(r), scale, "_ms")},
+  ];
+}
+const scaleOf = (rows, get) => scaleFor(rows.flatMap(r => { const s = get(r); return s && s.count ? [s.min_ms, s.max_ms] : []; }));
+
+function section(title, hint, ...children) {
+  const el = document.createElement("section");
+  el.innerHTML = `<h2>${esc(title)}</h2>${hint ? `<p class="hint">${hint}</p>` : ""}`;
+  children.forEach(c => typeof c === "string" ? el.insertAdjacentHTML("beforeend", c) : el.appendChild(c));
+  return el;
+}
+
+// ---------- sections ----------
+function summarySection(r) {
+  const s = r.session || {};
+  const cards = [
+    ["Started (UTC)", (s.started_utc || "").replace("T", " ").replace("Z", "")],
+    ["Duration", fmtMs((s.duration_s ?? 0) * 1000)],
+    ["Commands", fmtInt(s.operations)],
+    ["Incomplete at exit", fmtInt(s.incomplete_operations)],
+    ["App version", r.app_version || "–"],
+    ["OS", r.os || "–"],
+    ["Qt", r.qt || "–"],
+    ["CPU", r.cpu_architecture || "–"],
+  ];
+  const set = r.settings;
+  if (set) {
+    const kib = v => v === undefined || v === null || v < 0 ? "–" : fmtBytes(v * 1024);
+    cards.push(["Scaling", label(set.scaling_mode)],
+      ["Decoded image cache", set.decoded_cache_budget_kib !== undefined
+        ? `${kib(set.decoded_cache_cost_kib)} of ${kib(set.decoded_cache_budget_kib)}`
+        : `${kib(set.decoded_cache_cost_kib)} in use`],
+      ["Scaled image cache", set.scaled_cache_budget_kib !== undefined
+        ? `${kib(set.scaled_cache_cost_kib)} of ${kib(set.scaled_cache_budget_kib)}`
+        : `${kib(set.scaled_cache_cost_kib)} in use`],
+      ["Archive entry limit", fmtBytes(set.archive_entry_limit_bytes)]);
+    if (set.reduced_decoding !== undefined) {
+      cards.push(["Decode at window size", label(set.reduced_decoding)],
+        ["Pages loaded ahead", set.prefetch_pages_ahead > 0
+          ? `${set.prefetch_pages_ahead} · ${set.prefetch_threads} threads · ${set.prefetch_memory_percent}% of cache`
+          : "off"]);
+    }
+  }
+  const notes = (r.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
+  return section("Session", s.recorder_errors ? `<span class="err">${fmtInt(s.recorder_errors)} recorder errors</span>` : "",
+    `<div class="cards">${cards.map(([k, v]) => `<div class="card"><div class="label">${esc(k)}</div><div class="value">${esc(v)}</div></div>`).join("")}</div>`,
+    notes ? `<ul class="notes">${notes}</ul>` : "");
+}
+
+// Schema 3+: process memory against the image caches' share of it.
+function memorySection(r) {
+  const m = r.memory;
+  if (!m) return null;
+  const kib = v => v === undefined || v === null ? "–" : fmtBytes(v * 1024);
+  const peak = m.at_sampled_resident_peak || {};
+  const last = m.last_sample || {};
+  const cards = [
+    ["Process peak (OS)", fmtBytes(m.process_peak_resident_bytes)],
+    ["Sampled resident p50 / max", `${fmtBytes(m.sampled_resident_bytes?.p50)} / ${fmtBytes(m.sampled_resident_bytes?.max)}`],
+    ["At resident peak: caches", kib((peak.decoded_cache_cost_kib ?? 0) + (peak.scaled_cache_cost_kib ?? 0))],
+    ["At resident peak: outside caches", fmtBytes(peak.resident_outside_caches_bytes)],
+    ["Largest cache use (both)", kib(m.caches_peak_cost_kib)],
+    ["Largest decoded / scaled", `${kib(m.decoded_cache_peak_cost_kib)} / ${kib(m.scaled_cache_peak_cost_kib)}`],
+  ];
+  if (peak.anonymous_resident_bytes !== undefined) cards.push(["At resident peak: anonymous", fmtBytes(peak.anonymous_resident_bytes)]);
+  if (peak.committed_bytes !== undefined) cards.push(["At resident peak: committed", fmtBytes(peak.committed_bytes)]);
+  if (peak.heap_free_bytes !== undefined) cards.push(["At resident peak: heap in use / kept free", `${fmtBytes(peak.heap_in_use_bytes)} / ${fmtBytes(peak.heap_free_bytes)}`]);
+  if (last.resident_bytes !== undefined) cards.push(["Last sample", fmtBytes(last.resident_bytes)]);
+  return section("Memory",
+    `Sampled every ${fmtInt(m.sample_interval_ms)} ms. The cache budget covers only the cached images; "outside caches" is everything else (libraries, decodes in flight, the window, freed heap the allocator kept). The OS peak covers the whole process lifetime.`,
+    `<div class="cards">${cards.map(([k, v]) => `<div class="card"><div class="label">${esc(k)}</div><div class="value">${esc(v)}</div></div>`).join("")}</div>`);
+}
+
+const metrics = {
+  command_to_first_paint: "command → first paint",
+  command_to_image_set: "command → image set",
+  image_set_to_first_paint: "image set → first paint",
+};
+
+function commandsSection(r) {
+  const el = section("Commands",
+    "Every user command, grouped by kind, the collection type it switched to and whether the in-process caches were cold or warm. Timings are for successful commands only.");
+  const toolbar = document.createElement("div");
+  toolbar.className = "toolbar";
+  toolbar.innerHTML = `<label>Timing <select>${Object.entries(metrics).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label>
+    <label><input type="checkbox" checked> group by format and cache state</label>`;
+  const holder = document.createElement("div");
+  el.append(toolbar);
+  el.insertAdjacentHTML("beforeend", legendHtml);
+  el.append(holder);
+  const [metricSelect, groupBox] = toolbar.querySelectorAll("select, input");
+  const render = () => {
+    const metric = metricSelect.value;
+    let rows = r.commands || [];
+    if (!groupBox.checked) rows = mergeByKind(rows);
+    const get = row => row[metric];
+    const columns = [
+      {title: "command", text: true, value: x => x.kind, html: x => esc(label(x.kind))},
+      ...(groupBox.checked ? [
+        {title: "format", text: true, value: x => x.collection_format, html: x => esc(label(x.collection_format))},
+        {title: "cache", text: true, value: x => x.in_process_cache_state, html: x => esc(label(x.in_process_cache_state))},
+      ] : []),
+      {title: "commands", value: x => x.count, html: x => fmtInt(x.count)},
+      {title: "outcomes", text: true, value: x => x.outcomes?.success ?? 0, html: x => outcomesHtml(x.outcomes)},
+      ...durationColumns(get, scaleOf(rows, get)),
+    ];
+    holder.replaceChildren(table("commands", columns, rows, columns.findIndex(c => c.title === "sum")));
+  };
+  metricSelect.addEventListener("change", render);
+  groupBox.addEventListener("change", render);
+  render();
+  return el;
+}
+
+// Combining groups of one kind: exact for count/sum/mean/min/max; percentiles
+// cannot be merged from summaries, so they are left out.
+function mergeStats(list) {
+  const present = list.filter(s => s && s.count);
+  if (!present.length) return {count: 0};
+  const count = present.reduce((a, s) => a + s.count, 0);
+  const sum = present.reduce((a, s) => a + (s.sum_ms ?? s.mean_ms * s.count), 0);
+  return {count, sum_ms: sum, mean_ms: sum / count, min_ms: Math.min(...present.map(s => s.min_ms)),
+    max_ms: Math.max(...present.map(s => s.max_ms)), p50_ms: null, p90_ms: null};
+}
+function mergeByKind(rows) {
+  const byKind = new Map();
+  for (const row of rows) {
+    if (!byKind.has(row.kind)) byKind.set(row.kind, []);
+    byKind.get(row.kind).push(row);
+  }
+  return [...byKind].map(([kind, group]) => {
+    const outcomes = {};
+    group.forEach(g => Object.entries(g.outcomes || {}).forEach(([k, v]) => outcomes[k] = (outcomes[k] || 0) + v));
+    const merged = {kind, count: group.reduce((a, g) => a + g.count, 0), outcomes};
+    Object.keys(metrics).forEach(m => merged[m] = mergeStats(group.map(g => g[m])));
+    return merged;
+  });
+}
+
+function sizeClassValue(x) { const i = sizeClassOrder.indexOf(x.size_class); return i < 0 ? 99 : i; }
+
+function archivesSection(r) {
+  if (!r.archives) return section("Archives", "Not in this report (written by an older KetupaView).");
+  const rows = r.archives;
+  const get = x => x.command_to_first_paint;
+  const columns = [
+    {title: "archive", text: true, value: x => x.archive_format, html: x => esc(x.archive_format)},
+    {title: "size class", text: true, value: sizeClassValue, html: x => esc(sizeClassLabel(x.size_class))},
+    {title: "commands", value: x => x.count, html: x => fmtInt(x.count)},
+    {title: "outcomes", text: true, value: x => x.outcomes?.success ?? 0, html: x => outcomesHtml(x.outcomes)},
+    {title: "smallest", value: x => x.archive_bytes?.min, html: x => fmtBytes(x.archive_bytes?.min)},
+    {title: "avg size", value: x => x.archive_bytes?.mean, html: x => fmtBytes(x.archive_bytes?.mean)},
+    {title: "largest", value: x => x.archive_bytes?.max, html: x => fmtBytes(x.archive_bytes?.max)},
+    ...durationColumns(get, scaleOf(rows, get), "paint "),
+  ];
+  return section("Archives",
+    "Commands that listed or read an archive, by archive type and the size of the largest archive they used, with command → first paint for the successful ones.",
+    legendHtml, table("archives", columns, rows, 1));
+}
+
+function displayedImagesSection(r) {
+  if (!r.displayed_images) return section("Displayed images", "Not in this report.");
+  const rows = r.displayed_images;
+  const get = x => x.command_to_first_paint;
+  const columns = [
+    {title: "type", text: true, value: x => x.image_format, html: x => esc(x.image_format)},
+    {title: "size class", text: true, value: sizeClassValue, html: x => esc(sizeClassLabel(x.size_class))},
+    {title: "commands", value: x => x.count, html: x => fmtInt(x.count)},
+    {title: "outcomes", text: true, value: x => x.outcomes?.success ?? 0, html: x => outcomesHtml(x.outcomes)},
+    {title: "avg size", value: x => x.pixels?.mean, html: x => fmtMp(x.pixels?.mean)},
+    {title: "largest", value: x => x.pixels?.max, html: x => fmtMp(x.pixels?.max)},
+    ...durationColumns(get, scaleOf(rows, get), "paint "),
+  ];
+  return section("Displayed images",
+    "Commands by the type and pixel size of the image they showed (cache hits included), with command → first paint.",
+    legendHtml, table("displayed", columns, rows, 1));
+}
+
+function decodedImagesSection(r) {
+  if (!r.decoded_images) return section("Decoded images", "Not in this report.");
+  const rows = r.decoded_images;
+  const get = x => x.decode;
+  const columns = [
+    {title: "type", text: true, value: x => x.image_format, html: x => esc(x.image_format)},
+    {title: "size class", text: true, value: sizeClassValue, html: x => esc(sizeClassLabel(x.size_class))},
+    {title: "decodes", value: x => x.count, html: x => fmtInt(x.count)},
+    {title: "prefetched", value: x => x.prefetched, html: x => fmtInt(x.prefetched)},
+    {title: "cancelled", value: x => x.cancelled, html: x => fmtInt(x.cancelled ?? 0)},
+    {title: "failed", value: x => x.failed, html: x => x.failed ? `<span class="err">${fmtInt(x.failed)}</span>` : "0"},
+    {title: "reduced", value: x => x.reduced, html: x => fmtInt(x.reduced ?? 0)},
+    {title: "sharper", value: x => x.sharper, html: x => fmtInt(x.sharper ?? 0)},
+    {title: "largest (px)", value: x => x.pixels?.max, html: x => x.width_px?.count ? `${fmtPx(x.width_px.max)} × ${fmtPx(x.height_px.max)}` : "–"},
+    {title: "avg MP", value: x => x.source_pixels?.mean ?? x.pixels?.mean, html: x => fmtMp(x.source_pixels?.mean ?? x.pixels?.mean)},
+    {title: "avg decoded MP", value: x => x.pixels?.mean, html: x => fmtMp(x.pixels?.mean)},
+    {title: "avg file", value: x => x.encoded_bytes?.mean, html: x => fmtBytes(x.encoded_bytes?.mean)},
+    {title: "largest file", value: x => x.encoded_bytes?.max, html: x => fmtBytes(x.encoded_bytes?.max)},
+    {title: "bytes read", value: x => x.encoded_bytes?.sum, html: x => fmtBytes(x.encoded_bytes?.sum)},
+    ...durationColumns(get, scaleOf(rows, get), "decode "),
+    {title: "avg w/o read", value: x => x.decode_excluding_read?.mean_ms, html: x => fmtMs(x.decode_excluding_read?.mean_ms)},
+    {title: "p90 w/o read", value: x => x.decode_excluding_read?.p90_ms, html: x => fmtMs(x.decode_excluding_read?.p90_ms)},
+  ];
+  return section("Decoded images",
+    "Every image decode, including prefetches, cancelled decodes and sharper re-decodes, by image type and the image's full size: pixel and file sizes and decode time. Reduced decodes were decoded at window size; decoded MP shows the pixels produced. Decode time includes reading the file or archive member; “w/o read” subtracts it. Largest (px) shows the largest decoded width and height seen, which may come from different images.",
+    legendHtml, table("decoded", columns, rows, 2));
+}
+
+function storageReadsSection(r) {
+  if (!r.storage_reads) return section("Storage reads", "Not in this report (written by an older KetupaView).");
+  const rows = r.storage_reads;
+  const get = x => x.storage_read;
+  const member = x => x.archive_member_read;
+  const columns = [
+    {title: "source", text: true, value: x => x.source, html: x => esc(label(x.source))},
+    {title: "compression", text: true, value: x => x.compression, html: x => esc(label(x.compression))},
+    {title: "reads", value: x => x.count, html: x => fmtInt(x.count)},
+    {title: "avg size", value: x => x.bytes?.mean, html: x => fmtBytes(x.bytes?.mean)},
+    {title: "total", value: x => x.bytes?.sum, html: x => fmtBytes(x.bytes?.sum)},
+    {title: "MiB/s", value: x => x.storage_mib_per_s, html: x => x.storage_mib_per_s === undefined ? "–" : x.storage_mib_per_s.toFixed(1)},
+    ...durationColumns(get, scaleOf(rows, get), "storage "),
+    {title: "member read avg", value: x => member(x)?.mean_ms, html: x => fmtMs(member(x)?.mean_ms)},
+    {title: "beyond storage", value: x => x.member_read_beyond_storage_mean_ms, html: x => fmtMs(x.member_read_beyond_storage_mean_ms)},
+  ];
+  return section("Storage reads",
+    "Time each decode spent waiting for the disk or network share, by where it read from. MiB/s is over all reads together. For archive members, “member read avg” is the whole read and “beyond storage” what it added on average: mostly decompression. Not measured for 7z/RAR on Windows.",
+    legendHtml, table("storage", columns, rows, 2));
+}
+
+function collectionChangesSection(r) {
+  const entries = Object.entries(r.collection_changes || {});
+  const rows = entries.map(([format, v]) => ({format, ...v}));
+  const columns = [
+    {title: "format", text: true, value: x => x.format, html: x => esc(x.format)},
+    {title: "changes", value: x => x.count, html: x => fmtInt(x.count)},
+    {title: "outcomes", text: true, value: x => x.outcomes?.success ?? 0, html: x => outcomesHtml(x.outcomes)},
+    {title: "cache states", text: true, value: () => 0, html: x => esc(Object.entries(x.in_process_cache_states || {}).map(([k, v]) => `${label(k)} ${v}`).join(", "))},
+  ];
+  return section("Folder and archive changes",
+    "Open, next and previous collection commands per target format. Their timings are in the Commands table.",
+    table("changes", columns, rows, 1));
+}
+
+function stagesSection(r) {
+  const all = r.stages || [];
+  const el = section("Pipeline stages",
+    "Each instrumented step per thread. Stages overlap when work runs concurrently: compare them, do not add them up. Amounts are bytes, calls, entries or pixels depending on the stage.");
+  const threads = [...new Set(all.map(s => s.thread))].sort();
+  const toolbar = document.createElement("div");
+  toolbar.className = "toolbar";
+  toolbar.innerHTML = `<label>Thread <select><option value="">all</option>${threads.map(t => `<option>${esc(t)}</option>`).join("")}</select></label>
+    <label><input type="checkbox" checked> only stages with a duration</label>
+    <input type="search" placeholder="filter stages">`;
+  const holder = document.createElement("div");
+  el.append(toolbar);
+  el.insertAdjacentHTML("beforeend", legendHtml);
+  el.append(holder);
+  const [threadSelect, timedBox, search] = toolbar.querySelectorAll("select, input");
+  const render = () => {
+    const query = search.value.trim().toLowerCase();
+    const rows = all.filter(s => (!threadSelect.value || s.thread === threadSelect.value) &&
+      (!timedBox.checked || s.duration?.count) && (!query || s.stage.includes(query)));
+    const get = x => x.duration;
+    const maxSum = Math.max(0, ...rows.map(x => x.duration?.sum_ms ?? 0));
+    const columns = [
+      {title: "stage", text: true, value: x => x.stage, html: x => esc(label(x.stage))},
+      {title: "thread", text: true, value: x => x.thread, html: x => esc(x.thread)},
+      {title: "events", value: x => x.count, html: x => fmtInt(x.count)},
+      {title: "total time", viz: true, value: () => 0, html: x => x.duration?.sum_ms
+        ? `<div class="bar" style="width:${(x.duration.sum_ms / maxSum * 100).toFixed(1)}%" title="${esc(fmtMs(x.duration.sum_ms))}"></div>` : ""},
+      ...durationColumns(get, scaleOf(rows, get)),
+      {title: "amount sum", value: x => x.amount_sum, html: x => fmtInt(x.amount_sum)},
+      {title: "amount max", value: x => x.amount_max, html: x => fmtInt(x.amount_max)},
+    ];
+    holder.replaceChildren(table("stages", columns, rows, columns.findIndex(c => c.title === "sum")));
+  };
+  [threadSelect, timedBox].forEach(c => c.addEventListener("change", render));
+  search.addEventListener("input", render);
+  render();
+  return el;
+}
+
+// ---------- loading ----------
+function show(index) {
+  current = reports[index];
+  const content = document.getElementById("content");
+  content.replaceChildren();
+  document.getElementById("drop").style.display = reports.length ? "none" : "";
+  if (!current) return;
+  const r = current.data;
+  content.append(...[summarySection(r), memorySection(r), commandsSection(r), archivesSection(r),
+    displayedImagesSection(r), decodedImagesSection(r), storageReadsSection(r),
+    collectionChangesSection(r),
+    stagesSection(r)].filter(Boolean));
+}
+
+function refreshSelect(selectIndex) {
+  const select = document.getElementById("reportSelect");
+  select.innerHTML = reports.map((rep, i) => `<option value="${i}">${esc(rep.name)}</option>`).join("");
+  select.disabled = !reports.length;
+  select.value = String(selectIndex);
+  show(selectIndex);
+}
+
+async function load(files) {
+  let last = reports.length - 1;
+  for (const file of files) {
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.report !== "ketupaview_performance_diagnostics") throw new Error("not a KetupaView performance report");
+      reports.push({name: file.name, data});
+      last = reports.length - 1;
+    } catch (error) {
+      alert(`${file.name}: ${error.message}`);
+    }
+  }
+  if (last >= 0) refreshSelect(last);
+}
+
+document.getElementById("fileInput").addEventListener("change", e => load(e.target.files));
+document.getElementById("reportSelect").addEventListener("change", e => show(Number(e.target.value)));
+const drop = document.getElementById("drop");
+document.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+document.addEventListener("dragleave", () => drop.classList.remove("over"));
+document.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files); });
+</script>
+</body>
+</html>

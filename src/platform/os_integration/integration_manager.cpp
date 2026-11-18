@@ -19,6 +19,7 @@ namespace {
 
 IntegrationOptions detectOptions(IntegrationOptions options)
 {
+    const bool customDataHome = !options.dataHome.isEmpty();
     if (options.dataHome.isEmpty()) {
         options.dataHome = qEnvironmentVariable("XDG_DATA_HOME");
         if (options.dataHome.isEmpty()) {
@@ -34,10 +35,21 @@ IntegrationOptions detectOptions(IntegrationOptions options)
                                   isWindowsInstalledRegistration(options.executablePath);
     }
 #else
-    options.flatpak = options.flatpak || QFileInfo::exists(QStringLiteral("/.flatpak-info")) ||
-                      qEnvironmentVariableIsSet("FLATPAK_ID");
-    options.snap = options.snap || (qEnvironmentVariableIsSet("SNAP") &&
-                                    QFileInfo(qEnvironmentVariable("SNAP")).isDir());
+    // Tests with injected XDG roots must not inherit flatpak-builder's
+    // sandbox identity when simulating AppImage/native integrations.
+    if (!options.forceFilesystemBackend) {
+        options.flatpak = options.flatpak ||
+                          QFileInfo::exists(QStringLiteral("/.flatpak-info")) ||
+                          qEnvironmentVariableIsSet("FLATPAK_ID");
+        options.snap = options.snap || (qEnvironmentVariableIsSet("SNAP") &&
+                                       QFileInfo(qEnvironmentVariable("SNAP")).isDir());
+    }
+    if (options.flatpak && !customDataHome) {
+        // XDG_DATA_HOME is redirected to ~/.var/app/$FLATPAK_ID/data in a
+        // Flatpak. With the narrow xdg-data/ permissions, host file-manager
+        // metadata is exposed at ~/.local/share, not the private app data dir.
+        options.dataHome = QDir::homePath() + QStringLiteral("/.local/share");
+    }
     if (!options.appImage) {
         const QString candidate = qEnvironmentVariable("APPIMAGE");
         const QFileInfo image(candidate);

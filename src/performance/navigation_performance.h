@@ -84,6 +84,44 @@ enum class NavigationPerfStage {
     ZipMemberDataRead,
     ZipMemberReadBytes,
     ZipMemberReadCalls,
+    // Facts about a decoded image, reported on the decoding worker just
+    // before its ImageDecode/PrefetchDecode span (see traceDecodedImage).
+    ImageFormat,
+    ImageEncodedBytes,
+    ImageDecodedWidth,
+    ImageDecodedHeight,
+    // The type (an ImageFormat code) of the image an operation displays;
+    // its pixel size follows as ImagePixelWidth/Height.
+    DisplayedImageFormat,
+    // Where that image came from: a CollectionFormat code (0 folder, else the
+    // archive type).
+    DisplayedContainerFormat,
+    // The full (oriented) pixel size of a decoded image when it is known;
+    // it differs from ImageDecodedWidth/Height for a reduced decode.
+    ImageSourceWidth,
+    ImageSourceHeight,
+    // A decode stopped because the page was no longer wanted.
+    ImageDecodeCancelled,
+    // Time spent waiting for the disk or network share while decoding one
+    // image (amount: bytes read), and where it read from (amount: 0 a file,
+    // 1 an archive member).
+    StorageRead,
+    StorageReadSource,
+    // A ZIP member's compression method (amount: the ZIP method number).
+    ZipMemberCompression,
+    // Decoding the full resolution of an image first shown reduced.
+    FullResolutionDecode,
+    // Prefetch planning: pages in the window (amount) and their estimated
+    // decoded bytes; jobs cancelled because the window moved away.
+    PrefetchWindowPages,
+    PrefetchWindowBytes,
+    PrefetchOutsideWindowCancelled,
+    // Fast page turning: a step whose load waits for the steps to pause,
+    // and how long the step that was finally loaded waited.
+    PageStepDeferred,
+    PageStepSettled,
+    // Time since the previous page step (a duration).
+    PageStepInterval,
 };
 
 enum class NavigationPerfThread : quint8 {
@@ -104,6 +142,9 @@ struct NavigationPerfEvent final {
     qint64 amount = 0;
     bool flag = false;
     NavigationPerfThread thread = NavigationPerfThread::Auto;
+    // Small number unique to the OS thread that recorded the event, so
+    // concurrent workers of the same category can be told apart.
+    quint32 threadIndex = 0;
 };
 
 class NavigationPerformance final {

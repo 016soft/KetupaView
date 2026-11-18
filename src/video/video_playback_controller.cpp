@@ -1,5 +1,6 @@
 #include "video_playback_controller.h"
 
+#include "flatpak_codec_hint.h"
 #include "video_formats.h"
 
 #include <ketupaview/core/log_categories.h>
@@ -11,11 +12,13 @@
 
 #include <QEvent>
 #include <QFileInfo>
+#include <QTemporaryFile>
 #include <QKeyEvent>
 #include <QTimer>
 #include <QWidget>
 
 #include <algorithm>
+#include <utility>
 
 #if defined(__GLIBC__)
 #include <malloc.h>
@@ -67,7 +70,6 @@ void VideoPlaybackController::reportError(const QString &message)
 void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferences &preferences)
 {
     enabled_ = preferences.enableVideoPlayback && videoPlaybackAvailable();
-    setVideoPlaybackEnabled(enabled_);
     unloadWhenIdle_ = preferences.unloadVideoPlayerWhenIdle;
     unloadDelayMilliseconds_ =
         std::clamp(preferences.videoPlayerUnloadDelaySeconds, 0,
@@ -83,7 +85,8 @@ void VideoPlaybackController::applyPreferences(const ketupaview::ViewerPreferenc
     }
 }
 
-bool VideoPlaybackController::play(const ImageReference &source, QByteArray memoryData)
+bool VideoPlaybackController::play(const ImageReference &source, QByteArray memoryData,
+                                   std::shared_ptr<QTemporaryFile> extractedFile)
 {
     if (!enabled_) {
         reportError(tr("Video playback is turned off in Preferences."));
@@ -91,6 +94,10 @@ bool VideoPlaybackController::play(const ImageReference &source, QByteArray memo
     }
     // Another video within the delay keeps the existing player.
     unloadTimer_->stop();
+    // A previous extracted file is released only after the player has moved
+    // on to the new source (Windows cannot remove a file that is still open).
+    const std::shared_ptr<QTemporaryFile> previousExtractedFile =
+        std::exchange(currentExtractedFile_, std::move(extractedFile));
     currentSource_ = source;
     currentMemoryData_ = std::move(memoryData);
     setPlaying(true);
@@ -106,7 +113,9 @@ void VideoPlaybackController::startCurrent()
         setPlaying(false);
         return;
     }
-    if (currentSource_.isArchiveEntry()) {
+    if (currentExtractedFile_ != nullptr) {
+        player->playFile(currentExtractedFile_->fileName());
+    } else if (currentSource_.isArchiveEntry()) {
         player->playMemory(currentMemoryData_,
                            QFileInfo(fromUtf8Path(currentSource_.entryPath)).fileName());
     } else {
@@ -118,6 +127,11 @@ void VideoPlaybackController::startCurrent()
 #endif
 }
 
+bool VideoPlaybackController::videoPagesEnabled() const noexcept
+{
+    return enabled_;
+}
+
 void VideoPlaybackController::stop()
 {
     currentSource_ = {};
@@ -127,6 +141,8 @@ void VideoPlaybackController::stop()
         player_->stop();
     }
 #endif
+    // The player has let go of the source; this removes an extracted file.
+    currentExtractedFile_.reset();
     if (playing_ && callbacks_.videoFramesEnded) {
         callbacks_.videoFramesEnded();
     }
@@ -246,7 +262,9 @@ VideoPlayer *VideoPlaybackController::ensurePlayer()
             callbacks_.presentVideoFrame(frame);
         }
     };
-    callbacks.playbackFailed = [this](const QString &message) { reportError(message); };
+    callbacks.playbackFailed = [this](const QString &message) {
+        reportError(withFlatpakCodecHint(message, missingFlatpakCodecExtension()));
+    };
     callbacks.videoSizeChanged = [this](const QSize &size) {
         if (callbacks_.videoSizeChanged) {
             callbacks_.videoSizeChanged(size);

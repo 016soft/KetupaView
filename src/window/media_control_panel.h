@@ -3,6 +3,8 @@
 #include "theme/viewer_theme.h"
 #include "video_transport_bar.h"
 
+#include <ketupaview/core/viewer_preferences.h>
+
 #include <QPoint>
 #include <QWidget>
 
@@ -37,6 +39,8 @@ public:
     void updateSequenceState(std::size_t imageCount, std::size_t currentIndex,
                              bool hasCurrentImage);
     void retranslate();
+    // The navigation controls' visibility, hide delay and opacity.
+    void applyPreferences(const ketupaview::ViewerPreferences &preferences);
     void setControlPreferences(bool showNavigationControls, int hideDelaySeconds,
                                int opacityPercent);
     void updatePointerPosition(const QPoint &canvasPosition);

@@ -1,4 +1,5 @@
-#include "main_window.h"
+#include "main_window_smoke_tests.h"
+#include "window/source_session.h"
 #include "image/image_canvas.h"
 #include "navigation/image_navigation_controller.h"
 #include <ketupaview/archive/archive_backend.h>
@@ -22,9 +23,10 @@
 #include <QTemporaryDir>
 #include <QTimer>
 
-bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emptyArchivePath,
+bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QString &emptyArchivePath,
                                   int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     if (!ketupaview::archive::isAvailable()) {
         return false;
     }
@@ -33,8 +35,8 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
             *failureStep = step;
         }
         qWarning().noquote() << "archive smoke test failed at step" << step
-                             << "archive=" << currentPath_
-                             << "entry=" << currentEntryPath_
+                             << "archive=" << sourceSession_->currentPath()
+                             << "entry=" << sourceSession_->currentEntryPath()
                              << "status=" << statusBar()->currentMessage();
         return false;
     };
@@ -50,10 +52,10 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     if (!waitForPendingLoads(5000)) {
         return fail(11);
     }
-    if (currentPath_ != QFileInfo(archivePath).absoluteFilePath()) {
+    if (sourceSession_->currentPath() != QFileInfo(archivePath).absoluteFilePath()) {
         return fail(12);
     }
-    if (currentEntryPath_ != QStringLiteral("nested/page2.png")) {
+    if (sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png")) {
         return fail(13);
     }
     if (navigationController_->sequence().count() != 2) {
@@ -64,14 +66,14 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     }
     openImage(archivePath, 0, QStringLiteral("smoke_test"), 1);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png") ||
         navigationController_->sequence().currentIndex() != 1) {
         return fail(24);
     }
     openImage(archivePath, 0, QStringLiteral("smoke_test"), std::nullopt,
               QStringLiteral("nested/page2.png"));
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         navigationController_->sequence().currentIndex() != 0) {
         return fail(25);
     }
@@ -131,15 +133,17 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
         rememberingWindow.applyPreferences();
         rememberingWindow.openImage(archivePath);
         if (!rememberingWindow.waitForPendingLoads(5000) ||
-            rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+            rememberingWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
             QFileInfo::exists(positionDataDirectory)) {
             return fail(28);
         }
         rememberingWindow.navigate(true);
         if (!rememberingWindow.waitForPendingLoads(5000) ||
-            rememberingWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+            rememberingWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
             return fail(29);
         }
+        // Positions are written in the background; the window flushes them on close.
+        (void)rememberingWindow.navigationController_->flushPositions(5000);
         const QStringList stateFiles = QDir(positionDataDirectory).entryList(
             {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
         if (stateFiles.size() != 1) {
@@ -149,9 +153,13 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
         if (!stateFile.open(QIODevice::ReadOnly)) {
             return fail(34);
         }
-        const QJsonObject position = QJsonDocument::fromJson(stateFile.readAll()).object();
-        if (position.value(QStringLiteral("collectionPath")).toString() !=
-                QFileInfo(archivePath).absoluteFilePath() ||
+        const QByteArray stateBytes = stateFile.readAll();
+        const QJsonObject position = QJsonDocument::fromJson(stateBytes).object();
+        // The file must not reveal which archive it belongs to.
+        if (position.contains(QStringLiteral("collectionPath")) ||
+            stateBytes.contains(QFileInfo(archivePath).fileName().toUtf8()) ||
+            stateFiles.front().contains(QFileInfo(archivePath).completeBaseName()) ||
+            position.value(QStringLiteral("check")).toString().size() != 64 ||
             position.value(QStringLiteral("lastPageIndex")).toInt(-1) != 1 ||
             position.value(QStringLiteral("totalPages")).toInt(-1) != 2) {
             return fail(35);
@@ -168,12 +176,12 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
         QStringLiteral("closeCurrentSourceAction"));
     if (closeCurrentSourceAction == nullptr ||
         !restoredWindow.waitForPendingLoads(5000) ||
-        restoredWindow.currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        restoredWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(30);
     }
     closeCurrentSourceAction->trigger();
-    if (!restoredWindow.currentPath_.isEmpty() ||
-        !restoredWindow.currentEntryPath_.isEmpty() || restoredWindow.canvas_->hasImage() ||
+    if (!restoredWindow.sourceSession_->currentPath().isEmpty() ||
+        !restoredWindow.sourceSession_->currentEntryPath().isEmpty() || restoredWindow.canvas_->hasImage() ||
         restoredWindow.navigationController_->sequence().hasCurrent() ||
         restoredWindow.windowTitle() != QStringLiteral("KetupaView") ||
         restoredWindow.statusBar()->currentMessage() != tr("Open an image to begin")) {
@@ -191,14 +199,15 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     }
     restoredWindow.openImage(rememberedFolderPath);
     if (!restoredWindow.waitForPendingLoads(5000) ||
-        QFileInfo(restoredWindow.currentPath_).fileName() != QStringLiteral("page1.png")) {
+        QFileInfo(restoredWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("page1.png")) {
         return fail(38);
     }
     restoredWindow.navigate(true);
     if (!restoredWindow.waitForPendingLoads(5000) ||
-        QFileInfo(restoredWindow.currentPath_).fileName() != QStringLiteral("page2.png")) {
+        QFileInfo(restoredWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("page2.png")) {
         return fail(39);
     }
+    (void)restoredWindow.navigationController_->flushPositions(5000);
     const QStringList allPositionFiles = QDir(positionDataDirectory).entryList(
         {QStringLiteral("*.json")}, QDir::Files | QDir::NoDotAndDotDot);
     if (allPositionFiles.size() != 2) {
@@ -207,29 +216,29 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     MainWindow restoredFolderWindow(nullptr, rememberedSettingsPath);
     restoredFolderWindow.openImage(rememberedFolderPath);
     if (!restoredFolderWindow.waitForPendingLoads(5000) ||
-        QFileInfo(restoredFolderWindow.currentPath_).fileName() != QStringLiteral("page2.png")) {
+        QFileInfo(restoredFolderWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("page2.png")) {
         return fail(41);
     }
 
     navigate(true);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(2);
     }
     navigate(false);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page2.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png")) {
         return fail(3);
     }
     preferences_.archivePageBoundary = ketupaview::NavigationBoundary::Wrap;
     navigate(false);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(4);
     }
     preferences_.archivePageBoundary = ketupaview::NavigationBoundary::Stop;
     navigate(true);
-    if (currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+    if (sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(5);
     }
 
@@ -239,8 +248,8 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
                                        QPointF(20.0, 20.0), Qt::ForwardButton,
                                        Qt::ForwardButton, Qt::NoModifier);
     QCoreApplication::sendEvent(canvas_, &forwardCollectionEvent);
-    if (!waitForPendingLoads(5000) || !currentEntryPath_.isEmpty() ||
-        !QFileInfo(currentPath_).absolutePath().endsWith(QStringLiteral("z-folder")) ||
+    if (!waitForPendingLoads(5000) || !sourceSession_->currentEntryPath().isEmpty() ||
+        !QFileInfo(sourceSession_->currentPath()).absolutePath().endsWith(QStringLiteral("z-folder")) ||
         navigationController_->sequence().count() != 1 ||
         toastMessage->text() !=
             tr("Opened folder: %1").arg(QFileInfo(
@@ -252,7 +261,7 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
                                     Qt::BackButton, Qt::NoModifier);
     QCoreApplication::sendEvent(canvas_, &backCollectionEvent);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         toastMessage->text() !=
             tr("Opened archive: %1").arg(QFileInfo(
                 navigationController_->currentCollectionLocation()).fileName())) {
@@ -262,35 +271,35 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     preferences_.rememberCollectionPosition = true;
     navigate(true);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(9);
     }
     navigateCollection(true);
-    if (!waitForPendingLoads(5000) || !currentEntryPath_.isEmpty() ||
-        !QFileInfo(currentPath_).absolutePath().endsWith(QStringLiteral("z-folder"))) {
+    if (!waitForPendingLoads(5000) || !sourceSession_->currentEntryPath().isEmpty() ||
+        !QFileInfo(sourceSession_->currentPath()).absolutePath().endsWith(QStringLiteral("z-folder"))) {
         return fail(10);
     }
     navigateCollection(false);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page10.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
         return fail(16);
     }
 
     preferences_.rememberCollectionPosition = false;
     navigateCollection(true);
-    if (!waitForPendingLoads(5000) || !currentEntryPath_.isEmpty()) {
+    if (!waitForPendingLoads(5000) || !sourceSession_->currentEntryPath().isEmpty()) {
         return fail(17);
     }
     navigateCollection(false);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page2.png")) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png")) {
         return fail(18);
     }
 
     const QString previousTitle = windowTitle();
     openImage(emptyArchivePath);
     if (!waitForPendingLoads(5000) ||
-        currentEntryPath_ != QStringLiteral("nested/page2.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page2.png") ||
         windowTitle() != previousTitle ||
         !statusBar()->currentMessage().contains(tr("No supported images in archive"))) {
         return fail(8);
@@ -307,8 +316,8 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     }
     openImage(archiveCopyPath);
     auto *deleteAction = findChild<QAction *>(QStringLiteral("deleteCurrentFileAction"));
-    if (!waitForPendingLoads(5000) || currentPath_ != QFileInfo(archiveCopyPath).absoluteFilePath() ||
-        currentEntryPath_.isEmpty() || deleteAction == nullptr) {
+    if (!waitForPendingLoads(5000) || sourceSession_->currentPath() != QFileInfo(archiveCopyPath).absoluteFilePath() ||
+        sourceSession_->currentEntryPath().isEmpty() || deleteAction == nullptr) {
         return fail(22);
     }
     bool archiveConfirmationValid = false;
@@ -331,14 +340,15 @@ bool MainWindow::archiveSmokeTest(const QString &archivePath, const QString &emp
     });
     deleteAction->trigger();
     if (!archiveConfirmationValid || QFileInfo::exists(archiveCopyPath) ||
-        !currentPath_.isEmpty() || canvas_->hasImage()) {
+        !sourceSession_->currentPath().isEmpty() || canvas_->hasImage()) {
         return fail(23);
     }
     return true;
 }
 
-bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *failureStep)
+bool MainWindowSmokeTests::archiveSizeLimitSmokeTest(const QString &archivePath, int *failureStep)
 {
+    const auto everyPageStepLoads = loadEveryPageStep();
     const int previousLimit = preferences_.archiveImageEntryLimitMiB;
     const auto finish = [this, previousLimit](bool result) {
         preferences_.archiveImageEntryLimitMiB = previousLimit;
@@ -350,7 +360,7 @@ bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *fail
             *failureStep = step;
         }
         qWarning().noquote() << "archive size-limit smoke test failed at step" << step
-                             << "entry=" << currentEntryPath_
+                             << "entry=" << sourceSession_->currentEntryPath()
                              << "warning=" << canvas_->warningOverlayMessage();
         return false;
     };
@@ -362,7 +372,7 @@ bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *fail
     applyPreferences();
     openImage(archivePath);
     if (!waitForPendingLoads(10000) ||
-        currentEntryPath_ != QStringLiteral("nested/page1.png") || !canvas_->hasImage()) {
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page1.png") || !canvas_->hasImage()) {
         return finish(fail(1));
     }
 
@@ -376,7 +386,7 @@ bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *fail
     if (navigationController_->sequence().currentPage().entryPath != "nested/page2.png") {
         return finish(fail(4));
     }
-    if (currentEntryPath_ != QStringLiteral("nested/page1.png") || !canvas_->hasImage()) {
+    if (sourceSession_->currentEntryPath() != QStringLiteral("nested/page1.png") || !canvas_->hasImage()) {
         return finish(fail(5));
     }
     if (!canvas_->warningOverlayMessage().contains(tr("configured size limit"))) {
@@ -385,21 +395,21 @@ bool MainWindow::archiveSizeLimitSmokeTest(const QString &archivePath, int *fail
 
     navigate(true);
     if (!waitForPendingLoads(10000) ||
-        currentEntryPath_ != QStringLiteral("nested/page3.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page3.png") ||
         !canvas_->warningOverlayMessage().isEmpty() || !canvas_->hasImage()) {
         return finish(fail(7));
     }
 
     navigate(true);
     if (!waitForPendingLoads(10000) ||
-        currentEntryPath_ != QStringLiteral("nested/page3.png") || !canvas_->hasImage() ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page3.png") || !canvas_->hasImage() ||
         !canvas_->warningOverlayMessage().contains(tr("Could not open image:"))) {
         return finish(fail(8));
     }
 
     navigate(true);
     if (!waitForPendingLoads(10000) ||
-        currentEntryPath_ != QStringLiteral("nested/page5.png") ||
+        sourceSession_->currentEntryPath() != QStringLiteral("nested/page5.png") ||
         !canvas_->warningOverlayMessage().isEmpty() || !canvas_->hasImage()) {
         return finish(fail(9));
     }

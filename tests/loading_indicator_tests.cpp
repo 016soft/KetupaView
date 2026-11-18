@@ -2,6 +2,7 @@
 #include "image/image_loading_controller.h"
 #include "image/loading_activity.h"
 #include "navigation/image_page_sequence_controller.h"
+#include "video/video_formats.h"
 #include "window/loading_indicator.h"
 #include "window/toast_notification.h"
 
@@ -16,6 +17,8 @@
 #include <QThread>
 #include <QWidget>
 
+#include <array>
+#include <memory>
 #include <functional>
 #include <iostream>
 #include <vector>
@@ -60,29 +63,61 @@ bool waitUntil(const std::function<bool()> &predicate, int timeoutMs = 5000)
 }
 
 constexpr LoadingIndicatorTiming TestTiming{150, 300, 400};
-// For checks of the plain title: the elapsed-seconds suffix ("(0 s)") must not
-// appear even when a loaded CI runner shows the indicator late.
-constexpr LoadingIndicatorTiming NoElapsedTiming{150, 300, 600000};
 
-// Measure the indicator's actual Show event, not when setIdle() was called.
-// On a heavily loaded CI runner it may already have been visible for most
-// of its minimum duration before the test reaches the idle assertion.
-class IndicatorShowClock final : public QObject {
+// Time that only moves when the test says so: the indicator's delays are
+// checked exactly, however loaded the machine is.
+class ManualClock final : public LoadingIndicatorClock {
 public:
-    QElapsedTimer sinceShown;
-    qint64 elapsedWhenHidden = -1;
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override
+    [[nodiscard]] qint64 nowMilliseconds() const override { return now_; }
+    void start(Timer timer, int delayMilliseconds, Callback callback) override
     {
-        if (event->type() == QEvent::Show && !sinceShown.isValid()) {
-            sinceShown.start();
-        } else if (event->type() == QEvent::Hide && sinceShown.isValid() &&
-                   elapsedWhenHidden < 0) {
-            elapsedWhenHidden = sinceShown.elapsed();
-        }
-        return QObject::eventFilter(watched, event);
+        pending_[static_cast<std::size_t>(timer)] = {now_ + delayMilliseconds,
+                                                     std::move(callback)};
     }
+    void stop(Timer timer) override { pending_[static_cast<std::size_t>(timer)] = {}; }
+
+    // Moves time forward, running each timer that falls due on the way.
+    void advance(qint64 milliseconds)
+    {
+        const qint64 target = now_ + milliseconds;
+        for (;;) {
+            Pending *next = nullptr;
+            for (Pending &pending : pending_) {
+                if (pending.callback && pending.due <= target &&
+                    (next == nullptr || pending.due < next->due)) {
+                    next = &pending;
+                }
+            }
+            if (next == nullptr) {
+                break;
+            }
+            now_ = next->due;
+            const Callback callback = std::move(next->callback);
+            *next = {};
+            callback();
+        }
+        now_ = target;
+    }
+
+private:
+    struct Pending final {
+        qint64 due = -1;
+        Callback callback;
+    };
+    qint64 now_ = 0;
+    std::array<Pending, 3> pending_;
+};
+
+struct ClockedIndicator final {
+    ClockedIndicator(QWidget *canvas, QWidget *stackBelow, LoadingIndicatorTiming timing)
+    {
+        auto manual = std::make_unique<ManualClock>();
+        clock = manual.get();
+        indicator = std::make_unique<LoadingIndicator>(canvas, stackBelow, timing,
+                                                       std::move(manual));
+    }
+    ManualClock *clock = nullptr;
+    std::unique_ptr<LoadingIndicator> indicator;
 };
 
 bool indicatorTimingTests()
@@ -93,30 +128,25 @@ bool indicatorTimingTests()
     canvas.show();
 
     {
-        LoadingIndicator indicator(&canvas, nullptr, TestTiming);
-        bool everShown = false;
-        const auto sample = [&] { everShown = everShown || !indicator.isHidden(); };
+        ClockedIndicator clocked(&canvas, nullptr, TestTiming);
+        LoadingIndicator &indicator = *clocked.indicator;
         indicator.setBusy(QStringLiteral("Loading image…"));
-        pumpEvents(60, sample);
+        clocked.clock->advance(TestTiming.showDelayMilliseconds - 1);
+        const bool hiddenBeforeDelay = indicator.isHidden();
         indicator.setIdle();
-        pumpEvents(300, sample);
-        ok &= check(!everShown, "a busy period shorter than the delay never shows the indicator");
+        clocked.clock->advance(1000);
+        ok &= check(hiddenBeforeDelay && indicator.isHidden(),
+                    "a busy period shorter than the delay never shows the indicator");
     }
 
     {
-        LoadingIndicator indicator(&canvas, nullptr, NoElapsedTiming);
-        IndicatorShowClock shownClock;
-        indicator.installEventFilter(&shownClock);
-        bool shownEarly = false;
-        QElapsedTimer busyFor;
-        busyFor.start();
+        ClockedIndicator clocked(&canvas, nullptr, TestTiming);
+        LoadingIndicator &indicator = *clocked.indicator;
         indicator.setBusy(QStringLiteral("Loading image…"), QStringLiteral("page-07.png"));
-        pumpEvents(60, [&] { shownEarly = shownEarly || !indicator.isHidden(); });
-        ok &= check(!shownEarly, "the indicator stays hidden during the show delay");
-        ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 2000) &&
-                        shownClock.sinceShown.isValid() &&
-                        busyFor.elapsed() >= TestTiming.showDelayMilliseconds - 20,
-                    "a long busy period shows the indicator after the delay");
+        clocked.clock->advance(TestTiming.showDelayMilliseconds - 1);
+        ok &= check(indicator.isHidden(), "the indicator stays hidden during the show delay");
+        clocked.clock->advance(1);
+        ok &= check(!indicator.isHidden(), "a long busy period shows the indicator after the delay");
         ok &= check(indicator.titleText() == QStringLiteral("Loading image…") &&
                         indicator.detailText().contains(QStringLiteral("page-07.png")),
                     "the indicator shows the activity title and the file name");
@@ -124,46 +154,36 @@ bool indicatorTimingTests()
         ok &= check(geometry.right() >= canvas.width() - 40 && geometry.top() < 40,
                     "the indicator sits in the canvas's top-right corner like the toast");
 
-        const qint64 visibleBeforeIdle = shownClock.sinceShown.elapsed();
+        clocked.clock->advance(100);
         indicator.setIdle();
-        ok &= check(visibleBeforeIdle >= TestTiming.minimumVisibleMilliseconds ||
-                        !indicator.isHidden(),
+        ok &= check(!indicator.isHidden(),
                     "the indicator does not vanish before its minimum visible time");
-        const bool hiddenInTime = waitUntil([&] { return indicator.isHidden(); }, 2000);
-        const qint64 actualVisibleTime = shownClock.elapsedWhenHidden;
-        if (!hiddenInTime ||
-            actualVisibleTime < TestTiming.minimumVisibleMilliseconds - 30) {
-            std::cerr << "Indicator timing: elapsed before idle=" << visibleBeforeIdle
-                      << " ms, actual show-to-hide=" << actualVisibleTime
-                      << " ms, hidden=" << hiddenInTime << std::endl;
-        }
-        ok &= check(hiddenInTime &&
-                        actualVisibleTime >= TestTiming.minimumVisibleMilliseconds - 30,
+        clocked.clock->advance(TestTiming.minimumVisibleMilliseconds - 100 - 1);
+        const bool stillShown = !indicator.isHidden();
+        clocked.clock->advance(1);
+        ok &= check(stillShown && indicator.isHidden(),
                     "the indicator hides after its minimum visible time");
+
+        indicator.setBusy(QStringLiteral("Loading image…"));
+        clocked.clock->advance(TestTiming.showDelayMilliseconds);
+        indicator.setIdle();
+        indicator.setBusy(QStringLiteral("Loading image…"));
+        clocked.clock->advance(1000);
+        ok &= check(!indicator.isHidden(),
+                    "becoming busy again while lingering keeps the indicator up");
     }
 
     {
-        LoadingIndicator indicator(&canvas, nullptr, TestTiming);
-        QElapsedTimer busyFor;
-        busyFor.start();
+        ClockedIndicator clocked(&canvas, nullptr, TestTiming);
+        LoadingIndicator &indicator = *clocked.indicator;
         indicator.setBusy(QStringLiteral("Loading image…"));
-        ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 2000),
-                    "precondition: indicator shown for the elapsed-time check");
-        // The suffix is due once the busy time passes the threshold; only a
-        // title read before that can show that it starts without one.
-        const bool readBeforeThreshold =
-            busyFor.elapsed() < TestTiming.elapsedTimeAfterMilliseconds - 50;
-        const bool plainTitle = indicator.titleText() == QStringLiteral("Loading image…");
-        if (readBeforeThreshold) {
-            ok &= check(plainTitle, "no elapsed time is shown at first");
-        } else {
-            std::cout << "SKIP: no elapsed time is shown at first (indicator appeared after "
-                      << busyFor.elapsed() << " ms, past the threshold)\n";
-        }
-        ok &= check(waitUntil([&] {
-                        return indicator.titleText().startsWith(QStringLiteral("Loading image…")) &&
-                               indicator.titleText() != QStringLiteral("Loading image…");
-                    }, 2000),
+        clocked.clock->advance(TestTiming.showDelayMilliseconds);
+        ok &= check(!indicator.isHidden() &&
+                        indicator.titleText() == QStringLiteral("Loading image…"),
+                    "no elapsed time is shown at first");
+        clocked.clock->advance(TestTiming.elapsedTimeAfterMilliseconds);
+        ok &= check(indicator.titleText().startsWith(QStringLiteral("Loading image…")) &&
+                        indicator.titleText() != QStringLiteral("Loading image…"),
                     "a long load also shows the elapsed seconds");
         indicator.setBusy(QStringLiteral("Opening collection…"));
         ok &= check(indicator.titleText().startsWith(QStringLiteral("Opening collection…")),
@@ -173,10 +193,13 @@ bool indicatorTimingTests()
     {
         ToastNotification toast(&canvas);
         toast.setPreferences(true, 90);
-        LoadingIndicator indicator(&canvas, &toast, TestTiming);
+        ClockedIndicator clocked(&canvas, &toast, TestTiming);
+        LoadingIndicator &indicator = *clocked.indicator;
         toast.showToast(QStringLiteral("Opened folder: holiday"));
         indicator.setBusy(QStringLiteral("Loading image…"));
-        ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 2000) &&
+        clocked.clock->advance(TestTiming.showDelayMilliseconds);
+        pumpEvents(20);
+        ok &= check(!indicator.isHidden() &&
                         indicator.geometry().top() > toast.geometry().bottom(),
                     "the indicator stacks below a visible toast");
         const int stackedTop = indicator.geometry().top();
@@ -184,6 +207,17 @@ bool indicatorTimingTests()
         pumpEvents(20);
         ok &= check(indicator.geometry().top() < stackedTop,
                     "the indicator moves up when the toast hides");
+    }
+
+    {
+        // The real clock still drives the indicator.
+        LoadingIndicator indicator(&canvas, nullptr, TestTiming);
+        indicator.setBusy(QStringLiteral("Loading image…"));
+        ok &= check(waitUntil([&] { return !indicator.isHidden(); }, 5000),
+                    "with the real clock a long busy period shows the indicator");
+        indicator.setIdle();
+        ok &= check(waitUntil([&] { return indicator.isHidden(); }, 5000),
+                    "with the real clock the indicator hides again when idle");
     }
     return ok;
 }
@@ -201,6 +235,41 @@ ketupaview::ui::ImageDecodeResult greenImage()
     return result;
 }
 
+// A video read from an archive is reported as "Extracting video…".
+bool videoExtractionActivity()
+{
+    if (!ketupaview::ui::videoPlaybackAvailable()) {
+        return check(true, "video extraction activity skipped: build without video");
+    }
+    QSemaphore loadStarted;
+    QSemaphore releaseLoad;
+    ketupaview::ui::ImageLoadingFileOperations operations;
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
+        return ketupaview::ui::CollectionRevision{};
+    };
+    operations.loadVideo = [&](const ketupaview::ImageReference &, std::int64_t) {
+        loadStarted.release();
+        releaseLoad.acquire();
+        return greenImage();
+    };
+    ketupaview::ui::ImageLoadingController loader(nullptr, std::move(operations));
+    loader.setPageFormats(ketupaview::ui::pageFormatsFor(true));
+    bool delivered = false;
+    loader.requestImage({"/books/videos.cbz", "clip.mp4"}, false, false,
+                        [&delivered](const ketupaview::ImageReference &,
+                                     ketupaview::ui::ImageDecodeResult, bool, bool current) {
+                            delivered = current;
+                        });
+    bool ok = check(loadStarted.tryAcquire(1, 5000) &&
+                        loader.loadingActivity().kind() == LoadingActivityKind::VideoExtraction,
+                    "an archive video member shows the video extraction wait");
+    releaseLoad.release();
+    ok &= check(loader.waitForPendingLoads(5000) && delivered &&
+                    loader.loadingActivity().kind() == LoadingActivityKind::None,
+                "the wait ends when the video member is ready");
+    return ok;
+}
+
 bool activityTests(const QTemporaryDir &temporary)
 {
     bool ok = true;
@@ -210,7 +279,7 @@ bool activityTests(const QTemporaryDir &temporary)
     QSemaphore decodeStarted;
     QSemaphore releaseDecode;
     ketupaview::ui::ImageLoadingFileOperations operations;
-    operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
         return ketupaview::ui::CollectionRevision{};
     };
     operations.decode = [&](const ketupaview::ImageReference &, bool, std::int64_t) {
@@ -302,10 +371,10 @@ bool pageListTests(const QTemporaryDir &temporary)
         return started;
     };
     ketupaview::ui::ImageLoadingFileOperations operations;
-    operations.getRevision = [](const QString &, ketupaview::CollectionKind) {
+    operations.getRevision = [](const QString &, ketupaview::CollectionKind, const QStringList &) {
         return ketupaview::ui::CollectionRevision{};
     };
-    operations.listFolder = [&](const QString &) {
+    operations.listFolder = [&](const QString &, const QStringList &) {
         listingStarted.release();
         releaseListing.acquire();
         return std::vector<ketupaview::ImageReference>{page(pathA), page(pathB)};
@@ -358,6 +427,7 @@ int main(int argc, char **argv)
     }
     bool ok = indicatorTimingTests();
     ok &= activityTests(temporary);
+    ok &= videoExtractionActivity();
     ok &= pageListTests(temporary);
     return ok ? 0 : 1;
 }

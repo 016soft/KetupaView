@@ -141,18 +141,27 @@ void CollectionNavigationAttempt::tryNextCollectionCandidate(quint64 attemptGene
     }
 
     QPointer<QObject> owner = owner_;
+    // The revision of a folder fingerprints the files with a page suffix.
+    const quint64 formatsRevision = imageLoader_->pageFormats().revision;
     imageLoader_->requestCollectionRevision(
         location, kind,
         [this, owner, attemptGeneration, index = *candidateIndex, location, kind,
-         operationId](CollectionRevision revision) mutable {
+         operationId, formatsRevision](CollectionRevision revision) mutable {
             if (!owner || !attempt_ ||
                 attempt_->generation != attemptGeneration) {
+                return;
+            }
+            if (formatsRevision != imageLoader_->pageFormats().revision) {
+                // Fingerprinted under suffixes that are no longer current.
+                requestCandidateListing(attemptGeneration, index, location, kind,
+                                        operationId);
                 return;
             }
             const qint64 cacheLookupStarted = NavigationPerformance::enabled()
                                                   ? NavigationPerformance::nowNs()
                                                   : 0;
-            auto cached = collectionState_.cachedListing(location, kind, revision);
+            auto cached = collectionState_.cachedListing(location, kind, revision,
+                                                         formatsRevision);
             if (NavigationPerformance::enabled()) {
                 const bool hit = cached.status == CollectionListingCache::LookupStatus::Hit;
                 NavigationPerformance::record(
@@ -179,10 +188,13 @@ void CollectionNavigationAttempt::requestCandidateListing(
     CollectionRevision expectedRevision)
 {
     QPointer<QObject> owner = owner_;
+    // The loader lists with the page formats current at this call.
+    const quint64 formatsRevision = imageLoader_->pageFormats().revision;
     if (kind == CollectionKind::Archive) {
         imageLoader_->requestArchiveListing(
-            location, supportedImageExtensions(),
-            [this, owner, attemptGeneration, candidateIndex, location, expectedRevision](
+            location,
+            [this, owner, attemptGeneration, candidateIndex, location, expectedRevision,
+             formatsRevision](
                 ketupaview::archive::ListingResult listing) mutable {
                 if (!owner || !attempt_ ||
                     attempt_->generation != attemptGeneration) {
@@ -202,7 +214,7 @@ void CollectionNavigationAttempt::requestCandidateListing(
                 }
                 auto pages = archiveListingPages(location, listing);
                 auto sharedPages = collectionState_.storeArchivePages(
-                    location, revision, std::move(pages));
+                    location, revision, formatsRevision, std::move(pages));
                 candidateListed(attemptGeneration, candidateIndex,
                                        std::move(sharedPages), revision);
             }, operationId, expectedRevision);
@@ -210,7 +222,7 @@ void CollectionNavigationAttempt::requestCandidateListing(
     }
 
     imageLoader_->requestFolderListing(
-        location, [this, owner, attemptGeneration, candidateIndex, location](
+        location, [this, owner, attemptGeneration, candidateIndex, location, formatsRevision](
                       FolderListingResult listing) mutable {
             if (!owner || !attempt_ ||
                 attempt_->generation != attemptGeneration) {
@@ -221,7 +233,7 @@ void CollectionNavigationAttempt::requestCandidateListing(
                 return;
             }
             auto pages = collectionState_.storeFolderPages(
-                location, listing.revision, std::move(listing.pages));
+                location, listing.revision, formatsRevision, std::move(listing.pages));
             candidateListed(attemptGeneration, candidateIndex, std::move(pages),
                                    listing.revision);
         }, operationId, expectedRevision);

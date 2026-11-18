@@ -25,6 +25,24 @@ inline constexpr int DefaultMediaControlOpacityPercent = 90;
 inline constexpr int DefaultNotificationOpacityPercent = DefaultMediaControlOpacityPercent;
 inline constexpr int DefaultVideoPlayerUnloadDelaySeconds = 30;
 inline constexpr int MaximumVideoPlayerUnloadDelaySeconds = 3600;
+// How many remembered reading positions are kept (the most recently
+// updated); any negative value means no limit, which is the default.
+inline constexpr int UnlimitedRememberedPositions = -1;
+inline constexpr int MaximumRememberedPositionLimit = 1000000;
+// Neighbor prefetch: pages decoded ahead in the reading direction (0: off),
+// worker threads, and the share of the decoded-image cache prefetched pages
+// may fill, so many small pages are prefetched but only a few large ones.
+inline constexpr int DefaultPrefetchPagesAhead = 4;
+inline constexpr int MaximumPrefetchPagesAhead = 32;
+inline constexpr int DefaultPrefetchThreads = 2;
+inline constexpr int MaximumPrefetchThreads = 8;
+inline constexpr int DefaultPrefetchMemoryPercent = 50;
+inline constexpr int MinimumPrefetchMemoryPercent = 10;
+inline constexpr int MaximumPrefetchMemoryPercent = 90;
+// Fast page turning: a step waits this long for the next one before its page
+// is loaded (0: every step loads at once).
+inline constexpr int DefaultPageTurnSettleMilliseconds = 150;
+inline constexpr int MaximumPageTurnSettleMilliseconds = 1000;
 inline constexpr std::array<int, 7> AdditionalSlideshowIntervalsSeconds{
     10, 15, 20, 25, 30, 60, 90};
 
@@ -60,6 +78,18 @@ enum class ImageScalingMode : int {
     Fast = 0,
     Smooth = 1,
     HighQuality = 2,
+};
+
+// Which still images are decoded at the size the window shows them instead
+// of at full resolution (the full image is decoded when zooming in past it).
+enum class ReducedDecoding : int {
+    Off = 0,
+    // Only formats whose decoder makes a smaller image directly (JPEG, and
+    // other Qt plugins that support scaled reading, and WebP).
+    FastFormats = 1,
+    // Also every other format: decoded fully, then reduced on the worker so
+    // the caches hold the smaller copy.
+    AllFormats = 2,
 };
 
 enum class MouseInput : int {
@@ -100,6 +130,7 @@ struct ViewerPreferences final {
     QString language = QStringLiteral("system");
     bool rememberLastDirectory = true;
     bool rememberCollectionPosition = false;
+    int rememberedPositionLimit = UnlimitedRememberedPositions;
     bool slideshowRepeat = false;
     bool slideshowRandom = false;
     QList<int> slideshowAdditionalIntervalsSeconds;
@@ -137,6 +168,11 @@ struct ViewerPreferences final {
     bool enableImagePanningAfterZoom = true;
     bool autoOrientation = true;
     ImageScalingMode imageScalingMode = ImageScalingMode::HighQuality;
+    ReducedDecoding reducedDecoding = ReducedDecoding::AllFormats;
+    int prefetchPagesAhead = DefaultPrefetchPagesAhead;
+    int prefetchThreads = DefaultPrefetchThreads;
+    int prefetchMemoryPercent = DefaultPrefetchMemoryPercent;
+    int pageTurnSettleMilliseconds = DefaultPageTurnSettleMilliseconds;
     // Zero means no application-level cap; platform memory limits still apply.
     int archiveImageEntryLimitMiB = DefaultArchiveImageEntryLimitMiB;
     int overallCacheBudgetMiB = DefaultOverallCacheBudgetMiB;
@@ -174,10 +210,20 @@ struct ViewerPreferences final {
     void save(QSettings &settings) const;
 };
 
+// The settings key of the preference `name` in the General group. QSettings'
+// INI writer stores a group named "general" (in any case) as [%General] and
+// reads it back as "General", so only this spelling survives a restart (and
+// files written with "general/" keys load with it).
+[[nodiscard]] QString generalSettingsKey(QStringView name);
+
 // Defined in viewer_display_names.cpp.
 [[nodiscard]] QString mouseInputName(MouseInput input);
 [[nodiscard]] QString mouseActionName(MouseAction action);
 [[nodiscard]] MouseAction mouseAction(const ViewerPreferences &preferences,
                                       MouseInput input) noexcept;
+
+// How the cache budget preferences divide into the three caches: the
+// individual sizes with advanced controls, otherwise the overall budget.
+[[nodiscard]] ImageCacheBudgets splitCacheBudget(const ViewerPreferences &preferences) noexcept;
 
 } // namespace ketupaview

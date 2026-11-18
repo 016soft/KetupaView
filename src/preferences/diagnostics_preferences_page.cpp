@@ -1,6 +1,9 @@
 #include "diagnostics_preferences_page.h"
 
 #include "wrapped_note.h"
+#include "../performance/performance_diagnostics.h"
+
+#include <ketupaview/core/logging_settings.h>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -22,6 +25,10 @@ DiagnosticsPreferencesPage::DiagnosticsPreferencesPage(
     const ketupaview::ViewerPreferences &preferences, QString logFilePath, QWidget *parent)
     : QWidget(parent)
     , logFilePath_(std::move(logFilePath))
+    // The log and the report folder both live beside the settings file.
+    , reportDirectory_(logFilePath_.isEmpty()
+                           ? QString()
+                           : ketupaview::diagnosticsDirectoryForSettingsFile(logFilePath_))
 {
     auto *layout = new QVBoxLayout(this);
     auto *group = new QGroupBox(tr("Application log"), this);
@@ -55,6 +62,25 @@ DiagnosticsPreferencesPage::DiagnosticsPreferencesPage(
         group));
     layout->addWidget(group);
 
+    auto *performanceGroup = new QGroupBox(tr("Performance diagnostics"), this);
+    auto *performanceLayout = new QVBoxLayout(performanceGroup);
+    performanceDiagnostics_ = new QCheckBox(
+        tr("Measure performance and write a report when KetupaView closes"), performanceGroup);
+    performanceDiagnostics_->setObjectName(QStringLiteral("performanceDiagnosticsEnabled"));
+    performanceLayout->addWidget(performanceDiagnostics_);
+    performanceLayout->addWidget(createWrappedNote(
+        tr("While KetupaView runs, it measures how long opening and switching folders and "
+           "archives, page turns and each loading step (listing, reading, decoding, scaling, "
+           "painting) take, and the type and size of the images and archives involved. The "
+           "measurements are kept in memory. When KetupaView closes, or when you turn this "
+           "off, they are written as a report to the diagnostics folder beside the settings "
+           "file. The report contains only timings, counts, file types (JPEG, ZIP, RAR, ...) "
+           "and sizes, never the names or paths of your files. The newest %1 reports are "
+           "kept. Off by default.")
+            .arg(ketupaview::ui::PerformanceDiagnostics::MaxKeptReports),
+        performanceGroup));
+    layout->addWidget(performanceGroup);
+
     if (!logFilePath_.isEmpty()) {
         auto *locationGroup = new QGroupBox(tr("Location"), this);
         auto *locationLayout = new QVBoxLayout(locationGroup);
@@ -63,15 +89,25 @@ DiagnosticsPreferencesPage::DiagnosticsPreferencesPage(
         location_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         makeWrappedNote(location_);
         locationLayout->addWidget(location_);
+        reportLocation_ = new QLabel(QDir::toNativeSeparators(reportDirectory_), locationGroup);
+        reportLocation_->setObjectName(QStringLiteral("performanceReportFolder"));
+        reportLocation_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        makeWrappedNote(reportLocation_);
+        locationLayout->addWidget(reportLocation_);
         auto *buttons = new QHBoxLayout;
         openFolder_ = new QPushButton(tr("Open log folder"), locationGroup);
         openFolder_->setObjectName(QStringLiteral("openLogFolder"));
         buttons->addWidget(openFolder_);
+        openReportFolder_ = new QPushButton(tr("Open diagnostics folder"), locationGroup);
+        openReportFolder_->setObjectName(QStringLiteral("openPerformanceReportFolder"));
+        buttons->addWidget(openReportFolder_);
         buttons->addStretch(1);
         locationLayout->addLayout(buttons);
         layout->addWidget(locationGroup);
         connect(openFolder_, &QPushButton::clicked, this,
-                &DiagnosticsPreferencesPage::openLogFolder);
+                [this] { openFolder(QFileInfo(logFilePath_).absolutePath()); });
+        connect(openReportFolder_, &QPushButton::clicked, this,
+                [this] { openFolder(reportDirectory_); });
     }
     layout->addStretch(1);
 
@@ -87,6 +123,7 @@ void DiagnosticsPreferencesPage::setPreferences(const ketupaview::ViewerPreferen
     level_->setCurrentIndex(level >= 0 ? level : level_->findData(static_cast<int>(LogLevel::Info)));
     maxFileSizeMiB_->setValue(logging.maxFileSizeMiB);
     backupCount_->setValue(logging.backupCount);
+    performanceDiagnostics_->setChecked(logging.performanceDiagnostics);
     updateState();
 }
 
@@ -97,6 +134,7 @@ void DiagnosticsPreferencesPage::applyTo(ketupaview::ViewerPreferences &preferen
     logging.level = static_cast<LogLevel>(level_->currentData().toInt());
     logging.maxFileSizeMiB = maxFileSizeMiB_->value();
     logging.backupCount = backupCount_->value();
+    logging.performanceDiagnostics = performanceDiagnostics_->isChecked();
 }
 
 void DiagnosticsPreferencesPage::updateState()
@@ -108,12 +146,15 @@ void DiagnosticsPreferencesPage::updateState()
     if (openFolder_ != nullptr) {
         openFolder_->setEnabled(QFileInfo(QFileInfo(logFilePath_).absolutePath()).isDir());
     }
+    // The folder appears with the first report.
+    if (openReportFolder_ != nullptr) {
+        openReportFolder_->setEnabled(QFileInfo(reportDirectory_).isDir());
+    }
 }
 
-void DiagnosticsPreferencesPage::openLogFolder()
+void DiagnosticsPreferencesPage::openFolder(const QString &folder)
 {
-    const QString folder = QFileInfo(logFilePath_).absolutePath();
-    if (QFileInfo(folder).isDir()) {
+    if (!folder.isEmpty() && QFileInfo(folder).isDir()) {
         (void)QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
     }
 }

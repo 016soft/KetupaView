@@ -7,6 +7,12 @@
 #include <algorithm>
 
 namespace ketupaview {
+
+QString generalSettingsKey(QStringView name)
+{
+    return QStringLiteral("General/") + name;
+}
+
 namespace {
 
 QString boundaryName(NavigationBoundary boundary)
@@ -40,7 +46,7 @@ QString escapeBehaviorName(EscapeBehavior behavior)
 
 EscapeBehavior readEscapeBehavior(const QSettings &settings)
 {
-    const QString value = settings.value(QStringLiteral("general/escapeBehavior")).toString();
+    const QString value = settings.value(generalSettingsKey(u"escapeBehavior")).toString();
     if (value == QStringLiteral("close-window")) {
         return EscapeBehavior::CloseWindow;
     }
@@ -76,15 +82,24 @@ ViewerPreferences ViewerPreferences::defaults()
 ViewerPreferences ViewerPreferences::load(QSettings &settings)
 {
     ViewerPreferences preferences = defaults();
-    const QString language = settings.value(QStringLiteral("general/language"),
+    const QString language = settings.value(generalSettingsKey(u"language"),
                                              preferences.language).toString();
     if (language == SystemLanguageCode || isSupportedLanguage(language)) {
         preferences.language = language;
     }
     preferences.rememberLastDirectory =
-        settings.value(QStringLiteral("general/rememberLastDirectory"), true).toBool();
+        settings.value(generalSettingsKey(u"rememberLastDirectory"), true).toBool();
     preferences.rememberCollectionPosition =
-        settings.value(QStringLiteral("general/rememberCollectionPosition"), false).toBool();
+        settings.value(generalSettingsKey(u"rememberCollectionPosition"), false).toBool();
+    bool positionLimitValid = false;
+    const int positionLimit =
+        settings.value(generalSettingsKey(u"rememberedPositionLimit"),
+                       UnlimitedRememberedPositions)
+            .toInt(&positionLimitValid);
+    preferences.rememberedPositionLimit =
+        !positionLimitValid || positionLimit < 0
+            ? UnlimitedRememberedPositions
+            : std::min(positionLimit, MaximumRememberedPositionLimit);
     preferences.slideshowRepeat =
         settings.value(QStringLiteral("slideshow/repeat"), false).toBool();
     preferences.slideshowRandom =
@@ -100,7 +115,7 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
             preferences.slideshowAdditionalIntervalsSeconds.push_back(interval);
         }
     }
-    preferences.alwaysOnTop = settings.value(QStringLiteral("general/alwaysOnTop"), false).toBool();
+    preferences.alwaysOnTop = settings.value(generalSettingsKey(u"alwaysOnTop"), false).toBool();
     preferences.borderlessWindow =
         settings.value(QStringLiteral("view/borderlessWindow"), false).toBool();
     preferences.showWindowBorder =
@@ -258,14 +273,40 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
         scalingMode <= static_cast<int>(ImageScalingMode::HighQuality)) {
         preferences.imageScalingMode = static_cast<ImageScalingMode>(scalingMode);
     }
+    const int reducedDecoding =
+        settings.value(QStringLiteral("image/reducedDecoding"),
+                       static_cast<int>(preferences.reducedDecoding)).toInt();
+    if (reducedDecoding >= static_cast<int>(ReducedDecoding::Off) &&
+        reducedDecoding <= static_cast<int>(ReducedDecoding::AllFormats)) {
+        preferences.reducedDecoding = static_cast<ReducedDecoding>(reducedDecoding);
+    }
+    const auto readBounded = [&settings](const QString &key, int fallback, int minimum,
+                                         int maximum) {
+        bool valid = false;
+        const int value = settings.value(key, fallback).toInt(&valid);
+        return valid ? std::clamp(value, minimum, maximum) : fallback;
+    };
+    preferences.prefetchPagesAhead =
+        readBounded(QStringLiteral("image/prefetchPagesAhead"), DefaultPrefetchPagesAhead, 0,
+                    MaximumPrefetchPagesAhead);
+    preferences.prefetchThreads = readBounded(QStringLiteral("image/prefetchThreads"),
+                                              DefaultPrefetchThreads, 1,
+                                              MaximumPrefetchThreads);
+    preferences.prefetchMemoryPercent =
+        readBounded(QStringLiteral("image/prefetchMemoryPercent"),
+                    DefaultPrefetchMemoryPercent, MinimumPrefetchMemoryPercent,
+                    MaximumPrefetchMemoryPercent);
+    preferences.pageTurnSettleMilliseconds =
+        readBounded(QStringLiteral("image/pageTurnSettleMs"), DefaultPageTurnSettleMilliseconds,
+                    0, MaximumPageTurnSettleMilliseconds);
     preferences.escapeBehavior = readEscapeBehavior(settings);
     preferences.folderPageBoundary = readBoundary(
-        settings, QStringLiteral("general/folderPageBoundary"),
-        readBoundary(settings, QStringLiteral("general/pageBoundary"), NavigationBoundary::Stop));
+        settings, generalSettingsKey(u"folderPageBoundary"),
+        readBoundary(settings, generalSettingsKey(u"pageBoundary"), NavigationBoundary::Stop));
     preferences.archivePageBoundary = readBoundary(
-        settings, QStringLiteral("general/archivePageBoundary"), NavigationBoundary::Stop);
+        settings, generalSettingsKey(u"archivePageBoundary"), NavigationBoundary::Stop);
     preferences.collectionBoundary = readBoundary(
-        settings, QStringLiteral("general/collectionBoundary"), NavigationBoundary::Stop);
+        settings, generalSettingsKey(u"collectionBoundary"), NavigationBoundary::Stop);
     const int appearanceMode = settings
                                    .value(QStringLiteral("view/appearanceMode"),
                                           static_cast<int>(preferences.appearanceMode))
@@ -325,10 +366,14 @@ QVariantMap ViewerPreferences::settingsValues() const
     QVariantMap values;
     const QString savedLanguage =
         isSupportedLanguage(language) ? language : SystemLanguageCode.toString();
-    values.insert(QStringLiteral("general/language"), savedLanguage);
-    values.insert(QStringLiteral("general/rememberLastDirectory"), rememberLastDirectory);
-    values.insert(QStringLiteral("general/rememberCollectionPosition"),
+    values.insert(generalSettingsKey(u"language"), savedLanguage);
+    values.insert(generalSettingsKey(u"rememberLastDirectory"), rememberLastDirectory);
+    values.insert(generalSettingsKey(u"rememberCollectionPosition"),
                       rememberCollectionPosition);
+    values.insert(generalSettingsKey(u"rememberedPositionLimit"),
+                  rememberedPositionLimit < 0
+                      ? UnlimitedRememberedPositions
+                      : std::min(rememberedPositionLimit, MaximumRememberedPositionLimit));
     values.insert(QStringLiteral("slideshow/repeat"), slideshowRepeat);
     values.insert(QStringLiteral("slideshow/random"), slideshowRandom);
     QVariantList additionalSlideshowIntervals;
@@ -342,13 +387,13 @@ QVariantMap ViewerPreferences::settingsValues() const
     }
     values.insert(QStringLiteral("slideshow/additionalIntervalsSeconds"),
                       additionalSlideshowIntervals);
-    values.insert(QStringLiteral("general/alwaysOnTop"), alwaysOnTop);
-    values.insert(QStringLiteral("general/escapeBehavior"), escapeBehaviorName(escapeBehavior));
-    values.insert(QStringLiteral("general/folderPageBoundary"),
+    values.insert(generalSettingsKey(u"alwaysOnTop"), alwaysOnTop);
+    values.insert(generalSettingsKey(u"escapeBehavior"), escapeBehaviorName(escapeBehavior));
+    values.insert(generalSettingsKey(u"folderPageBoundary"),
                       boundaryName(folderPageBoundary));
-    values.insert(QStringLiteral("general/archivePageBoundary"),
+    values.insert(generalSettingsKey(u"archivePageBoundary"),
                       boundaryName(archivePageBoundary));
-    values.insert(QStringLiteral("general/collectionBoundary"),
+    values.insert(generalSettingsKey(u"collectionBoundary"),
                       boundaryName(collectionBoundary));
     values.insert(QStringLiteral("view/appearanceMode"),
                       static_cast<int>(appearanceMode));
@@ -424,6 +469,16 @@ QVariantMap ViewerPreferences::settingsValues() const
         QStringLiteral("image/collectionListingCacheMiB"),
         std::clamp(collectionListingCacheMiB, 0, MaximumOverallCacheBudgetMiB));
     values.insert(QStringLiteral("image/scalingMode"), static_cast<int>(imageScalingMode));
+    values.insert(QStringLiteral("image/reducedDecoding"), static_cast<int>(reducedDecoding));
+    values.insert(QStringLiteral("image/prefetchPagesAhead"),
+                  std::clamp(prefetchPagesAhead, 0, MaximumPrefetchPagesAhead));
+    values.insert(QStringLiteral("image/prefetchThreads"),
+                  std::clamp(prefetchThreads, 1, MaximumPrefetchThreads));
+    values.insert(QStringLiteral("image/prefetchMemoryPercent"),
+                  std::clamp(prefetchMemoryPercent, MinimumPrefetchMemoryPercent,
+                             MaximumPrefetchMemoryPercent));
+    values.insert(QStringLiteral("image/pageTurnSettleMs"),
+                  std::clamp(pageTurnSettleMilliseconds, 0, MaximumPageTurnSettleMilliseconds));
     // Keep the old setting in sync for older KetupaView versions.
     values.insert(QStringLiteral("image/smoothScaling"),
                       imageScalingMode != ImageScalingMode::Fast);
@@ -444,8 +499,8 @@ void ViewerPreferences::save(QSettings &settings) const
     for (auto it = values.cbegin(); it != values.cend(); ++it) {
         settings.setValue(it.key(), it.value());
     }
-    // Legacy key, migrated to general/folderPageBoundary by load().
-    settings.remove(QStringLiteral("general/pageBoundary"));
+    // Legacy key, migrated to folderPageBoundary by load().
+    settings.remove(generalSettingsKey(u"pageBoundary"));
     // Options of the former libmpv player; Qt Multimedia has no equivalent.
     for (const char *key : {"video/mpvConfigDirectory", "video/hideMediaControls",
                             "video/decoderThreads"}) {
@@ -457,6 +512,15 @@ void ViewerPreferences::save(QSettings &settings) const
 MouseAction mouseAction(const ViewerPreferences &preferences, MouseInput input) noexcept
 {
     return preferences.mouseActions.value(static_cast<int>(input), MouseAction::None);
+}
+
+ImageCacheBudgets splitCacheBudget(const ViewerPreferences &preferences) noexcept
+{
+    return preferences.advancedCacheSizeControls
+        ? imageCacheBudgetsForIndividualMiB(preferences.decodedImageCacheMiB,
+                                            preferences.scaledImageCacheMiB,
+                                            preferences.collectionListingCacheMiB)
+        : imageCacheBudgetsForMiB(preferences.overallCacheBudgetMiB);
 }
 
 } // namespace ketupaview

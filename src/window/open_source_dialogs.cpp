@@ -28,7 +28,7 @@ QStringList imageOpenNameFilters(const QStringList &imageExtensions,
 {
     const QStringList videoPatterns = namePatterns(videoExtensions);
     QStringList patterns = namePatterns(imageExtensions);
-    // supportedImageExtensions() includes the video suffixes for discovery.
+    // PageFormats::extensions includes the video suffixes for discovery.
     patterns.removeIf([&videoPatterns](const QString &pattern) {
         return videoPatterns.contains(pattern);
     });

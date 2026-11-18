@@ -772,6 +772,86 @@ int main(int argc, char **argv)
                 "explicitly re-enabling Windows features repairs stale registrations only");
 #endif
 
+    // Flatpak UI integration: no host executable helper is needed. The
+    // Preferences page edits only explicitly chosen user-owned menu files
+    // under the sandbox's narrow host XDG data mounts.
+    {
+        IntegrationOptions flatpakOptions;
+        flatpakOptions.dataHome = temporary.filePath(QStringLiteral("flatpak-host-data"));
+        flatpakOptions.executablePath = executable;
+        flatpakOptions.forceFilesystemBackend = true;
+        flatpakOptions.flatpak = true;
+        IntegrationManager flatpakManager(flatpakOptions);
+        const IntegrationState association = state(
+            flatpakManager, IntegrationFeature::ImageAndCbzAssociation);
+        ok &= check(association.status == IntegrationStatus::PackageManaged &&
+                        association.enabled && !association.canModify,
+                    "Flatpak Open With registration is package-managed and not editable");
+        bool flatpakInitial = true;
+        for (const IntegrationFeature feature : {
+                 IntegrationFeature::ImageAndCbzContextMenu,
+                 IntegrationFeature::ZipAnd7zContextMenu,
+                 IntegrationFeature::FolderContextMenu}) {
+            const IntegrationState item = state(flatpakManager, feature);
+            flatpakInitial &= item.status == IntegrationStatus::Available &&
+                              item.canModify && !item.enabled;
+        }
+        ok &= check(flatpakInitial,
+                    "Flatpak Preferences expose three independently editable menu groups");
+        const auto enable = flatpakManager.apply({
+            {IntegrationFeature::ImageAndCbzContextMenu, true},
+            {IntegrationFeature::FolderContextMenu, true}});
+        ok &= check(allSucceeded(enable), "Flatpak context actions install only on user request");
+        const QString folderPath = flatpakOptions.dataHome +
+            QStringLiteral("/kio/servicemenus/ketupaview-folders.desktop");
+        const QString imagesPath = flatpakOptions.dataHome +
+            QStringLiteral("/kio/servicemenus/ketupaview-images-cbz.desktop");
+        const QString scriptPath = flatpakOptions.dataHome +
+            QStringLiteral("/nautilus/scripts/View with KetupaView");
+        QByteArray dolphinBody;
+        QByteArray nautilusBody;
+        {
+            // Closed before the entries are removed below: Windows refuses
+            // to delete a file that is still open.
+            QFile dolphin(folderPath);
+            QFile nautilus(scriptPath);
+            if (dolphin.open(QIODevice::ReadOnly)) dolphinBody = dolphin.readAll();
+            if (nautilus.open(QIODevice::ReadOnly)) nautilusBody = nautilus.readAll();
+        }
+        ok &= check(dolphinBody.contains("flatpak run --file-forwarding") &&
+                        dolphinBody.contains("com.ketupaview.KetupaView") &&
+                        dolphinBody.contains("@@ %F @@") &&
+                        dolphinBody.contains("Icon=com.ketupaview.KetupaView") &&
+                        nautilusBody.contains("flatpak run --file-forwarding") &&
+                        nautilusBody.contains("@@ \"$selected\" @@"),
+                    "Flatpak Dolphin and Nautilus actions launch host Flatpak with safe file forwarding");
+        ok &= check(QFileInfo::exists(imagesPath) &&
+                        !QFileInfo::exists(flatpakOptions.dataHome +
+                            QStringLiteral("/icons/hicolor/16x16/apps/ketupaview-menu-")),
+                    "Flatpak menu actions reuse its exported icon, not unmanaged host icons");
+        ok &= check(!allSucceeded(flatpakManager.apply({
+                        {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                        state(flatpakManager, IntegrationFeature::ImageAndCbzAssociation).enabled,
+                    "Flatpak user changes cannot override package-managed MIME registration");
+        const auto disable = flatpakManager.apply({
+            {IntegrationFeature::ImageAndCbzContextMenu, false},
+            {IntegrationFeature::FolderContextMenu, false}});
+        ok &= check(allSucceeded(disable) && !QFileInfo::exists(folderPath) &&
+                        !QFileInfo::exists(imagesPath) &&
+                        !QFileInfo::exists(scriptPath),
+                    "Flatpak Preferences can remove only its owned host menu entries");
+        QFile userModified(folderPath);
+        if (flatpakManager.apply({{IntegrationFeature::FolderContextMenu, true}}).first().success &&
+            userModified.open(QIODevice::Append)) {
+            userModified.write("# user edit\n");
+            userModified.close();
+        }
+        ok &= check(!flatpakManager.apply({
+                        {IntegrationFeature::FolderContextMenu, false}}).first().success &&
+                        QFileInfo::exists(folderPath),
+                    "Flatpak host menu with user edits is never removed");
+    }
+
     // Shared catalog: parsed once, used by both platform backends.
     {
         const auto &catalog = ketupaview::platform::integrationCatalog();
