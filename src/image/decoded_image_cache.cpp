@@ -37,6 +37,16 @@ void DecodedImageCache::remove(const QString &key)
     images_.remove(key);
 }
 
+void DecodedImageCache::retainOnly(const QSet<QString> &keys)
+{
+    const QList<QString> cached = images_.keys();
+    for (const QString &key : cached) {
+        if (!keys.contains(key)) {
+            images_.remove(key);
+        }
+    }
+}
+
 void DecodedImageCache::setMaximumCostKiB(int costKiB)
 {
     images_.setMaxCost(std::max(0, costKiB));

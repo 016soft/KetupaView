@@ -39,6 +39,9 @@ inline constexpr int MaximumPrefetchThreads = 8;
 inline constexpr int DefaultPrefetchMemoryPercent = 50;
 inline constexpr int MinimumPrefetchMemoryPercent = 10;
 inline constexpr int MaximumPrefetchMemoryPercent = 90;
+// Keep only the decoded pages around the current one instead of every page
+// seen until the decoded-image cache is full.
+inline constexpr bool DefaultKeepOnlyNearbyPages = true;
 // Fast page turning: a step waits this long for the next one before its page
 // is loaded (0: every step loads at once).
 inline constexpr int DefaultPageTurnSettleMilliseconds = 150;
@@ -172,6 +175,10 @@ struct ViewerPreferences final {
     int prefetchPagesAhead = DefaultPrefetchPagesAhead;
     int prefetchThreads = DefaultPrefetchThreads;
     int prefetchMemoryPercent = DefaultPrefetchMemoryPercent;
+    bool keepOnlyNearbyPages = DefaultKeepOnlyNearbyPages;
+    // Drop the image caches (all but the page on screen) while the window is
+    // minimized, and return the freed memory to the system.
+    bool releaseMemoryWhenMinimized = true;
     int pageTurnSettleMilliseconds = DefaultPageTurnSettleMilliseconds;
     // Zero means no application-level cap; platform memory limits still apply.
     int archiveImageEntryLimitMiB = DefaultArchiveImageEntryLimitMiB;

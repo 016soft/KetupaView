@@ -75,8 +75,9 @@ public:
     void cancelCurrentImageRequest();
     void cancelQueuedArchiveListings() noexcept;
     void cancelQueuedFolderListings() noexcept;
-    // Prefetches the pages around the sequence's current one (see
-    // ImagePrefetcher). Called when a page is requested and when it is shown.
+    // Prefetches the pages around the sequence's current one and, when that
+    // setting is on, drops decoded pages away from it (see ImagePrefetcher).
+    // Called when a page is requested and when it is shown.
     void prefetchNeighbors(const ImageSequence &sequence, bool autoOrientation);
     void setPrefetchSettings(const ImagePrefetcher::Settings &settings)
     {
@@ -84,6 +85,12 @@ public:
     }
     // Stops every prefetch (see ImagePrefetcher::cancel).
     void cancelPrefetch() noexcept { prefetcher_.cancel(); }
+    // Stops prefetching and drops every decoded page but the sequence's
+    // current one (see ImagePrefetcher::releaseAllButCurrent).
+    void releaseDecodedPages(const ImageSequence &sequence, bool autoOrientation)
+    {
+        prefetcher_.releaseAllButCurrent(sequence, autoOrientation, maxArchiveImageEntryBytes_);
+    }
     // The page is in the decoded cache: requesting it needs no read.
     [[nodiscard]] bool pageDecoded(const ImageReference &source, bool autoOrientation) const;
     // What later decodes may reduce still images to (the view's device-pixel

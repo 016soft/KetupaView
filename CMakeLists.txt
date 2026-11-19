@@ -244,6 +244,7 @@ add_library(ketupaview_ui
     src/window/window_status_display.cpp
     src/window/source_session.cpp
     src/window/page_step_scheduler.cpp
+    src/window/minimized_memory_release.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)

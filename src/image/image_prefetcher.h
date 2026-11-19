@@ -39,7 +39,13 @@ namespace ketupaview::ui {
 // dropped. A foreground request for a page whose prefetch is running can
 // adopt() that job instead of decoding the page again: an adopted job is not
 // cancelled by cancel() or by the window, and its result is also handed to
-// the adopted handler. The owner must destroy this before the cache it fills.
+// the adopted handler.
+//
+// With keepOnlyNearbyPages, releaseDistantPages() also drops the decoded pages
+// away from the current one, so the cache holds about one window of pages
+// instead of every page seen until its budget is full. Pages already seen
+// are decoded again when revisited. The owner must destroy this before the
+// cache it fills.
 class ImagePrefetcher final : public QObject {
     Q_OBJECT
 
@@ -56,6 +62,7 @@ public:
         int pagesAhead = ketupaview::DefaultPrefetchPagesAhead;
         int threads = ketupaview::DefaultPrefetchThreads;
         int memoryPercent = ketupaview::DefaultPrefetchMemoryPercent;
+        bool keepOnlyNearbyPages = ketupaview::DefaultKeepOnlyNearbyPages;
     };
 
     ImagePrefetcher(DecodedImageCache &cache, ArchiveRevision archiveRevision, Decode decode);
@@ -68,6 +75,15 @@ public:
     // decodes it is missing.
     void prefetchAround(const ImageSequence &sequence, bool autoOrientation,
                         std::int64_t archiveLimitBytes, const DisplayDecodeTarget &display);
+    // While keepOnlyNearbyPages is on, drops the decoded pages other than the
+    // current page, `pagesAhead` pages (at least one) in the reading direction
+    // and PagesKeptBehind pages the other way.
+    void releaseDistantPages(const ImageSequence &sequence, bool autoOrientation,
+                             std::int64_t archiveLimitBytes);
+    // Cancels every job that has not been adopted and drops every decoded
+    // page but the current one, whatever keepOnlyNearbyPages is.
+    void releaseAllButCurrent(const ImageSequence &sequence, bool autoOrientation,
+                              std::int64_t archiveLimitBytes);
     void setAdoptedHandler(AdoptedHandler handler);
     // Cancels every job that has not been adopted and forgets the window.
     void cancel() noexcept;
@@ -88,6 +104,9 @@ public:
 
     // Pages planned while no decoded size is known yet.
     static constexpr int PagesWithoutEstimate = 2;
+    // Pages behind the current one that releaseDistantPages() keeps, so
+    // stepping back a page or two stays instant.
+    static constexpr int PagesKeptBehind = 2;
 
 private:
     struct Job final {

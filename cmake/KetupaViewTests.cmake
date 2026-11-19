@@ -311,6 +311,12 @@ target_link_libraries(ketupaview_reduced_decoding_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_reduced_decoding_tests COMMAND ketupaview_reduced_decoding_tests)
 set_tests_properties(ketupaview_reduced_decoding_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_memory_release_tests tests/memory_release_tests.cpp)
+target_include_directories(ketupaview_memory_release_tests PRIVATE src)
+target_link_libraries(ketupaview_memory_release_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_memory_release_tests COMMAND ketupaview_memory_release_tests)
+set_tests_properties(ketupaview_memory_release_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_page_step_scheduler_tests tests/page_step_scheduler_tests.cpp)
 target_include_directories(ketupaview_page_step_scheduler_tests PRIVATE src)
 target_link_libraries(ketupaview_page_step_scheduler_tests PRIVATE ketupaview_ui)

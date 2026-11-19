@@ -247,6 +247,11 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
             : DefaultOverallCacheBudgetMiB;
     preferences.advancedCacheSizeControls =
         settings.value(QStringLiteral("image/advancedCacheSizeControls"), false).toBool();
+    preferences.keepOnlyNearbyPages =
+        settings.value(QStringLiteral("image/keepOnlyNearbyPages"), DefaultKeepOnlyNearbyPages)
+            .toBool();
+    preferences.releaseMemoryWhenMinimized =
+        settings.value(QStringLiteral("image/releaseMemoryWhenMinimized"), true).toBool();
     const auto readCacheBudget = [&settings](const QString &key, int fallback) {
         bool valid = false;
         const int budgetMiB = settings.value(key, fallback).toInt(&valid);
@@ -459,6 +464,9 @@ QVariantMap ViewerPreferences::settingsValues() const
         std::clamp(overallCacheBudgetMiB, 0, MaximumOverallCacheBudgetMiB));
     values.insert(QStringLiteral("image/advancedCacheSizeControls"),
                       advancedCacheSizeControls);
+    values.insert(QStringLiteral("image/keepOnlyNearbyPages"), keepOnlyNearbyPages);
+    values.insert(QStringLiteral("image/releaseMemoryWhenMinimized"),
+                  releaseMemoryWhenMinimized);
     values.insert(
         QStringLiteral("image/decodedImageCacheMiB"),
         std::clamp(decodedImageCacheMiB, 0, MaximumOverallCacheBudgetMiB));

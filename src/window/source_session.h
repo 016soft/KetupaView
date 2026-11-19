@@ -118,6 +118,9 @@ private:
                            quint64 operationId);
     // Tells the loader the view size later decodes may reduce to.
     void updateDisplayDecodeTarget();
+    // Drops the cached images but the page on screen (see
+    // MinimizedMemoryRelease).
+    void releaseCachedImages();
     void showStatus(const QString &message, int timeoutMilliseconds = 0) const;
 
     ImageLoadingController &loader_;

@@ -19,6 +19,11 @@ namespace ketupaview::app {
 // the Windows heap already hands large blocks straight to VirtualAlloc.
 void configureProcessHeap() noexcept;
 
+// Hands memory the heap holds free back to the operating system (glibc keeps
+// freed small blocks in its arenas). It walks the whole heap, so call it after
+// releasing a lot at once, not per page. No-op off glibc.
+void releaseFreeHeapMemory() noexcept;
+
 inline constexpr unsigned long ProcessHeapMmapThresholdBytes = 1024UL * 1024UL;
 
 } // namespace ketupaview::app

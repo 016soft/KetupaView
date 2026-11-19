@@ -697,9 +697,9 @@ void MainWindow::applyPreferences()
     imageLoadingController_->setMaxArchiveImageEntryBytes(
         static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024LL * 1024LL);
     imageLoadingController_->setCacheMaximumCostKiB(cacheBudgets.decodedImagesKiB);
-    imageLoadingController_->setPrefetchSettings({preferences_.prefetchPagesAhead,
-                                                  preferences_.prefetchThreads,
-                                                  preferences_.prefetchMemoryPercent});
+    imageLoadingController_->setPrefetchSettings(
+        {preferences_.prefetchPagesAhead, preferences_.prefetchThreads,
+         preferences_.prefetchMemoryPercent, preferences_.keepOnlyNearbyPages});
     navigationController_->setListingCacheMaximumCostKiB(cacheBudgets.collectionListingsKiB);
     canvas_->applyPreferences(preferences_, colors.surface);
     updateCanvasToolTip();

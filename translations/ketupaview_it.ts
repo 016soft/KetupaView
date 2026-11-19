@@ -272,12 +272,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="100"/>
+        <location filename="../src/main.cpp" line="101"/>
         <source>%1 requires a value.</source>
         <translation>%1 richiede un valore.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="128"/>
+        <location filename="../src/main.cpp" line="129"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -292,94 +292,94 @@
   Viene misurato il disegno dell&apos;area Qt, non la presentazione del compositore nativo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="138"/>
+        <location filename="../src/main.cpp" line="139"/>
         <source>KetupaView performance logging</source>
         <translation>Registrazione delle prestazioni di KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="149"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>KetupaView could not start</source>
         <translation>Impossibile avviare KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="157"/>
+        <location filename="../src/main.cpp" line="158"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log richiede un percorso file assoluto e non vuoto.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="162"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/main.cpp" line="163"/>
+        <location filename="../src/main.cpp" line="341"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario deve contenere da 1 a 48 caratteri ASCII, cifre, &apos;_&apos; o &apos;-&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="227"/>
+        <location filename="../src/main.cpp" line="229"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>Visualizzatore di immagini KetupaView con registri privati facoltativi dei tempi di navigazione.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="232"/>
+        <location filename="../src/main.cpp" line="234"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Registra una traccia di navigazione JSONL facoltativa in un nuovo file locale scelto esplicitamente.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="238"/>
+        <location filename="../src/main.cpp" line="240"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Aggiunge alla traccia un&apos;etichetta di scenario ripulita.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="242"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Mostra le informazioni sulla privacy e sull&apos;uso della registrazione delle prestazioni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="257"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnostica: apre la sorgente, verifica che venga mostrata e in tal caso esce con codice 0 (aggiungere --expect-empty per una cartella vuota).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="262"/>
+        <location filename="../src/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnostica: esegue l&apos;autotest integrato del visualizzatore ed esce con codice 0 se riesce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="269"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Percorsi facoltativi di immagini, cartelle o archivi; viene aperto solo il primo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="284"/>
-        <location filename="../src/main.cpp" line="334"/>
+        <location filename="../src/main.cpp" line="286"/>
+        <location filename="../src/main.cpp" line="336"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario richiede --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="246"/>
+        <location filename="../src/main.cpp" line="248"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Apri un&apos;immagine dell&apos;archivio tramite indice a base zero.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="251"/>
+        <location filename="../src/main.cpp" line="253"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Apri questa precisa immagine contenuta nell&apos;archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="295"/>
+        <location filename="../src/main.cpp" line="297"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Usare --archive-index oppure --archive-entry, non entrambi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="301"/>
+        <location filename="../src/main.cpp" line="303"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Le opzioni per le immagini archiviate richiedono il percorso di un archivio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="310"/>
+        <location filename="../src/main.cpp" line="312"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index richiede un numero intero non negativo.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="319"/>
+        <location filename="../src/main.cpp" line="321"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry richiede un percorso del membro non vuoto.</translation>
     </message>
@@ -636,7 +636,7 @@
         <translation>Caricamento immagine…</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="335"/>
+        <location filename="../src/window/source_session.cpp" line="355"/>
         <source>Archive password entry cancelled</source>
         <translation>Immissione della password dell&apos;archivio annullata</translation>
     </message>
@@ -875,14 +875,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>First image</source>
         <translation>Prima immagine</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>Last image</source>
         <translation>Ultima immagine</translation>
     </message>
@@ -1050,47 +1050,47 @@
         <translation>Presentazione terminata.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="330"/>
-        <location filename="../src/main_window.cpp" line="407"/>
-        <location filename="../src/main_window.cpp" line="409"/>
-        <location filename="../src/window/source_session.cpp" line="266"/>
-        <location filename="../src/window/source_session.cpp" line="275"/>
-        <location filename="../src/window/source_session.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="335"/>
+        <location filename="../src/main_window.cpp" line="414"/>
+        <location filename="../src/main_window.cpp" line="416"/>
+        <location filename="../src/window/source_session.cpp" line="286"/>
+        <location filename="../src/window/source_session.cpp" line="295"/>
+        <location filename="../src/window/source_session.cpp" line="433"/>
         <source>Open an image to begin</source>
         <translation>Apri un&apos;immagine per iniziare</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="143"/>
+        <location filename="../src/window/source_session.cpp" line="163"/>
         <source>Cannot read folder: %1</source>
         <translation>Impossibile leggere la cartella: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="148"/>
+        <location filename="../src/window/source_session.cpp" line="168"/>
         <source>Finding images in %1…</source>
         <translation>Ricerca immagini in %1…</translation>
     </message>
     <message>
         <location filename="../src/startup_smoke_test.cpp" line="28"/>
-        <location filename="../src/window/source_session.cpp" line="160"/>
+        <location filename="../src/window/source_session.cpp" line="180"/>
         <source>No supported images in folder: %1</source>
         <translation>Nessuna immagine supportata nella cartella: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="406"/>
-        <location filename="../src/main_window.cpp" line="408"/>
-        <location filename="../src/window/source_session.cpp" line="309"/>
+        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="415"/>
+        <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>Caricamento…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="420"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
-        <location filename="../src/window/source_session.cpp" line="354"/>
+        <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
         <translation>Impossibile aprire l&apos;immagine: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="210"/>
+        <location filename="../src/window/source_session.cpp" line="230"/>
         <source>The current file no longer exists: %1</source>
         <translation>Il file corrente non esiste più: %1</translation>
     </message>
@@ -1136,7 +1136,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="247"/>
+        <location filename="../src/window/source_session.cpp" line="267"/>
         <source>Deleted file: %1</source>
         <translation>File eliminato: %1</translation>
     </message>
@@ -1188,7 +1188,7 @@ Increase the archive image limit in Preferences to open it.</source>
 Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="311"/>
+        <location filename="../src/window/source_session.cpp" line="331"/>
         <source>Loading %1…</source>
         <translation>Caricamento di %1…</translation>
     </message>
@@ -1259,7 +1259,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Apri in una nuova istanza</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="518"/>
+        <location filename="../src/main_window.cpp" line="525"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Impossibile aprire una nuova istanza di KetupaView.</translation>
     </message>
@@ -2276,114 +2276,134 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Quando sfogli le pagine più velocemente di quanto si caricano (rotellina del mouse girata rapidamente o tasto tenuto premuto), le pagine intermedie vengono saltate: il contatore delle pagine avanza subito e una pagina viene caricata solo quando lo sfogliamento si ferma per questo tempo. Le pagine già caricate appaiono comunque subito.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="88"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="81"/>
+        <source>Keep only nearby pages in memory</source>
+        <translation>Mantieni in memoria solo le pagine vicine</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="83"/>
+        <source>Keep decoded only the current page, the pages loaded in advance and the two pages behind it. Off, every page you view stays in memory until the decoded image cache is full, so going back far is instant but memory use grows to the cache size.</source>
+        <translation>Mantieni decodificate solo la pagina corrente, le pagine caricate in anticipo e le due pagine precedenti. Se disattivato, ogni pagina visualizzata resta in memoria finché la cache delle immagini decodificate non è piena: tornare indietro di molte pagine è immediato, ma l'uso di memoria cresce fino alla dimensione della cache.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
+        <source>Free memory while minimized</source>
+        <translation>Libera memoria quando la finestra è ridotta a icona</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="91"/>
+        <source>When the window is minimized, release every cached image except the page on screen and return the memory to the system. The nearby pages load again when the window is restored.</source>
+        <translation>Quando la finestra viene ridotta a icona, rilascia tutte le immagini in cache tranne la pagina visualizzata e restituisce la memoria al sistema. Le pagine vicine vengono ricaricate quando la finestra viene ripristinata.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
         <source>Unlimited</source>
         <translation>Illimitato</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="116"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="125"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="134"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="105"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="120"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="132"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="141"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="150"/>
         <source> MiB</source>
         <translation> MiB</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="92"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="108"/>
         <source>Maximum uncompressed size of one image read from an archive. Unlimited may use substantial memory for very large entries.</source>
         <translation>Dimensione massima non compressa di un&apos;immagine letta da un archivio. Senza limite, le voci molto grandi possono usare molta memoria.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="95"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="111"/>
         <source>Enable advanced cache size controls</source>
         <translation>Abilita i controlli avanzati delle dimensioni della cache</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="99"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
         <source>Set each cache limit separately instead of dividing the overall cache budget.</source>
         <translation>Imposta separatamente ogni limite della cache invece di dividere il budget totale.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="103"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="124"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="119"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="131"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="140"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="149"/>
         <source>Disabled</source>
         <translation>Disabilitato</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="107"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="123"/>
         <source>Combined budget for decoded images, scaled images, and folder/archive listings. This does not limit temporary decoding memory or the image and scaled frame currently being viewed.</source>
         <translation>Budget complessivo per immagini decodificate e ridimensionate ed elenchi di cartelle/archivi. Non limita la memoria temporanea di decodifica né l&apos;immagine e il fotogramma ridimensionato visualizzati.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="117"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
         <source>Maximum retained decoded image pixel data.</source>
         <translation>Quantità massima di dati pixel decodificati mantenuti.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="126"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="142"/>
         <source>Maximum retained high-quality scaled image data.</source>
         <translation>Quantità massima di immagini ridimensionate di alta qualità mantenute.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="136"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="152"/>
         <source>Estimated maximum retained folder and archive image listings.</source>
         <translation>Dimensione massima stimata degli elenchi di immagini di cartelle e archivi mantenuti.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="169"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="185"/>
         <source>Image scaling</source>
         <translation>Ridimensionamento immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="170"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="186"/>
         <source>Decode at window size</source>
         <translation>Decodifica alla dimensione della finestra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="171"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="187"/>
         <source>Pages to load in advance</source>
         <translation>Pagine da caricare in anticipo</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="172"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="188"/>
         <source>Advance loading threads</source>
         <translation>Thread di caricamento anticipato</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="173"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="189"/>
         <source>Advance loading memory</source>
         <translation>Memoria di caricamento anticipato</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="174"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="190"/>
         <source>Skip pages while turning quickly</source>
         <translation>Salta le pagine durante lo sfogliamento rapido</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="175"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="191"/>
         <source>Maximum archive image size</source>
         <translation>Dimensione massima delle immagini nell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="177"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="195"/>
         <source>Overall cache budget</source>
         <translation>Budget totale della cache</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="178"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="196"/>
         <source>Decoded image cache</source>
         <translation>Cache delle immagini decodificate</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="179"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="197"/>
         <source>Scaled image cache</source>
         <translation>Cache delle immagini ridimensionate</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="180"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="198"/>
         <source>Folder/archive listing cache</source>
         <translation>Cache degli elenchi di cartelle/archivi</translation>
     </message>
@@ -2531,22 +2551,22 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>VideoModuleLoader</name>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <location filename="../src/video/video_module_loader.cpp" line="110"/>
         <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
         <translation>In questa installazione di KetupaView manca il modulo di riproduzione video. Reinstalla KetupaView per riprodurre i video. Immagini e archivi non sono interessati.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <location filename="../src/video/video_module_loader.cpp" line="123"/>
         <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
         <translation>La riproduzione video richiede la libreria di sistema %1, che non è installata. Su Ubuntu o Debian installala con: sudo apt install %2. Immagini e archivi non sono interessati.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <location filename="../src/video/video_module_loader.cpp" line="130"/>
         <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
         <translation>La riproduzione video richiede la libreria di sistema %1, che non è installata. Installala con il gestore di pacchetti del sistema. Immagini e archivi non sono interessati.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <location filename="../src/video/video_module_loader.cpp" line="137"/>
         <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
         <translation>Impossibile caricare il modulo di riproduzione video, quindi i video non possono essere riprodotti. Immagini e archivi non sono interessati. I dettagli sono in KetupaView.log nella cartella delle impostazioni di KetupaView.</translation>
     </message>

@@ -39,6 +39,7 @@ void ImagePrefetcher::setSettings(const Settings &settings)
     settings_.memoryPercent = std::clamp(settings.memoryPercent,
                                          ketupaview::MinimumPrefetchMemoryPercent,
                                          ketupaview::MaximumPrefetchMemoryPercent);
+    settings_.keepOnlyNearbyPages = settings.keepOnlyNearbyPages;
     pool_.setMaxThreadCount(settings_.threads);
     if (settings_.pagesAhead == 0) {
         cancel();
@@ -64,10 +65,14 @@ void ImagePrefetcher::prefetchAround(const ImageSequence &sequence, bool autoOri
                                      std::int64_t archiveLimitBytes,
                                      const DisplayDecodeTarget &display)
 {
-    if (!sequence.hasCurrent() || settings_.pagesAhead == 0) {
+    if (!sequence.hasCurrent()) {
         return;
     }
+    // Followed with prefetching off too: releaseDistantPages() uses it.
     updateDirection(sequence);
+    if (settings_.pagesAhead == 0) {
+        return;
+    }
     const NavigationOperationId operationId = NavigationPerformance::currentOperation();
 
     // Candidate pages, nearest first: the next page ahead, the page behind,
@@ -140,6 +145,41 @@ void ImagePrefetcher::cancelOutsideWindow()
         NavigationPerformance::instant(NavigationPerformance::currentOperation(),
                                        NavigationPerfStage::PrefetchOutsideWindowCancelled);
     }
+}
+
+void ImagePrefetcher::releaseDistantPages(const ImageSequence &sequence, bool autoOrientation,
+                                          std::int64_t archiveLimitBytes)
+{
+    if (!settings_.keepOnlyNearbyPages || !sequence.hasCurrent()) {
+        return;
+    }
+    QSet<QString> kept{
+        DecodedImageCache::key(sequence.currentPage(), autoOrientation, archiveLimitBytes)};
+    const auto keep = [&](int direction, int pages) {
+        ImageSequence cursor = sequence;
+        for (int page = 0; page < pages; ++page) {
+            if (!(direction > 0 ? cursor.next() : cursor.previous())) {
+                break;
+            }
+            kept.insert(
+                DecodedImageCache::key(cursor.currentPage(), autoOrientation, archiveLimitBytes));
+        }
+    };
+    keep(direction_, std::max(settings_.pagesAhead, 1));
+    keep(-direction_, PagesKeptBehind);
+    cache_.retainOnly(kept);
+}
+
+void ImagePrefetcher::releaseAllButCurrent(const ImageSequence &sequence, bool autoOrientation,
+                                           std::int64_t archiveLimitBytes)
+{
+    cancel();
+    QSet<QString> kept;
+    if (sequence.hasCurrent()) {
+        kept.insert(
+            DecodedImageCache::key(sequence.currentPage(), autoOrientation, archiveLimitBytes));
+    }
+    cache_.retainOnly(kept);
 }
 
 void ImagePrefetcher::setAdoptedHandler(AdoptedHandler handler)

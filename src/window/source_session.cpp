@@ -1,5 +1,6 @@
 #include "source_session.h"
 
+#include "minimized_memory_release.h"
 #include "page_step_scheduler.h"
 #include "viewer_command_trace.h"
 #include "viewer_dialogs.h"
@@ -56,6 +57,25 @@ SourceSession::SourceSession(ImageLoadingController &loader,
         loader_.cancelPrefetch();
     };
     pageSteps_ = new PageStepScheduler(std::move(steps), this);
+    // The canvas is already inside the main window, whose minimizing counts.
+    MinimizedMemoryRelease::Callbacks memory;
+    memory.enabled = [this] { return preferences_.releaseMemoryWhenMinimized; };
+    memory.release = [this] { releaseCachedImages(); };
+    memory.restored = [this] {
+        if (currentSource_.has_value()) {
+            prefetchNeighbors();
+        }
+    };
+    new MinimizedMemoryRelease(*canvas_.window(), std::move(memory), this);
+}
+
+void SourceSession::releaseCachedImages()
+{
+    loader_.releaseDecodedPages(navigation_.sequence(), preferences_.autoOrientation);
+    // A zero budget empties the scaled cache; the image on screen stays drawn.
+    canvas_.setScaledImageCacheMaximumCostKiB(0);
+    canvas_.setScaledImageCacheMaximumCostKiB(
+        ketupaview::splitCacheBudget(preferences_).scaledImagesKiB);
 }
 
 void SourceSession::updateDisplayDecodeTarget()
