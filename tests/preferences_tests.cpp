@@ -25,7 +25,12 @@ bool check(bool condition, const char *description)
 int main()
 {
     bool ok = true;
-    const auto defaults = ketupaview::ViewerPreferences::defaults();
+    // The default cache budget depends on the machine's RAM (CI runners can
+    // have less than the 5.5 GiB the 352 MiB default needs), so these checks
+    // pin a machine with more RAM than the largest budget; the RAM fallback
+    // has its own checks below.
+    constexpr std::int64_t LargeMachineMiB = 2LL * ketupaview::MaximumOverallCacheBudgetMiB;
+    const auto defaults = ketupaview::ViewerPreferences::defaults(LargeMachineMiB);
 
     // Pins every keyboard command's persisted ID, default shortcut and English
     // display name, so moving the command table cannot change behavior.
@@ -183,7 +188,7 @@ int main()
     const QString settingsPath = directory.filePath(QStringLiteral("preferences.ini"));
     {
         QSettings freshSettings(settingsPath, QSettings::IniFormat);
-        const auto fresh = ketupaview::ViewerPreferences::load(freshSettings);
+        const auto fresh = ketupaview::ViewerPreferences::load(freshSettings, LargeMachineMiB);
         ok &= check(!fresh.showTooltips && fresh.moveWindowByDraggingImage &&
                         fresh.enableImagePanningAfterZoom &&
                         !fresh.rememberCollectionPosition && !fresh.showWindowBorder &&
@@ -458,9 +463,6 @@ int main()
     ok &= check(languageRoundTrips,
                 "all supported stable language codes round-trip through QSettings");
 
-    // The stored-value checks below assume a machine with more RAM than the
-    // largest budget, so the RAM fallback does not apply.
-    constexpr std::int64_t LargeMachineMiB = 2LL * ketupaview::MaximumOverallCacheBudgetMiB;
     QSettings invalidCacheBudgetSettings(
         directory.filePath(QStringLiteral("invalid-cache-budget.ini")), QSettings::IniFormat);
     invalidCacheBudgetSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"), -1);
