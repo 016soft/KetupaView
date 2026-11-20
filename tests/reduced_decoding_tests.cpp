@@ -12,6 +12,7 @@
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -386,13 +387,16 @@ bool loadingPreferencesPersist(const QTemporaryDir &directory)
         QSettings settings(path, QSettings::IniFormat);
         auto preferences = ketupaview::ViewerPreferences::defaults();
         ok &= check(preferences.reducedDecoding == ReducedDecoding::AllFormats &&
-                        preferences.prefetchPagesAhead == ketupaview::DefaultPrefetchPagesAhead,
+                        preferences.prefetchPagesAhead == ketupaview::DefaultPrefetchPagesAhead &&
+                        preferences.keepOnlyNearbyPages && preferences.releaseMemoryWhenMinimized,
                     "loading preferences have their defaults");
         preferences.reducedDecoding = ReducedDecoding::FastFormats;
         preferences.prefetchPagesAhead = 9;
         preferences.prefetchThreads = 3;
         preferences.prefetchMemoryPercent = 30;
         preferences.pageTurnSettleMilliseconds = 0;
+        preferences.keepOnlyNearbyPages = false;
+        preferences.releaseMemoryWhenMinimized = false;
         preferences.save(settings);
     }
     {
@@ -401,7 +405,8 @@ bool loadingPreferencesPersist(const QTemporaryDir &directory)
         ok &= check(loaded.reducedDecoding == ReducedDecoding::FastFormats &&
                         loaded.prefetchPagesAhead == 9 && loaded.prefetchThreads == 3 &&
                         loaded.prefetchMemoryPercent == 30 &&
-                        loaded.pageTurnSettleMilliseconds == 0,
+                        loaded.pageTurnSettleMilliseconds == 0 && !loaded.keepOnlyNearbyPages &&
+                        !loaded.releaseMemoryWhenMinimized,
                     "loading preferences survive a restart");
         settings.setValue(QStringLiteral("image/prefetchThreads"), 99);
         settings.setValue(QStringLiteral("image/prefetchMemoryPercent"), 1);
@@ -418,15 +423,24 @@ bool loadingPreferencesPersist(const QTemporaryDir &directory)
     auto *mode = page.findChild<QComboBox *>(QStringLiteral("reducedDecoding"));
     auto *ahead = page.findChild<QSpinBox *>(QStringLiteral("prefetchPagesAhead"));
     auto *threads = page.findChild<QSpinBox *>(QStringLiteral("prefetchThreads"));
-    ok &= check(mode != nullptr && ahead != nullptr && threads != nullptr,
+    auto *nearby = page.findChild<QCheckBox *>(QStringLiteral("keepOnlyNearbyPages"));
+    auto *minimized = page.findChild<QCheckBox *>(QStringLiteral("releaseMemoryWhenMinimized"));
+    ok &= check(mode != nullptr && ahead != nullptr && threads != nullptr && nearby != nullptr &&
+                    minimized != nullptr,
                 "the Image Processing page has the loading controls");
-    if (mode != nullptr && ahead != nullptr && threads != nullptr) {
+    if (mode != nullptr && ahead != nullptr && threads != nullptr && nearby != nullptr &&
+        minimized != nullptr) {
+        ok &= check(nearby->isChecked() && minimized->isChecked(),
+                    "the memory release options start checked");
+        nearby->setChecked(false);
+        minimized->setChecked(false);
         mode->setCurrentIndex(mode->findData(static_cast<int>(ReducedDecoding::Off)));
         ahead->setValue(0);
         ok &= check(!threads->isEnabled(), "thread and memory controls follow prefetch off");
         page.applyTo(preferences);
         ok &= check(preferences.reducedDecoding == ReducedDecoding::Off &&
-                        preferences.prefetchPagesAhead == 0,
+                        preferences.prefetchPagesAhead == 0 && !preferences.keepOnlyNearbyPages &&
+                        !preferences.releaseMemoryWhenMinimized,
                     "the page applies the loading controls");
     }
     return ok;

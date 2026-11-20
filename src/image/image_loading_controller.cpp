@@ -382,6 +382,7 @@ void ImageLoadingController::prefetchNeighbors(const ImageSequence &sequence,
     }
     prefetcher_.prefetchAround(sequence, autoOrientation, maxArchiveImageEntryBytes_,
                                displayDecodeTarget_);
+    prefetcher_.releaseDistantPages(sequence, autoOrientation, maxArchiveImageEntryBytes_);
 }
 
 bool ImageLoadingController::pageDecoded(const ImageReference &source, bool autoOrientation) const

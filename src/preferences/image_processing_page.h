@@ -9,8 +9,8 @@ class QComboBox;
 class QSpinBox;
 
 // Preferences "Image Processing" tab: EXIF orientation, scaling mode,
-// decoding at window size, neighbor prefetch, the archive image size limit
-// and the cache budgets. With advanced cache
+// decoding at window size, neighbor prefetch, the archive image size limit,
+// the cache budgets and when cached images are released. With advanced cache
 // controls off, the per-cache fields show the split derived from the overall
 // budget while the user's manual values are stashed and restored when the
 // controls are re-enabled. Strings use the "PreferencesDialog" context.
@@ -37,6 +37,8 @@ private:
     QSpinBox *prefetchThreads_ = nullptr;
     QSpinBox *prefetchMemoryPercent_ = nullptr;
     QSpinBox *pageTurnSettleMilliseconds_ = nullptr;
+    QCheckBox *keepOnlyNearbyPages_ = nullptr;
+    QCheckBox *releaseMemoryWhenMinimized_ = nullptr;
     QSpinBox *archiveImageEntryLimitMiB_ = nullptr;
     QCheckBox *advancedCacheSizeControls_ = nullptr;
     QSpinBox *overallCacheBudgetMiB_ = nullptr;

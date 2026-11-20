@@ -26,4 +26,11 @@ void configureProcessHeap() noexcept
 #endif
 }
 
+void releaseFreeHeapMemory() noexcept
+{
+#if defined(__GLIBC__)
+    (void)malloc_trim(0);
+#endif
+}
+
 } // namespace ketupaview::app

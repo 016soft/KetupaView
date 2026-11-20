@@ -7,6 +7,7 @@
 
 #include <QCache>
 #include <QImage>
+#include <QSet>
 #include <QString>
 
 #include <cstdint>
@@ -38,6 +39,8 @@ public:
     void insert(const QString &key, const QImage &image, const CollectionRevision &revision,
                 QSize reducedFrom = {});
     void remove(const QString &key);
+    // Drops every entry whose key is not in `keys`.
+    void retainOnly(const QSet<QString> &keys);
 
     void setMaximumCostKiB(int costKiB);
     [[nodiscard]] int maximumCostKiB() const noexcept;

@@ -835,5 +835,45 @@ bool MainWindowSmokeTests::viewerSmokeTest()
         deleteWindow.sourceSession_->currentPath() != QFileInfo(deleteSecondPath).absoluteFilePath()) {
         return fail(80);
     }
+
+    // Decoded pages away from the current one are released while turning
+    // pages, and minimizing keeps only the page on screen until restored.
+    QTemporaryDir memoryDirectory;
+    QImage memoryPage(256, 256, QImage::Format_RGB32);
+    memoryPage.fill(Qt::darkGreen);
+    const qint64 pageKiB = memoryPage.sizeInBytes() / 1024;
+    for (int index = 0; index < 12; ++index) {
+        if (!memoryDirectory.isValid() ||
+            !memoryPage.save(memoryDirectory.filePath(QStringLiteral("m%1.png").arg(index, 2, 10,
+                                                                                    QChar(u'0'))))) {
+            return fail(82);
+        }
+    }
+    openImage(memoryDirectory.path());
+    if (!waitForPendingLoads(5000) || navigationController_->sequence().count() != 12) {
+        return fail(83);
+    }
+    for (int step = 0; step < 10; ++step) {
+        dispatchCommand(ketupaview::ViewerCommand::NextPage);
+        if (!waitForPendingLoads(5000)) {
+            return fail(84);
+        }
+    }
+    // Page 10 of 12: itself, the one page ahead and the two behind.
+    const int nearbyCostKiB = imageLoadingController_->cacheCostKiB();
+    if (navigationController_->sequence().currentIndex() != 10 || nearbyCostKiB <= 0 ||
+        nearbyCostKiB > 4 * pageKiB) {
+        return fail(85);
+    }
+    setWindowState(Qt::WindowMinimized);
+    const int minimizedCostKiB = imageLoadingController_->cacheCostKiB();
+    if (minimizedCostKiB <= 0 || minimizedCostKiB > pageKiB || !canvas_->hasImage()) {
+        return fail(86);
+    }
+    setWindowState(Qt::WindowNoState);
+    if (!waitForPendingLoads(5000) ||
+        imageLoadingController_->cacheCostKiB() <= minimizedCostKiB) {
+        return fail(87);
+    }
     return true;
 }

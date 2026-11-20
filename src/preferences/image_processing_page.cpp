@@ -77,6 +77,22 @@ ImageProcessingPage::ImageProcessingPage(const ketupaview::ViewerPreferences &pr
         "the pages in between are skipped: the page counter moves at once, and a page is "
         "loaded only after turning pauses for this long. Pages already loaded still show "
         "immediately."));
+    keepOnlyNearbyPages_ = new QCheckBox(
+        QCoreApplication::translate("PreferencesDialog", "Keep only nearby pages in memory"), this);
+    keepOnlyNearbyPages_->setObjectName(QStringLiteral("keepOnlyNearbyPages"));
+    keepOnlyNearbyPages_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "Keep decoded only the current page, the pages loaded in advance and the two pages "
+        "behind it. Off, every page you view stays in memory until the decoded image cache "
+        "is full, so going back far is instant but memory use grows to the cache size."));
+    releaseMemoryWhenMinimized_ = new QCheckBox(
+        QCoreApplication::translate("PreferencesDialog", "Free memory while minimized"), this);
+    releaseMemoryWhenMinimized_->setObjectName(QStringLiteral("releaseMemoryWhenMinimized"));
+    releaseMemoryWhenMinimized_->setToolTip(QCoreApplication::translate(
+        "PreferencesDialog",
+        "When the window is minimized, release every cached image except the page on screen "
+        "and return the memory to the system. The nearby pages load again when the window "
+        "is restored."));
     connect(prefetchPagesAhead_, &QSpinBox::valueChanged, this, [this](int pages) {
         prefetchThreads_->setEnabled(pages > 0);
         prefetchMemoryPercent_->setEnabled(pages > 0);
@@ -173,6 +189,8 @@ ImageProcessingPage::ImageProcessingPage(const ketupaview::ViewerPreferences &pr
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Advance loading memory"), prefetchMemoryPercent_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Skip pages while turning quickly"), pageTurnSettleMilliseconds_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Maximum archive image size"), archiveImageEntryLimitMiB_);
+    imageForm->addRow(keepOnlyNearbyPages_);
+    imageForm->addRow(releaseMemoryWhenMinimized_);
     imageForm->addRow(advancedCacheSizeControls_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Overall cache budget"), overallCacheBudgetMiB_);
     imageForm->addRow(QCoreApplication::translate("PreferencesDialog", "Decoded image cache"), decodedImageCacheMiB_);
@@ -190,6 +208,8 @@ void ImageProcessingPage::setLoadingValues(const ketupaview::ViewerPreferences &
     prefetchThreads_->setValue(preferences.prefetchThreads);
     prefetchMemoryPercent_->setValue(preferences.prefetchMemoryPercent);
     pageTurnSettleMilliseconds_->setValue(preferences.pageTurnSettleMilliseconds);
+    keepOnlyNearbyPages_->setChecked(preferences.keepOnlyNearbyPages);
+    releaseMemoryWhenMinimized_->setChecked(preferences.releaseMemoryWhenMinimized);
     prefetchThreads_->setEnabled(preferences.prefetchPagesAhead > 0);
     prefetchMemoryPercent_->setEnabled(preferences.prefetchPagesAhead > 0);
 }
@@ -243,6 +263,8 @@ void ImageProcessingPage::applyTo(ketupaview::ViewerPreferences &preferences) co
     preferences.prefetchThreads = prefetchThreads_->value();
     preferences.prefetchMemoryPercent = prefetchMemoryPercent_->value();
     preferences.pageTurnSettleMilliseconds = pageTurnSettleMilliseconds_->value();
+    preferences.keepOnlyNearbyPages = keepOnlyNearbyPages_->isChecked();
+    preferences.releaseMemoryWhenMinimized = releaseMemoryWhenMinimized_->isChecked();
     preferences.archiveImageEntryLimitMiB = archiveImageEntryLimitMiB_->value();
     preferences.advancedCacheSizeControls = advancedCacheSizeControls_->isChecked();
     preferences.overallCacheBudgetMiB = overallCacheBudgetMiB_->value();

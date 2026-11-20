@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdint>
 
 namespace ketupaview {
 
@@ -17,6 +18,12 @@ inline constexpr int DefaultOverallCacheBudgetMiB =
     DefaultDecodedImageCacheBudgetMiB + DefaultScaledImageCacheBudgetMiB +
     DefaultCollectionListingCacheBudgetMiB;
 inline constexpr int MaximumOverallCacheBudgetMiB = 64 * 1024;
+// The Default*CacheBudget constants above are the defaults of a machine with
+// enough memory. Below MemoryAwareDefaultDivisor × DefaultOverallCacheBudgetMiB
+// (5.5 GiB) of RAM, the default overall budget is that fraction of the RAM
+// instead, but never under MinimumMemoryAwareCacheBudgetMiB.
+inline constexpr int MemoryAwareDefaultDivisor = 16;
+inline constexpr int MinimumMemoryAwareCacheBudgetMiB = 32;
 
 struct ImageCacheAllocationsMiB final {
     int decodedImages = 0;
@@ -32,6 +39,18 @@ struct ImageCacheAllocationsMiB final {
     const int scaledImagesMiB = safeBudgetMiB * 2 / 11;
     return {decodedImagesMiB, scaledImagesMiB,
             safeBudgetMiB - decodedImagesMiB - scaledImagesMiB};
+}
+
+// The default overall cache budget for a machine with `physicalMemoryMiB` of
+// RAM (0: unknown, which keeps the full default).
+[[nodiscard]] constexpr int defaultOverallCacheBudgetMiB(std::int64_t physicalMemoryMiB) noexcept
+{
+    if (physicalMemoryMiB <= 0) {
+        return DefaultOverallCacheBudgetMiB;
+    }
+    const std::int64_t share = physicalMemoryMiB / MemoryAwareDefaultDivisor;
+    return static_cast<int>(std::clamp<std::int64_t>(
+        share, MinimumMemoryAwareCacheBudgetMiB, DefaultOverallCacheBudgetMiB));
 }
 
 struct ImageCacheBudgets final {

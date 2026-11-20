@@ -154,7 +154,8 @@ int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     bool ok = true;
-    const auto defaults = ketupaview::ViewerPreferences::defaults();
+    // A machine with enough RAM for the full default cache budgets.
+    const auto defaults = ketupaview::ViewerPreferences::defaults(16 * 1024);
     const AppearanceRestore restoreAppearance{app.palette(),
                                                QGuiApplication::styleHints()->colorScheme()};
     const ketupaview::ui::ThemeColors darkColors =

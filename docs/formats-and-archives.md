@@ -43,7 +43,15 @@ of the INI file):
 | Pages to load in advance | `prefetchPagesAhead` (0–32, 0 off) | 4 | Pages decoded ahead in the reading direction, plus one behind. |
 | Advance loading threads | `prefetchThreads` (1–8) | 2 | Prefetch decodes running at once. |
 | Advance loading memory | `prefetchMemoryPercent` (10–90) | 50 | The share of the decoded-image cache prefetched pages may fill; fewer pages are prefetched when they would not fit. |
+| Keep only nearby pages in memory | `keepOnlyNearbyPages` (true/false) | On | Only the current page, the pages to load in advance (at least one) ahead and two behind stay decoded; the rest are released at each page turn. Off, every page you view stays decoded until the decoded-image cache is full: going back far is instant, but memory use grows to the cache budget even for a small folder (a 1200×1200 JPEG of 160 KB takes 5.5 MiB decoded). |
+| Free memory while minimized | `releaseMemoryWhenMinimized` (true/false) | On | Minimizing the window releases the decoded and scaled image caches except the page on screen and returns the freed heap to the system; restoring loads the nearby pages again. Wayland does not tell applications that a window was minimized, so there it has no effect. |
 | Skip pages while turning quickly | `pageTurnSettleMs` (0–1000, 0 off) | 150 | While page steps come less than 250 ms apart (a spinning wheel, a held key), the pages in between are not loaded: the counter moves at once, and only the page you stop on is loaded once the steps pause this long. Pages already decoded still show at once; a page still being prefetched waits like the others (its read is stopped, not taken over). Entering fast page turning stops the load of the page left behind and the prefetches. |
+| Overall cache budget | `overallCacheBudgetMiB` (0–65536, 0 off) | 352 MiB, less on small machines | Decoded images, scaled images and folder/archive listings share it 8:2:1. With less than 5.5 GiB of RAM the default is 1/16 of the RAM (at least 32 MiB). With advanced controls, `decodedImageCacheMiB`, `scaledImageCacheMiB` and `collectionListingCacheMiB` set each cache instead; their defaults are the same split. |
+
+At startup, a stored overall budget, or a sum of the three individual budgets,
+larger than the installed RAM is not used: that machine's default applies
+instead. The stored value stays in the INI file (a settings file shared with a
+larger PC keeps working there) until you change the budget in Preferences.
 
 A reduced page uses about 1/16 of the memory at a quarter of the size, so the
 cache and the prefetch window hold many more pages. How much faster it decodes

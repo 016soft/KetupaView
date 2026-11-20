@@ -12,6 +12,7 @@
 #include <ketupaview/core/keyboard_commands.h>
 
 #include <array>
+#include <cstdint>
 
 namespace ketupaview {
 
@@ -39,6 +40,9 @@ inline constexpr int MaximumPrefetchThreads = 8;
 inline constexpr int DefaultPrefetchMemoryPercent = 50;
 inline constexpr int MinimumPrefetchMemoryPercent = 10;
 inline constexpr int MaximumPrefetchMemoryPercent = 90;
+// Keep only the decoded pages around the current one instead of every page
+// seen until the decoded-image cache is full.
+inline constexpr bool DefaultKeepOnlyNearbyPages = true;
 // Fast page turning: a step waits this long for the next one before its page
 // is loaded (0: every step loads at once).
 inline constexpr int DefaultPageTurnSettleMilliseconds = 150;
@@ -172,6 +176,10 @@ struct ViewerPreferences final {
     int prefetchPagesAhead = DefaultPrefetchPagesAhead;
     int prefetchThreads = DefaultPrefetchThreads;
     int prefetchMemoryPercent = DefaultPrefetchMemoryPercent;
+    bool keepOnlyNearbyPages = DefaultKeepOnlyNearbyPages;
+    // Drop the image caches (all but the page on screen) while the window is
+    // minimized, and return the freed memory to the system.
+    bool releaseMemoryWhenMinimized = true;
     int pageTurnSettleMilliseconds = DefaultPageTurnSettleMilliseconds;
     // Zero means no application-level cap; platform memory limits still apply.
     int archiveImageEntryLimitMiB = DefaultArchiveImageEntryLimitMiB;
@@ -201,8 +209,17 @@ struct ViewerPreferences final {
     // The diagnostic log beside the settings file ([logging] group).
     LoggingSettings logging;
 
+    // The defaults for this machine: the cache budgets scale down with its
+    // RAM (see defaultOverallCacheBudgetMiB()).
     [[nodiscard]] static ViewerPreferences defaults();
+    // The defaults for a machine with `physicalMemoryMiB` of RAM (0: unknown).
+    [[nodiscard]] static ViewerPreferences defaults(std::int64_t physicalMemoryMiB);
+    // Reads the stored preferences. A stored cache budget larger than this
+    // machine's RAM falls back to its default (the stored value is kept, so a
+    // settings file shared with a larger machine is not rewritten).
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);
+    [[nodiscard]] static ViewerPreferences load(QSettings &settings,
+                                                std::int64_t physicalMemoryMiB);
     // Every persisted preference as settings key -> stored value (keys use
     // the "group/name" form). save() writes all of them; callers comparing two
     // snapshots can write only the keys whose values differ.

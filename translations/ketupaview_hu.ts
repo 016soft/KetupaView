@@ -272,12 +272,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="100"/>
+        <location filename="../src/main.cpp" line="101"/>
         <source>%1 requires a value.</source>
         <translation>A(z) %1 kapcsolónak értéket kell megadni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="128"/>
+        <location filename="../src/main.cpp" line="129"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -292,94 +292,94 @@
   A Qt vászonrajzolást mérjük; a natív kompozitor megjelenítését nem.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="138"/>
+        <location filename="../src/main.cpp" line="139"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView teljesítménynaplózás</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="149"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>KetupaView could not start</source>
         <translation>A KetupaView nem indítható el</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="157"/>
+        <location filename="../src/main.cpp" line="158"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>A --perf-log nem üres, abszolút fájlútvonalat igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="162"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/main.cpp" line="163"/>
+        <location filename="../src/main.cpp" line="341"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>A --perf-scenario értéke 1–48 ASCII betű, szám, &apos;_&apos; vagy &apos;-&apos; lehet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="227"/>
+        <location filename="../src/main.cpp" line="229"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView képnézegető opcionális, privát navigációs időzítési naplóval.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="232"/>
+        <location filename="../src/main.cpp" line="234"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Opcionális JSONL navigációs nyomvonal mentése egy új, helyben kiválasztott fájlba.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="238"/>
+        <location filename="../src/main.cpp" line="240"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Tisztított forgatókönyvcímke hozzáfűzése a nyomvonalhoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="242"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Adatvédelmi és használati tudnivalók megjelenítése a teljesítménynaplózáshoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="257"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnosztika: megnyitja a forrást, ellenőrzi, hogy megjelenik-e, és sikeres megjelenítés esetén 0 kóddal lép ki (üres mappához adja meg a --expect-empty kapcsolót is).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="262"/>
+        <location filename="../src/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnosztika: lefuttatja a beépített megjelenítő-önellenőrzést, és sikeres futás esetén 0 kóddal lép ki.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="269"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Opcionális kép-, mappa- vagy archívumútvonalak; csak az első nyílik meg.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="284"/>
-        <location filename="../src/main.cpp" line="334"/>
+        <location filename="../src/main.cpp" line="286"/>
+        <location filename="../src/main.cpp" line="336"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="246"/>
+        <location filename="../src/main.cpp" line="248"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Nullától számozott képindex megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="251"/>
+        <location filename="../src/main.cpp" line="253"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>A megadott pontos képtag megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="295"/>
+        <location filename="../src/main.cpp" line="297"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Vagy a --archive-index, vagy a --archive-entry kapcsolót használja, ne mindkettőt.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="301"/>
+        <location filename="../src/main.cpp" line="303"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Az archívumképre vonatkozó kapcsolókhoz archívumforrás-útvonal szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="310"/>
+        <location filename="../src/main.cpp" line="312"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>A --archive-index nemnegatív egész számot igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="319"/>
+        <location filename="../src/main.cpp" line="321"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>A --archive-entry nem üres tagútvonalat igényel.</translation>
     </message>
@@ -636,7 +636,7 @@
         <translation>Kép betöltése…</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="335"/>
+        <location filename="../src/window/source_session.cpp" line="355"/>
         <source>Archive password entry cancelled</source>
         <translation>Az archívumjelszó megadását megszakították</translation>
     </message>
@@ -874,14 +874,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>First image</source>
         <translation>Első kép</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>Last image</source>
         <translation>Utolsó kép</translation>
     </message>
@@ -1049,47 +1049,47 @@
         <translation>A diavetítés befejeződött.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="330"/>
-        <location filename="../src/main_window.cpp" line="407"/>
-        <location filename="../src/main_window.cpp" line="409"/>
-        <location filename="../src/window/source_session.cpp" line="266"/>
-        <location filename="../src/window/source_session.cpp" line="275"/>
-        <location filename="../src/window/source_session.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="335"/>
+        <location filename="../src/main_window.cpp" line="414"/>
+        <location filename="../src/main_window.cpp" line="416"/>
+        <location filename="../src/window/source_session.cpp" line="286"/>
+        <location filename="../src/window/source_session.cpp" line="295"/>
+        <location filename="../src/window/source_session.cpp" line="433"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="143"/>
+        <location filename="../src/window/source_session.cpp" line="163"/>
         <source>Cannot read folder: %1</source>
         <translation>Nem olvasható a mappa: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="148"/>
+        <location filename="../src/window/source_session.cpp" line="168"/>
         <source>Finding images in %1…</source>
         <translation>Képek keresése itt: %1…</translation>
     </message>
     <message>
         <location filename="../src/startup_smoke_test.cpp" line="28"/>
-        <location filename="../src/window/source_session.cpp" line="160"/>
+        <location filename="../src/window/source_session.cpp" line="180"/>
         <source>No supported images in folder: %1</source>
         <translation>Nincsenek támogatott képek a mappában: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="406"/>
-        <location filename="../src/main_window.cpp" line="408"/>
-        <location filename="../src/window/source_session.cpp" line="309"/>
+        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="415"/>
+        <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>Betöltés…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="420"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
-        <location filename="../src/window/source_session.cpp" line="354"/>
+        <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
         <translation>Nem sikerült megnyitni a képet: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="210"/>
+        <location filename="../src/window/source_session.cpp" line="230"/>
         <source>The current file no longer exists: %1</source>
         <translation>A jelenlegi fájl már nem létezik: %1</translation>
     </message>
@@ -1135,7 +1135,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="247"/>
+        <location filename="../src/window/source_session.cpp" line="267"/>
         <source>Deleted file: %1</source>
         <translation>Fájl törölve: %1</translation>
     </message>
@@ -1187,7 +1187,7 @@ Increase the archive image limit in Preferences to open it.</source>
 A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="311"/>
+        <location filename="../src/window/source_session.cpp" line="331"/>
         <source>Loading %1…</source>
         <translation>Betöltés: %1…</translation>
     </message>
@@ -1258,7 +1258,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="518"/>
+        <location filename="../src/main_window.cpp" line="525"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>
@@ -2275,114 +2275,134 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Ha gyorsabban lapoz, mint ahogy az oldalak betöltődnek (pörgetett egérgörgő vagy lenyomva tartott billentyű), a közbülső oldalakat kihagyja: az oldalszámláló azonnal lép, de oldal csak akkor töltődik be, ha a lapozás ennyi ideig szünetel. A már betöltött oldalak továbbra is azonnal megjelennek.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="88"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="81"/>
+        <source>Keep only nearby pages in memory</source>
+        <translation>Csak a közeli oldalak maradjanak a memóriában</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="83"/>
+        <source>Keep decoded only the current page, the pages loaded in advance and the two pages behind it. Off, every page you view stays in memory until the decoded image cache is full, so going back far is instant but memory use grows to the cache size.</source>
+        <translation>Csak az aktuális oldal, az előre betöltött oldalak és a mögötte lévő két oldal marad dekódolva. Kikapcsolva minden megtekintett oldal a memóriában marad, amíg a dekódolt képek gyorsítótára meg nem telik: így a messzire visszalapozás azonnali, de a memóriahasználat a gyorsítótár méretéig nő.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
+        <source>Free memory while minimized</source>
+        <translation>Memória felszabadítása kis méretre állított ablaknál</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="91"/>
+        <source>When the window is minimized, release every cached image except the page on screen and return the memory to the system. The nearby pages load again when the window is restored.</source>
+        <translation>Amikor az ablakot kis méretre állítja, a megjelenített oldal kivételével minden gyorsítótárazott kép felszabadul, és a memória visszakerül a rendszerhez. Az ablak visszaállításakor a közeli oldalak újra betöltődnek.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
         <source>Unlimited</source>
         <translation>Korlátlan</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="116"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="125"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="134"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="105"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="120"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="132"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="141"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="150"/>
         <source> MiB</source>
         <translation> MiB</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="92"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="108"/>
         <source>Maximum uncompressed size of one image read from an archive. Unlimited may use substantial memory for very large entries.</source>
         <translation>Egy archívumból beolvasott kép legnagyobb kicsomagolt mérete. A korlátlan beállítás nagyon nagy bejegyzéseknél jelentős memóriát használhat.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="95"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="111"/>
         <source>Enable advanced cache size controls</source>
         <translation>Speciális gyorsítótár-méretbeállítások engedélyezése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="99"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
         <source>Set each cache limit separately instead of dividing the overall cache budget.</source>
         <translation>Az egyes gyorsítótárak korlátjának külön beállítása az összkeret felosztása helyett.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="103"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="124"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="119"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="131"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="140"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="149"/>
         <source>Disabled</source>
         <translation>Letiltva</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="107"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="123"/>
         <source>Combined budget for decoded images, scaled images, and folder/archive listings. This does not limit temporary decoding memory or the image and scaled frame currently being viewed.</source>
         <translation>A dekódolt és átméretezett képek, valamint a mappa- és archívumlisták együttes kerete. Nem korlátozza az ideiglenes dekódolási memóriát, illetve a jelenleg megtekintett képet és átméretezett képkockát.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="117"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
         <source>Maximum retained decoded image pixel data.</source>
         <translation>A gyorsítótárban megtartható dekódolt képpontadatok felső korlátja.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="126"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="142"/>
         <source>Maximum retained high-quality scaled image data.</source>
         <translation>A gyorsítótárban megtartható kiváló minőségű átméretezett képadatok felső korlátja.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="136"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="152"/>
         <source>Estimated maximum retained folder and archive image listings.</source>
         <translation>A mappa- és archívumképlisták becsült maximális gyorsítótár-mérete.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="169"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="185"/>
         <source>Image scaling</source>
         <translation>Képátméretezés</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="170"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="186"/>
         <source>Decode at window size</source>
         <translation>Dekódolás ablakméretben</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="171"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="187"/>
         <source>Pages to load in advance</source>
         <translation>Előre betöltött oldalak</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="172"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="188"/>
         <source>Advance loading threads</source>
         <translation>Előtöltési szálak</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="173"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="189"/>
         <source>Advance loading memory</source>
         <translation>Előtöltési memória</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="174"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="190"/>
         <source>Skip pages while turning quickly</source>
         <translation>Oldalak kihagyása gyors lapozáskor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="175"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="191"/>
         <source>Maximum archive image size</source>
         <translation>Archívumkép maximális mérete</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="177"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="195"/>
         <source>Overall cache budget</source>
         <translation>Teljes gyorsítótár-keret</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="178"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="196"/>
         <source>Decoded image cache</source>
         <translation>Dekódolt képek gyorsítótára</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="179"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="197"/>
         <source>Scaled image cache</source>
         <translation>Átméretezett képek gyorsítótára</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="180"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="198"/>
         <source>Folder/archive listing cache</source>
         <translation>Mappa-/archívumlisták gyorsítótára</translation>
     </message>
@@ -2529,22 +2549,22 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>VideoModuleLoader</name>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <location filename="../src/video/video_module_loader.cpp" line="110"/>
         <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
         <translation>Ebből a KetupaView-telepítésből hiányzik a videólejátszó modul. A videók lejátszásához telepítse újra a KetupaView-t. A képeket és az archívumokat ez nem érinti.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <location filename="../src/video/video_module_loader.cpp" line="123"/>
         <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
         <translation>A videólejátszáshoz szükség van a(z) %1 rendszerkönyvtárra, amely nincs telepítve. Ubuntun vagy Debianon ezzel telepíthető: sudo apt install %2. A képeket és az archívumokat ez nem érinti.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <location filename="../src/video/video_module_loader.cpp" line="130"/>
         <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
         <translation>A videólejátszáshoz szükség van a(z) %1 rendszerkönyvtárra, amely nincs telepítve. Telepítse a rendszer csomagkezelőjével. A képeket és az archívumokat ez nem érinti.</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <location filename="../src/video/video_module_loader.cpp" line="137"/>
         <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
         <translation>A videólejátszó modult nem sikerült betölteni, ezért a videók nem játszhatók le. A képeket és az archívumokat ez nem érinti. A részletek a KetupaView beállítási mappájában lévő KetupaView.log fájlban találhatók.</translation>
     </message>

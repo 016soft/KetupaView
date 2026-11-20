@@ -272,12 +272,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="100"/>
+        <location filename="../src/main.cpp" line="101"/>
         <source>%1 requires a value.</source>
         <translation>%1 には値が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="128"/>
+        <location filename="../src/main.cpp" line="129"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -292,94 +292,94 @@
   Qt のキャンバス描画を計測します。ネイティブコンポジターの表示は計測しません。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="138"/>
+        <location filename="../src/main.cpp" line="139"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView のパフォーマンス記録</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="149"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView を起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="157"/>
+        <location filename="../src/main.cpp" line="158"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log には空でない絶対パスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="162"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/main.cpp" line="163"/>
+        <location filename="../src/main.cpp" line="341"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="227"/>
+        <location filename="../src/main.cpp" line="229"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="232"/>
+        <location filename="../src/main.cpp" line="234"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="238"/>
+        <location filename="../src/main.cpp" line="240"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="242"/>
+        <location filename="../src/main.cpp" line="244"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="257"/>
+        <location filename="../src/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>診断: ソースを開いて表示されることを確認し、表示された場合はコード 0 で終了します（空のフォルダーには --expect-empty を追加します）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="262"/>
+        <location filename="../src/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>診断: 組み込みのビューアー自己テストを実行し、成功した場合はコード 0 で終了します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="269"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="284"/>
-        <location filename="../src/main.cpp" line="334"/>
+        <location filename="../src/main.cpp" line="286"/>
+        <location filename="../src/main.cpp" line="336"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="246"/>
+        <location filename="../src/main.cpp" line="248"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="251"/>
+        <location filename="../src/main.cpp" line="253"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="295"/>
+        <location filename="../src/main.cpp" line="297"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="301"/>
+        <location filename="../src/main.cpp" line="303"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="310"/>
+        <location filename="../src/main.cpp" line="312"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="319"/>
+        <location filename="../src/main.cpp" line="321"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>
@@ -636,7 +636,7 @@
         <translation>画像を読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="335"/>
+        <location filename="../src/window/source_session.cpp" line="355"/>
         <source>Archive password entry cancelled</source>
         <translation>アーカイブのパスワード入力をキャンセルしました</translation>
     </message>
@@ -874,14 +874,14 @@
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>First image</source>
         <translation>最初の画像</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
         <location filename="../src/main_window.cpp" line="122"/>
-        <location filename="../src/main_window.cpp" line="489"/>
+        <location filename="../src/main_window.cpp" line="496"/>
         <source>Last image</source>
         <translation>最後の画像</translation>
     </message>
@@ -1049,47 +1049,47 @@
         <translation>スライドショーが終了しました。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="330"/>
-        <location filename="../src/main_window.cpp" line="407"/>
-        <location filename="../src/main_window.cpp" line="409"/>
-        <location filename="../src/window/source_session.cpp" line="266"/>
-        <location filename="../src/window/source_session.cpp" line="275"/>
-        <location filename="../src/window/source_session.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="335"/>
+        <location filename="../src/main_window.cpp" line="414"/>
+        <location filename="../src/main_window.cpp" line="416"/>
+        <location filename="../src/window/source_session.cpp" line="286"/>
+        <location filename="../src/window/source_session.cpp" line="295"/>
+        <location filename="../src/window/source_session.cpp" line="433"/>
         <source>Open an image to begin</source>
         <translation>開始するには画像を開いてください</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="143"/>
+        <location filename="../src/window/source_session.cpp" line="163"/>
         <source>Cannot read folder: %1</source>
         <translation>フォルダーを読み取れません: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="148"/>
+        <location filename="../src/window/source_session.cpp" line="168"/>
         <source>Finding images in %1…</source>
         <translation>%1 内の画像を検索中…</translation>
     </message>
     <message>
         <location filename="../src/startup_smoke_test.cpp" line="28"/>
-        <location filename="../src/window/source_session.cpp" line="160"/>
+        <location filename="../src/window/source_session.cpp" line="180"/>
         <source>No supported images in folder: %1</source>
         <translation>フォルダーに対応画像がありません: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="406"/>
-        <location filename="../src/main_window.cpp" line="408"/>
-        <location filename="../src/window/source_session.cpp" line="309"/>
+        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="415"/>
+        <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="413"/>
+        <location filename="../src/main_window.cpp" line="420"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
-        <location filename="../src/window/source_session.cpp" line="354"/>
+        <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
         <translation>画像を開けませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="210"/>
+        <location filename="../src/window/source_session.cpp" line="230"/>
         <source>The current file no longer exists: %1</source>
         <translation>現在のファイルはもう存在しません: %1</translation>
     </message>
@@ -1135,7 +1135,7 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="247"/>
+        <location filename="../src/window/source_session.cpp" line="267"/>
         <source>Deleted file: %1</source>
         <translation>ファイルを削除しました: %1</translation>
     </message>
@@ -1187,7 +1187,7 @@ Increase the archive image limit in Preferences to open it.</source>
 開くには、設定でアーカイブ画像の上限を増やしてください。</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="311"/>
+        <location filename="../src/window/source_session.cpp" line="331"/>
         <source>Loading %1…</source>
         <translation>%1 を読み込み中…</translation>
     </message>
@@ -1258,7 +1258,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>新しいインスタンスで開く</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="518"/>
+        <location filename="../src/main_window.cpp" line="525"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>新しい KetupaView インスタンスを開けませんでした。</translation>
     </message>
@@ -2275,114 +2275,134 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>ページの読み込みより速くページを送っている間 (マウスホイールを素早く回したりキーを押し続けたりしたとき)、途中のページは飛ばします。ページカウンターはすぐに進み、ページ送りがこの時間止まってからページを読み込みます。読み込み済みのページはこれまでどおりすぐに表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="88"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="81"/>
+        <source>Keep only nearby pages in memory</source>
+        <translation>近くのページだけをメモリに保持</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="83"/>
+        <source>Keep decoded only the current page, the pages loaded in advance and the two pages behind it. Off, every page you view stays in memory until the decoded image cache is full, so going back far is instant but memory use grows to the cache size.</source>
+        <translation>現在のページ、先読みしたページ、および直前の 2 ページだけをデコード済みのまま保持します。オフにすると、表示したすべてのページがデコード済み画像キャッシュがいっぱいになるまでメモリに残ります。大きく戻るときもすぐに表示されますが、メモリ使用量はキャッシュサイズまで増えます。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
+        <source>Free memory while minimized</source>
+        <translation>最小化中はメモリを解放</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="91"/>
+        <source>When the window is minimized, release every cached image except the page on screen and return the memory to the system. The nearby pages load again when the window is restored.</source>
+        <translation>ウィンドウを最小化すると、表示中のページ以外のキャッシュ済み画像をすべて解放し、メモリをシステムに返します。ウィンドウを元に戻すと、近くのページが再び読み込まれます。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
         <source>Unlimited</source>
         <translation>無制限</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="89"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="104"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="116"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="125"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="134"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="105"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="120"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="132"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="141"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="150"/>
         <source> MiB</source>
         <translation> MiB</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="92"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="108"/>
         <source>Maximum uncompressed size of one image read from an archive. Unlimited may use substantial memory for very large entries.</source>
         <translation>アーカイブから読み込む画像 1 枚の最大展開サイズです。無制限にすると非常に大きな項目で大量のメモリを使用する場合があります。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="95"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="111"/>
         <source>Enable advanced cache size controls</source>
         <translation>詳細なキャッシュサイズ設定を有効にする</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="99"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
         <source>Set each cache limit separately instead of dividing the overall cache budget.</source>
         <translation>キャッシュ全体の予算を分割せず、各キャッシュの上限を個別に設定します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="103"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="115"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="124"/>
-        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="119"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="131"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="140"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="149"/>
         <source>Disabled</source>
         <translation>無効</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="107"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="123"/>
         <source>Combined budget for decoded images, scaled images, and folder/archive listings. This does not limit temporary decoding memory or the image and scaled frame currently being viewed.</source>
         <translation>デコード画像、拡大縮小画像、フォルダー／アーカイブ一覧の合計予算です。一時的なデコードメモリーや、表示中の画像と拡大縮小フレームは制限しません。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="117"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="133"/>
         <source>Maximum retained decoded image pixel data.</source>
         <translation>保持するデコード済み画像ピクセルデータの最大量です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="126"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="142"/>
         <source>Maximum retained high-quality scaled image data.</source>
         <translation>保持する高品質な拡大縮小画像データの最大量です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="136"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="152"/>
         <source>Estimated maximum retained folder and archive image listings.</source>
         <translation>保持するフォルダー／アーカイブ画像一覧の推定最大量です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="169"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="185"/>
         <source>Image scaling</source>
         <translation>画像の拡大縮小</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="170"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="186"/>
         <source>Decode at window size</source>
         <translation>ウィンドウサイズでデコード</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="171"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="187"/>
         <source>Pages to load in advance</source>
         <translation>先読みするページ数</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="172"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="188"/>
         <source>Advance loading threads</source>
         <translation>先読みスレッド数</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="173"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="189"/>
         <source>Advance loading memory</source>
         <translation>先読みメモリ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="174"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="190"/>
         <source>Skip pages while turning quickly</source>
         <translation>高速なページ送り中はページを飛ばす</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="175"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="191"/>
         <source>Maximum archive image size</source>
         <translation>アーカイブ画像の最大サイズ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="177"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="195"/>
         <source>Overall cache budget</source>
         <translation>キャッシュ全体の予算</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="178"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="196"/>
         <source>Decoded image cache</source>
         <translation>デコード済み画像キャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="179"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="197"/>
         <source>Scaled image cache</source>
         <translation>拡大縮小画像キャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/image_processing_page.cpp" line="180"/>
+        <location filename="../src/preferences/image_processing_page.cpp" line="198"/>
         <source>Folder/archive listing cache</source>
         <translation>フォルダー／アーカイブ一覧キャッシュ</translation>
     </message>
@@ -2529,22 +2549,22 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>VideoModuleLoader</name>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="98"/>
+        <location filename="../src/video/video_module_loader.cpp" line="110"/>
         <source>This KetupaView installation is missing its video playback module. Reinstall KetupaView to play videos. Images and archives are not affected.</source>
         <translation>この KetupaView のインストールには動画再生モジュールがありません。動画を再生するには KetupaView を再インストールしてください。画像とアーカイブには影響しません。</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="111"/>
+        <location filename="../src/video/video_module_loader.cpp" line="123"/>
         <source>Video playback needs the system library %1, which is not installed. On Ubuntu or Debian, install it with: sudo apt install %2. Images and archives are not affected.</source>
         <translation>動画の再生にはシステムライブラリ %1 が必要ですが、インストールされていません。Ubuntu または Debian では次のコマンドでインストールできます: sudo apt install %2。画像とアーカイブには影響しません。</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="118"/>
+        <location filename="../src/video/video_module_loader.cpp" line="130"/>
         <source>Video playback needs the system library %1, which is not installed. Install it with your system&apos;s package manager. Images and archives are not affected.</source>
         <translation>動画の再生にはシステムライブラリ %1 が必要ですが、インストールされていません。システムのパッケージマネージャーでインストールしてください。画像とアーカイブには影響しません。</translation>
     </message>
     <message>
-        <location filename="../src/video/video_module_loader.cpp" line="125"/>
+        <location filename="../src/video/video_module_loader.cpp" line="137"/>
         <source>The video playback module could not be loaded, so videos cannot be played. Images and archives are not affected. Details are in KetupaView.log in KetupaView&apos;s settings folder.</source>
         <translation>動画再生モジュールを読み込めなかったため、動画を再生できません。画像とアーカイブには影響しません。詳細は KetupaView の設定フォルダーにある KetupaView.log を参照してください。</translation>
     </message>
