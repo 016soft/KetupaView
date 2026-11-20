@@ -12,6 +12,7 @@
 #include <ketupaview/core/keyboard_commands.h>
 
 #include <array>
+#include <cstdint>
 
 namespace ketupaview {
 
@@ -208,8 +209,17 @@ struct ViewerPreferences final {
     // The diagnostic log beside the settings file ([logging] group).
     LoggingSettings logging;
 
+    // The defaults for this machine: the cache budgets scale down with its
+    // RAM (see defaultOverallCacheBudgetMiB()).
     [[nodiscard]] static ViewerPreferences defaults();
+    // The defaults for a machine with `physicalMemoryMiB` of RAM (0: unknown).
+    [[nodiscard]] static ViewerPreferences defaults(std::int64_t physicalMemoryMiB);
+    // Reads the stored preferences. A stored cache budget larger than this
+    // machine's RAM falls back to its default (the stored value is kept, so a
+    // settings file shared with a larger machine is not rewritten).
     [[nodiscard]] static ViewerPreferences load(QSettings &settings);
+    [[nodiscard]] static ViewerPreferences load(QSettings &settings,
+                                                std::int64_t physicalMemoryMiB);
     // Every persisted preference as settings key -> stored value (keys use
     // the "group/name" form). save() writes all of them; callers comparing two
     // snapshots can write only the keys whose values differ.

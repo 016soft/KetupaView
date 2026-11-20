@@ -120,6 +120,7 @@ add_library(ketupaview_core
     src/core/keyboard_commands.cpp
     src/core/viewer_display_names.cpp
     src/core/viewer_preferences.cpp
+    src/core/system_memory.cpp
     src/core/logging_settings.cpp
     src/core/application_log.cpp
     src/core/log_categories.cpp

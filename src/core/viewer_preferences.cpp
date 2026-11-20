@@ -1,6 +1,7 @@
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <ketupaview/core/supported_languages.h>
+#include <ketupaview/core/system_memory.h>
 
 #include <QCoreApplication>
 
@@ -60,7 +61,18 @@ EscapeBehavior readEscapeBehavior(const QSettings &settings)
 
 ViewerPreferences ViewerPreferences::defaults()
 {
+    return defaults(physicalMemoryMiB());
+}
+
+ViewerPreferences ViewerPreferences::defaults(std::int64_t physicalMemoryMiB)
+{
     ViewerPreferences preferences;
+    preferences.overallCacheBudgetMiB = defaultOverallCacheBudgetMiB(physicalMemoryMiB);
+    const ImageCacheAllocationsMiB allocations =
+        imageCacheAllocationsMiBForOverallBudget(preferences.overallCacheBudgetMiB);
+    preferences.decodedImageCacheMiB = allocations.decodedImages;
+    preferences.scaledImageCacheMiB = allocations.scaledImages;
+    preferences.collectionListingCacheMiB = allocations.collectionListings;
     for (const QString &commandId : keyboardCommandIds()) {
         preferences.keyboardShortcuts.insert(commandId, defaultKeyboardShortcut(commandId));
     }
@@ -81,7 +93,13 @@ ViewerPreferences ViewerPreferences::defaults()
 
 ViewerPreferences ViewerPreferences::load(QSettings &settings)
 {
-    ViewerPreferences preferences = defaults();
+    return load(settings, physicalMemoryMiB());
+}
+
+ViewerPreferences ViewerPreferences::load(QSettings &settings, std::int64_t physicalMemoryMiB)
+{
+    const ViewerPreferences fallback = defaults(physicalMemoryMiB);
+    ViewerPreferences preferences = fallback;
     const QString language = settings.value(generalSettingsKey(u"language"),
                                              preferences.language).toString();
     if (language == SystemLanguageCode || isSupportedLanguage(language)) {
@@ -240,11 +258,11 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
     bool cacheBudgetValid = false;
     const int overallCacheBudgetMiB =
         settings.value(QStringLiteral("image/overallCacheBudgetMiB"),
-                       DefaultOverallCacheBudgetMiB).toInt(&cacheBudgetValid);
+                       fallback.overallCacheBudgetMiB).toInt(&cacheBudgetValid);
     preferences.overallCacheBudgetMiB =
         cacheBudgetValid && overallCacheBudgetMiB >= 0
             ? std::min(overallCacheBudgetMiB, MaximumOverallCacheBudgetMiB)
-            : DefaultOverallCacheBudgetMiB;
+            : fallback.overallCacheBudgetMiB;
     preferences.advancedCacheSizeControls =
         settings.value(QStringLiteral("image/advancedCacheSizeControls"), false).toBool();
     preferences.keepOnlyNearbyPages =
@@ -260,12 +278,29 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings)
                    : fallback;
     };
     preferences.decodedImageCacheMiB = readCacheBudget(
-        QStringLiteral("image/decodedImageCacheMiB"), DefaultDecodedImageCacheBudgetMiB);
+        QStringLiteral("image/decodedImageCacheMiB"), fallback.decodedImageCacheMiB);
     preferences.scaledImageCacheMiB = readCacheBudget(
-        QStringLiteral("image/scaledImageCacheMiB"), DefaultScaledImageCacheBudgetMiB);
+        QStringLiteral("image/scaledImageCacheMiB"), fallback.scaledImageCacheMiB);
     preferences.collectionListingCacheMiB = readCacheBudget(
         QStringLiteral("image/collectionListingCacheMiB"),
-        DefaultCollectionListingCacheBudgetMiB);
+        fallback.collectionListingCacheMiB);
+    // A budget the machine cannot hold (a settings file copied from a larger
+    // PC, or RAM removed) falls back to this machine's default. Only the
+    // loaded value changes; the stored one is written back only if the user
+    // edits it.
+    if (physicalMemoryMiB > 0) {
+        if (preferences.overallCacheBudgetMiB > physicalMemoryMiB) {
+            preferences.overallCacheBudgetMiB = fallback.overallCacheBudgetMiB;
+        }
+        const std::int64_t individualTotalMiB =
+            static_cast<std::int64_t>(preferences.decodedImageCacheMiB) +
+            preferences.scaledImageCacheMiB + preferences.collectionListingCacheMiB;
+        if (individualTotalMiB > physicalMemoryMiB) {
+            preferences.decodedImageCacheMiB = fallback.decodedImageCacheMiB;
+            preferences.scaledImageCacheMiB = fallback.scaledImageCacheMiB;
+            preferences.collectionListingCacheMiB = fallback.collectionListingCacheMiB;
+        }
+    }
     int scalingMode = static_cast<int>(ImageScalingMode::HighQuality);
     if (settings.contains(QStringLiteral("image/scalingMode"))) {
         scalingMode = settings.value(QStringLiteral("image/scalingMode")).toInt();

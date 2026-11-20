@@ -1,8 +1,10 @@
+#include <ketupaview/core/system_memory.h>
 #include <ketupaview/core/viewer_preferences.h>
 
 #include <QFile>
 #include <QTemporaryDir>
 
+#include <cstdint>
 #include <iostream>
 #include <utility>
 
@@ -456,17 +458,21 @@ int main()
     ok &= check(languageRoundTrips,
                 "all supported stable language codes round-trip through QSettings");
 
+    // The stored-value checks below assume a machine with more RAM than the
+    // largest budget, so the RAM fallback does not apply.
+    constexpr std::int64_t LargeMachineMiB = 2LL * ketupaview::MaximumOverallCacheBudgetMiB;
     QSettings invalidCacheBudgetSettings(
         directory.filePath(QStringLiteral("invalid-cache-budget.ini")), QSettings::IniFormat);
     invalidCacheBudgetSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"), -1);
-    const auto invalidCacheBudget = ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+    const auto invalidCacheBudget =
+        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings, LargeMachineMiB);
     ok &= check(invalidCacheBudget.overallCacheBudgetMiB ==
                     ketupaview::DefaultOverallCacheBudgetMiB,
                 "invalid negative overall cache budgets fall back to the default");
     invalidCacheBudgetSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"),
                                         ketupaview::MaximumOverallCacheBudgetMiB + 1);
     const auto oversizedCacheBudget =
-        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings, LargeMachineMiB);
     ok &= check(oversizedCacheBudget.overallCacheBudgetMiB ==
                     ketupaview::MaximumOverallCacheBudgetMiB,
                 "overall cache budgets are clamped to the supported maximum");
@@ -474,12 +480,81 @@ int main()
     invalidCacheBudgetSettings.setValue(
         QStringLiteral("image/scaledImageCacheMiB"), ketupaview::MaximumOverallCacheBudgetMiB + 1);
     const auto invalidIndividualCacheBudgets =
-        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings);
+        ketupaview::ViewerPreferences::load(invalidCacheBudgetSettings, LargeMachineMiB);
     ok &= check(invalidIndividualCacheBudgets.decodedImageCacheMiB ==
                     ketupaview::DefaultDecodedImageCacheBudgetMiB &&
                     invalidIndividualCacheBudgets.scaledImageCacheMiB ==
                         ketupaview::MaximumOverallCacheBudgetMiB,
                 "manual cache limits validate and clamp each stored cache budget");
+
+    // Default budgets follow the machine's RAM: the full defaults from
+    // 16 × 352 MiB up (and when RAM is unknown), 1/16 of RAM below, never
+    // under the minimum.
+    ok &= check(ketupaview::defaultOverallCacheBudgetMiB(0) ==
+                        ketupaview::DefaultOverallCacheBudgetMiB &&
+                    ketupaview::defaultOverallCacheBudgetMiB(32 * 1024) ==
+                        ketupaview::DefaultOverallCacheBudgetMiB &&
+                    ketupaview::defaultOverallCacheBudgetMiB(16 * 352) ==
+                        ketupaview::DefaultOverallCacheBudgetMiB &&
+                    ketupaview::defaultOverallCacheBudgetMiB(4 * 1024) == 256 &&
+                    ketupaview::defaultOverallCacheBudgetMiB(2 * 1024) == 128 &&
+                    ketupaview::defaultOverallCacheBudgetMiB(256) ==
+                        ketupaview::MinimumMemoryAwareCacheBudgetMiB,
+                "the default cache budget scales with RAM up to the full default");
+    {
+        const auto large = ketupaview::ViewerPreferences::defaults(16 * 1024);
+        const auto small = ketupaview::ViewerPreferences::defaults(2 * 1024);
+        const auto smallSplit = ketupaview::imageCacheAllocationsMiBForOverallBudget(128);
+        ok &= check(large.overallCacheBudgetMiB == ketupaview::DefaultOverallCacheBudgetMiB &&
+                        large.decodedImageCacheMiB ==
+                            ketupaview::DefaultDecodedImageCacheBudgetMiB &&
+                        large.scaledImageCacheMiB ==
+                            ketupaview::DefaultScaledImageCacheBudgetMiB &&
+                        large.collectionListingCacheMiB ==
+                            ketupaview::DefaultCollectionListingCacheBudgetMiB &&
+                        small.overallCacheBudgetMiB == 128 &&
+                        small.decodedImageCacheMiB == smallSplit.decodedImages &&
+                        small.scaledImageCacheMiB == smallSplit.scaledImages &&
+                        small.collectionListingCacheMiB == smallSplit.collectionListings,
+                    "the default per-cache sizes split the RAM-based overall default");
+    }
+
+    // A stored budget larger than the machine's RAM loads as that machine's
+    // default; one that fits is kept, and the file is not rewritten.
+    {
+        QSettings ramSettings(directory.filePath(QStringLiteral("ram-fallback.ini")),
+                              QSettings::IniFormat);
+        const auto smallDefaults = ketupaview::ViewerPreferences::defaults(2 * 1024);
+        const auto fresh = ketupaview::ViewerPreferences::load(ramSettings, 2 * 1024);
+        ok &= check(fresh.overallCacheBudgetMiB == smallDefaults.overallCacheBudgetMiB &&
+                        fresh.decodedImageCacheMiB == smallDefaults.decodedImageCacheMiB,
+                    "an unset cache budget loads as the RAM-based default");
+
+        ramSettings.setValue(QStringLiteral("image/overallCacheBudgetMiB"), 4096);
+        ramSettings.setValue(QStringLiteral("image/decodedImageCacheMiB"), 2000);
+        ramSettings.setValue(QStringLiteral("image/scaledImageCacheMiB"), 100);
+        ramSettings.setValue(QStringLiteral("image/collectionListingCacheMiB"), 0);
+        const auto tooLarge = ketupaview::ViewerPreferences::load(ramSettings, 2 * 1024);
+        ok &= check(tooLarge.overallCacheBudgetMiB == smallDefaults.overallCacheBudgetMiB &&
+                        tooLarge.decodedImageCacheMiB == smallDefaults.decodedImageCacheMiB &&
+                        tooLarge.scaledImageCacheMiB == smallDefaults.scaledImageCacheMiB &&
+                        tooLarge.collectionListingCacheMiB ==
+                            smallDefaults.collectionListingCacheMiB &&
+                        ramSettings.value(QStringLiteral("image/overallCacheBudgetMiB")).toInt() ==
+                            4096,
+                    "cache budgets over the machine's RAM fall back to its defaults");
+
+        const auto fits = ketupaview::ViewerPreferences::load(ramSettings, 8 * 1024);
+        ok &= check(fits.overallCacheBudgetMiB == 4096 && fits.decodedImageCacheMiB == 2000 &&
+                        fits.scaledImageCacheMiB == 100 && fits.collectionListingCacheMiB == 0,
+                    "cache budgets within the machine's RAM are kept");
+
+        const auto unknown = ketupaview::ViewerPreferences::load(ramSettings, 0);
+        ok &= check(unknown.overallCacheBudgetMiB == 4096,
+                    "stored cache budgets are kept when RAM is unknown");
+    }
+    ok &= check(ketupaview::physicalMemoryMiB() > 0,
+                "the installed RAM is reported on this platform");
 
     QSettings invalidMediaControlSettings(
         directory.filePath(QStringLiteral("invalid-media-controls.ini")), QSettings::IniFormat);
