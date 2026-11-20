@@ -90,6 +90,7 @@ qt_standard_project_setup(
 
 add_library(ketupaview_core
     src/i18n/application_language_manager.cpp
+    src/i18n/system_text.cpp
     src/platform/os_integration/integration_manager.cpp
     src/platform/os_integration/integration_catalog.cpp
     src/platform/os_integration/linux_desktop_entries.cpp
@@ -138,6 +139,7 @@ endif()
 if(KETUPAVIEW_ARCHIVES_FOUND)
     message(STATUS "KetupaView archive backend: libarchive ${LibArchive_VERSION} and libzip ${libzip_VERSION}")
     set(KETUPAVIEW_ARCHIVE_BACKEND
+        src/archive/archive_errors.cpp
         src/archive/libarchive_backend.cpp
         src/archive/libarchive_file_reader.cpp
         src/archive/rar5_metadata_scanner.cpp
@@ -374,6 +376,18 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewTests.cmake")
 qt_add_translations(
     TARGETS ketupaview ketupaview_i18n_tests
     SOURCE_TARGETS ketupaview ketupaview_core ketupaview_archive ketupaview_ui
+    # Scanned whatever this build compiles, so lupdate -no-obsolete never drops
+    # strings of the optional video module or of the other archive backend,
+    # and headers that hold strings but are in no target are read too.
+    SOURCES
+        src/video/qt_video_player.cpp
+        src/archive/archive_cancellation.h
+        src/archive/archive_backend_stub.cpp
+        src/archive/archive_errors.cpp
+        src/archive/libarchive_backend.cpp
+        src/archive/libarchive_file_reader.cpp
+        src/archive/zip_listing_backend.cpp
+        src/archive/zip_member_reader.cpp
     TS_FILE_BASE ketupaview
     TS_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/translations"
     LUPDATE_OPTIONS -no-obsolete

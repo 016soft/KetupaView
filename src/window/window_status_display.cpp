@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QFont>
 #include <QLabel>
+#include <QLocale>
 #include <QMainWindow>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -18,23 +19,30 @@
 
 namespace {
 
+// Sizes and dates use the system's regional formats, whatever language the
+// interface uses: "1.5 MB" or "1,5 MB" as the system writes numbers.
 QString readableFileSize(qint64 bytes)
 {
     if (bytes < 0) {
         return QStringLiteral("—");
     }
-    if (bytes < 1024) {
-        return QStringLiteral("%1B").arg(bytes);
+    return QLocale::system().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat);
+}
+
+QString readableModifiedTime(const QDateTime &modified)
+{
+    if (!modified.isValid()) {
+        return QStringLiteral("—");
     }
-    constexpr const char *units[] = {"KB", "MB", "GB", "TB"};
-    double size = static_cast<double>(bytes);
-    int unit = -1;
-    do {
-        size /= 1024.0;
-        ++unit;
-    } while (size >= 1024.0 && unit < 3);
-    return QStringLiteral("%1%2").arg(QString::number(size, 'f', 1),
-                                       QString::fromLatin1(units[unit]));
+    const QLocale locale = QLocale::system();
+    // The system's short time format (12- or 24-hour) has no seconds; the
+    // status bar keeps them.
+    QString timeFormat = locale.timeFormat(QLocale::ShortFormat);
+    if (!timeFormat.contains(QLatin1Char('s'))) {
+        timeFormat.replace(QStringLiteral("mm"), QStringLiteral("mm:ss"));
+    }
+    return locale.toString(modified, locale.dateFormat(QLocale::ShortFormat) +
+                                         QLatin1Char(' ') + timeFormat);
 }
 
 } // namespace
@@ -160,9 +168,7 @@ void WindowStatusDisplay::updateImageInformation(
     } else {
         modified = fileInfo.lastModified();
     }
-    const QString modifiedText = modified.isValid()
-                                     ? modified.toString(QStringLiteral("yyyy/MM/dd HH:mm:ss"))
-                                     : QStringLiteral("—");
+    const QString modifiedText = readableModifiedTime(modified);
     QString format = imageFormat;
     if (format.isEmpty() && source != nullptr) {
         format = ketupaview::ui::imageFormatFromSource(*source);
