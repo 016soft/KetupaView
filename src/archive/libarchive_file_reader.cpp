@@ -1,5 +1,7 @@
 #include "libarchive_file_reader.h"
 
+#include "archive_errors.h"
+
 #include <QCoreApplication>
 #include <QFile>
 
@@ -21,8 +23,7 @@ constexpr qsizetype ReadBlockBytes = 64 * 1024;
 
 QString archiveError(struct archive *reader, const QString &fallback)
 {
-    const char *error = archive_error_string(reader);
-    return error == nullptr ? fallback : QString::fromUtf8(error);
+    return libarchiveError(reader, fallback);
 }
 
 } // namespace

@@ -73,13 +73,18 @@ void showAboutDialog(QWidget *parent)
     layout->addLayout(identityLayout);
 
     layout->addWidget(makeTextLabel(
-        QStringLiteral("KetupaView is free and open-source software licensed under the GNU "
-                       "General Public License version 3 only (GPL-3.0-only)."),
+        QCoreApplication::translate(
+            "AboutDialog", "KetupaView is free and open-source software licensed under the GNU "
+                           "General Public License version 3 only (GPL-3.0-only)."),
         QStringLiteral("aboutLicenseModelLabel"), &dialog));
 
+    // Only the link text is translated; the licence itself is the English
+    // original at gnu.org.
     auto *licenseLink = new QLabel(
-        QStringLiteral("<a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">"
-                       "GNU General Public License v3 (GPL-3.0-only)</a>"),
+        QStringLiteral("<a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">%1</a>")
+            .arg(QCoreApplication::translate("AboutDialog",
+                                             "GNU General Public License v3 (GPL-3.0-only)")
+                     .toHtmlEscaped()),
         &dialog);
     licenseLink->setObjectName(QStringLiteral("aboutLicenseLink"));
     licenseLink->setOpenExternalLinks(true);
@@ -87,9 +92,10 @@ void showAboutDialog(QWidget *parent)
     layout->addWidget(licenseLink);
 
     auto *warranty = makeTextLabel(
-        QStringLiteral("This program is distributed in the hope that it will be useful, but "
-                       "WITHOUT ANY WARRANTY; without even the implied warranty of "
-                       "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."),
+        QCoreApplication::translate(
+            "AboutDialog", "This program is distributed in the hope that it will be useful, but "
+                           "WITHOUT ANY WARRANTY; without even the implied warranty of "
+                           "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."),
         QStringLiteral("aboutWarrantyLabel"), &dialog);
     layout->addWidget(warranty);
 

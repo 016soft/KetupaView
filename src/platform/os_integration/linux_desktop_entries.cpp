@@ -3,6 +3,8 @@
 #include "linux_managed_icons.h"
 #include "linux_owned_files.h"
 
+#include "../../i18n/system_text.h"
+
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -14,6 +16,26 @@
 #include <algorithm>
 
 namespace ketupaview::platform::linux_detail {
+namespace {
+
+// Shown by file managers and desktops, so they follow the system language.
+constexpr const char *ViewWithKetupaView = QT_TRANSLATE_NOOP("OsIntegration", "View with KetupaView");
+constexpr const char *ApplicationComment =
+    QT_TRANSLATE_NOOP("OsIntegration", "Image viewer with folder and archive navigation");
+
+// `key=English` followed by `key[language]=translation` for each translated
+// language; the desktop environment picks the one for its locale.
+QString localizedDesktopKey(const QString &key, const char *sourceText)
+{
+    QString lines = key + QLatin1Char('=') + QString::fromUtf8(sourceText) + QLatin1Char('\n');
+    for (const auto &translation : ketupaview::i18n::translationsOf("OsIntegration", sourceText)) {
+        lines += key + QLatin1Char('[') + translation.language + QStringLiteral("]=") +
+                 translation.text + QLatin1Char('\n');
+    }
+    return lines;
+}
+
+} // namespace
 
 QString featureDesktopName(IntegrationFeature feature)
 {
@@ -69,7 +91,9 @@ QString nautilusScriptPath(const IntegrationOptions &options)
             return candidate;
         }
     }
-    const QString displayName = QCoreApplication::translate("OsIntegration", "View with KetupaView");
+    // Nautilus shows the script's file name, which has only one language.
+    const QString displayName =
+        ketupaview::i18n::translateForSystem("OsIntegration", ViewWithKetupaView);
     return scriptsDirectory + QLatin1Char('/') + displayName;
 }
 
@@ -90,8 +114,8 @@ QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &op
                    QStringLiteral("X-KDE-ServiceTypes=KonqPopupMenu/Plugin\nMimeType=") +
                    mimeTypes.join(QLatin1Char(';')) + QStringLiteral(";\n") +
                    QStringLiteral("Actions=ViewWithKetupaView;\n\n") +
-                   QStringLiteral("[Desktop Action ViewWithKetupaView]\nName=") +
-                   QCoreApplication::translate("OsIntegration", "View with KetupaView") + QLatin1Char('\n') +
+                   QStringLiteral("[Desktop Action ViewWithKetupaView]\n") +
+                   localizedDesktopKey(QStringLiteral("Name"), ViewWithKetupaView) +
                    QStringLiteral("Icon=") + icon + QStringLiteral("\nExec=") +
                    command + QLatin1Char('\n');
     Q_UNUSED(feature);
@@ -119,7 +143,8 @@ QString nautilusScriptBody(const IntegrationOptions &options, const IntegrationC
         QStringLiteral("    IFS= read -r selected <<EOF\n${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS}\nEOF\n") +
         QStringLiteral("elif [ \"$#\" -gt 0 ]; then\n    selected=$1\n") +
         QStringLiteral("else\n    echo ") +
-        shellQuote(QCoreApplication::translate("OsIntegration", "KetupaView needs a local file or folder selection.")) +
+        shellQuote(ketupaview::i18n::translateForSystem(
+            "OsIntegration", QT_TRANSLATE_NOOP("OsIntegration", "KetupaView needs a local file or folder selection."))) +
         QStringLiteral(" >&2\n    exit 2\nfi\n") +
         QStringLiteral("[ -n \"$selected\" ] || exit 2\n") +
         QStringLiteral("if [ -d \"$selected\" ]; then\n") +
@@ -135,7 +160,8 @@ QString nautilusScriptBody(const IntegrationOptions &options, const IntegrationC
         QStringLiteral("    archives) [ \"") + (archiveEnabled ? QStringLiteral("1") : QStringLiteral("0")) + QStringLiteral("\" = 1 ] || exit 3 ;;\n") +
         QStringLiteral("    folders) [ \"") + (foldersEnabled ? QStringLiteral("1") : QStringLiteral("0")) + QStringLiteral("\" = 1 ] || exit 3 ;;\n") +
         QStringLiteral("    *) echo ") +
-        shellQuote(QCoreApplication::translate("OsIntegration", "This selection type is not enabled.")) +
+        shellQuote(ketupaview::i18n::translateForSystem(
+            "OsIntegration", QT_TRANSLATE_NOOP("OsIntegration", "This selection type is not enabled."))) +
         QStringLiteral(" >&2; exit 3 ;;\nesac\nexec ") +
         (options.flatpak
              ? QStringLiteral("flatpak run --file-forwarding ") +
@@ -289,7 +315,8 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Integrati
     const QString launcher = launcherPath(options);
     QStringList mimeTypes = catalog.associationMimes;
     const QByteArray body = (QStringLiteral("[Desktop Entry]\nType=Application\nName=KetupaView\n") +
-        QStringLiteral("Comment=Image viewer\nExec=") + desktopQuote(launcher) +
+        localizedDesktopKey(QStringLiteral("Comment"), ApplicationComment) +
+        QStringLiteral("Exec=") + desktopQuote(launcher) +
         QStringLiteral(" %F\nIcon=") + iconName +
         // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
         // The desktop file uses a per-launcher hash, so Plasma cannot infer

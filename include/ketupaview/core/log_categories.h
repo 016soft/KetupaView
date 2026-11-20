@@ -7,3 +7,4 @@
 // diagnostic detail never floods stderr in normal use.
 Q_DECLARE_LOGGING_CATEGORY(lcKetupaApp)
 Q_DECLARE_LOGGING_CATEGORY(lcKetupaVideo)
+Q_DECLARE_LOGGING_CATEGORY(lcKetupaArchive)

@@ -1,4 +1,5 @@
 #include "i18n/application_language_manager.h"
+#include "i18n/system_text.h"
 #include "main_window.h"
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
@@ -159,6 +160,35 @@ int main(int argc, char **argv)
                             QStringLiteral("Archive has too many entries"),
                         "archive backend errors use the selected application language");
             ok &= check(QCoreApplication::translate(
+                            "AboutDialog",
+                            "This program is distributed in the hope that it will be useful, "
+                            "but WITHOUT ANY WARRANTY; without even the implied warranty of "
+                            "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.") !=
+                                QStringLiteral("This program is distributed in the hope that it "
+                                               "will be useful, but WITHOUT ANY WARRANTY; without "
+                                               "even the implied warranty of MERCHANTABILITY or "
+                                               "FITNESS FOR A PARTICULAR PURPOSE."),
+                        "the About dialog's licence and warranty text is translated");
+            ok &= check(QCoreApplication::translate("ketupaview::ui::QtVideoPlayer",
+                                                    "The video could not be played.") !=
+                                QStringLiteral("The video could not be played.") &&
+                            QCoreApplication::translate("ArchiveErrors",
+                                                        "Archive reading was cancelled") !=
+                                QStringLiteral("Archive reading was cancelled") &&
+                            QCoreApplication::translate("ArchiveErrors",
+                                                        "the password is missing or wrong") !=
+                                QStringLiteral("the password is missing or wrong"),
+                        "video module, archive header and archive failure strings are in the "
+                        "catalog");
+            ok &= check(ketupaview::i18n::translateFor(language, "OsIntegration",
+                                                       "KetupaView image viewer") ==
+                            QCoreApplication::translate("OsIntegration",
+                                                        "KetupaView image viewer") &&
+                            ketupaview::i18n::translateFor(language, "OsIntegration",
+                                                           "KetupaView image viewer") !=
+                                QStringLiteral("KetupaView image viewer"),
+                        "OS text is looked up in each language's catalog directly");
+            ok &= check(QCoreApplication::translate(
                             "ViewerPreferences", "Slideshow: %n second(s)", nullptr, 2) ==
                             pluralTexts[index],
                         "each locale uses its compiled plural form");
@@ -169,6 +199,20 @@ int main(int argc, char **argv)
                         "compiled catalog is present in the application resource");
         }
 
+        // Desktop entries carry every translation; the source language is
+        // English and is never listed.
+        const auto commentTranslations = ketupaview::i18n::translationsOf(
+            "OsIntegration", "Image viewer with folder and archive navigation");
+        bool everyLanguageListed = commentTranslations.size() == languages.size();
+        for (const auto &translation : commentTranslations) {
+            everyLanguageListed = everyLanguageListed && translation.language != QStringLiteral("en") &&
+                                  !translation.text.isEmpty();
+        }
+        ok &= check(everyLanguageListed &&
+                        ketupaview::i18n::translateFor(QStringLiteral("en"), "OsIntegration",
+                                                       "KetupaView image viewer") ==
+                            QStringLiteral("KetupaView image viewer"),
+                    "desktop entry text lists each translated language once");
         ok &= check(ketupaview::i18n::ApplicationLanguageManager::systemLanguage(
                         {QStringLiteral("fr-FR"), QStringLiteral("de-AT")}) ==
                         QStringLiteral("de"),

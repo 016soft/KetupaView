@@ -64,6 +64,37 @@ or `QCoreApplication::translate()` in a stable context. Update all five
 run the catalog checker; machine-facing MIME names, extensions, XDG paths, and
 registry identifiers are not translated.
 
+`lupdate` reads the sources of the targets named in `qt_add_translations` and
+the extra `SOURCES` listed there. A file whose strings live outside those
+targets — the optional video module, the archive backend this build does not
+compile, or a header no target lists — must be added to that `SOURCES` list,
+or its strings are dropped from the catalogs.
+
+### What is translated
+
+- **Shown in KetupaView's windows:** every string, in the application language.
+  Numbers, file sizes and dates are not tied to it: they use the system's
+  regional formats (`QLocale::system()`), as the user set them in the OS.
+- **Logs and diagnostics:** stay English, for anyone reading a shared log.
+  This covers `qCDebug`/`qCWarning` output, `KetupaView.log`, performance
+  reports and stderr.
+- **Third-party library messages** (libarchive, libzip) are English and may
+  name archive entries. They are not shown: archive errors show KetupaView's
+  translated message, with a translated reason mapped from the library's
+  error number (`src/archive/archive_errors.cpp`), and only the numbers are
+  logged.
+- **Text the operating system shows** (desktop entries, file manager menus,
+  Windows registry descriptions) follows the system language, not
+  KetupaView's, because other applications show it. Formats that carry every
+  language get all of them (`Name[de]=` keys in desktop entries); single-valued
+  places (a Windows verb or file type name, a Nautilus script file name) use
+  the system UI language at the time they are written. `src/i18n/system_text.h`
+  looks the text up in the embedded catalogs; mark such source text with
+  `QT_TRANSLATE_NOOP("OsIntegration", "...")` so `lupdate` extracts it. The
+  installer's file type name is an Inno Setup `[CustomMessages]` entry, and
+  the static `packaging/linux/ketupaview.desktop(.in)` carries its
+  `Comment[<language>]=` lines directly; keep both in step with the catalogs.
+
 For maintained OS-integration and archive UI/error wording, run
 `python scripts/apply-os-integration-translations.py` after `update_translations`
 and before the catalog checker. The helper updates only its listed context/source

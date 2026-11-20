@@ -10,9 +10,11 @@
 
 #include "integration_catalog.h"
 #include "windows_registry.h"
+#include "../../i18n/system_text.h"
 
 #include <windows.h>
 
+#include <algorithm>
 #include <utility>
 
 namespace ketupaview::platform {
@@ -22,6 +24,10 @@ using namespace windows_detail;
 
 constexpr auto registeredApplicationsKey = "Software\\RegisteredApplications";
 constexpr auto ownerValue = L"KetupaViewOwner";
+// The file type name Explorer shows for files opened by a portable
+// registration. The installer writes its own translation of the same text.
+constexpr const char *ProgIdDescription =
+    QT_TRANSLATE_NOOP("OsIntegration", "KetupaView image viewer");
 constexpr auto contextDigestValue = L"KetupaViewEntryHash";
 
 QString normalizedExecutable(const IntegrationOptions &options)
@@ -110,12 +116,26 @@ bool isOwnedContextEntry(const QString &path, const IntegrationOptions &options)
     return contextDigestMatchesOwner(path, normalizedExecutable(options));
 }
 
+// Written in the system language at registration, which may have changed
+// since, so any of the shipped translations is ours.
+bool isProgIdDescription(const QString &description)
+{
+    if (description == QString::fromUtf8(ProgIdDescription)) {
+        return true;
+    }
+    const auto translations = ketupaview::i18n::translationsOf("OsIntegration", ProgIdDescription);
+    return std::any_of(translations.cbegin(), translations.cend(),
+                       [&description](const auto &translation) {
+                           return translation.text == description;
+                       });
+}
+
 bool portableProgIdMatches(const QString &path, const QString &owner)
 {
     const QString description = readValue(path, {}).string;
     const QString icon = readValue(path + QStringLiteral("\\DefaultIcon"), {}).string;
     const QString command = readValue(path + QStringLiteral("\\shell\\open\\command"), {}).string;
-    return description == QStringLiteral("KetupaView image viewer") &&
+    return isProgIdDescription(description) &&
            icon == QStringLiteral("\"") + owner + QStringLiteral("\",0") &&
            command == QStringLiteral("\"") + owner + QStringLiteral("\" -- \"%1\"");
 }
@@ -150,7 +170,9 @@ bool applyContextVerb(const QString &path, const QString &extension, bool enable
         *error = QCoreApplication::translate("OsIntegration", "A Windows context-menu entry already exists and was left unchanged.");
         return false;
     }
-    const QString label = QCoreApplication::translate("OsIntegration", "View with KetupaView");
+    // Explorer shows the verb in one language: the system's.
+    const QString label = ketupaview::i18n::translateForSystem(
+        "OsIntegration", QT_TRANSLATE_NOOP("OsIntegration", "View with KetupaView"));
     const QString icon = normalizedExecutable(options) + QStringLiteral(",0");
     // Player makes Explorer invoke one process. %1 passes the first selected
     // item only, matching KetupaView's command-line selection policy.
@@ -390,7 +412,8 @@ bool applyAssociation(bool enabled, const IntegrationOptions &options, QString *
             progPath + QStringLiteral("\\shell\\open\\command")};
         const QString icon = QStringLiteral("\"") + exe + QStringLiteral("\",0");
         const QString command = QStringLiteral("\"") + exe + QStringLiteral("\" -- \"%1\"");
-        if (setString(progPath, {}, QStringLiteral("KetupaView image viewer")) != ERROR_SUCCESS ||
+        if (setString(progPath, {}, ketupaview::i18n::translateForSystem(
+                                        "OsIntegration", ProgIdDescription)) != ERROR_SUCCESS ||
             setString(progPath, QString::fromWCharArray(ownerValue), exe) != ERROR_SUCCESS ||
             setString(values.at(1), {}, icon) != ERROR_SUCCESS ||
             setString(values.at(2), {}, command.arg(QStringLiteral("%1"))) != ERROR_SUCCESS ||

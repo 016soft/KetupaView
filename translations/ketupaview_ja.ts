@@ -23,6 +23,21 @@
         <source>Build time: %1</source>
         <translation>ビルド日時: %1</translation>
     </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="76"/>
+        <source>KetupaView is free and open-source software licensed under the GNU General Public License version 3 only (GPL-3.0-only).</source>
+        <translation>KetupaView は、GNU General Public License バージョン 3 のみ (GPL-3.0-only) でライセンスされた、自由なオープンソースソフトウェアです。</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="85"/>
+        <source>GNU General Public License v3 (GPL-3.0-only)</source>
+        <translation>GNU General Public License v3 (GPL-3.0-only)</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="95"/>
+        <source>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</source>
+        <translation>このプログラムは有用であることを願って配布されていますが、いかなる保証もありません。商品性や特定目的への適合性についての黙示の保証もありません。</translation>
+    </message>
 </context>
 <context>
     <name>ArchiveErrors</name>
@@ -52,18 +67,18 @@
         <translation>アーカイブエントリが通常のファイルではありません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="219"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="220"/>
         <source>Cannot initialize archive reader</source>
         <translation>アーカイブリーダーを初期化できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="228"/>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="241"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="229"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="242"/>
         <source>Cannot open archive</source>
         <translation>アーカイブを開けません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="235"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="236"/>
         <source>Cannot initialize archive seek callback</source>
         <translation>アーカイブのシーク処理を初期化できません</translation>
     </message>
@@ -267,6 +282,47 @@
         <location filename="../src/image/listing_service.cpp" line="100"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>内容の一覧取得中にアーカイブが変更されました</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="64"/>
+        <source>the archive is damaged or not in a supported format</source>
+        <translation>アーカイブが破損しているか、対応していない形式です</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="67"/>
+        <source>the archive uses a compression or encryption method that is not supported</source>
+        <translation>アーカイブが対応していない圧縮方式または暗号化方式を使用しています</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="70"/>
+        <source>the password is missing or wrong</source>
+        <translation>パスワードが入力されていないか、間違っています</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="73"/>
+        <source>not enough memory</source>
+        <translation>メモリが不足しています</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="75"/>
+        <source>the archive file could not be read</source>
+        <translation>アーカイブファイルを読み取れませんでした</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="89"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_cancellation.h" line="14"/>
+        <source>Archive reading was cancelled</source>
+        <translation>アーカイブの読み取りがキャンセルされました</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="12"/>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="17"/>
+        <source>Archive support is unavailable in this build</source>
+        <translation>このビルドではアーカイブを利用できません</translation>
     </message>
 </context>
 <context>
@@ -1509,17 +1565,22 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>所有する統合ファイルを削除できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="122"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="24"/>
+        <source>Image viewer with folder and archive navigation</source>
+        <translation>フォルダーとアーカイブを移動できる画像ビューアー</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="148"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="138"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="165"/>
         <source>This selection type is not enabled.</source>
         <translation>この選択タイプは有効になっていません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="189"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="216"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>ユーザーのデスクトップエントリーキャッシュを更新できませんでした。「アプリで開く」にKetupaViewが表示されない場合は、デスクトップセッションを再起動してください。</translation>
     </message>
@@ -1618,115 +1679,119 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>Windowsへの登録に失敗しました（レジストリ状態: %1）。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="139"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="159"/>
         <source>A Windows context-menu entry is not owned by this KetupaView installation.</source>
         <translation>Windowsのコンテキストメニュー項目はこのKetupaViewインストールの所有物ではありません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="150"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="170"/>
         <source>A Windows context-menu entry already exists and was left unchanged.</source>
         <translation>Windowsのコンテキストメニュー項目が既にあるため、変更しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="94"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="175"/>
         <source>View with KetupaView</source>
         <translation>KetupaViewで表示</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="178"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="30"/>
+        <source>KetupaView image viewer</source>
+        <translation>KetupaView 画像ビューアー</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="200"/>
         <source>Could not verify ownership of the Windows context-menu entry.</source>
         <translation>Windowsのコンテキストメニュー項目の所有者を確認できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="212"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="234"/>
         <source>A stale portable registration contains a modified ProgID; it was left untouched.</source>
         <translation>古いポータブル登録のProgIDが変更されているため、そのまま残しました。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="222"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="244"/>
         <source>Could not remove a stale portable image-handler entry.</source>
         <translation>古いポータブル画像ハンドラー項目を削除できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="228"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="250"/>
         <source>Could not remove stale portable application capabilities.</source>
         <translation>古いポータブルアプリの機能登録を削除できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="302"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="306"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="324"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="328"/>
         <source>A stale Explorer verb was modified; it was left untouched.</source>
         <translation>古いExplorerコマンドが変更されているため、そのまま残しました。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="310"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="332"/>
         <source>Could not remove a stale owned Explorer verb.</source>
         <translation>所有する古いExplorerコマンドを削除できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="320"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="342"/>
         <source>Image, CBZ and CBR handlers are managed by the KetupaView installer.</source>
         <translation>画像、CBZ、CBRのハンドラーはKetupaViewインストーラーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="334"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="356"/>
         <source>The registered application value changed; it was left untouched.</source>
         <translation>登録済みアプリケーションの値が変更されているため、そのまま残しました。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="341"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="363"/>
         <source>A KetupaView ProgID was modified by another owner; it was left untouched.</source>
         <translation>KetupaViewのProgIDが別の所有者によって変更されているため、そのまま残しました。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="351"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="373"/>
         <source>Could not remove an owned Windows image-handler entry.</source>
         <translation>所有するWindows画像ハンドラー項目を削除できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="369"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="391"/>
         <source>The registered application name belongs to another registration.</source>
         <translation>登録済みアプリケーション名は別の登録に使われています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="376"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="398"/>
         <source>A KetupaView ProgID name is already owned by another registration.</source>
         <translation>このKetupaView ProgID名は別の登録が既に所有しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="382"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="404"/>
         <source>Could not record the portable registration owner.</source>
         <translation>ポータブル登録の所有者を記録できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="400"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="423"/>
         <source>Could not add an Open With image-handler entry.</source>
         <translation>Open Withの画像ハンドラー項目を追加できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="471"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="494"/>
         <source>Image, CBZ and CBR Open With registration is managed by the installer.</source>
         <translation>画像、CBZ、CBRのOpen With登録はインストーラーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="479"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="502"/>
         <source>A moved portable registration was found; enabling this entry will remove only stale records whose executable is missing.</source>
         <translation>移動前のポータブル登録が見つかりました。この項目を有効にすると、実行ファイルが存在しない古い登録のみを削除します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="480"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="503"/>
         <source>Registers an Open With candidate only; the user&apos;s default and UserChoice are never written.</source>
         <translation>Open Withの候補として登録するだけで、既定のアプリやUserChoiceは変更しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="516"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="539"/>
         <source>A moved portable Explorer verb was found; enabling this group will remove only stale entries whose executable is missing.</source>
         <translation>移動前のExplorerコマンドが見つかりました。このグループを有効にすると、実行ファイルが存在しない古い項目のみを削除します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="517"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="540"/>
         <source>Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification.</source>
         <translation>ユーザーごとの従来型Explorerコマンドを使用します。Windows 11では「その他のオプションを表示」にあります。複数選択の動作はVMでの確認が必要です。</translation>
     </message>
@@ -2928,6 +2993,24 @@ Increase the archive image limit in Preferences to open it.</source>
         <location filename="../src/theme/viewer_theme.cpp" line="131"/>
         <source>Ocean</source>
         <translation>オーシャン</translation>
+    </message>
+</context>
+<context>
+    <name>ketupaview::ui::QtVideoPlayer</name>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="85"/>
+        <source>The video could not be played.</source>
+        <translation>動画を再生できませんでした。</translation>
+    </message>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="183"/>
+        <source>unknown</source>
+        <translation>不明</translation>
+    </message>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="188"/>
+        <source>This video cannot be decoded on this system (%1 video). Its codec may need a hardware decoder that is not available.</source>
+        <translation>このシステムではこの動画をデコードできません (%1 動画)。コーデックに、利用できないハードウェアデコーダーが必要な可能性があります。</translation>
     </message>
 </context>
 <context>

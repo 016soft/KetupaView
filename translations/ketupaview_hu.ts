@@ -23,6 +23,21 @@
         <source>Build time: %1</source>
         <translation>Fordítás ideje: %1</translation>
     </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="76"/>
+        <source>KetupaView is free and open-source software licensed under the GNU General Public License version 3 only (GPL-3.0-only).</source>
+        <translation>A KetupaView szabad, nyílt forráskódú szoftver, amelynek licence kizárólag a GNU General Public License 3. verziója (GPL-3.0-only).</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="85"/>
+        <source>GNU General Public License v3 (GPL-3.0-only)</source>
+        <translation>GNU General Public License v3 (GPL-3.0-only)</translation>
+    </message>
+    <message>
+        <location filename="../src/window/about_dialog.cpp" line="95"/>
+        <source>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</source>
+        <translation>Ezt a programot abban a reményben terjesztjük, hogy hasznos lesz, de BÁRMIFÉLE GARANCIA NÉLKÜL, még az ELADHATÓSÁGRA vagy az EGY ADOTT CÉLRA VALÓ ALKALMASSÁGRA vonatkozó hallgatólagos garanciát is beleértve.</translation>
+    </message>
 </context>
 <context>
     <name>ArchiveErrors</name>
@@ -52,18 +67,18 @@
         <translation>Az archívumbejegyzés nem normál fájl</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="219"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="220"/>
         <source>Cannot initialize archive reader</source>
         <translation>Nem inicializálható az archívumolvasó</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="228"/>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="241"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="229"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="242"/>
         <source>Cannot open archive</source>
         <translation>Nem nyitható meg az archívum</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_file_reader.cpp" line="235"/>
+        <location filename="../src/archive/libarchive_file_reader.cpp" line="236"/>
         <source>Cannot initialize archive seek callback</source>
         <translation>Nem inicializálható az archívum keresési visszahívása</translation>
     </message>
@@ -267,6 +282,47 @@
         <location filename="../src/image/listing_service.cpp" line="100"/>
         <source>Archive changed while its contents were being listed</source>
         <translation>Az archívum tartalma listázás közben megváltozott</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="64"/>
+        <source>the archive is damaged or not in a supported format</source>
+        <translation>az archívum sérült, vagy nem támogatott formátumú</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="67"/>
+        <source>the archive uses a compression or encryption method that is not supported</source>
+        <translation>az archívum nem támogatott tömörítési vagy titkosítási módszert használ</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="70"/>
+        <source>the password is missing or wrong</source>
+        <translation>a jelszó hiányzik vagy hibás</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="73"/>
+        <source>not enough memory</source>
+        <translation>nincs elég memória</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="75"/>
+        <source>the archive file could not be read</source>
+        <translation>az archívumfájl nem olvasható</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_errors.cpp" line="89"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_cancellation.h" line="14"/>
+        <source>Archive reading was cancelled</source>
+        <translation>Az archívum olvasása megszakítva</translation>
+    </message>
+    <message>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="12"/>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="17"/>
+        <source>Archive support is unavailable in this build</source>
+        <translation>Ebben a buildben nem érhető el az archívumtámogatás</translation>
     </message>
 </context>
 <context>
@@ -1509,17 +1565,22 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Nem távolítható el a saját integrációs fájl.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="122"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="24"/>
+        <source>Image viewer with folder and archive navigation</source>
+        <translation>Képnézegető mappa- és archívumnavigációval</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="148"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="138"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="165"/>
         <source>This selection type is not enabled.</source>
         <translation>Ez a kijelöléstípus nincs engedélyezve.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="189"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="216"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Nem sikerült frissíteni a felhasználói asztali bejegyzések gyorsítótárát; ha a Megnyitás ezzel menüben nem jelenik meg a KetupaView, indítsa újra az asztali munkamenetet.</translation>
     </message>
@@ -1618,115 +1679,119 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>A Windows-regisztráció nem sikerült (a rendszerleíró adatbázis állapota: %1).</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="139"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="159"/>
         <source>A Windows context-menu entry is not owned by this KetupaView installation.</source>
         <translation>A Windows helyi menü bejegyzése nem ehhez a KetupaView-telepítéshez tartozik.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="150"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="170"/>
         <source>A Windows context-menu entry already exists and was left unchanged.</source>
         <translation>Már létezik Windows helyi menü bejegyzés; változatlanul maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="94"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="175"/>
         <source>View with KetupaView</source>
         <translation>Megtekintés a KetupaView alkalmazással</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="178"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="30"/>
+        <source>KetupaView image viewer</source>
+        <translation>KetupaView képnézegető</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="200"/>
         <source>Could not verify ownership of the Windows context-menu entry.</source>
         <translation>Nem sikerült ellenőrizni a Windows helyi menü bejegyzésének tulajdonosát.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="212"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="234"/>
         <source>A stale portable registration contains a modified ProgID; it was left untouched.</source>
         <translation>Az elavult hordozható regisztráció módosított ProgID-t tartalmaz; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="222"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="244"/>
         <source>Could not remove a stale portable image-handler entry.</source>
         <translation>Nem távolítható el az elavult hordozható képkezelő-bejegyzés.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="228"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="250"/>
         <source>Could not remove stale portable application capabilities.</source>
         <translation>Nem távolíthatók el az elavult hordozható alkalmazás-képességek.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="302"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="306"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="324"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="328"/>
         <source>A stale Explorer verb was modified; it was left untouched.</source>
         <translation>Az elavult Explorer-műveletet módosították; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="310"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="332"/>
         <source>Could not remove a stale owned Explorer verb.</source>
         <translation>Nem távolítható el az elavult, saját Explorer-művelet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="320"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="342"/>
         <source>Image, CBZ and CBR handlers are managed by the KetupaView installer.</source>
         <translation>A kép-, CBZ- és CBR-kezelőket a KetupaView telepítője kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="334"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="356"/>
         <source>The registered application value changed; it was left untouched.</source>
         <translation>A regisztrált alkalmazás értéke megváltozott; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="341"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="363"/>
         <source>A KetupaView ProgID was modified by another owner; it was left untouched.</source>
         <translation>Egy másik tulajdonos módosította a KetupaView ProgID-t; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="351"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="373"/>
         <source>Could not remove an owned Windows image-handler entry.</source>
         <translation>Nem távolítható el a saját Windows képkezelő-bejegyzés.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="369"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="391"/>
         <source>The registered application name belongs to another registration.</source>
         <translation>A regisztrált alkalmazás neve egy másik regisztrációhoz tartozik.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="376"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="398"/>
         <source>A KetupaView ProgID name is already owned by another registration.</source>
         <translation>Egy másik regisztráció már birtokolja ezt a KetupaView ProgID-nevet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="382"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="404"/>
         <source>Could not record the portable registration owner.</source>
         <translation>Nem sikerült rögzíteni a hordozható regisztráció tulajdonosát.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="400"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="423"/>
         <source>Could not add an Open With image-handler entry.</source>
         <translation>Nem sikerült hozzáadni az Open With képkezelő-bejegyzést.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="471"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="494"/>
         <source>Image, CBZ and CBR Open With registration is managed by the installer.</source>
         <translation>A képek, CBZ és CBR Open With-regisztrációját a telepítő kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="479"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="502"/>
         <source>A moved portable registration was found; enabling this entry will remove only stale records whose executable is missing.</source>
         <translation>Áthelyezett hordozható regisztráció található; a bejegyzés bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult adatokat távolítja el.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="480"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="503"/>
         <source>Registers an Open With candidate only; the user&apos;s default and UserChoice are never written.</source>
         <translation>Csak Open With lehetőségként regisztrálja; a felhasználói alapértelmezett beállítást és a UserChoice értéket nem írja.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="516"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="539"/>
         <source>A moved portable Explorer verb was found; enabling this group will remove only stale entries whose executable is missing.</source>
         <translation>Áthelyezett hordozható Explorer-művelet található; a csoport bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult bejegyzéseket távolítja el.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="517"/>
+        <location filename="../src/platform/os_integration/windows_integration.cpp" line="540"/>
         <source>Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification.</source>
         <translation>Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.</translation>
     </message>
@@ -2928,6 +2993,24 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/theme/viewer_theme.cpp" line="131"/>
         <source>Ocean</source>
         <translation>Óceán</translation>
+    </message>
+</context>
+<context>
+    <name>ketupaview::ui::QtVideoPlayer</name>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="85"/>
+        <source>The video could not be played.</source>
+        <translation>A videót nem sikerült lejátszani.</translation>
+    </message>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="183"/>
+        <source>unknown</source>
+        <translation>ismeretlen</translation>
+    </message>
+    <message>
+        <location filename="../src/video/qt_video_player.cpp" line="188"/>
+        <source>This video cannot be decoded on this system (%1 video). Its codec may need a hardware decoder that is not available.</source>
+        <translation>Ez a videó nem dekódolható ezen a rendszeren (%1 videó). A kodekjéhez olyan hardveres dekóder kellhet, amely nem érhető el.</translation>
     </message>
 </context>
 <context>

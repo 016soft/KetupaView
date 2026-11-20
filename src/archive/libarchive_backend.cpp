@@ -5,6 +5,7 @@
 #include <ketupaview/core/natural_order.h>
 #include <ketupaview/archive/archive_format.h>
 #include "archive_cancellation.h"
+#include "archive_errors.h"
 #include "libarchive_file_reader.h"
 #include "rar5_metadata_scanner.h"
 #include "zip_listing_backend.h"
@@ -100,8 +101,7 @@ struct ArchivePerfOperation final {
 
 QString archiveError(struct archive *reader, const QString &fallback)
 {
-    const char *error = archive_error_string(reader);
-    return error == nullptr ? fallback : QString::fromUtf8(error);
+    return detail::libarchiveError(reader, fallback);
 }
 
 QString normalizedEntryPath(struct archive_entry *entry)

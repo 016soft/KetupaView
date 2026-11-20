@@ -2,6 +2,10 @@
 Type=Application
 Name=KetupaView
 Comment=Image viewer with folder and archive navigation
+Comment[de]=Bildbetrachter mit Ordner- und Archivnavigation
+Comment[hu]=Képnézegető mappa- és archívumnavigációval
+Comment[it]=Visualizzatore di immagini con navigazione tra cartelle e archivi
+Comment[ja]=フォルダーとアーカイブを移動できる画像ビューアー
 Exec=ketupaview %F
 Icon=ketupaview
 Categories=Graphics;Viewer;

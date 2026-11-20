@@ -1,5 +1,7 @@
 #include "zip_archive_utils.h"
 
+#include "archive_errors.h"
+
 #include "../performance/navigation_performance.h"
 #include "../performance/storage_read_meter.h"
 
@@ -179,14 +181,13 @@ zip_int64_t zipFileSourceCallback(void *opaque, void *data, zip_uint64_t length,
 
 QString zipError(zip_error_t &error, const QString &fallback)
 {
-    const char *message = zip_error_strerror(&error);
-    return message == nullptr ? fallback : QString::fromUtf8(message);
+    return libzipError(zip_error_code_zip(&error), zip_error_code_system(&error), fallback);
 }
 
 QString zipError(zip_t *reader, const QString &fallback)
 {
-    const char *message = zip_strerror(reader);
-    return message == nullptr ? fallback : QString::fromUtf8(message);
+    zip_error_t *error = reader != nullptr ? zip_get_error(reader) : nullptr;
+    return error == nullptr ? fallback : zipError(*error, fallback);
 }
 
 zip_source_t *createZipArchiveSource(const QString &archivePath, std::int64_t archiveSize,

@@ -71,6 +71,13 @@ hungarian.LaunchKetupaView=KetupaView indítása
 japanese.LaunchKetupaView=KetupaViewを起動
 german.LaunchKetupaView=KetupaView starten
 italian.LaunchKetupaView=Avvia KetupaView
+; The file type name Explorer shows; the app writes the same text, from its
+; catalogs, for portable registrations (OsIntegration "KetupaView image viewer").
+english.ImageViewerDescription=KetupaView image viewer
+hungarian.ImageViewerDescription=KetupaView képnézegető
+japanese.ImageViewerDescription=KetupaView 画像ビューアー
+german.ImageViewerDescription=KetupaView-Bildbetrachter
+italian.ImageViewerDescription=Visualizzatore di immagini KetupaView
 
 [InstallDelete]
 ; Files of earlier KetupaView builds that the current package no longer
@@ -118,55 +125,55 @@ Root: HKA; Subkey: "Software\KetupaView\Capabilities\Installed\FileAssociations"
 ; ProgIDs and OpenWithProgids are additive. No extension default value is set.
 ; Keep these explicit registry items in sync with the file-type catalog and
 ; check-os-integration-metadata.py.
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpg"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpg"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpg\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpg\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.jpg\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.jpg"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpeg"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpeg"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpeg\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.jpeg\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.jpeg\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.jpeg"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.png"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.png"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.png\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.png\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.png\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.png"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.gif"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.gif"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.gif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.gif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.gif\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.gif"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.webp"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.webp"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.webp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.webp\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.webp\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.webp"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.bmp"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.bmp"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.bmp\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.bmp\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.bmp\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.bmp"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tif"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tif"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.tif\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.tif"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tiff"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tiff"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tiff\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.tiff\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.tiff\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.tiff"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heic"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heic"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heic\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heic\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.heic\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.heic"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heif"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heif"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.heif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.heif\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.heif"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.hif"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.hif"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.hif\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.hif\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.hif\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.hif"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbz\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.cbz\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.cbz"; Flags: uninsdeletevalue; Tasks: registerimages
-Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr"; ValueType: string; ValueName: ""; ValueData: "KetupaView image viewer"; Flags: uninsdeletekey; Tasks: registerimages
+Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr"; ValueType: string; ValueName: ""; ValueData: "{cm:ImageViewerDescription}"; Flags: uninsdeletekey; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\ketupaview.exe,0"; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\ketupaview.exe"" -- ""%1"""; Tasks: registerimages
 Root: HKA; Subkey: "Software\Classes\.cbr\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.cbr"; Flags: uninsdeletevalue; Tasks: registerimages
