@@ -70,6 +70,30 @@ bool noIconSizesRemain(const QString &dataHome, const QString &iconName)
     });
 }
 
+// Writes the same bytes at every managed size, as an AppImage built with an
+// older artwork (or an unrelated program) would have left them.
+bool stageIcons(const QString &dataHome, const QString &iconName, const QByteArray &bytes)
+{
+    for (const int size : iconSizes) {
+        const QString path = themedIconPath(dataHome, iconName, size);
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile icon(path);
+        if (!icon.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+            icon.write(bytes) != bytes.size()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool iconSizesHoldBytes(const QString &dataHome, const QString &iconName, const QByteArray &bytes)
+{
+    return std::all_of(iconSizes.cbegin(), iconSizes.cend(), [&](int size) {
+        QFile icon(themedIconPath(dataHome, iconName, size));
+        return icon.open(QIODevice::ReadOnly) && icon.readAll() == bytes;
+    });
+}
+
 bool check(bool condition, const char *message)
 {
     QTextStream stream(condition ? stdout : stderr);
@@ -554,42 +578,67 @@ int main(int argc, char **argv)
     const bool iconPresent = !lifecycleName.isEmpty() &&
         allIconSizesMatch(iconLifecycleOptions.dataHome, lifecycleName);
 
-    // No size may be deleted when even one icon has user-modified bytes.
-    bool modifiedIconStaged = !lifecycleName.isEmpty();
-    const QString modifiedIconPath =
-        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 96);
-    if (modifiedIconStaged) {
-        QFile edited(modifiedIconPath);
-        modifiedIconStaged = edited.open(QIODevice::Append) &&
-                             edited.write("user edit", 9) == 9;
-    }
-    const bool editedRemovalBlocked = modifiedIconStaged &&
-        !allSucceeded(apply(iconLifecycleManager, {
-            {IntegrationFeature::FolderContextMenu, false}}));
-    const bool otherIconsUntouched = QFileInfo::exists(
-        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 16)) &&
-        QFileInfo::exists(
-        themedIconPath(iconLifecycleOptions.dataHome, lifecycleName, 512)) &&
-        QFileInfo::exists(modifiedIconPath);
-    ok &= check(iconEnable && iconPresent && editedRemovalBlocked && otherIconsUntouched,
-                "one changed icon prevents deleting any of the other managed icon sizes");
+    ok &= check(iconEnable && iconPresent,
+                "enabling a context action installs all 11 hicolor icon sizes");
 
-    // Restore the known resource and ensure a subsequent removal succeeds.
-    QFile correctIcon(QStringLiteral(":/integration/icons/96x96.png"));
-    QByteArray correctBytes;
-    if (correctIcon.open(QIODevice::ReadOnly)) {
-        correctBytes = correctIcon.readAll();
-    }
-    QFile restoredIcon(modifiedIconPath);
-    const bool iconRestored = !correctBytes.isEmpty() &&
-        restoredIcon.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
-        restoredIcon.write(correctBytes) == correctBytes.size();
-    restoredIcon.close();
-    const bool iconDisable = iconRestored && allSucceeded(apply(iconLifecycleManager, {
+    // An AppImage with older artwork wrote different bytes under the same
+    // owner-hashed name. Our owned service menu proves they are ours, so
+    // saving refreshes them and removal deletes them (regression: both used
+    // to fail with "A different icon already uses this integration name").
+    const QByteArray olderArtwork("older KetupaView artwork");
+    const bool olderStaged = !lifecycleName.isEmpty() &&
+        stageIcons(iconLifecycleOptions.dataHome, lifecycleName, olderArtwork);
+    ok &= check(olderStaged && allSucceeded(apply(iconLifecycleManager, {
+                    {IntegrationFeature::ImageAndCbzContextMenu, true}})) &&
+                    allIconSizesMatch(iconLifecycleOptions.dataHome, lifecycleName),
+                "saving with an owned menu replaces context icons from older artwork");
+    const bool olderRestaged = olderStaged &&
+        stageIcons(iconLifecycleOptions.dataHome, lifecycleName, olderArtwork);
+    const bool iconDisable = olderRestaged && allSucceeded(apply(iconLifecycleManager, {
+        {IntegrationFeature::ImageAndCbzContextMenu, false},
         {IntegrationFeature::FolderContextMenu, false}}));
     ok &= check(iconDisable &&
                 noIconSizesRemain(iconLifecycleOptions.dataHome, lifecycleName),
-                "removing the final context action deletes all 11 owned hicolor icon sizes");
+                "removing the final context action deletes all 11 icon sizes, even older artwork");
+
+    // With no owned menu or script left, nothing vouches for an icon of that
+    // name: an unknown one must block enabling and stay untouched.
+    const QByteArray foreignIcon("icon from another program");
+    const bool foreignStaged = !lifecycleName.isEmpty() &&
+        stageIcons(iconLifecycleOptions.dataHome, lifecycleName, foreignIcon);
+    ok &= check(foreignStaged && !allSucceeded(apply(iconLifecycleManager, {
+                    {IntegrationFeature::FolderContextMenu, true}})) &&
+                    iconSizesHoldBytes(iconLifecycleOptions.dataHome, lifecycleName, foreignIcon) &&
+                    !QFileInfo::exists(iconLifecycleOptions.dataHome +
+                        QStringLiteral("/kio/servicemenus/ketupaview-folders.desktop")),
+                "an unknown icon without an owned entry blocks enabling and is never replaced");
+
+    // The same regression for the Open With entry and its icons.
+    IntegrationOptions openWithOptions = options;
+    openWithOptions.dataHome = temporary.filePath(QStringLiteral("open-with older artwork"));
+    IntegrationManager openWithManager(openWithOptions);
+    const bool openWithEnabled = allSucceeded(apply(openWithManager, {
+        {IntegrationFeature::ImageAndCbzAssociation, true}}));
+    const QStringList openWithEntries =
+        QDir(openWithOptions.dataHome + QStringLiteral("/applications"))
+            .entryList({QStringLiteral("ketupaview-user-*.desktop")}, QDir::Files);
+    const QString openWithIcon = openWithEntries.size() == 1
+        ? QFileInfo(openWithEntries.front()).completeBaseName() : QString();
+    const bool openWithStaged = openWithEnabled && !openWithIcon.isEmpty() &&
+        stageIcons(openWithOptions.dataHome, openWithIcon, olderArtwork);
+    ok &= check(openWithStaged && allSucceeded(apply(openWithManager, {
+                    {IntegrationFeature::ImageAndCbzAssociation, true}})) &&
+                    allIconSizesMatch(openWithOptions.dataHome, openWithIcon),
+                "saving an owned Open With entry replaces icons from older artwork");
+    const bool openWithRestaged = openWithStaged &&
+        stageIcons(openWithOptions.dataHome, openWithIcon, olderArtwork);
+    ok &= check(openWithRestaged && allSucceeded(apply(openWithManager, {
+                    {IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                    QDir(openWithOptions.dataHome + QStringLiteral("/applications"))
+                        .entryList({QStringLiteral("ketupaview-user-*.desktop")},
+                                   QDir::Files).isEmpty() &&
+                    noIconSizesRemain(openWithOptions.dataHome, openWithIcon),
+                "removing an owned Open With entry deletes icons from older artwork");
 
 #ifdef Q_OS_WIN
     const QString registryFile = temporary.filePath(QStringLiteral("registry-adapter.ini"));

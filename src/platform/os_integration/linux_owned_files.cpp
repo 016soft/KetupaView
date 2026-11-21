@@ -103,6 +103,12 @@ bool isOwnedAndUnmodified(const QString &path, const QString &owner, QString *er
     return true;
 }
 
+bool existsOwnedAndUnmodified(const QString &path, const QString &owner)
+{
+    QString ignored;
+    return QFileInfo::exists(path) && isOwnedAndUnmodified(path, owner, &ignored);
+}
+
 bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
                 const QString &owner, QString *error)
 {
