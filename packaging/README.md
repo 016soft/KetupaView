@@ -117,9 +117,23 @@ required dynamic roots, even if the EXE itself does not directly import them.
 Unrelated Qt plugin directories (`generic`, `networkinformation`, `tls`)
 are not copied. This can eliminate unused SDK/vcpkg binaries such as
 `opengl32sw.dll`, `d3dcompiler_47.dll` and unrelated compression codecs
-without removing supported image formats. It writes `RUNTIME-DLLS.txt`
-listing retained runtime DLLs and aborts if `dumpbin` cannot analyze
-imports. Run from a Visual Studio developer environment.
+without removing supported image formats. It writes the retained runtime
+DLLs to `<package>-RUNTIME-DLLS.txt` **next to** the package directory (a
+packaging diagnostic, not shipped; `-RuntimeReportFile` overrides the path)
+and aborts if `dumpbin` cannot analyze imports. Run from a Visual Studio
+developer environment.
+
+The Microsoft Visual C++ runtime is deployed **app-locally**: the DLLs of the
+toolset's redistributable folder (`VC\Redist\MSVC\<version>\x64\Microsoft.VC*.CRT`,
+found through `VCToolsRedistDir` or `vswhere`) are staged before pruning, so
+only the ones a shipped binary imports remain (`vcruntime140*.dll`,
+`msvcp140*.dll`). Neither package ships or runs `vc_redist.x64.exe`, so the
+portable ZIP runs on a clean PC and a per-user installation needs no
+administrator. The universal CRT is part of Windows 10/11. App-local copies are
+not serviced by Windows Update; every release ships the current runtime.
+Only Qt's FFmpeg multimedia backend is shipped (`windowsmediaplugin.dll` is
+removed). KArchive is built without OpenSSL (`CMAKE_DISABLE_FIND_PACKAGE_OpenSSL`),
+so no `libcrypto` DLL is shipped.
 
 The `imageformats/kimg_*.dll` files are **required** KImageFormats readers.
 
@@ -130,9 +144,12 @@ DLL to a component in `packaging/third-party/components.json` and fails on an
 unattributed DLL or a licence without text. It needs Python 3.9+ (`py -3` or
 `python`). See [`third-party/README.md`](third-party/README.md). The installer
 removes files of earlier builds that the package no longer ships (the old
-`licenses` folder, `libmpv-2.dll` and the Qt OpenGL DLLs).
+`licenses` folder, `libmpv-2.dll`, the Qt OpenGL DLLs, `libcrypto-3-x64.dll`,
+`windowsmediaplugin.dll` and `RUNTIME-DLLS.txt`).
 
-The script refuses to overwrite output and checks for `vc_redist.x64.exe`,
+The script refuses to overwrite output, refuses a package with diagnostics,
+`vc_redist.x64.exe`, `libcrypto-3-x64.dll` or empty folders, and checks for the
+Visual C++ runtime DLLs,
 `archive.dll`, `zip.dll`, KF6Archive, LibRaw, OpenJPEG, heif.dll, libde265.dll,
 Qt's Windows platform plugin, and
 required image plugins. The runtime test must use a `PATH` without Qt or vcpkg
@@ -161,10 +178,10 @@ The installer offers optional **Start Menu** and **Open with** tasks (checked
 by default) and an optional desktop shortcut (unchecked). Open with writes
 the installed ProgIDs from the catalog; it never sets Windows defaults or
 touches UserChoice. The installation scope remains per-user or all-users.
-It stages `vc_redist.x64.exe` temporarily and installs it only if the system
-lacks an equal/newer x64 v14 runtime. This shared Microsoft component is
-not uninstalled with KetupaView. The portable ZIP retains the redistributable
-for explicit manual installation on a clean machine. The separate installer
+It installs the package's files as they are, including the app-local Visual
+C++ runtime DLLs, so it runs no `vc_redist` step and needs no administrator
+for a per-user installation. `ketupaview-version.json` (packaging metadata the
+installer build reads) is not installed. The separate installer
 CI pins the Inno Setup 6.7.4 compiler, and code signing remains future work.
 
 
@@ -407,7 +424,8 @@ built, downloaded or loaded.
 Qt Multimedia is linked only by `ketupaview_video.dll`, which the application
 loads on the first video. `windeployqt` (run by the build for the executable
 and for that module) deploys `Qt6Multimedia.dll`, the
-`multimedia` plugins (`ffmpegmediaplugin.dll`, `windowsmediaplugin.dll`) and
+`multimedia` plugins (`ffmpegmediaplugin.dll` and `windowsmediaplugin.dll`;
+the packager removes the latter, as only the FFmpeg backend is used) and
 the LGPL FFmpeg DLLs that ship with Qt (`avcodec-*`, `avformat-*`,
 `avutil-*`, `swresample-*`, `swscale-*`). `package-release.ps1` copies the
 `multimedia` plugin folder, keeps it as a root when pruning to the PE import

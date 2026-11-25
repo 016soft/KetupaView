@@ -184,9 +184,14 @@ ExternalProject_Add(ketupaview_karchive
         -DKDE_INSTALL_LIBDIR:PATH=lib
         -DECM_DIR:PATH=<INSTALL_DIR>/share/ECM/cmake
         -DQt6Core_DIR:PATH=${Qt6Core_DIR}
+        # KArchive's WITH_* options only mean "required"; OFF still links a
+        # library that find_package finds. KRA/ORA are plain ZIP containers,
+        # so OpenSSL (7z AES decryption) is never needed: keep it out, or the
+        # packages ship a 5 MB libcrypto for KArchive alone.
         -DWITH_BZIP2:BOOL=OFF
         -DWITH_LIBLZMA:BOOL=OFF
         -DWITH_OPENSSL:BOOL=OFF
+        -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL:BOOL=ON
         -DWITH_LIBZSTD:BOOL=OFF
         -DBUILD_TESTING:BOOL=OFF
     BUILD_COMMAND "${CMAKE_COMMAND}"

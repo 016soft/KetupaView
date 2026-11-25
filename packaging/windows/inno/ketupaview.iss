@@ -48,19 +48,14 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 [CustomMessages]
 english.CreateStartMenuShortcut=Create a Start Menu shortcut
 english.RegisterAsViewer=Register in Open with (do not change default apps)
-english.InstallingVCRuntime=Installing Microsoft Visual C++ Runtime...
 hungarian.CreateStartMenuShortcut=Start menü parancsikon létrehozása
 hungarian.RegisterAsViewer=Megnyitás ezzel regisztráció (nem alapértelmezett)
-hungarian.InstallingVCRuntime=Microsoft Visual C++ futtatókörnyezet telepítése...
 japanese.CreateStartMenuShortcut=スタートメニューにショートカットを作成
 japanese.RegisterAsViewer=「プログラムから開く」に登録（既定にはしない）
-japanese.InstallingVCRuntime=Microsoft Visual C++ ランタイムをインストールしています...
 german.CreateStartMenuShortcut=Startmenü-Verknüpfung erstellen
 german.RegisterAsViewer=Bei Öffnen mit registrieren (nicht als Standard)
-german.InstallingVCRuntime=Microsoft Visual C++-Laufzeit wird installiert...
 italian.CreateStartMenuShortcut=Crea un collegamento nel menu Start
 italian.RegisterAsViewer=Registra in Apri con (non come predefinito)
-italian.InstallingVCRuntime=Installazione runtime Microsoft Visual C++...
 english.CreateDesktopShortcut=Create a desktop shortcut
 hungarian.CreateDesktopShortcut=Asztali parancsikon létrehozása
 japanese.CreateDesktopShortcut=デスクトップにショートカットを作成
@@ -88,11 +83,17 @@ Type: files; Name: "{app}\Qt6OpenGL.dll"
 Type: files; Name: "{app}\Qt6OpenGLWidgets.dll"
 ; Per-component licence files, replaced by THIRD-PARTY-NOTICES.txt.
 Type: filesandordirs; Name: "{app}\licenses"
+; Packaging diagnostics and runtime files that earlier packages shipped.
+Type: files; Name: "{app}\RUNTIME-DLLS.txt"
+Type: files; Name: "{app}\ketupaview-version.json"
+Type: files; Name: "{app}\libcrypto-3-x64.dll"
+Type: files; Name: "{app}\multimedia\windowsmediaplugin.dll"
 
 [Files]
-Source: "{#PackageDirectory}\*"; DestDir: "{app}"; Excludes: "vc_redist.x64.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
-; VC++ runtime is a shared Windows prerequisite, not a KetupaView program file.
-Source: "{#PackageDirectory}\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+; The Visual C++ runtime DLLs are part of the package (app-local), so no
+; administrator-only vc_redist step is needed for a per-user installation.
+; ketupaview-version.json is packaging metadata; the program never reads it.
+Source: "{#PackageDirectory}\*"; DestDir: "{app}"; Excludes: "ketupaview-version.json"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\KetupaView"; Filename: "{app}\ketupaview.exe"; Tasks: startmenu
@@ -179,9 +180,6 @@ Root: HKA; Subkey: "Software\Classes\KetupaView.Image.cbr\shell\open\command"; V
 Root: HKA; Subkey: "Software\Classes\.cbr\OpenWithProgids"; ValueType: none; ValueName: "KetupaView.Image.cbr"; Flags: uninsdeletevalue; Tasks: registerimages
 
 [Run]
-; Only install when required. Unlike the portable ZIP, the setup handles VC++
-; prerequisites automatically, without changing Windows default associations.
-Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingVCRuntime}"; Check: NeedsVCRuntime
 ; A self-update restarts KetupaView from DeinitializeSetup instead.
 Filename: "{app}\ketupaview.exe"; Description: "{cm:LaunchKetupaView}"; Flags: postinstall nowait skipifsilent; Check: not IsSelfUpdate
 
@@ -235,31 +233,3 @@ begin
     ExecAsOriginalUser(Executable, '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
   end;
 end;
-
-function NeedsVCRuntime: Boolean;
-var
-  Installed, Major, Minor, Build, Revision: Cardinal;
-  RequiredMS, RequiredLS: Cardinal;
-  RequiredMajor, RequiredMinor, RequiredBuild, RequiredRevision: Cardinal;
-  Key: String;
-begin
-  Result := True;
-  Key := 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64';
-  if not RegQueryDWordValue(HKLM64, Key, 'Installed', Installed) then Exit;
-  if Installed <> 1 then Exit;
-  if not RegQueryDWordValue(HKLM64, Key, 'Major', Major) then Exit;
-  if not RegQueryDWordValue(HKLM64, Key, 'Minor', Minor) then Exit;
-  if not RegQueryDWordValue(HKLM64, Key, 'Bld', Build) then Exit;
-  if not RegQueryDWordValue(HKLM64, Key, 'Rbld', Revision) then Exit;
-  if not GetVersionNumbers(ExpandConstant('{tmp}\vc_redist.x64.exe'), RequiredMS, RequiredLS) then Exit;
-  RequiredMajor := RequiredMS shr 16;
-  RequiredMinor := RequiredMS and $FFFF;
-  RequiredBuild := RequiredLS shr 16;
-  RequiredRevision := RequiredLS and $FFFF;
-  Result := (Major < RequiredMajor) or
-    ((Major = RequiredMajor) and (Minor < RequiredMinor)) or
-    ((Major = RequiredMajor) and (Minor = RequiredMinor) and (Build < RequiredBuild)) or
-    ((Major = RequiredMajor) and (Minor = RequiredMinor) and (Build = RequiredBuild) and
-     (Revision < RequiredRevision));
-end;
-
