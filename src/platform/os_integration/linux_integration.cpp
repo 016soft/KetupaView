@@ -154,6 +154,15 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     const bool contextsChanged = std::any_of(requests.cbegin(), requests.cend(), [](const auto &request) {
         return request.feature != IntegrationFeature::ImageAndCbzAssociation;
     });
+    // Captured before any file changes: the context-menu icons are removed
+    // last, after the entries that prove they are ours are already gone.
+    bool contextEntryOwned = existsOwnedAndUnmodified(nautilusScriptPath(options),
+                                                      ownerIdentity(options));
+    for (IntegrationFeature feature : contextFeatures()) {
+        contextEntryOwned = contextEntryOwned || existsOwnedAndUnmodified(
+            options.dataHome + QStringLiteral("/kio/servicemenus/") + featureDesktopName(feature),
+            ownerIdentity(options));
+    }
     bool desiredContextEnabled = false;
     for (IntegrationFeature feature : contextFeatures()) {
         desiredContextEnabled = desiredContextEnabled || desired.value(feature);
@@ -161,7 +170,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     bool contextIconReady = true;
     QString contextIconError;
     if (contextsChanged && desiredContextEnabled && !options.flatpak && !options.snap) {
-        contextIconReady = ensureContextMenuIcon(options, &contextIconError);
+        contextIconReady = ensureContextMenuIcon(options, contextEntryOwned, &contextIconError);
     }
     bool contextOperationsSucceeded = contextIconReady;
     for (const IntegrationRequest &request : requests) {
@@ -228,7 +237,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     if (contextsChanged && !desiredContextEnabled && contextOperationsSucceeded &&
         !options.flatpak && !options.snap) {
         QString error;
-        if (!removeContextMenuIcon(options, &error)) {
+        if (!removeContextMenuIcon(options, contextEntryOwned, &error)) {
             const auto changed = std::find_if(requests.cbegin(), requests.cend(), [](const auto &request) {
                 return request.feature != IntegrationFeature::ImageAndCbzAssociation;
             });
