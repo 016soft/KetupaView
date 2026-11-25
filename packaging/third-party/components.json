@@ -55,12 +55,17 @@
     {"id": "lcms", "origin": "vcpkg", "port": "lcms", "name": "Little CMS", "license": "MIT",
      "source": "https://github.com/mm2/Little-CMS/releases"},
     {"id": "openssl", "origin": "vcpkg", "port": "openssl", "name": "OpenSSL (libcrypto)", "license": "Apache-2.0",
-     "source": "https://www.openssl-library.org/source/"}
+     "source": "https://www.openssl-library.org/source/"},
+    {"id": "msvc-runtime", "origin": "fixed", "name": "Microsoft Visual C++ Runtime",
+     "license": "Microsoft Visual Studio license terms (Distributable Code); not open source",
+     "copyright": "Copyright (C) Microsoft Corporation. All rights reserved.",
+     "source": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+     "note": "Runtime DLLs from the Visual Studio redistributable folder, deployed app-locally next to ketupaview.exe. They are not updated by Windows Update; each KetupaView release ships the current version. No source code is provided."}
   ],
   "windows_files": [
     {"pattern": "ketupaview_video\\.dll", "component": "ketupaview"},
     {"pattern": "Qt6[A-Za-z0-9]+\\.dll", "component": "qt"},
-    {"pattern": "(platforms|styles|iconengines|multimedia)/[^/]+\\.dll", "component": "qt"},
+    {"pattern": "(platforms|styles|iconengines|multimedia|tls)/[^/]+\\.dll", "component": "qt"},
     {"pattern": "imageformats/q[a-z0-9]+\\.dll", "component": "qt"},
     {"pattern": "imageformats/kimg_[a-z0-9_]+\\.dll", "component": "kimageformats"},
     {"pattern": "(avcodec|avformat|avutil|swresample|swscale)-[0-9]+\\.dll", "component": "ffmpeg"},
@@ -78,6 +83,7 @@
     {"pattern": "heif\\.dll", "component": "libheif"},
     {"pattern": "libde265\\.dll", "component": "libde265"},
     {"pattern": "lcms2-2\\.dll", "component": "lcms"},
-    {"pattern": "libcrypto-3-x64\\.dll", "component": "openssl"}
+    {"pattern": "libcrypto-3-x64\\.dll", "component": "openssl"},
+    {"pattern": "(vcruntime140(_1|_threads)?|msvcp140(_[a-z0-9_]+)?|concrt140|vccorlib140)\\.dll", "component": "msvc-runtime"}
   ]
 }

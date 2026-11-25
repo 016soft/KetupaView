@@ -22,7 +22,7 @@ QString hicolorIconPath(const IntegrationOptions &options, const QString &name, 
 }
 
 bool prepareManagedIcons(const IntegrationOptions &options, const QString &name,
-                         QVector<ManagedIconTarget> *targets, QString *error)
+                         bool entryOwned, QVector<ManagedIconTarget> *targets, QString *error)
 {
     // Older versions copied the full-resolution application resource to
     // 512x512. Users may also have manually copied that same PNG to 256x256
@@ -61,9 +61,11 @@ bool prepareManagedIcons(const IntegrationOptions &options, const QString &name,
             }
             const QByteArray currentPng = existing.readAll();
             target.upToDate = currentPng == target.png;
-            if (!target.upToDate && (legacyPng.isEmpty() || currentPng != legacyPng)) {
+            const bool knownLegacy = !legacyPng.isEmpty() && currentPng == legacyPng;
+            if (!target.upToDate && !knownLegacy && !entryOwned) {
                 // Preflight every size before touching any icon or desktop
-                // file. Never replace a user-modified or unrelated icon.
+                // file. Without an owned entry, an unknown icon may be
+                // user-made or unrelated, so it is never replaced.
                 *error = QCoreApplication::translate(
                     "OsIntegration", "A different icon already uses this integration name.");
                 return false;
@@ -119,10 +121,10 @@ bool applyManagedIcons(const QVector<ManagedIconTarget> &targets, bool install,
     return true;
 }
 
-bool ensureContextMenuIcon(const IntegrationOptions &options, QString *error)
+bool ensureContextMenuIcon(const IntegrationOptions &options, bool entryOwned, QString *error)
 {
     QVector<ManagedIconTarget> targets;
-    if (!prepareManagedIcons(options, contextMenuIconName(options), &targets, error)) {
+    if (!prepareManagedIcons(options, contextMenuIconName(options), entryOwned, &targets, error)) {
         return false;
     }
     QVector<QString> createdIcons;
@@ -135,10 +137,10 @@ bool ensureContextMenuIcon(const IntegrationOptions &options, QString *error)
     return true;
 }
 
-bool removeContextMenuIcon(const IntegrationOptions &options, QString *error)
+bool removeContextMenuIcon(const IntegrationOptions &options, bool entryOwned, QString *error)
 {
     QVector<ManagedIconTarget> targets;
-    return prepareManagedIcons(options, contextMenuIconName(options), &targets, error) &&
+    return prepareManagedIcons(options, contextMenuIconName(options), entryOwned, &targets, error) &&
            applyManagedIcons(targets, false, error);
 }
 

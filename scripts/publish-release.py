@@ -54,7 +54,9 @@ class Package:
 
 
 # ASSET_NAMES: the website's scripts/sync-releases.mjs recognises exactly these
-# release file names (its KINDS table). Change both together.
+# release file names (its KINDS table), and the application's updater
+# downloads the installer and AppImages by them (src/update/update_release.cpp
+# releaseAssetName, scripts/serve-update-feed.py). Change them together.
 PACKAGES = (
     Package("windows-installer", "Windows installer", "KetupaView-Setup.exe",
             "Windows-Installer-release-manifest.json", "Windows-Installer-SHA256SUMS.txt",

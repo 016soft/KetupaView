@@ -2,15 +2,23 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: $0 [--require-video] <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
+    echo "Usage: $0 [--require-video] [--update-package ID] <release-build-dir> <output-dir> [appimage-tools-dir]" >&2
     echo "--require-video refuses a build configured with KETUPAVIEW_ENABLE_VIDEO=OFF." >&2
+    echo "--update-package names the release file the AppImage updates itself from:" >&2
+    echo "  linux-appimage (default), linux-appimage-legacy, or none (no self-update)." >&2
     exit 2
 }
 require_video=0
+update_package=linux-appimage
 positional=()
 while (( $# > 0 )); do
     case "$1" in
         --require-video) require_video=1 ;;
+        --update-package)
+            (( $# > 1 )) || usage
+            update_package=$2
+            shift
+            ;;
         --) shift; positional+=("$@"); break ;;
         -*) usage ;;
         *) positional+=("$1") ;;
@@ -19,6 +27,10 @@ while (( $# > 0 )); do
 done
 set -- "${positional[@]}"
 [[ $# -ge 2 && $# -le 3 ]] || usage
+case "$update_package" in
+    linux-appimage|linux-appimage-legacy|none) ;;
+    *) echo "Unknown --update-package: $update_package" >&2; usage ;;
+esac
 build_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")
 source_dir=$(cd "$(dirname "$0")/../.." && pwd)
@@ -101,6 +113,7 @@ qt_root=$(realpath "${qt_core_dir}/../../..")
 qmake="${qt_root}/bin/qmake"
 [[ -x "$qmake" ]] || { echo "Qt 6.12 qmake not found: $qmake" >&2; exit 1; }
 portal_theme_plugin="${qt_root}/plugins/platformthemes/libqxdgdesktopportal.so"
+openssl_tls_plugin="${qt_root}/plugins/tls/libqopensslbackend.so"
 qt_dbus_library="${qt_root}/lib/libQt6DBus.so.6"
 [[ -r "$portal_theme_plugin" ]] || {
     echo "Qt XDG desktop portal platform-theme plugin not found: $portal_theme_plugin" >&2
@@ -135,6 +148,12 @@ mkdir -p "${appdir}/usr/bin" \
          "${appdir}/usr/share/doc/ketupaview/licenses"
 cp "$app_executable" "${appdir}/usr/bin/ketupaview"
 cp "${build_dir}/ketupaview-version.json" "${appdir}/usr/share/ketupaview/"
+# The marker that lets this AppImage replace itself with the release file of
+# the same package (src/update/installed_package.h).
+if [[ "$update_package" != none ]]; then
+    printf '{"schema_version": 1, "package": "%s"}\n' "$update_package" \
+        > "${appdir}/usr/share/ketupaview/self-update.json"
+fi
 cp "${source_dir}/packaging/linux/ketupaview.desktop" "${appdir}/usr/share/applications/"
 cp -R "${source_dir}/packaging/linux/hicolor/." "${appdir}/usr/share/icons/hicolor/"
 cp "${source_dir}/README.md" "${appdir}/usr/share/doc/ketupaview/"
@@ -304,6 +323,16 @@ done < <(find "${appdir}/usr/lib" -maxdepth 1 -type f -name '*.so*' -print0)
 # portal is available, Qt's portal theme delegates to the base theme/dialog.
 mkdir -p "${appdir}/usr/plugins/platformthemes"
 cp "$portal_theme_plugin" "${appdir}/usr/plugins/platformthemes/"
+# The updater's HTTPS needs Qt's OpenSSL TLS plugin; it loads the host's
+# libssl.so.3 at run time. linuxdeploy does not always deploy it.
+if ! compgen -G "${appdir}/usr/plugins/tls/libqopensslbackend.so" >/dev/null; then
+    [[ -r "$openssl_tls_plugin" ]] || {
+        echo "Qt OpenSSL TLS plugin not found: $openssl_tls_plugin" >&2
+        exit 1
+    }
+    mkdir -p "${appdir}/usr/plugins/tls"
+    cp "$openssl_tls_plugin" "${appdir}/usr/plugins/tls/"
+fi
 if [[ ! -e "${appdir}/AppRun" && ! -L "${appdir}/AppRun" ]]; then
     echo 'linuxdeploy did not create the AppRun launcher' >&2
     exit 1

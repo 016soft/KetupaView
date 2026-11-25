@@ -12,10 +12,14 @@ DLL, or listed in -AllowedExternalDlls (driver-provided DLLs that are never
 shipped). -ForbiddenDlls names DLLs that a dynamic root must not need at all
 and that must never be staged in the package. KetupaView currently passes
 none of them: Qt Multimedia's FFmpeg DLLs are imports of its plugin.
+
+-ReportFile receives the dependency report (RUNTIME-DLLS.txt). It is a
+packaging diagnostic, so it must be outside the package directory.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)] [string] $PackageDirectory,
+    [Parameter(Mandatory = $true)] [string] $ReportFile,
     [string[]] $DynamicRootDlls = @(),
     [string[]] $AllowedExternalDlls = @(),
     [string[]] $ForbiddenDlls = @()
@@ -36,6 +40,11 @@ foreach ($dll in @(Get-ChildItem -LiteralPath $PackageDirectory -File -Filter '*
     $rootDlls[$key] = $dll.FullName
 }
 if ($rootDlls.Count -lt 10) { throw 'Staged runtime is unexpectedly small; refusing to prune.' }
+$ReportFile = [System.IO.Path]::GetFullPath($ReportFile)
+if ($ReportFile.StartsWith($PackageDirectory.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw "The runtime report must not be written into the package: $ReportFile"
+}
+if (Test-Path -LiteralPath $ReportFile) { throw "Refusing to overwrite existing runtime report: $ReportFile" }
 $forbidden = @($ForbiddenDlls | ForEach-Object { $_.ToLowerInvariant() })
 foreach ($name in $forbidden) {
     if ($rootDlls.ContainsKey($name)) { throw "$name must not be shipped in the package." }
@@ -55,7 +64,7 @@ function Get-PeImports([string] $Path) {
 
 $queue = New-Object 'System.Collections.Generic.Queue[string]'
 $queue.Enqueue($exe)
-foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'multimedia', 'styles')) {
+foreach ($folder in @('platforms', 'imageformats', 'iconengines', 'multimedia', 'styles', 'tls')) {
     $pluginPath = Join-Path $PackageDirectory $folder
     if (Test-Path -LiteralPath $pluginPath) {
         foreach ($plugin in @(Get-ChildItem -LiteralPath $pluginPath -Recurse -File -Filter '*.dll')) {
@@ -134,7 +143,7 @@ foreach ($name in @($rootDlls.Keys | Sort-Object)) {
 }
 $kept = @(Get-ChildItem -LiteralPath $PackageDirectory -File -Filter '*.dll' |
           Sort-Object Name | Select-Object -ExpandProperty Name)
-$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'multimedia', 'styles') + $dynamicRoots
+$roots = @('ketupaview.exe', 'imageformats', 'platforms', 'iconengines', 'multimedia', 'styles', 'tls') + $dynamicRoots
 $lines = @(
     'KetupaView Windows x64 DLL dependency closure',
     "Roots: $($roots -join ', ')",
@@ -151,6 +160,6 @@ if ($dynamicReport.Count -gt 0) {
 }
 $lines += ''
 $lines += 'Staged runtime DLLs:'
-$lines + $kept | Set-Content -LiteralPath (Join-Path $PackageDirectory 'RUNTIME-DLLS.txt') -Encoding UTF8
+$lines + $kept | Set-Content -LiteralPath $ReportFile -Encoding UTF8
 Write-Host "Scanned $($visited.Count) PE files; retained $($kept.Count) root DLLs."
 Write-Host "Pruned unused root DLLs: $($removed -join ', ')"

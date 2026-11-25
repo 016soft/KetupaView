@@ -266,7 +266,8 @@ bool removeStaleAppImageDesktopEntries(const IntegrationOptions &options, QStrin
             return false;
         }
         QVector<ManagedIconTarget> icons;
-        if (!prepareManagedIcons(options, QFileInfo(path).completeBaseName(), &icons, error)) {
+        if (!prepareManagedIcons(options, QFileInfo(path).completeBaseName(),
+                                 existsOwnedAndUnmodified(path, owner), &icons, error)) {
             return false;
         }
         if (!removeOwned(path, owner, error) || !applyManagedIcons(icons, false, error)) {
@@ -284,7 +285,10 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Integrati
     QVector<ManagedIconTarget> icons;
     // Validate all installed sizes, including any legacy full-resolution
     // copies, before modifying desktop registration or other integration.
-    if (!prepareManagedIcons(options, iconName, &icons, error)) {
+    // Icons from an older artwork are ours while our own entry still exists.
+    if (!prepareManagedIcons(options, iconName,
+                             existsOwnedAndUnmodified(desktopPath, ownerIdentity(options)),
+                             &icons, error)) {
         return false;
     }
     if (!enabled) {

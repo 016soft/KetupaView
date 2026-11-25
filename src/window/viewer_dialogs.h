@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../preferences/automatic_update_checks.h"
 #include "../preferences/remembered_positions_controls.h"
 
 #include <ketupaview/core/viewer_preferences.h>
@@ -37,6 +38,7 @@ namespace ketupaview::ui {
     QWidget *parent, const ViewerPreferences &current,
     ketupaview::i18n::ApplicationLanguageManager *languageManager,
     const QString &themeFile = {}, const QString &logFilePath = {},
-    RememberedPositionsAccess rememberedPositions = {});
+    RememberedPositionsAccess rememberedPositions = {},
+    AutomaticUpdateChecksAccess updateChecks = {});
 
 } // namespace ketupaview::ui

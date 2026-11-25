@@ -34,6 +34,10 @@ bool readOwnedFile(const QString &path, QString *owner, QByteArray *body, QStrin
 
 bool isOwnedAndUnmodified(const QString &path, const QString &owner, QString *error);
 
+// True only when the file exists and is an unmodified file written by owner.
+// Unlike isOwnedAndUnmodified, a missing file does not count.
+bool existsOwnedAndUnmodified(const QString &path, const QString &owner);
+
 bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
                 const QString &owner, QString *error);
 

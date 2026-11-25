@@ -58,6 +58,9 @@ from the [download page](https://ketupaview.com/en/download/).
 3. Keep **Start Menu** and **Open with** checked if you want them. KetupaView is
    added to *Open with* for images, CBZ and CBR, but it never becomes your
    default app unless you choose it.
+4. Later versions install themselves: KetupaView checks once a day (or
+   **Help → Check for updates**) and asks before updating. See
+   [automatic updates](docs/auto-update.md).
 
 To uninstall, use **Settings → Apps**. The installer asks you to close any
 running KetupaView windows first.
@@ -65,8 +68,8 @@ running KetupaView windows first.
 **Portable ZIP**
 
 1. Download and extract `KetupaView-<version>-Windows-x64-Portable.zip` to any folder.
-2. Run `ketupaview.exe`. On a clean machine you may also need to install the
-   bundled `vc_redist.x64.exe` (Microsoft Visual C++ runtime) once.
+2. Run `ketupaview.exe`. Nothing needs to be installed: the Microsoft Visual
+   C++ runtime DLLs are included.
 3. Optional: turn on *Open with* and Explorer context menus in
    **Preferences → OS Integration**.
 
@@ -91,6 +94,9 @@ chmod +x KetupaView-<version>-Linux-x86_64.AppImage
 Not sure which AppImage to take? Run `ldd --version`: 2.39 or higher means the
 AppImage, anything lower means the Legacy AppImage. The Legacy build also runs
 on current distributions.
+
+The AppImage updates itself in place when you allow it (it needs write access
+to its file and folder); see [automatic updates](docs/auto-update.md).
 
 The AppImage needs FUSE. If FUSE is unavailable, run it with
 `APPIMAGE_EXTRACT_AND_RUN=1`. It includes Wayland and X11 (XCB) support. To add
