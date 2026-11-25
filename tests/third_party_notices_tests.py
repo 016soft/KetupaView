@@ -62,7 +62,7 @@ class Fixture:
         self.qt_choice = "GPL-3.0-only"
         self.write_manifest()
 
-    def write_manifest(self, extra_files=()):
+    def write_manifest(self, extra_files=(), extra_components=()):
         write(self.manifest, json.dumps({
             "qt": {"version": "6.12.0", "modules": ["qtbase", "qtmultimedia"],
                    "license": QT_COMMERCIAL_OR_LGPL, "license_choice": self.qt_choice,
@@ -77,6 +77,7 @@ class Fixture:
                  "license": "BSD-3-Clause", "source": "https://libzip.example/{version}"},
                 {"id": "openssl", "origin": "vcpkg", "port": "openssl", "name": "OpenSSL",
                  "license": "Apache-2.0"},
+                *extra_components,
             ],
             "windows_files": [
                 {"pattern": "ketupaview_video\\.dll", "component": "ketupaview"},
@@ -88,7 +89,7 @@ class Fixture:
             ],
         }))
 
-    def run(self, output_name="NOTICES.txt", existing=("GPL-3.0-only=LICENSE.txt",)):
+    def run(self, output_name="NOTICES.txt", existing=("GPL-3.0-only=LICENSE.txt",), versions=()):
         output = self.root / output_name
         args = ["--manifest", str(self.manifest), "--package-dir", str(self.package),
                 "--qt-sbom-dir", str(self.sboms), "--vcpkg-share", str(self.share),
@@ -96,6 +97,8 @@ class Fixture:
                 "--output", str(output)]
         for item in existing:
             args += ["--existing-license", item]
+        for item in versions:
+            args += ["--component-version", item]
         status = notices.main(args)
         return status, (output.read_text(encoding="utf-8") if output.exists() else "")
 
@@ -172,6 +175,39 @@ class GeneratorTests(unittest.TestCase):
     def test_refuses_to_overwrite(self):
         self.assertEqual(self.fixture.run("same.txt")[0], 0)
         self.assertEqual(self.fixture.run("same.txt")[0], 1)
+
+
+class FixedComponentTests(unittest.TestCase):
+    """The app-local Microsoft Visual C++ runtime: stated terms, no SPDX text."""
+
+    RUNTIME = {"id": "msvc-runtime", "origin": "fixed", "name": "Microsoft Visual C++ Runtime",
+               "license": "Microsoft Visual Studio license terms (Distributable Code)",
+               "copyright": "Copyright (C) Microsoft Corporation."}
+    PATTERN = {"pattern": "(vcruntime140(_1)?|msvcp140(_[a-z0-9_]+)?)\\.dll",
+               "component": "msvc-runtime"}
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.fixture = Fixture(Path(self.temp.name))
+        for name in ("vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll"):
+            write(self.fixture.package / name, "")
+        self.fixture.write_manifest(extra_files=[self.PATTERN], extra_components=[self.RUNTIME])
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_runtime_is_listed_with_its_terms_and_version(self):
+        status, text = self.fixture.run(versions=["msvc-runtime=14.50.35710.0"])
+        self.assertEqual(status, 0)
+        self.assertIn("Microsoft Visual C++ Runtime 14.50.35710.0\n"
+                      "   Licence: Microsoft Visual Studio license terms (Distributable Code)", text)
+        self.assertIn("Files: msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll", text)
+        self.assertIn("Copyright (C) Microsoft Corporation.", text)
+
+    def test_shipped_runtime_without_version_fails(self):
+        status, text = self.fixture.run()
+        self.assertEqual(status, 1)
+        self.assertEqual(text, "")
 
 
 if __name__ == "__main__":

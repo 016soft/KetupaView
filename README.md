@@ -65,8 +65,8 @@ running KetupaView windows first.
 **Portable ZIP**
 
 1. Download and extract `KetupaView-<version>-Windows-x64-Portable.zip` to any folder.
-2. Run `ketupaview.exe`. On a clean machine you may also need to install the
-   bundled `vc_redist.x64.exe` (Microsoft Visual C++ runtime) once.
+2. Run `ketupaview.exe`. Nothing needs to be installed: the Microsoft Visual
+   C++ runtime DLLs are included.
 3. Optional: turn on *Open with* and Explorer context menus in
    **Preferences → OS Integration**.
 

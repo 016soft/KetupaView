@@ -12,7 +12,10 @@ package instead of a hand-maintained list:
   expression and copyright text;
 * vcpkg libraries use their upstream copyright file verbatim (vcpkg records
   no licence in its SBOMs, so the manifest gives the expression);
-* KDE frameworks use the LICENSES folder of their pinned sources.
+* KDE frameworks use the LICENSES folder of their pinned sources;
+* "fixed" components (the Microsoft Visual C++ runtime) state their licence
+  terms in the manifest; they have no SPDX licence text, and their version
+  comes from the packager (--component-version ID=VERSION).
 
 Each distinct licence text is written once at the end. For "A OR B" the
 generator picks the most permissive offered licence (never Qt's commercial
@@ -244,7 +247,9 @@ def match_files(package_dir: Path, patterns: list[dict]) -> dict[str, list[str]]
 
 
 def build_components(manifest: dict, shipped: dict[str, list[str]], qt_sbom_dir: Path,
-                     vcpkg_share: Path, kde_licenses: Path) -> tuple[list[Component], dict[str, str]]:
+                     vcpkg_share: Path, kde_licenses: Path,
+                     versions: dict[str, str] | None = None) -> tuple[list[Component], dict[str, str]]:
+    versions = versions or {}
     components: list[Component] = []
     qt = manifest["qt"]
     sboms = [load_sbom(qt_sbom_dir / f"{module}-{qt['version']}.spdx.json")
@@ -311,6 +316,16 @@ def build_components(manifest: dict, shipped: dict[str, list[str]], qt_sbom_dir:
                 licence_ids=ids, copyright=entry.get("copyright", ""),
                 source=entry.get("source", ""), note=entry.get("note", ""),
                 files=files, group="main"))
+        elif entry["origin"] == "fixed":
+            # Not open source: the terms are stated, not an SPDX licence text.
+            version = versions.get(entry["id"])
+            if not version:
+                raise NoticeError(f"{entry['name']} is shipped but its version was not given "
+                                  f"(--component-version {entry['id']}=VERSION)")
+            components.append(Component(
+                name=entry["name"], version=version, licence=entry["license"], licence_ids=[],
+                copyright=entry.get("copyright", ""), source=entry.get("source", ""),
+                note=entry.get("note", ""), files=files, group="main"))
         else:
             raise NoticeError(f"unknown component origin {entry['origin']!r}")
     return components + third_party, extracted
@@ -422,6 +437,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory of <SPDX-ID>.txt licence texts (repeatable)")
     parser.add_argument("--existing-license", action="append", default=[], metavar="ID=FILE",
                         help="a licence whose text is already a file in the package")
+    parser.add_argument("--component-version", action="append", default=[], metavar="ID=VERSION",
+                        help="version of a shipped 'fixed' component (repeatable)")
     parser.add_argument("--product", default="KetupaView")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -431,8 +448,9 @@ def main(argv: list[str] | None = None) -> int:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
         existing = dict(item.split("=", 1) for item in args.existing_license)
         shipped = match_files(args.package_dir, manifest["windows_files"])
+        versions = dict(item.split("=", 1) for item in args.component_version)
         components, extracted = build_components(
-            manifest, shipped, args.qt_sbom_dir, args.vcpkg_share, args.kde_licenses)
+            manifest, shipped, args.qt_sbom_dir, args.vcpkg_share, args.kde_licenses, versions)
         text_dirs = list(args.license_texts) + sorted(
             p for p in args.kde_licenses.glob("*/LICENSES") if p.is_dir())
         texts = licence_texts(components, text_dirs, extracted, existing)
