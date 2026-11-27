@@ -1,5 +1,7 @@
 #include "open_source_dialogs.h"
 
+#include "../platform/document_portal_path.h"
+
 #include <ketupaview/archive/archive_format.h>
 
 #include <QCoreApplication>
@@ -19,6 +21,17 @@ QStringList namePatterns(const QStringList &extensions)
     patterns.removeDuplicates();
     patterns.sort(Qt::CaseInsensitive);
     return patterns;
+}
+
+// The portal chooser hides the real location from a Flatpak on hosts whose
+// portal predates host-path reporting, which breaks previous/next collection
+// navigation; see fileDialogsNeedBuiltInPicker.
+QFileDialog::Options pickerOptions(QFileDialog::Options options = {})
+{
+    if (ketupaview::platform::fileDialogsNeedBuiltInPicker()) {
+        options |= QFileDialog::DontUseNativeDialog;
+    }
+    return options;
 }
 
 } // namespace
@@ -75,14 +88,15 @@ QString askForImageFile(QWidget *parent, const QString &startDirectory,
                                : nameFilters.join(QStringLiteral(";;")) + QStringLiteral(";;") +
                                      allFiles;
     return QFileDialog::getOpenFileName(
-        parent, QCoreApplication::translate("MainWindow", "Open image"), startDirectory, filter);
+        parent, QCoreApplication::translate("MainWindow", "Open image"), startDirectory, filter,
+        nullptr, pickerOptions());
 }
 
 QString askForImageFolder(QWidget *parent, const QString &startDirectory)
 {
     return QFileDialog::getExistingDirectory(
         parent, QCoreApplication::translate("MainWindow", "Open image folder"), startDirectory,
-        QFileDialog::ShowDirsOnly);
+        pickerOptions(QFileDialog::ShowDirsOnly));
 }
 
 } // namespace ketupaview::ui

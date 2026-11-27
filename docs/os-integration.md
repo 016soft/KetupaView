@@ -88,11 +88,16 @@ Neither is shipped. A Flatpak test bundle with the application ID
   This needs the package's read-only host access.
 - **Known limitation:** the portal records the real path only since
   xdg-desktop-portal 1.19.0 (first stable series: 1.20). On a host with an
-  older portal, such as Ubuntu 24.04 with 1.18, a file opened from the file
-  manager is shown alone, without next/previous navigation. Opening the file
-  or folder from inside KetupaView, or starting
-  `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal,
-  passes the real path and avoids this.
+  older portal, such as Ubuntu 22.04 (1.14) or 24.04 (1.18), a file opened
+  from the file manager is shown alone, without next/previous navigation.
+  The portal file chooser has the same problem, so on such hosts the Flatpak's
+  Open image/folder commands use Qt's built-in file dialog instead, which
+  browses the host through the read-only host access and passes the real
+  path. KetupaView detects this once by calling the Documents portal's
+  `GetHostPaths` (added in 1.19.0), and logs the answer
+  ("Document portal reports host paths"). Starting
+  `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal
+  also passes the real path.
 - **Video codecs**: H.264 and HEVC need the runtime's codec extension
   (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
   install by itself. When a video fails and the extension is missing, the

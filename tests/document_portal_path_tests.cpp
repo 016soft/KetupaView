@@ -6,6 +6,8 @@
 
 #include <iostream>
 
+using ketupaview::platform::documentPortalReportsHostPaths;
+using ketupaview::platform::fileDialogsNeedBuiltInPicker;
 using ketupaview::platform::isDocumentPortalPath;
 using ketupaview::platform::resolveDocumentPortalPath;
 
@@ -43,6 +45,19 @@ int main(int argc, char **argv)
                    ? 0
                    : 1;
     }
+
+    ok &= check(fileDialogsNeedBuiltInPicker(true, false),
+                "a Flatpak on a portal without host paths uses the built-in picker");
+    ok &= check(!fileDialogsNeedBuiltInPicker(true, true) &&
+                    !fileDialogsNeedBuiltInPicker(false, false) &&
+                    !fileDialogsNeedBuiltInPicker(false, true),
+                "the native picker is kept with a capable portal or outside a Flatpak");
+    // The live probe must answer (true or false) without hanging, with or
+    // without a session bus; its value depends on the host.
+    std::cout << "INFO: document portal reports host paths: "
+              << (documentPortalReportsHostPaths() ? "yes" : "no") << '\n';
+    ok &= check(documentPortalReportsHostPaths() == documentPortalReportsHostPaths(),
+                "the live portal probe answers consistently");
 
     ok &= check(isDocumentPortalPath(QStringLiteral("/run/user/1000/doc/3f2a9c1b/page.jpg")) &&
                     isDocumentPortalPath(QStringLiteral("/run/user/1000/doc/3f2a9c1b/album/1.png")),
