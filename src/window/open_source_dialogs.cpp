@@ -29,7 +29,11 @@ QStringList namePatterns(const QStringList &extensions)
 QFileDialog::Options pickerOptions(QFileDialog::Options options = {})
 {
     if (ketupaview::platform::fileDialogsNeedBuiltInPicker()) {
-        options |= QFileDialog::DontUseNativeDialog;
+        // Qt's own dialog sizes itself to its widest filter label, and the
+        // "All supported" label lists every pattern (~2600 px wide on the
+        // Flatpak). Showing only the label names keeps it near 600 px; the
+        // patterns still apply.
+        options |= QFileDialog::DontUseNativeDialog | QFileDialog::HideNameFilterDetails;
     }
     return options;
 }
