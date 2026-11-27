@@ -48,8 +48,10 @@ never substitute a successful SSH or Linux test for native Windows CTest.
 
 ## Project build and test requirements
 
-KetupaView is a C++20 / Qt 6 Widgets CMake project. CMake 3.30+ and Qt 6.12+ are
-required. Full-feature development/release configurations require archive
+KetupaView is a C++20 / Qt 6 Widgets CMake project. CMake 3.30+ and Qt 6.11+ are
+required (Qt 6.11 compatibility is experimental for the stable KDE Flatpak
+runtime). Windows and both AppImage release toolchains remain pinned to
+Qt 6.12; do not downgrade them for this experiment. Full-feature development/release configurations require archive
 support (`KETUPAVIEW_ENABLE_ARCHIVES=ON` and `KETUPAVIEW_REQUIRE_ARCHIVES=ON`);
 missing dependencies must not silently select the stub backend. Windows also
 requires the manifest-provided vcpkg `libwebp` dependency.

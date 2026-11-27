@@ -35,9 +35,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OpenGL_GL_PREFERENCE LEGACY)
 endif()
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
+# Qt 6.11 is the minimum for the stable KDE Flatpak runtime experiment.
+# Windows and both AppImage release toolchains remain pinned to Qt 6.12 in CI.
+set(KETUPAVIEW_MIN_QT_VERSION 6.11)
+find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
+message(STATUS "KetupaView Qt version: ${Qt6_VERSION} (minimum ${KETUPAVIEW_MIN_QT_VERSION})")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
+    find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS DBus)
 endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewDependencies.cmake")
 
@@ -267,7 +271,7 @@ target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
     # Debug builds fail when a loading-layer file operation runs on the GUI thread.
     $<$<CONFIG:Debug>:KETUPAVIEW_CHECK_WORKER_THREAD_IO=1>)
 if(KETUPAVIEW_ENABLE_VIDEO)
-    find_package(Qt6 6.12 REQUIRED COMPONENTS Multimedia)
+    find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS Multimedia)
     # Qt Multimedia lives only in this separately loaded module, never in the
     # application: on Linux it requires the host's OpenGL libraries, and a host
     # without them must still start KetupaView (src/video/video_module_loader.h).

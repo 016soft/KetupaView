@@ -81,7 +81,7 @@ running KetupaView windows first.
 | --- | --- | --- |
 | AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Current distributions: glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 44 and newer) |
 | AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | Older distributions: glibc 2.27+ (Ubuntu 18.04, Debian 10 and newer) |
-| Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Beta test bundle | Sandboxed; needs KDE's beta Qt 6.12 runtime |
+| Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Experimental test bundle | Sandboxed; targets stable KDE 6.11 runtime |
 | Build from source | Available | Distro packagers and developers |
 
 **AppImage**
@@ -104,19 +104,19 @@ a menu entry, *Open with* entries, or Dolphin/Nautilus context actions, turn
 them on in **Preferences → OS Integration**. They are added for your user only
 and can be removed from the same page.
 
-**Flatpak (beta)**
+**Flatpak (Qt 6.11 compatibility experiment)**
 
-The Flatpak is a test bundle. KetupaView needs Qt 6.12, and KDE publishes its
-Flatpak runtime with Qt 6.12 only as a **beta** on Flathub Beta so far, so
-this adds the Flathub Beta remote for your user. It needs Flatpak 1.16 or
-newer. Download `KetupaView-<version>-Linux-x86_64.flatpak`, then run this in the folder that
-contains it:
+This branch targets KDE's stable Qt 6.11 runtime on Flathub, without adding
+Flathub Beta. It is a private test build until the build, decoding and installed
+package checks pass and the public-release requirements are satisfied. It
+needs Flatpak 1.16 or newer. For a bundle built from the matching experimental
+CI branch, download `KetupaView-<version>-Linux-x86_64.flatpak`, then run this
+in the folder that contains it:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists flathub-beta https://flathub.org/beta-repo/flathub-beta.flatpakrepo
-flatpak install --user -y flathub-beta org.kde.Platform//6.12-beta
-flatpak install --user -y flathub org.freedesktop.Platform.codecs-extra//26.08-extra
+flatpak install --user -y flathub org.kde.Platform//6.11
+flatpak install --user -y flathub org.freedesktop.Platform.codecs-extra//25.08-extra
 flatpak install --user -y ./KetupaView-<version>-Linux-x86_64.flatpak
 ```
 
@@ -233,7 +233,9 @@ coverage, video playback details and limits.
 
 ## Developing KetupaView
 
-You need CMake 3.30+, Ninja, a C++20 compiler and Qt 6.12+. On first configure,
+You need CMake 3.30+, Ninja, a C++20 compiler and Qt 6.11+.
+Qt 6.11 compatibility is experimental; Windows and both AppImage release
+builds still use Qt 6.12. On first configure,
 CMake downloads and builds the pinned KDE image plugins, so you also need
 network access the first time.
 
