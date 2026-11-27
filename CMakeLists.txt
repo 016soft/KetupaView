@@ -281,6 +281,15 @@ if(KETUPAVIEW_ENABLE_VIDEO)
     set_target_properties(ketupaview_video PROPERTIES PREFIX "")
     target_include_directories(ketupaview_video PRIVATE src)
     target_link_libraries(ketupaview_video PRIVATE Qt6::Multimedia Qt6::Gui ketupaview_core)
+    # Only the Qt 6.11 Flatpak experiment has the Vulkan AV1 decoder failure.
+    # Keep the Qt 6.12 packages and native builds on Qt's normal device policy.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND KETUPAVIEW_FLATPAK_CODEC_EXTENSION
+       AND Qt6Multimedia_VERSION VERSION_LESS "6.12")
+        set(KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND ON)
+        target_compile_definitions(ketupaview_video PRIVATE
+            KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND=1)
+        message(STATUS "Qt 6.11 Flatpak: prefer CUDA/VA-API over the broken Vulkan decoder")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         include(GNUInstallDirs)
         set(_ketupaview_video_libdir "${CMAKE_INSTALL_LIBDIR}")

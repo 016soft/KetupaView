@@ -154,6 +154,14 @@ meant to replace a video player. It is on by default and can be turned off in
   3gp` (`src/video/video_formats.cpp`). Codec support is whatever the FFmpeg
   build that Qt Multimedia uses provides. While playback is off, these files
   are not listed; turning it on or off lists the open folder or archive again.
+- **Qt 6.11 Flatpak experiment**: the first build compiled successfully but
+  AV1 failed when Qt chose Vulkan on a device without video decoding support.
+  The experiment excludes Vulkan from Qt Multimedia's default hardware decoder
+  list, retaining VA-API and CUDA (when the NVIDIA driver and decoder library
+  are available). An explicit `QT_FFMPEG_DECODING_HW_DEVICE_TYPES` environment
+  override takes precedence. Actual AV1 frame decoding remains mandatory in
+  the Flatpak tests; the workaround is pending runtime verification.
+  Windows, both AppImages and native builds retain their existing device policy.
 - **AV1 on Windows**: the FFmpeg that Qt ships for Windows has no software AV1
   decoder (no libdav1d), only D3D11VA/DXVA2/D3D12VA hardware decoding, so AV1
   plays only with an AV1-capable GPU and driver. A video stream that yields
