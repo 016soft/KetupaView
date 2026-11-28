@@ -109,10 +109,46 @@ bool existsOwnedAndUnmodified(const QString &path, const QString &owner)
     return QFileInfo::exists(path) && isOwnedAndUnmodified(path, owner, &ignored);
 }
 
-bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
-                const QString &owner, QString *error)
+OwnedFileState inspectOwnedFile(const QString &path, const QString &currentOwner)
 {
-    if (!isOwnedAndUnmodified(path, owner, error)) {
+    OwnedFileState state;
+    if (!QFileInfo::exists(path)) {
+        return state;
+    }
+    QString owner;
+    if (!readOwnedFile(path, &owner, &state.body, &state.error)) {
+        state.ownership = FileOwnership::Unverified;
+        state.body.clear();
+        return state;
+    }
+    state.ownership = owner == currentOwner ? FileOwnership::This
+                                            : FileOwnership::OtherInstallation;
+    return state;
+}
+
+namespace {
+
+// Whether `path` may be overwritten or removed by `owner`.
+bool mayReplace(const QString &path, const QString &owner, bool replaceOtherInstallation,
+                QString *error)
+{
+    if (!replaceOtherInstallation) {
+        return isOwnedAndUnmodified(path, owner, error);
+    }
+    const OwnedFileState state = inspectOwnedFile(path, owner);
+    if (state.ownership == FileOwnership::Unverified) {
+        *error = state.error;
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
+bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
+                const QString &owner, QString *error, bool replaceOtherInstallation)
+{
+    if (!mayReplace(path, owner, replaceOtherInstallation, error)) {
         return false;
     }
     if (!QDir().mkpath(QFileInfo(path).absolutePath())) {
@@ -136,12 +172,13 @@ bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permis
     return true;
 }
 
-bool removeOwned(const QString &path, const QString &owner, QString *error)
+bool removeOwned(const QString &path, const QString &owner, QString *error,
+                 bool replaceOtherInstallation)
 {
     if (!QFileInfo::exists(path)) {
         return true;
     }
-    if (!isOwnedAndUnmodified(path, owner, error)) {
+    if (!mayReplace(path, owner, replaceOtherInstallation, error)) {
         return false;
     }
     if (!QFile::remove(path)) {

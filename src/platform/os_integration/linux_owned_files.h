@@ -9,9 +9,10 @@
 // Files KetupaView writes into the user's XDG directories carry a first-line
 // ownership header (owner = hash of the launcher path, sha256 of the body).
 // Integration only rewrites or removes a file when that header proves it is
-// ours and unmodified, so user edits and other installations are never
-// touched. Also identifies the launcher (executable or AppImage) that owns
-// the registrations.
+// an unmodified KetupaView file, so user edits are never touched. A file of
+// another KetupaView installation is replaced only on an explicit handover
+// (the shared context-menu files). Also identifies the launcher (executable
+// or AppImage) that owns the registrations.
 
 namespace ketupaview::platform::linux_detail {
 
@@ -38,9 +39,29 @@ bool isOwnedAndUnmodified(const QString &path, const QString &owner, QString *er
 // Unlike isOwnedAndUnmodified, a missing file does not count.
 bool existsOwnedAndUnmodified(const QString &path, const QString &owner);
 
-bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
-                const QString &owner, QString *error);
+// Who wrote an existing integration file.
+enum class FileOwnership {
+    Missing,
+    This,              // Unmodified, written by this installation.
+    OtherInstallation, // Unmodified, written by another KetupaView installation.
+    Unverified,        // Edited, unreadable, or not a KetupaView file.
+};
 
-bool removeOwned(const QString &path, const QString &owner, QString *error);
+struct OwnedFileState final {
+    FileOwnership ownership = FileOwnership::Missing;
+    QByteArray body;  // Without the header; set for This and OtherInstallation.
+    QString error;    // Why an Unverified file cannot be used.
+};
+
+OwnedFileState inspectOwnedFile(const QString &path, const QString &currentOwner);
+
+// With `replaceOtherInstallation`, an unmodified file of another KetupaView
+// installation may also be replaced or removed (a handover); edited and
+// foreign files are still refused.
+bool writeOwned(const QString &path, const QByteArray &body, QFileDevice::Permissions permissions,
+                const QString &owner, QString *error, bool replaceOtherInstallation = false);
+
+bool removeOwned(const QString &path, const QString &owner, QString *error,
+                 bool replaceOtherInstallation = false);
 
 } // namespace ketupaview::platform::linux_detail

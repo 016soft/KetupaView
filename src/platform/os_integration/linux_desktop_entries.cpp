@@ -85,16 +85,95 @@ QString nautilusScriptPath(const IntegrationOptions &options)
     const QString scriptsDirectory = options.dataHome + QStringLiteral("/nautilus/scripts");
     const QString currentOwner = ownerIdentity(options);
     const QDir directory(scriptsDirectory);
-    for (const QString &name : directory.entryList(QDir::Files | QDir::NoDotAndDotDot)) {
+    QString otherInstallation;
+    for (const QString &name : directory.entryList(QDir::Files | QDir::NoDotAndDotDot, QDir::Name)) {
         const QString candidate = directory.filePath(name);
-        if (ownerFromHeader(candidate) == currentOwner) {
+        const QString owner = ownerFromHeader(candidate);
+        if (owner == currentOwner) {
             return candidate;
         }
+        if (!owner.isEmpty() && otherInstallation.isEmpty()) {
+            otherInstallation = candidate;
+        }
+    }
+    if (!otherInstallation.isEmpty()) {
+        return otherInstallation;
     }
     // Nautilus shows the script's file name, which has only one language.
     const QString displayName =
         ketupaview::i18n::translateForSystem("OsIntegration", ViewWithKetupaView);
     return scriptsDirectory + QLatin1Char('/') + displayName;
+}
+
+namespace {
+
+// Reads a value written by desktopQuote() at the start of `text`.
+QString unquoteDesktopValue(QStringView text)
+{
+    if (!text.startsWith(QLatin1Char('"'))) {
+        const qsizetype space = text.indexOf(QLatin1Char(' '));
+        return (space < 0 ? text : text.left(space)).toString();
+    }
+    QString value;
+    for (qsizetype index = 1; index < text.size(); ++index) {
+        const QChar character = text.at(index);
+        if (character == QLatin1Char('"')) {
+            return value;
+        }
+        if (character == QLatin1Char('\\') && index + 1 < text.size()) {
+            value.append(text.at(++index));
+        } else if (character == QLatin1Char('%') && index + 1 < text.size() &&
+                   text.at(index + 1) == QLatin1Char('%')) {
+            value.append(QLatin1Char('%'));
+            ++index;
+        } else {
+            value.append(character);
+        }
+    }
+    return {};
+}
+
+// Reads a value written by shellQuote() at the start of `text`: single-quoted
+// runs joined by '\'' for each embedded quote.
+QString unquoteShellValue(QStringView text)
+{
+    QString value;
+    qsizetype index = 0;
+    while (index < text.size() && text.at(index) == QLatin1Char('\'')) {
+        const qsizetype end = text.indexOf(QLatin1Char('\''), index + 1);
+        if (end < 0) {
+            return {};
+        }
+        value.append(text.mid(index + 1, end - index - 1));
+        index = end + 1;
+        if (text.mid(index).startsWith(QStringLiteral("\\''"))) {
+            value.append(QLatin1Char('\''));
+            index += 2;
+        } else {
+            break;
+        }
+    }
+    return value;
+}
+
+} // namespace
+
+ContextMenuLauncher contextMenuLauncher(const QByteArray &body)
+{
+    ContextMenuLauncher launcher;
+    if (body.contains(QByteArray("flatpak run --file-forwarding ") + flatpakApplicationId)) {
+        launcher.flatpak = true;
+        return launcher;
+    }
+    for (const QByteArray &rawLine : body.split('\n')) {
+        const QString line = QString::fromUtf8(rawLine);
+        if (line.startsWith(QStringLiteral("Exec="))) {
+            launcher.path = unquoteDesktopValue(QStringView(line).mid(5));
+        } else if (line.startsWith(QStringLiteral("exec "))) {
+            launcher.path = unquoteShellValue(QStringView(line).mid(5));
+        }
+    }
+    return launcher;
 }
 
 QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &options,

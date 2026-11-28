@@ -115,6 +115,7 @@ QString IntegrationManager::statusName(IntegrationStatus status)
     case IntegrationStatus::NeedsRepair: return QCoreApplication::translate("OsIntegration", "Repair needed");
     case IntegrationStatus::Unsupported: return QCoreApplication::translate("OsIntegration", "Unsupported");
     case IntegrationStatus::Conflict: return QCoreApplication::translate("OsIntegration", "Registration conflict");
+    case IntegrationStatus::OtherInstallation: return QCoreApplication::translate("OsIntegration", "Used by another installation");
     }
     return {};
 }

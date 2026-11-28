@@ -62,9 +62,19 @@ that are remote only.
   the files were generated.
 - **Ownership**: files are written atomically below the user's XDG data
   directory, with a marker that holds a SHA-256 of the content and the
-  executable identity. Files that were edited or belong to someone else are
+  executable identity (a hash of the launcher path, or of the Flatpak
+  application ID). Files that were edited or are not KetupaView files are
   reported as conflicts and left alone. Removal only deletes unchanged files
   that KetupaView owns.
+- **Several installations**: the context-menu files have fixed names, so one
+  installation at a time owns the whole set; every AppImage path, and the
+  Flatpak, counts as a separate installation. Another installation's
+  unchanged entries are shown as *Used by another installation*, naming the
+  AppImage path or the Flatpak it opens (*Repair needed* when that launcher
+  no longer exists). Enabling or changing any context-menu entry there moves
+  the whole set to the current installation, keeping which entries are
+  enabled; until then the other installation's entries are left alone.
+  "Open With" entries are per installation and coexist.
 
 ## Flatpak and Snap
 

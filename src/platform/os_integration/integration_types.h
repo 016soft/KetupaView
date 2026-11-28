@@ -19,7 +19,9 @@ enum class IntegrationStatus {
     NeedsPermission,
     NeedsRepair,
     Unsupported,
-    Conflict
+    Conflict,
+    // Written by another KetupaView installation; enabling here takes it over.
+    OtherInstallation
 };
 
 struct IntegrationState final {
