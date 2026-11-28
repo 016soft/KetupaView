@@ -9,6 +9,7 @@ These pages are for contributors and maintainers.
 | --- | --- |
 | [Themes](themes.md) | Built-in themes, `theme.ini` keys for the controls, notifications, EXIF box and counter, where the theme code lives |
 | [Formats and archives](formats-and-archives.md) | Supported image formats, archive backends, ZIP passwords, RAR/CBR limits, video playback, related tests |
+| [Thumbnail overview](thumbnail-overview.md) | The thumbnail window, how thumbnails of folders, ZIP and solid 7z/RAR archives are made, the disk cache and its preferences |
 | [OS integration](os-integration.md) | *Open with* and context menus on Windows and Linux, ownership rules, repair, developer notes |
 | [OS integration test matrix](os-integration-test-matrix.md) | What is verified, partial or unverified, and safe test procedures |
 | [Architecture](architecture.md) | Layers, design principles, threading, caches, where to start for a task |

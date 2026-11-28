@@ -10,6 +10,7 @@
 #include "os_integration_page.h"
 #include "preferences_page_navigator.h"
 #include "video_preferences_page.h"
+#include "thumbnails_preferences_page.h"
 #include "ui/application_theme.h"
 
 #include <ketupaview/core/supported_languages.h>
@@ -39,7 +40,8 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
                                      QWidget *parent, QString themeFile,
                                      QString logFilePath,
                                      RememberedPositionsAccess rememberedPositions,
-                                     AutomaticUpdateChecksAccess updateChecks)
+                                     AutomaticUpdateChecksAccess updateChecks,
+                                     ketupaview::ui::ThumbnailCacheAccess thumbnailCache)
     : QDialog(parent)
     , result_(preferences)
     , updateChecks_(std::move(updateChecks))
@@ -59,6 +61,7 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     createMousePage();
     createImageProcessingPage(preferences);
     createVideoPage(preferences);
+    createThumbnailsPage(preferences, std::move(thumbnailCache));
     // OS Integration stays last; it applies its changes on its own.
     createDiagnosticsPage(preferences, logFilePath);
     createOsIntegrationPage(preferences);
@@ -378,6 +381,13 @@ void PreferencesDialog::createVideoPage(const ketupaview::ViewerPreferences &pre
     pages_->addPage(videoPage_, tr("Video"));
 }
 
+void PreferencesDialog::createThumbnailsPage(const ketupaview::ViewerPreferences &preferences,
+                                             ketupaview::ui::ThumbnailCacheAccess cache)
+{
+    thumbnailsPage_ = new ThumbnailsPreferencesPage(preferences, std::move(cache), pages_);
+    pages_->addPage(thumbnailsPage_, tr("Thumbnails"));
+}
+
 void PreferencesDialog::createMousePage()
 {
     mousePage_ = new MouseBindingsPage(result_, pages_);
@@ -455,6 +465,7 @@ void PreferencesDialog::restoreDefaults()
     keyboardPage_->setPreferences(result_);
     mousePage_->setPreferences(result_);
     videoPage_->setPreferences(result_);
+    thumbnailsPage_->setPreferences(result_);
     diagnosticsPage_->setPreferences(result_);
     if (osIntegrationPage_ != nullptr) {
         osIntegrationPage_->setPreferences(result_);
@@ -521,6 +532,7 @@ void PreferencesDialog::acceptIfValid()
     keyboardPage_->applyTo(updated);
     mousePage_->applyTo(updated);
     videoPage_->applyTo(updated);
+    thumbnailsPage_->applyTo(updated);
     diagnosticsPage_->applyTo(updated);
     if (osIntegrationPage_ != nullptr) {
         osIntegrationPage_->applyTo(updated);

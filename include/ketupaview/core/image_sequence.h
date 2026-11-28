@@ -56,6 +56,12 @@ public:
     [[nodiscard]] const ImageReference &currentPage() const noexcept;
     [[nodiscard]] std::size_t currentIndex() const noexcept;
     [[nodiscard]] std::size_t count() const noexcept;
+    // The pages of the current folder or archive (shared, never changed in
+    // place; a new collection replaces the pointer). Null before the first.
+    [[nodiscard]] const std::shared_ptr<const std::vector<ImageReference>> &pages() const noexcept
+    {
+        return pages_;
+    }
 
 private:
     std::shared_ptr<const std::vector<ImageReference>> pages_;

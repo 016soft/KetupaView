@@ -385,12 +385,14 @@ int main(int argc, char **argv)
                 "another installation's entries are shown as used by it, naming its launcher");
     const auto takeover = apply(otherManager, {
         {IntegrationFeature::ImageAndCbzContextMenu, true}});
-    QFile takenOverFolders(dolphinFolders);
-    const QByteArray takenOverFoldersBody =
-        takenOverFolders.open(QIODevice::ReadOnly) ? takenOverFolders.readAll() : QByteArray();
-    QFile takenOverScript(nautilus);
-    const QByteArray takenOverScriptBody =
-        takenOverScript.open(QIODevice::ReadOnly) ? takenOverScript.readAll() : QByteArray();
+    // Read and closed at once: on Windows an open handle blocks the atomic
+    // replace of the hand-back below.
+    const auto readClosed = [](const QString &path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    const QByteArray takenOverFoldersBody = readClosed(dolphinFolders);
+    const QByteArray takenOverScriptBody = readClosed(nautilus);
     ok &= check(allSucceeded(takeover) &&
                     state(otherManager, IntegrationFeature::ImageAndCbzContextMenu).enabled &&
                     state(otherManager, IntegrationFeature::ZipAnd7zContextMenu).enabled &&

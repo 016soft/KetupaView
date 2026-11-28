@@ -52,6 +52,7 @@ int main()
             {"nextPageAction", "Right", "Next image/page"},
             {"previousCollectionAction", "Ctrl+Left", "Previous folder/archive"},
             {"nextCollectionAction", "Ctrl+Right", "Next folder/archive"},
+            {"showThumbnailsAction", "T", "Thumbnails"},
             {"fitWindowAction", "F", "Fit to window"},
             {"fitWidthAction", "W", "Fit to width"},
             {"actualSizeAction", "1", "Actual size"},
@@ -269,6 +270,8 @@ int main()
         edited.collectionBoundary = ketupaview::NavigationBoundary::Stop;
         edited.escapeBehavior = ketupaview::EscapeBehavior::CloseWindow;
         edited.filePicker = ketupaview::FilePickerMode::BuiltIn;
+        edited.thumbnailCache = ketupaview::ThumbnailCacheMode::ClearOnClose;
+        edited.thumbnailCacheLimitMiB = 2048;
         edited.autoOrientation = false;
         edited.imageScalingMode = ketupaview::ImageScalingMode::Fast;
         edited.archiveImageEntryLimitMiB = 768;
@@ -309,6 +312,9 @@ int main()
                         restarted.language == QStringLiteral("it") &&
                         restarted.escapeBehavior == ketupaview::EscapeBehavior::CloseWindow &&
                         restarted.filePicker == ketupaview::FilePickerMode::BuiltIn &&
+                        restarted.thumbnailCache ==
+                            ketupaview::ThumbnailCacheMode::ClearOnClose &&
+                        restarted.thumbnailCacheLimitMiB == 2048 &&
                         restarted.folderPageBoundary == ketupaview::NavigationBoundary::Wrap,
                     "general preferences survive a restart (the INI file parsed from disk)");
 
@@ -622,6 +628,37 @@ int main()
         ok &= check(ketupaview::ViewerPreferences::load(pickerSettings).filePicker ==
                         ketupaview::FilePickerMode::System,
                     "the System file picker is read back by its stored ID");
+    }
+
+    // The thumbnail cache is kept until its limit by default; unknown modes
+    // fall back to that, and the limit is kept within its range.
+    {
+        const auto thumbnailDefaults = ketupaview::ViewerPreferences::defaults();
+        ok &= check(thumbnailDefaults.thumbnailCache ==
+                            ketupaview::ThumbnailCacheMode::KeepUntilLimit &&
+                        thumbnailDefaults.thumbnailCacheLimitMiB ==
+                            ketupaview::DefaultThumbnailCacheLimitMiB,
+                    "the thumbnail cache is kept until its limit by default");
+        QSettings thumbnailSettings(directory.filePath(QStringLiteral("thumbnail-cache.ini")),
+                                    QSettings::IniFormat);
+        thumbnailSettings.setValue(ketupaview::generalSettingsKey(u"thumbnailCache"),
+                                   QStringLiteral("forever"));
+        thumbnailSettings.setValue(ketupaview::generalSettingsKey(u"thumbnailCacheLimitMiB"),
+                                   1);
+        const auto loaded = ketupaview::ViewerPreferences::load(thumbnailSettings);
+        ok &= check(loaded.thumbnailCache == ketupaview::ThumbnailCacheMode::KeepUntilLimit &&
+                        loaded.thumbnailCacheLimitMiB ==
+                            ketupaview::MinimumThumbnailCacheLimitMiB,
+                    "an unknown thumbnail cache mode keeps the cache; a tiny limit is raised");
+        thumbnailSettings.setValue(ketupaview::generalSettingsKey(u"thumbnailCache"),
+                                   QStringLiteral("clear-on-close"));
+        thumbnailSettings.setValue(ketupaview::generalSettingsKey(u"thumbnailCacheLimitMiB"),
+                                   QStringLiteral("lots"));
+        const auto clearing = ketupaview::ViewerPreferences::load(thumbnailSettings);
+        ok &= check(clearing.thumbnailCache == ketupaview::ThumbnailCacheMode::ClearOnClose &&
+                        clearing.thumbnailCacheLimitMiB ==
+                            ketupaview::DefaultThumbnailCacheLimitMiB,
+                    "clear-on-close is read back; an invalid limit falls back to the default");
     }
 
     // Remembered reading positions are unlimited by default; any negative

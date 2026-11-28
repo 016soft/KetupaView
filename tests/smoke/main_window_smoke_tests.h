@@ -32,6 +32,11 @@ public:
                                                  int *failureStep = nullptr);
     [[nodiscard]] bool dragDropSmokeTest(const QString &path,
                                          const QString &expectedEntryPath = {});
+    // Opens `archivePath` (at least three image pages), shows its thumbnail
+    // overview, waits for the thumbnails and clicks the third. With a
+    // `screenshotPath`, saves the overview window there.
+    [[nodiscard]] bool thumbnailOverviewSmokeTest(const QString &archivePath,
+                                                  const QString &screenshotPath = {});
 
 private:
     // The scenarios step through pages programmatically and check that each

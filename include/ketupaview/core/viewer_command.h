@@ -13,6 +13,8 @@ enum class ViewerCommand {
     NextPage,
     PreviousCollection,
     NextCollection,
+    // Opens the thumbnail overview of the current folder or archive.
+    ShowThumbnails,
     FitToWindow,
     FitToWidth,
     ActualSize,

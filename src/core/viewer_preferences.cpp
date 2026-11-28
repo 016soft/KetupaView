@@ -1,5 +1,7 @@
 #include <ketupaview/core/viewer_preferences.h>
 
+#include "preference_value_names.h"
+
 #include <ketupaview/core/supported_languages.h>
 #include <ketupaview/core/system_memory.h>
 
@@ -13,73 +15,6 @@ QString generalSettingsKey(QStringView name)
 {
     return QStringLiteral("General/") + name;
 }
-
-namespace {
-
-QString boundaryName(NavigationBoundary boundary)
-{
-    return boundary == NavigationBoundary::Wrap ? QStringLiteral("wrap")
-                                                 : QStringLiteral("stop");
-}
-
-NavigationBoundary readBoundary(const QSettings &settings, const QString &key,
-                                NavigationBoundary fallback)
-{
-    const QString value = settings.value(key).toString().toLower();
-    if (value == QStringLiteral("wrap")) {
-        return NavigationBoundary::Wrap;
-    }
-    if (value == QStringLiteral("stop")) {
-        return NavigationBoundary::Stop;
-    }
-    return fallback;
-}
-
-QString escapeBehaviorName(EscapeBehavior behavior)
-{
-    switch (behavior) {
-    case EscapeBehavior::ExitFullscreen: return QStringLiteral("exit-fullscreen");
-    case EscapeBehavior::CloseWindow: return QStringLiteral("close-window");
-    case EscapeBehavior::DoNothing: return QStringLiteral("none");
-    }
-    return QStringLiteral("exit-fullscreen");
-}
-
-EscapeBehavior readEscapeBehavior(const QSettings &settings)
-{
-    const QString value = settings.value(generalSettingsKey(u"escapeBehavior")).toString();
-    if (value == QStringLiteral("close-window")) {
-        return EscapeBehavior::CloseWindow;
-    }
-    if (value == QStringLiteral("none")) {
-        return EscapeBehavior::DoNothing;
-    }
-    return EscapeBehavior::ExitFullscreen;
-}
-
-QString filePickerName(FilePickerMode mode)
-{
-    switch (mode) {
-    case FilePickerMode::Automatic: return QStringLiteral("automatic");
-    case FilePickerMode::System: return QStringLiteral("system");
-    case FilePickerMode::BuiltIn: return QStringLiteral("built-in");
-    }
-    return QStringLiteral("automatic");
-}
-
-FilePickerMode readFilePicker(const QSettings &settings)
-{
-    const QString value = settings.value(generalSettingsKey(u"filePicker")).toString();
-    if (value == QStringLiteral("system")) {
-        return FilePickerMode::System;
-    }
-    if (value == QStringLiteral("built-in")) {
-        return FilePickerMode::BuiltIn;
-    }
-    return FilePickerMode::Automatic;
-}
-
-} // namespace
 
 ViewerPreferences ViewerPreferences::defaults()
 {
@@ -363,6 +298,10 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings, std::int64_t phys
                     0, MaximumPageTurnSettleMilliseconds);
     preferences.escapeBehavior = readEscapeBehavior(settings);
     preferences.filePicker = readFilePicker(settings);
+    preferences.thumbnailCache = readThumbnailCacheMode(settings);
+    preferences.thumbnailCacheLimitMiB =
+        readBounded(generalSettingsKey(u"thumbnailCacheLimitMiB"), DefaultThumbnailCacheLimitMiB,
+                    MinimumThumbnailCacheLimitMiB, MaximumThumbnailCacheLimitMiB);
     preferences.folderPageBoundary = readBoundary(
         settings, generalSettingsKey(u"folderPageBoundary"),
         readBoundary(settings, generalSettingsKey(u"pageBoundary"), NavigationBoundary::Stop));
@@ -453,6 +392,10 @@ QVariantMap ViewerPreferences::settingsValues() const
     values.insert(generalSettingsKey(u"alwaysOnTop"), alwaysOnTop);
     values.insert(generalSettingsKey(u"escapeBehavior"), escapeBehaviorName(escapeBehavior));
     values.insert(generalSettingsKey(u"filePicker"), filePickerName(filePicker));
+    values.insert(generalSettingsKey(u"thumbnailCache"), thumbnailCacheModeName(thumbnailCache));
+    values.insert(generalSettingsKey(u"thumbnailCacheLimitMiB"),
+                  std::clamp(thumbnailCacheLimitMiB, MinimumThumbnailCacheLimitMiB,
+                             MaximumThumbnailCacheLimitMiB));
     values.insert(generalSettingsKey(u"folderPageBoundary"),
                       boundaryName(folderPageBoundary));
     values.insert(generalSettingsKey(u"archivePageBoundary"),

@@ -125,6 +125,7 @@ add_library(ketupaview_core
     src/core/keyboard_commands.cpp
     src/core/viewer_display_names.cpp
     src/core/viewer_preferences.cpp
+    src/core/preference_value_names.cpp
     src/core/system_memory.cpp
     src/core/logging_settings.cpp
     src/core/application_log.cpp
@@ -145,7 +146,9 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     set(KETUPAVIEW_ARCHIVE_BACKEND
         src/archive/archive_errors.cpp
         src/archive/libarchive_backend.cpp
+        src/archive/libarchive_entry_reading.cpp
         src/archive/libarchive_file_reader.cpp
+        src/archive/libarchive_member_pass.cpp
         src/archive/rar5_metadata_scanner.cpp
         src/archive/zip_archive_utils.cpp
         src/archive/zip_listing_backend.cpp
@@ -260,6 +263,12 @@ add_library(ketupaview_ui
     src/window/source_session.cpp
     src/window/page_step_scheduler.cpp
     src/window/minimized_memory_release.cpp
+    src/preferences/thumbnails_preferences_page.cpp
+    src/thumbnails/thumbnail_disk_cache.cpp
+    src/thumbnails/thumbnail_generator.cpp
+    src/thumbnails/thumbnail_list_model.cpp
+    src/thumbnails/thumbnail_overview.cpp
+    src/thumbnails/thumbnail_overview_window.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
@@ -407,7 +416,9 @@ qt_add_translations(
         src/archive/archive_backend_stub.cpp
         src/archive/archive_errors.cpp
         src/archive/libarchive_backend.cpp
+        src/archive/libarchive_entry_reading.cpp
         src/archive/libarchive_file_reader.cpp
+        src/archive/libarchive_member_pass.cpp
         src/archive/zip_listing_backend.cpp
         src/archive/zip_member_reader.cpp
     TS_FILE_BASE ketupaview

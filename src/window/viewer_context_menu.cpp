@@ -157,6 +157,14 @@ void ViewerContextMenu::show(const QPoint &globalPosition, const ContextMenuStat
     nextCollection->setEnabled(state.collectionCount > 1);
     connect(nextCollection, &QAction::triggered, this,
             [this] { callbacks_.navigateCollection(true); });
+    auto *thumbnails =
+        menu.addAction(QCoreApplication::translate("MainWindow", "Thumbnails…"));
+    thumbnails->setObjectName(QStringLiteral("contextShowThumbnailsAction"));
+    thumbnails->setEnabled(state.imageCount > 0);
+    connect(thumbnails, &QAction::triggered, this, [this] {
+        callbacks_.dispatchCommand(ketupaview::ViewerCommand::ShowThumbnails,
+                                   QStringLiteral("context_menu"));
+    });
 
     auto *zoomMenu = new PersistentActionMenu(&menu);
     zoomMenu->setObjectName(QStringLiteral("contextZoomMenu"));

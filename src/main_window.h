@@ -43,6 +43,7 @@ class ImageLoadingController;
 class ImageNavigationController;
 class VideoPlaybackController;
 class SourceSession;
+class ThumbnailOverview;
 }
 class QCloseEvent;
 class QTemporaryFile;
@@ -142,6 +143,7 @@ private:
     ketupaview::ui::VideoPlaybackController *videoPlayback_ = nullptr;
     // The open -> load -> display flow and the current source's state.
     ketupaview::ui::SourceSession *sourceSession_ = nullptr;
+    ketupaview::ui::ThumbnailOverview *thumbnails_ = nullptr;
     ThemeStore *themes_ = nullptr;
 #if defined(Q_OS_WIN)
     WindowsSnapController *windowsSnapController_ = nullptr;

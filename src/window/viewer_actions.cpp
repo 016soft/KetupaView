@@ -79,6 +79,7 @@ void ViewerActions::retranslate()
     setActionText("nextPageAction", "Next image/page");
     setActionText("previousCollectionAction", "Previous folder/archive");
     setActionText("nextCollectionAction", "Next folder/archive");
+    setActionText("showThumbnailsAction", "Thumbnails…");
     setActionText("fitWindowAction", "Fit to window");
     setActionText("fitWidthAction", "Fit to width");
     setActionText("actualSizeAction", "Actual size");
@@ -252,6 +253,12 @@ void ViewerActions::createNavigationMenu()
     nextCollectionAction->setObjectName(QStringLiteral("nextCollectionAction"));
     nextCollectionAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Right));
     bindCommand(nextCollectionAction, ketupaview::ViewerCommand::NextCollection);
+    navigationMenu->addSeparator();
+    auto *thumbnailsAction =
+        navigationMenu->addAction(QCoreApplication::translate("MainWindow", "Thumbnails…"));
+    thumbnailsAction->setObjectName(QStringLiteral("showThumbnailsAction"));
+    thumbnailsAction->setShortcut(QKeySequence(Qt::Key_T));
+    bindCommand(thumbnailsAction, ketupaview::ViewerCommand::ShowThumbnails);
 }
 
 void ViewerActions::createViewMenu(const ketupaview::ViewerPreferences &preferences)

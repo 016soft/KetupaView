@@ -2,6 +2,7 @@
 
 #include "../preferences/automatic_update_checks.h"
 #include "../preferences/remembered_positions_controls.h"
+#include "../thumbnails/thumbnail_cache_access.h"
 
 #include <ketupaview/core/viewer_preferences.h>
 
@@ -39,6 +40,6 @@ namespace ketupaview::ui {
     ketupaview::i18n::ApplicationLanguageManager *languageManager,
     const QString &themeFile = {}, const QString &logFilePath = {},
     RememberedPositionsAccess rememberedPositions = {},
-    AutomaticUpdateChecksAccess updateChecks = {});
+    AutomaticUpdateChecksAccess updateChecks = {}, ThumbnailCacheAccess thumbnailCache = {});
 
 } // namespace ketupaview::ui
