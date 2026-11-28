@@ -482,7 +482,7 @@ int main(int argc, char **argv)
         for (int index = 0; index < 12; ++index) {
             items.push_back({QStringLiteral("page%1.jpg").arg(index + 1, 2, 10, QLatin1Char('0'))
                                  .toUtf8(),
-                             jpegBytes(QColor::fromHsv(index * 30, 200, 220), {800, 1200})});
+                             jpegBytes(QColor::fromHsv(index * 30, 200, 220), {400, 600})});
         }
         const QString archive = QDir(root.path()).filePath(QStringLiteral("overview.7z"));
         ok &= check(ketupaview::archive_test::write7Zip(archive, items),

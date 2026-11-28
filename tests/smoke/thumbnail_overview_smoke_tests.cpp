@@ -62,7 +62,18 @@ bool MainWindowSmokeTests::thumbnailOverviewSmokeTest(const QString &archivePath
         return model->data(model->index(row), ketupaview::ui::ThumbnailListModel::StateRole)
                    .toInt() == static_cast<int>(ketupaview::ui::ThumbnailListModel::State::Ready);
     };
-    if (!waitUntil([&ready] { return ready(0) && ready(1) && ready(2); }, 20000)) {
+    // Every page is on screen, so the archive pass makes all of them. Closing
+    // the window earlier would cancel the pass (on a slow machine before the
+    // last thumbnails are written), so wait for all.
+    const auto allReady = [model, &ready] {
+        for (int row = 0; row < model->rowCount(); ++row) {
+            if (!ready(row)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    if (!waitUntil(allReady, 60000)) {
         return fail(4);
     }
     if (!screenshotPath.isEmpty()) {
