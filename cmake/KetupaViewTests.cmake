@@ -228,6 +228,7 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/platform/document_portal_path.cpp
     src/preferences/preferences_page_navigator.cpp
     src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
@@ -253,6 +254,7 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/platform/document_portal_path.cpp
     src/preferences/preferences_page_navigator.cpp
     src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
@@ -275,6 +277,11 @@ if(KETUPAVIEW_ENABLE_VIDEO)
 endif()
 add_test(NAME ketupaview_preferences_theme_parity_tests
     COMMAND ketupaview_preferences_theme_parity_tests)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # OS Integration's file picker note asks the document portal (D-Bus).
+    target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::DBus)
+    target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::DBus)
+endif()
 
 add_executable(ketupaview_theme_tests tests/theme_tests.cpp)
 target_include_directories(ketupaview_theme_tests PRIVATE src)

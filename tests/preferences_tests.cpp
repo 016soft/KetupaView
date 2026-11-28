@@ -268,6 +268,7 @@ int main()
         edited.archivePageBoundary = ketupaview::NavigationBoundary::Stop;
         edited.collectionBoundary = ketupaview::NavigationBoundary::Stop;
         edited.escapeBehavior = ketupaview::EscapeBehavior::CloseWindow;
+        edited.filePicker = ketupaview::FilePickerMode::BuiltIn;
         edited.autoOrientation = false;
         edited.imageScalingMode = ketupaview::ImageScalingMode::Fast;
         edited.archiveImageEntryLimitMiB = 768;
@@ -307,6 +308,7 @@ int main()
                         !restarted.rememberLastDirectory &&
                         restarted.language == QStringLiteral("it") &&
                         restarted.escapeBehavior == ketupaview::EscapeBehavior::CloseWindow &&
+                        restarted.filePicker == ketupaview::FilePickerMode::BuiltIn &&
                         restarted.folderPageBoundary == ketupaview::NavigationBoundary::Wrap,
                     "general preferences survive a restart (the INI file parsed from disk)");
 
@@ -601,6 +603,26 @@ int main()
                     !videoDefaults.unloadVideoPlayerWhenIdle &&
                     videoDefaults.videoPlayerUnloadDelaySeconds == 30,
                 "video defaults: playback on, click pauses and a kept player");
+
+    // The file picker defaults to Automatic, and an unknown stored value
+    // falls back to it rather than to a fixed picker.
+    {
+        ok &= check(ketupaview::ViewerPreferences::defaults().filePicker ==
+                        ketupaview::FilePickerMode::Automatic,
+                    "the file picker is Automatic by default");
+        QSettings pickerSettings(directory.filePath(QStringLiteral("file-picker.ini")),
+                                 QSettings::IniFormat);
+        pickerSettings.setValue(ketupaview::generalSettingsKey(u"filePicker"),
+                                QStringLiteral("portal"));
+        ok &= check(ketupaview::ViewerPreferences::load(pickerSettings).filePicker ==
+                        ketupaview::FilePickerMode::Automatic,
+                    "an unknown stored file picker falls back to Automatic");
+        pickerSettings.setValue(ketupaview::generalSettingsKey(u"filePicker"),
+                                QStringLiteral("system"));
+        ok &= check(ketupaview::ViewerPreferences::load(pickerSettings).filePicker ==
+                        ketupaview::FilePickerMode::System,
+                    "the System file picker is read back by its stored ID");
+    }
 
     // Remembered reading positions are unlimited by default; any negative
     // value means unlimited, large ones are clamped, invalid ones fall back.

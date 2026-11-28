@@ -78,6 +78,15 @@ enum class EscapeBehavior : int {
     DoNothing = 2,
 };
 
+// Which file picker the Open file/folder commands use (Linux only; other
+// systems always use the native dialog). Automatic picks the built-in Qt
+// dialog only where the system picker would hide a file's real folder.
+enum class FilePickerMode : int {
+    Automatic = 0,
+    System = 1,
+    BuiltIn = 2,
+};
+
 enum class ImageScalingMode : int {
     Fast = 0,
     Smooth = 1,
@@ -189,6 +198,7 @@ struct ViewerPreferences final {
     int scaledImageCacheMiB = DefaultScaledImageCacheBudgetMiB;
     int collectionListingCacheMiB = DefaultCollectionListingCacheBudgetMiB;
     EscapeBehavior escapeBehavior = EscapeBehavior::ExitFullscreen;
+    FilePickerMode filePicker = FilePickerMode::Automatic;
     NavigationBoundary folderPageBoundary = NavigationBoundary::Stop;
     NavigationBoundary archivePageBoundary = NavigationBoundary::Stop;
     NavigationBoundary collectionBoundary = NavigationBoundary::Stop;

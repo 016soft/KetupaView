@@ -1197,17 +1197,17 @@
         <translation>File eliminato: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="109"/>
         <source>All files (*)</source>
         <translation>Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="78"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="115"/>
         <source>Open image</source>
         <translation>Apri immagine</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="84"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="123"/>
         <source>Open image folder</source>
         <translation>Apri cartella immagini</translation>
     </message>
@@ -1269,22 +1269,22 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>%1 — KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="44"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
         <source>All supported (%1)</source>
         <translation>Tutti i formati supportati (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="48"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="62"/>
         <source>Supported images (%1)</source>
         <translation>Immagini supportate (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="52"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="66"/>
         <source>Videos (%1)</source>
         <translation>Video (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
         <source>ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)</source>
         <translation>Archivi ZIP / CBZ / 7z / RAR / CBR (*.zip *.cbz *.7z *.rar *.cbr)</translation>
     </message>
@@ -1551,17 +1551,17 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Questo file di integrazione appartiene a un&apos;altra installazione di KetupaView.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="119"/>
         <source>Cannot create the user integration directory.</source>
         <translation>Impossibile creare la cartella di integrazione dell&apos;utente.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="124"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="130"/>
         <source>Cannot set integration file permissions.</source>
         <translation>Impossibile impostare i permessi del file di integrazione.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="142"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="148"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>Impossibile rimuovere il file di integrazione di KetupaView.</translation>
     </message>
@@ -1586,7 +1586,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Impossibile aggiornare la cache delle voci desktop dell&apos;utente; riavviare la sessione desktop se KetupaView non appare in Apri con.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="83"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="85"/>
         <source>Cannot remove the registered icon.</source>
         <translation>Impossibile rimuovere l&apos;icona registrata.</translation>
     </message>
@@ -1598,7 +1598,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="51"/>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="69"/>
         <source>A different icon already uses this integration name.</source>
         <translation>Un&apos;altra icona usa già questo nome di integrazione.</translation>
     </message>
@@ -1618,12 +1618,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>La voce desktop Open With è gestita dal pacchetto; KetupaView non cambia l&apos;app predefinita.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="93"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="95"/>
         <source>Cannot create the user icon directory.</source>
         <translation>Impossibile creare la cartella delle icone dell&apos;utente.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="107"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="109"/>
         <source>Cannot set context-menu icon permissions.</source>
         <translation>Impossibile impostare i permessi dell&apos;icona del menu contestuale.</translation>
     </message>
@@ -1634,8 +1634,8 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_integration.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="174"/>
         <location filename="../src/platform/os_integration/linux_integration.cpp" line="183"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="192"/>
         <source>The application launcher could not be located.</source>
         <translation>Impossibile trovare il launcher dell&apos;applicazione.</translation>
     </message>
@@ -1665,12 +1665,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Aggiunge azioni per utente a Dolphin e Nautilus; in Nautilus compaiono in Script.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="181"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>I metadati dell&apos;associazione file sono gestiti dal pacchetto o dai criteri sandbox.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="181"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="190"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>L&apos;integrazione con il file manager host non è disponibile per questo pacchetto sandbox.</translation>
     </message>
@@ -1800,63 +1800,108 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>OsIntegrationPage</name>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="140"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="207"/>
         <source>File associations</source>
         <translation>Associazioni file</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
         <source>Context menu</source>
         <translation>Menu contestuale</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>Folders</source>
         <translation>Cartelle</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
         <source>Make KetupaView available for images, CBZ and CBR</source>
         <translation>Rendi KetupaView disponibile per immagini, CBZ e CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="141"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="208"/>
         <source>Images, CBZ and CBR</source>
         <translation>Immagini, CBZ e CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>ZIP, 7z and RAR</source>
         <translation>ZIP, 7z e RAR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="73"/>
         <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only.</source>
         <translation>Le associazioni rendono KetupaView disponibile in Apri con senza cambiare l&apos;app predefinita. ZIP, 7z e RAR sono disponibili solo nel menu contestuale.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="97"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="102"/>
+        <source>File picker</source>
+        <translation>Selettore file</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="107"/>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <source>System file picker</source>
+        <translation>Selettore file di sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
+        <source>Built-in file picker</source>
+        <translation>Selettore file integrato</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
+        <source>Open file and Open folder use</source>
+        <translation>«Apri file» e «Apri cartella» usano</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="112"/>
+        <source>The system file picker matches your desktop. In a Flatpak on a system with an older desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), it does not tell KetupaView where the chosen file is: the file opens on its own, without the previous or next image, archive or folder. The built-in file picker always opens the real location, but looks different from your desktop.</source>
+        <translation>Il selettore file di sistema si adatta al tuo desktop. In un Flatpak, su un sistema con un portale desktop meno recente (precedente a xdg-desktop-portal 1.19, per esempio Ubuntu 22.04 e 24.04), non comunica a KetupaView dove si trova il file scelto: il file si apre da solo, senza l&apos;immagine, l&apos;archivio o la cartella precedente o successiva. Il selettore file integrato apre sempre la posizione reale, ma ha un aspetto diverso dal tuo desktop.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="123"/>
+        <source>Automatic uses the system file picker: KetupaView is not running in a Flatpak.</source>
+        <translation>Automatico usa il selettore file di sistema: KetupaView non è in esecuzione in un Flatpak.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="126"/>
+        <source>Automatic uses the system file picker: this system&apos;s desktop portal reports file locations.</source>
+        <translation>Automatico usa il selettore file di sistema: il portale desktop di questo sistema comunica la posizione dei file.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="129"/>
+        <source>Automatic uses the built-in file picker: this system&apos;s desktop portal cannot report file locations.</source>
+        <translation>Automatico usa il selettore file integrato: il portale desktop di questo sistema non può comunicare la posizione dei file.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="164"/>
         <source>Integration status is unavailable.</source>
         <translation>Lo stato dell&apos;integrazione non è disponibile.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="106"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="173"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="143"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="210"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="148"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
         <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
 %1</source>
         <translation>Alcune modifiche all&apos;integrazione non sono state applicate. Lo stato attuale del sistema è stato riletto; alcune modifiche potrebbero essere già attive.
@@ -3279,17 +3324,17 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>ketupaview::ui::QtVideoPlayer</name>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="85"/>
+        <location filename="../src/video/qt_video_player.cpp" line="118"/>
         <source>The video could not be played.</source>
         <translation>Impossibile riprodurre il video.</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="183"/>
+        <location filename="../src/video/qt_video_player.cpp" line="216"/>
         <source>unknown</source>
         <translation>sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="188"/>
+        <location filename="../src/video/qt_video_player.cpp" line="221"/>
         <source>This video cannot be decoded on this system (%1 video). Its codec may need a hardware decoder that is not available.</source>
         <translation>Impossibile decodificare questo video su questo sistema (video %1). Il suo codec potrebbe richiedere un decodificatore hardware non disponibile.</translation>
     </message>

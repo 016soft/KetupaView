@@ -91,13 +91,25 @@ Neither is shipped. A Flatpak test bundle with the application ID
   older portal, such as Ubuntu 22.04 (1.14) or 24.04 (1.18), a file opened
   from the file manager is shown alone, without next/previous navigation.
   The portal file chooser has the same problem, so on such hosts the Flatpak's
-  Open image/folder commands use Qt's built-in file dialog instead, which
+  Open file/folder commands use Qt's built-in file dialog instead, which
   browses the host through the read-only host access and passes the real
   path. KetupaView detects this once by calling the Documents portal's
   `GetHostPaths` (added in 1.19.0), and logs the answer
   ("Document portal reports host paths"). Starting
   `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal
   also passes the real path.
+- **File picker preference (Linux only):** Preferences → OS Integration →
+  File picker chooses the dialog for Open file and Open folder, stored as
+  `General/filePicker`:
+  - `automatic` (default): the built-in dialog only in a Flatpak whose portal
+    cannot report host paths, otherwise the system dialog. The page states
+    which one Automatic uses on this system.
+  - `system`: always the system (portal or desktop) dialog, accepting that an
+    older portal opens the chosen file without its neighbours.
+  - `built-in`: always Qt's built-in dialog, which shows only the filter names
+    so that it fits on screen.
+
+  Other systems always use the native dialog and do not show the choice.
 - **Video codecs**: H.264 and HEVC need the runtime's codec extension
   (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
   install by itself. When a video fails and the extension is missing, the

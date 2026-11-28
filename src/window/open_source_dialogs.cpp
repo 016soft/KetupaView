@@ -23,16 +23,13 @@ QStringList namePatterns(const QStringList &extensions)
     return patterns;
 }
 
-// The portal chooser hides the real location from a Flatpak on hosts whose
-// portal predates host-path reporting, which breaks previous/next collection
-// navigation; see fileDialogsNeedBuiltInPicker.
-QFileDialog::Options pickerOptions(QFileDialog::Options options = {})
+// Qt's own dialog sizes itself to its widest filter label, and the "All
+// supported" label lists every pattern (~2600 px wide on the Flatpak).
+// Showing only the label names keeps it near 600 px; the patterns still apply.
+QFileDialog::Options pickerOptions(ketupaview::FilePickerMode picker,
+                                   QFileDialog::Options options = {})
 {
-    if (ketupaview::platform::fileDialogsNeedBuiltInPicker()) {
-        // Qt's own dialog sizes itself to its widest filter label, and the
-        // "All supported" label lists every pattern (~2600 px wide on the
-        // Flatpak). Showing only the label names keeps it near 600 px; the
-        // patterns still apply.
+    if (usesBuiltInFilePicker(picker)) {
         options |= QFileDialog::DontUseNativeDialog | QFileDialog::HideNameFilterDetails;
     }
     return options;
@@ -78,13 +75,36 @@ QStringList imageOpenNameFilters(const QStringList &imageExtensions,
     return filters;
 }
 
+bool usesBuiltInFilePicker(ketupaview::FilePickerMode mode, bool automaticChoosesBuiltIn)
+{
+    switch (mode) {
+    case ketupaview::FilePickerMode::System: return false;
+    case ketupaview::FilePickerMode::BuiltIn: return true;
+    case ketupaview::FilePickerMode::Automatic: return automaticChoosesBuiltIn;
+    }
+    return automaticChoosesBuiltIn;
+}
+
+bool usesBuiltInFilePicker(ketupaview::FilePickerMode mode)
+{
+#ifdef Q_OS_LINUX
+    // Only Automatic needs the (cached) portal probe.
+    return mode == ketupaview::FilePickerMode::Automatic
+               ? ketupaview::platform::fileDialogsNeedBuiltInPicker()
+               : usesBuiltInFilePicker(mode, false);
+#else
+    Q_UNUSED(mode)
+    return false;
+#endif
+}
+
 QString openDialogStartDirectory(const QString &currentPath, const QString &lastDirectory)
 {
     return currentPath.isEmpty() ? lastDirectory : QFileInfo(currentPath).absolutePath();
 }
 
 QString askForImageFile(QWidget *parent, const QString &startDirectory,
-                        const QStringList &nameFilters)
+                        const QStringList &nameFilters, ketupaview::FilePickerMode picker)
 {
     const QString allFiles = QCoreApplication::translate("MainWindow", "All files (*)");
     const QString filter = nameFilters.isEmpty()
@@ -93,14 +113,15 @@ QString askForImageFile(QWidget *parent, const QString &startDirectory,
                                      allFiles;
     return QFileDialog::getOpenFileName(
         parent, QCoreApplication::translate("MainWindow", "Open image"), startDirectory, filter,
-        nullptr, pickerOptions());
+        nullptr, pickerOptions(picker));
 }
 
-QString askForImageFolder(QWidget *parent, const QString &startDirectory)
+QString askForImageFolder(QWidget *parent, const QString &startDirectory,
+                          ketupaview::FilePickerMode picker)
 {
     return QFileDialog::getExistingDirectory(
         parent, QCoreApplication::translate("MainWindow", "Open image folder"), startDirectory,
-        pickerOptions(QFileDialog::ShowDirsOnly));
+        pickerOptions(picker, QFileDialog::ShowDirsOnly));
 }
 
 } // namespace ketupaview::ui

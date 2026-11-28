@@ -579,8 +579,8 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         const QString startDirectory =
             ketupaview::ui::openDialogStartDirectory(sourceSession_->currentPath(), sourceSession_->lastDirectory());
         const QString path = command == ketupaview::ViewerCommand::OpenImage
-            ? ketupaview::ui::askForImageFile(this, startDirectory, supportedNameFilters())
-            : ketupaview::ui::askForImageFolder(this, startDirectory);
+            ? ketupaview::ui::askForImageFile(this, startDirectory, supportedNameFilters(), preferences_.filePicker)
+            : ketupaview::ui::askForImageFolder(this, startDirectory, preferences_.filePicker);
         const auto openOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             ketupaview::ui::viewerCommandTraceName(command), input);
         if (!path.isEmpty()) {

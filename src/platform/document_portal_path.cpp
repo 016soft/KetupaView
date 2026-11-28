@@ -78,6 +78,11 @@ QString resolveDocumentPortalPath(const QString &path)
 #endif
 }
 
+bool runningInFlatpak()
+{
+    return qEnvironmentVariableIsSet("FLATPAK_ID");
+}
+
 bool documentPortalReportsHostPaths()
 {
 #ifdef Q_OS_LINUX
@@ -115,7 +120,7 @@ bool fileDialogsNeedBuiltInPicker(bool flatpakSandbox, bool portalReportsHostPat
 bool fileDialogsNeedBuiltInPicker()
 {
     // Only probe the portal inside a Flatpak; elsewhere the decision is false.
-    static const bool needed = qEnvironmentVariableIsSet("FLATPAK_ID") &&
+    static const bool needed = runningInFlatpak() &&
                                fileDialogsNeedBuiltInPicker(true, documentPortalReportsHostPaths());
     return needed;
 }

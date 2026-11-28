@@ -55,7 +55,7 @@ private:
     void createMousePage();
     void createImageProcessingPage(const ketupaview::ViewerPreferences &preferences);
     void createVideoPage(const ketupaview::ViewerPreferences &preferences);
-    void createOsIntegrationPage();
+    void createOsIntegrationPage(const ketupaview::ViewerPreferences &preferences);
     void createDiagnosticsPage(const ketupaview::ViewerPreferences &preferences,
                                const QString &logFilePath);
     void restoreDefaults();

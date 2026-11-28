@@ -57,6 +57,28 @@ EscapeBehavior readEscapeBehavior(const QSettings &settings)
     return EscapeBehavior::ExitFullscreen;
 }
 
+QString filePickerName(FilePickerMode mode)
+{
+    switch (mode) {
+    case FilePickerMode::Automatic: return QStringLiteral("automatic");
+    case FilePickerMode::System: return QStringLiteral("system");
+    case FilePickerMode::BuiltIn: return QStringLiteral("built-in");
+    }
+    return QStringLiteral("automatic");
+}
+
+FilePickerMode readFilePicker(const QSettings &settings)
+{
+    const QString value = settings.value(generalSettingsKey(u"filePicker")).toString();
+    if (value == QStringLiteral("system")) {
+        return FilePickerMode::System;
+    }
+    if (value == QStringLiteral("built-in")) {
+        return FilePickerMode::BuiltIn;
+    }
+    return FilePickerMode::Automatic;
+}
+
 } // namespace
 
 ViewerPreferences ViewerPreferences::defaults()
@@ -340,6 +362,7 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings, std::int64_t phys
         readBounded(QStringLiteral("image/pageTurnSettleMs"), DefaultPageTurnSettleMilliseconds,
                     0, MaximumPageTurnSettleMilliseconds);
     preferences.escapeBehavior = readEscapeBehavior(settings);
+    preferences.filePicker = readFilePicker(settings);
     preferences.folderPageBoundary = readBoundary(
         settings, generalSettingsKey(u"folderPageBoundary"),
         readBoundary(settings, generalSettingsKey(u"pageBoundary"), NavigationBoundary::Stop));
@@ -429,6 +452,7 @@ QVariantMap ViewerPreferences::settingsValues() const
                       additionalSlideshowIntervals);
     values.insert(generalSettingsKey(u"alwaysOnTop"), alwaysOnTop);
     values.insert(generalSettingsKey(u"escapeBehavior"), escapeBehaviorName(escapeBehavior));
+    values.insert(generalSettingsKey(u"filePicker"), filePickerName(filePicker));
     values.insert(generalSettingsKey(u"folderPageBoundary"),
                       boundaryName(folderPageBoundary));
     values.insert(generalSettingsKey(u"archivePageBoundary"),

@@ -61,7 +61,7 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     createVideoPage(preferences);
     // OS Integration stays last; it applies its changes on its own.
     createDiagnosticsPage(preferences, logFilePath);
-    createOsIntegrationPage();
+    createOsIntegrationPage(preferences);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     QPushButton *restore = buttons->addButton(tr("Restore defaults"), QDialogButtonBox::ResetRole);
@@ -71,9 +71,9 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     layout->addWidget(buttons);
 }
 
-void PreferencesDialog::createOsIntegrationPage()
+void PreferencesDialog::createOsIntegrationPage(const ketupaview::ViewerPreferences &preferences)
 {
-    osIntegrationPage_ = new OsIntegrationPage(pages_);
+    osIntegrationPage_ = new OsIntegrationPage(preferences, pages_);
     pages_->addPage(osIntegrationPage_, tr("OS Integration"));
 }
 
@@ -456,6 +456,9 @@ void PreferencesDialog::restoreDefaults()
     mousePage_->setPreferences(result_);
     videoPage_->setPreferences(result_);
     diagnosticsPage_->setPreferences(result_);
+    if (osIntegrationPage_ != nullptr) {
+        osIntegrationPage_->setPreferences(result_);
+    }
 }
 
 void PreferencesDialog::acceptIfValid()
@@ -519,6 +522,9 @@ void PreferencesDialog::acceptIfValid()
     mousePage_->applyTo(updated);
     videoPage_->applyTo(updated);
     diagnosticsPage_->applyTo(updated);
+    if (osIntegrationPage_ != nullptr) {
+        osIntegrationPage_->applyTo(updated);
+    }
     result_ = std::move(updated);
     if (automaticUpdateChecks_ != nullptr) {
         updateChecks_.setEnabled(automaticUpdateChecks_->isChecked());

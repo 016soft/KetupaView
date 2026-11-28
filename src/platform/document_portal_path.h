@@ -29,6 +29,9 @@ using PortalHostPathReader = std::function<QByteArray(const QString &portalPath)
 [[nodiscard]] QString resolveDocumentPortalPath(const QString &path,
                                                 const PortalHostPathReader &readHostPath);
 
+// Whether this process runs inside a Flatpak sandbox.
+[[nodiscard]] bool runningInFlatpak();
+
 // Whether the host's document portal can report the real path of a document
 // (xdg-desktop-portal 1.19.0+, which added both the host-path attribute and
 // the Documents.GetHostPaths method). Probed once by calling GetHostPaths
