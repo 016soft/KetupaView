@@ -81,7 +81,7 @@ running KetupaView windows first.
 | --- | --- | --- |
 | AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Current distributions: glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 44 and newer) |
 | AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | Older distributions: glibc 2.27+ (Ubuntu 18.04, Debian 10 and newer) |
-| Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Experimental test bundle | Sandboxed; targets stable KDE 6.11 runtime |
+| Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Test bundle, not yet released | Sandboxed; uses the stable KDE 6.11 runtime from Flathub |
 | Build from source | Available | Distro packagers and developers |
 
 **AppImage**
@@ -104,20 +104,19 @@ a menu entry, *Open with* entries, or Dolphin/Nautilus context actions, turn
 them on in **Preferences → OS Integration**. They are added for your user only
 and can be removed from the same page.
 
-**Flatpak (Qt 6.11 compatibility experiment)**
+**Flatpak (test bundle)**
 
-This branch targets KDE's stable Qt 6.11 runtime on Flathub, without adding
-Flathub Beta. It is a private test build until the build, decoding and installed
-package checks pass and the public-release requirements are satisfied. It
-needs Flatpak 1.16 or newer. For a bundle built from the matching experimental
-CI branch, download `KetupaView-<version>-Linux-x86_64.flatpak`, then run this
-in the folder that contains it:
+The Flatpak runs on KDE's stable `org.kde.Platform//6.11` runtime from Flathub
+(Qt 6.11); Flathub Beta is not needed. It is a test bundle and not part of a
+public release yet. It needs Flatpak 1.16 or newer. Download the `.flatpak`
+file (`KetupaView-x86_64.flatpak` in CI builds,
+`KetupaView-<version>-Linux-x86_64.flatpak` in a release) and install it with
+one command in the folder that contains it. The bundle names Flathub as its
+runtime source, so Flatpak adds Flathub and the runtime by itself (answer
+*yes* when it asks):
 
 ```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user -y flathub org.kde.Platform//6.11
-flatpak install --user -y flathub org.freedesktop.Platform.codecs-extra//25.08-extra
-flatpak install --user -y ./KetupaView-<version>-Linux-x86_64.flatpak
+flatpak install --user ./KetupaView-<version>-Linux-x86_64.flatpak
 ```
 
 Run it:
@@ -126,10 +125,17 @@ Run it:
 flatpak run com.ketupaview.KetupaView
 ```
 
-The codec extension is what plays H.264 and HEVC video. The bundle does not
-update itself. After opening a file from the file manager, next/previous
-navigation needs xdg-desktop-portal 1.19 or newer on the host; see
-[OS integration](docs/os-integration.md#flatpak-and-snap).
+Optional, for H.264 and HEVC video, install the codec extension once:
+
+```sh
+flatpak install --user flathub org.freedesktop.Platform.codecs-extra//25.08-extra
+```
+
+The bundle does not update itself. After opening a file from the file
+manager, next/previous navigation needs xdg-desktop-portal 1.19 or newer on
+the host. With an older
+portal, **Open file** uses Qt's built-in dialog so that navigation still
+works; see [OS integration](docs/os-integration.md#flatpak-and-snap).
 
 **From source** — see [Developing KetupaView](#developing-ketupaview) below.
 `cmake --install` installs the executable, a desktop entry and icons for
@@ -158,6 +164,10 @@ macOS is not supported yet.
   reading positions are kept without limit unless you set one, can be
   forgotten from **Preferences → General**, and are stored without the names
   or paths of what you opened.
+- **Thumbnails** (**T**, or **Navigate → Thumbnails…**) shows a grid of the
+  current folder's or archive's pages; click one to jump to it. Thumbnails are
+  kept in a disk cache, so even large 7z and RAR archives open quickly the
+  next time.
 - Slideshow with 1–9 s intervals (`Ctrl+1`…`Ctrl+9`). Longer intervals,
   repeat and random order are optional.
 

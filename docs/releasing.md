@@ -129,9 +129,10 @@ tag and never publishes.
 | `--replace-draft` | Delete an existing draft of the same tag and create it again |
 | `--keep-downloads DIR` | Keep the downloaded and renamed files in `DIR` |
 
-The Flatpak is part of a release by default. While it depends on KDE's beta
-runtime (see the CI repository's `docs/flatpak-local-test.md`), decide per
-release whether to ship it, and use `--without linux-flatpak` if not.
+The Flatpak is part of a release by default. It is built on KDE's stable
+Qt 6.11 runtime (see the CI repository's `docs/flatpak-local-test.md`) and is
+still a test bundle, so decide per release whether to ship it, and use
+`--without linux-flatpak` if not.
 
 ### Release notes and the website
 

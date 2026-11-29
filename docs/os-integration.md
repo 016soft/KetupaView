@@ -121,8 +121,8 @@ Neither is shipped. A Flatpak test bundle with the application ID
 
   Other systems always use the native dialog and do not show the choice.
 - **Video codecs**: H.264 and HEVC need the runtime's codec extension
-  (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
-  install by itself. When a video fails and the extension is missing, the
+  (`org.freedesktop.Platform.codecs-extra//25.08-extra` for the KDE 6.11
+  runtime), which the runtime does not install by itself. When a video fails and the extension is missing, the
   error ends with the command that installs it
   (`src/video/flatpak_codec_hint.cpp`).
 - The package needs write access to exactly `xdg-data/kio/servicemenus` and
