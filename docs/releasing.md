@@ -32,11 +32,10 @@ when the current branch is not `main`.
 
 ## Version contract
 
-The first release workflow supports stable numeric `MAJOR.MINOR.PATCH`
-versions, with no leading zeroes. Each component must be at most 65535 to fit
-the Windows version resource. Git tags add a `v` prefix, so version `0.1.0`
-corresponds to tag `v0.1.0`. Prerelease suffixes are not supported by this
-initial workflow.
+Versions are stable numeric `MAJOR.MINOR.PATCH`, with no leading zeroes.
+Each component must be at most 65535 to fit the Windows version resource. Git
+tags add a `v` prefix, so version `0.1.0` corresponds to tag `v0.1.0`.
+Prerelease suffixes are not supported.
 
 CMake generates the shared version header and `ketupaview-version.json` in
 the build root. This supplies:
@@ -129,10 +128,9 @@ tag and never publishes.
 | `--replace-draft` | Delete an existing draft of the same tag and create it again |
 | `--keep-downloads DIR` | Keep the downloaded and renamed files in `DIR` |
 
-The Flatpak is part of a release by default. It is built on KDE's stable
-Qt 6.11 runtime (see the CI repository's `docs/flatpak-local-test.md`) and is
-still a test bundle, so decide per release whether to ship it, and use
-`--without linux-flatpak` if not.
+Every package, including the Flatpak, is part of a release by default. The
+Flatpak is built on KDE's stable 6.11 runtime; see the CI repository's
+`docs/flatpak-local-test.md`.
 
 ### Release notes and the website
 
@@ -183,33 +181,16 @@ For a subsequent release, repeat the pipeline with a new version. Published
 versions and their source tags keep their meaning; ship changed code or a
 corrected package under a new version.
 
-The CI repository's older **Prepare KetupaView release** workflow (three
-separate run IDs, three assets) predates the single build workflow and does
-not accept its prereleases. Use `publish-release.py` instead.
-
 Publishing makes the release GitHub's `latest`, and installed copies offer
 it within a day ([automatic updates](auto-update.md)): the Windows installer
 and the AppImages download their own file by the names above and check it
 against `SHA256SUMS.txt`. Releases are not code-signed.
-Before public distribution, retain the existing packaging acceptance and
-corresponding-source requirements in [`packaging/README.md`](../packaging/README.md)
-and [`packaging/source-release/README.md`](../packaging/source-release/README.md).
-The draft workflow does not certify or replace those checks.
 
-## Video playback in a release
-
-- **Windows:** the release build links Qt Multimedia; `windeployqt` deploys
-  its `multimedia` plugins and the LGPL FFmpeg DLLs Qt ships, and the
-  packager verifies they are present after pruning (`-RequireVideo` refuses
-  a build without video).
-- **Linux:** the AppImage must bundle Qt Multimedia's FFmpeg plugin and the
-  FFmpeg libraries it links; the packager refuses FFmpeg resolved from the
-  host. The Ubuntu 18.04 build environment does not provide them yet.
-- Verify decoding of the video fixtures and real playback in a desktop
-  session on each platform.
-- Before publishing, review the Qt Multimedia and FFmpeg licensing, notices
-  and corresponding source of the exact shipped binaries.
-  Experimental archives are **not** automatically approved for release.
+The draft does not replace the [acceptance checklist](../packaging/README.md#acceptance-checklist)
+(including the video tests) or the corresponding-source requirements in
+[`packaging/source-release/README.md`](../packaging/source-release/README.md).
+The open items before a public release are listed in the
+[roadmap](roadmap.md#before-a-public-release).
 
 ## Focused validation
 

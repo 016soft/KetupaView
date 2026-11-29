@@ -1,13 +1,12 @@
 # Release build and package notes
 
-The current packages are an unsigned Windows portable ZIP, an unsigned Inno
-Setup installer, and a standalone Linux AppImage. Local packages live under the
-ignored project `release/` directory. KetupaView-CI builds these formats; its
-separate manual **Prepare KetupaView release** workflow prepares one draft in
-the application repository from three explicitly selected successful runs.
-See [`../docs/releasing.md`](../docs/releasing.md) for versioning, source tags,
-and the release preparation procedure. Run local commands from the project
-root. Build trees live under the ignored project `build/` directory; local
+KetupaView ships an unsigned Windows portable ZIP and Inno Setup installer,
+two Linux AppImages (main and Legacy) and a Flatpak bundle. Release packages
+are built by KetupaView-CI; [`../docs/releasing.md`](../docs/releasing.md)
+describes versioning, tags and turning a CI run into a draft release. This
+page covers what the packagers do and how to build a package locally. Local
+packages live under the ignored project `release/` directory. Run local
+commands from the project root. Build trees live under the ignored project `build/` directory; local
 packages use these platform folders:
 
 - Windows x64: `release/windows-x64_<name_and_version>`
@@ -29,8 +28,8 @@ and `readelf`; the plugins and their declared image dependencies are checked.
 `packaging/linux/qt-wayland.sh` checks the Qt SDK for the unified
 `platforms/libqwayland.so` and matching `libQt6WaylandClient.so.6`,
 requests that the Wayland platform plugin be included by linuxdeploy, and
-checks the resulting AppDir for both Wayland and XCB support. The separate
-Ubuntu 18.04 experimental CI packager uses the same checks.
+checks the resulting AppDir for both Wayland and XCB support. The Legacy
+AppImage packager in KetupaView-CI uses the same checks.
 
 Leave `QT_QPA_PLATFORM` unset for normal automatic platform selection. To
 verify explicitly in a Wayland session, run
@@ -90,7 +89,7 @@ its own catalogs and the merged Qt `qtbase` catalogs as application resources, s
 there are no sidecar `.qm` files and Qt translation deployment is intentionally
 disabled. The package script adds the
 KImageFormats plugins, Qt's TIFF plugin, the vcpkg/KDE runtime DLLs, and the
-MSVC redistributable. Run this in PowerShell from the project root. The unique
+app-local Visual C++ runtime. Run this in PowerShell from the project root. The unique
 destination must not exist:
 
 ```powershell
@@ -110,12 +109,12 @@ ProductVersion against this metadata and copies it to the deployment root.
 The app uses KetupaView's Qt settings identity; any settings stored under a
 different application identity are left untouched and are not imported.
 
-The Windows packager now prunes unreferenced root-level DLLs using MSVC
+The Windows packager prunes unreferenced root-level DLLs using MSVC
 `dumpbin /DEPENDENTS`, starting from `ketupaview.exe` **and every shipped
 Qt/KDE image, platform, style and icon-engine plugin**. These plugins are
 required dynamic roots, even if the EXE itself does not directly import them.
-Unrelated Qt plugin directories (`generic`, `networkinformation`, `tls`)
-are not copied. This can eliminate unused SDK/vcpkg binaries such as
+Unrelated Qt plugin directories (`generic`, `networkinformation`) are not
+copied; of `tls`, only `qschannelbackend.dll` is kept for the update check. This can eliminate unused SDK/vcpkg binaries such as
 `opengl32sw.dll`, `d3dcompiler_47.dll` and unrelated compression codecs
 without removing supported image formats. It writes the retained runtime
 DLLs to `<package>-RUNTIME-DLLS.txt` **next to** the package directory (a
@@ -211,41 +210,31 @@ VMs as part of release acceptance.
 
 ## Linux x86_64 AppImage
 
-Verified build baseline: WSL Ubuntu 24.04 x86_64, GCC 13.3, Qt 6.12.0, CMake
-3.30+, libarchive 3.7.2, and libzip 1.11.4. The Qt Image Formats module must be installed with
-the selected Qt SDK for TIFF support. LibRaw 0.22.2, OpenJPEG 2.5.4, and
-libwebp 1.6.0 and libzip 1.11.4 are restored with vcpkg; KImageFormats, KArchive, and ECM 6.31.0
-are built from their pinned KDE releases. A finite 512 MiB Qt decoded-image
-allocation ceiling accommodates the tested 51 MP CR2. The older audited
-Ubuntu 24.04 artifact had HEIC/HEIF disabled; this feature branch instead
-targets the Ubuntu 18.04 conda-forge AppImage. The older artifact targets
-Ubuntu 24.04 or newer; other distributions had not been
-tested. ZIP/CBZ listing and indexed member reads use statically linked libzip;
-7z/RAR/CBR listing and reads use libarchive. ZIP methods unavailable in the configured libzip build
-use the validated compatibility fallback described above.
-It bundles KetupaView, Qt/KImageFormats plugins, KArchive and libarchive; libzip
-is statically linked into KetupaView. Font/text libraries and selected runtime
-dependencies are included, but not glibc or the
-host X11/OpenGL graphics stack. It uses Qt's xcb plugin; Wayland sessions need
-a functioning XWayland bridge. Normal mounting requires FUSE and `/dev/fuse`;
-`APPIMAGE_EXTRACT_AND_RUN=1` is the fallback.
-The desktop entry advertises selected supported image types and CBZ/CBR as Open
-With candidates, without setting default-app ownership. It does not advertise
-ZIP, 7z or RAR; those formats remain available from within KetupaView.
-Native Linux installs additionally install package-owned desktop metadata and
-hicolor icons via `cmake --install`. Preferences creates optional Dolphin and
-Nautilus integrations only below the current user's XDG data directory; it
-never writes `/usr` or changes `xdg-mime` defaults. In the Flatpak test bundle
-the same opt-in actions start the app through `flatpak run`; Snap host context
-actions are not available. See [`docs/os-integration.md`](../docs/os-integration.md#flatpak-and-snap).
-See [`linux/native/README.md`](linux/native/README.md) for the native packaging
-contract and the current Arch/AUR follow-up status.
+There are two AppImages, both built by KetupaView-CI:
+
+| Package | Built on | Libraries | Runs on |
+| --- | --- | --- | --- |
+| `KetupaView-x86_64.AppImage` (main) | Ubuntu 24.04 | Ubuntu's own packages and the official Qt 6.12 SDK with its LGPL FFmpeg, packaged by `build-appimage.sh` (see [below](#main-appimage-distribution-libraries)) | glibc 2.39+ |
+| `KetupaView-x86_64-Legacy.AppImage` | Ubuntu 18.04 | conda-forge Qt 6.12 and LGPL FFmpeg, vcpkg image libraries, packaged by the CI repository's `docker/ubuntu18.04-conda` scripts | glibc 2.27+ |
+
+Both bundle KetupaView, Qt with its Wayland and XCB platform plugins, Qt
+Multimedia, the KImageFormats plugins, KArchive and the archive libraries.
+glibc and the host's X11/OpenGL graphics stack are not bundled. Normal
+mounting needs FUSE and `/dev/fuse`; `APPIMAGE_EXTRACT_AND_RUN=1` is the
+fallback. `packaging/linux/README.txt` is the user README inside both.
+
+The desktop entry advertises selected image types and CBZ/CBR as Open With
+candidates without setting default-app ownership; ZIP, 7z and RAR are not
+advertised. Preferences creates optional Dolphin and Nautilus integrations
+only below the current user's XDG data directory; it never writes `/usr` or
+changes `xdg-mime` defaults. See
+[`docs/os-integration.md`](../docs/os-integration.md) and, for native
+packages, [`linux/native/README.md`](linux/native/README.md).
+
 The AppImage launcher defaults `QT_QPA_PLATFORMTHEME` to Qt's XDG desktop
-portal theme, so file/folder dialogs use the desktop FileChooser portal when
-available. If the portal is not advertised, Qt falls back to its base platform
-dialog (the Qt widget dialog on the generic XCB theme). A user-specified
-`QT_QPA_PLATFORMTHEME` is preserved. A present but malfunctioning portal may
-reject requests; verify on the target desktop.
+portal theme, so file and folder dialogs use the desktop FileChooser portal
+when available. If the portal is not advertised, Qt falls back to its own
+dialog. A user-specified `QT_QPA_PLATFORMTHEME` is preserved.
 
 The x86_64 AppImage packaging tools are pinned in one authoritative file,
 [`linux/appimage-tools.lock`](linux/appimage-tools.lock). Each entry contains
@@ -266,8 +255,8 @@ The Qt-plugin SHA-256 was measured by downloading the tagged release on the
 KetupaView CI runner; the other three digests are published by upstream
 GitHub release metadata. This lockfile is deliberately immutable during a
 normal build. Updating a tool requires reviewing the upstream release,
-changing its URL and digest together, and re-running the complete
-Ubuntu 18.04 AppImage tests. Do not disable checksum checks or accept
+changing its URL and digest together, and re-running both AppImages'
+distribution tests in CI. Do not disable checksum checks or accept
 a replacement binary silently. Older local tool directories will be
 rejected if they contain different files; fetch the pinned versions.
 
@@ -279,6 +268,8 @@ subdirectory. Unpinned files are rejected. Set `VCPKG_ROOT`, `QT_ROOT`, and
 `CMAKE_EXE` to local tool paths. Vcpkg's downloads/build trees and installed
 dependency prefix stay under the Linux home directory so symlinks work; the
 application CMake build tree remains under the project.
+
+### Local AppImage from a dependency prefix
 
 For an interactive build, run `bash scripts/build-linux-appimage.sh` from any
 directory. It reuses environment settings and discovers Qt/dependency paths
@@ -331,7 +322,7 @@ Inspect package dependencies with `readelf`/`ldd`; test
 ordinary launch and extract-and-run mode where possible. Do not bundle glibc or
 claim compatibility beyond the tested Ubuntu baseline.
 
-### Experimental: distribution libraries instead of a dependency prefix
+### Main AppImage: distribution libraries
 
 `build-appimage.sh` also packages a Release tree configured with
 `KETUPAVIEW_DEPENDENCY_PROVIDER=SYSTEM` (the `linux-system-release` preset
@@ -358,9 +349,23 @@ The CI repository builds this variant on Ubuntu 24.04
 (`docker/ubuntu24.04-system`). Qt's SDK FFmpeg decodes AV1 only in hardware;
 set `KETUPAVIEW_TEST_AV1_MAY_NEED_HARDWARE=1` for
 `ketupaview_qt_video_player_tests` on a machine without an AV1-capable GPU.
-Which libraries an Ubuntu build bundles (for example PulseAudio's client
-library and its dependencies through Qt Multimedia) still needs review, as
-does the notice layout; this is a private test variant, not a release format.
+The libraries this bundles (for example PulseAudio's client library through
+Qt Multimedia) are listed in `BUNDLED-DISTRIBUTION-PACKAGES.txt`; the notice
+layout still needs the review listed in [THIRD_PARTY.md](../THIRD_PARTY.md).
+
+## Linux Flatpak
+
+The Flatpak (`com.ketupaview.KetupaView`) is built by KetupaView-CI with
+`flatpak-builder` against KDE's stable `org.kde.Platform//6.11` runtime; the
+manifest and `build-local.sh` live in the CI repository
+(`flatpak/`, documented in its `docs/flatpak-local-test.md`). The runtime
+provides Qt 6.11 and FFmpeg; the manifest builds the image libraries and
+KImageFormats. The build uses `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON`,
+passes the commit in `KETUPAVIEW_SOURCE_COMMIT` (there is no `.git` in the
+build) and names the runtime's codec extension in
+`-DKETUPAVIEW_FLATPAK_CODEC_EXTENSION=<id>//<branch>` for the in-app hint.
+The bundle is exported with Flathub as its runtime repository, so installing
+it adds Flathub, the runtime and its codec extension.
 
 ## Acceptance checklist
 
@@ -393,11 +398,8 @@ Also drag a local image, folder, and archive onto both the window and image area
     the update checks of [automatic updates](../docs/auto-update.md) from an
     older installed version.
 
-Video playback uses Qt Multimedia (see
-[Video playback in release packages](#video-playback-in-release-packages)).
-The Windows packager ships it; the Linux AppImage environment does not provide
-it yet, see the [roadmap](../docs/roadmap.md#video-playback-in-packages).
-WebP image support is unrelated to WebM video. For a video-enabled package,
+Every package plays video through Qt Multimedia (see
+[Video playback in release packages](#video-playback-in-release-packages)), so
 add the [video acceptance tests](#video-acceptance-tests) to this checklist.
 
 Collection discovery enumerates sibling directory and supported archive names
@@ -447,9 +449,9 @@ dependencies. Qt Multimedia needs the host's `libOpenGL.so.0`; without it the
 AppImage still starts and a video explains what to install. The script then requires
 `plugins/multimedia/libffmpegmediaplugin.so` and fails if any FFmpeg library
 it needs resolves outside the AppDir. `VIDEO-RUNTIME.txt` records the
-result. The Ubuntu 18.04 environment must supply Qt Multimedia with an LGPL
-FFmpeg build; this is not done yet, so video-enabled AppImages are
-unverified.
+result. The Legacy AppImage's packager in KetupaView-CI makes the same checks
+and also requires LGPL licence strings in the bundled FFmpeg libraries. CI
+decodes the video fixtures with each finished AppImage.
 
 ### Video acceptance tests
 
@@ -465,7 +467,7 @@ unverified.
 A package can only be considered releasable after reviewing the actual
 binaries' licenses, notices, corresponding source and codec obligations.
 
-## HEIC/HEIF (new feature)
+## HEIC/HEIF
 
 KDE KImageFormats 6.31.0 supplies a Qt plugin `kimg_heif`. It delegates
 HEIF container handling to libheif 1.23.5 and HEVC image decoding to
@@ -486,8 +488,8 @@ The Windows packager must ship `heif.dll`, `libde265.dll` and
 builds **static** libheif/libde265 libraries, which the KDE HEIF plugin
 can incorporate without separate codec `.so` files. The AppImage must
 always include `kimg_heif.so` and, **if dynamically linked**, its
-matching codec libraries. The CTest and the Ubuntu 18.04 **finished
-AppImage** Xvfb test perform real HEVC decoding of the KDE sample.
+matching codec libraries. The CTest and the CI tests of each **finished
+package** perform real HEVC decoding of the KDE sample.
 
 Release acceptance is **pending** Windows and Linux clean-system runs on
 real user HEIC samples, orientation/metadata and corrupt-file tests,

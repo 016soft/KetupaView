@@ -11,8 +11,8 @@ configuration, and component notices needed for the target binary. At minimum,
 review the actual package inventory and include the exact Qt source release and
 build modifications, libarchive, libwebp, compression libraries, all other
 bundled linked libraries as required, and the AppImage runtime plus its static
-components for Linux. KetupaView's current supported builds require Qt 6.12 or
-newer; use [`../README.md`](../README.md) for the verified release versions and
+components for Linux. Windows and the AppImages are built with Qt 6.12 and the
+Flatpak with its runtime's Qt 6.11; use [`../README.md`](../README.md) for the verified release versions and
 inspect the exact package being matched. Older artifact inspections recorded in
 [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) are not a substitute for matching
 the target binary. Include source packages, not just URLs.

@@ -17,7 +17,7 @@ sudo pacman -S --needed base-devel cmake ninja git pkgconf gdb \
 ```
 
 These packages are installed into Arch's normal system-managed locations and
-updated by pacman. Qt must be **6.11 or newer** (6.11 compatibility is experimental), including DBus, Qt Tools
+updated by pacman. Qt must be **6.11 or newer**, including DBus, Qt Tools
 (LinguistTools), Qt Translations, and the TIFF image-format plugin. If Arch's
 Qt is older than 6.11, select a matching Qt 6.12 SDK; see below.
 

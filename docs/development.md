@@ -8,8 +8,7 @@ machine-specific SDK or dependency paths.
 
 For a clean Arch + VS Code setup **without vcpkg**, follow the
 [Linux system-library quick start](linux-development.md). Use
-`linux-system-debug` instead of the older `linux-debug` prefix-based preset.
-The existing Windows and AppImage CI instructions below remain supported.
+`linux-system-debug` instead of the prefix-based `linux-debug` preset.
 
 ## Linux-hosted Windows VM development
 
@@ -23,9 +22,9 @@ Windows VM while keeping its build cache persistent. It does not modify CI.
 | Platform | Required tools and dependencies |
 | --- | --- |
 | Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), **Qt Multimedia** (video playback), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (6.11 experimental; 6.12 remains the release baseline) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
-| Linux controlled prefix / AppImage CI | Existing `linux-debug` / `linux-release` presets with Qt SDK and pinned vcpkg dependency prefix; unchanged for compatibility. |
-| macOS | **Experimental/unverified.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but native configure/build/test/runtime behavior and deployment have not been verified. There is no shared macOS preset or macOS package workflow. |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (Windows and the AppImages are released with 6.12, the Flatpak with 6.11) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
+| Linux controlled prefix | `linux-debug` / `linux-release` presets with a Qt SDK and a pinned vcpkg dependency prefix, for a local AppImage build; see [packaging](../packaging/README.md#local-appimage-from-a-dependency-prefix). |
+| macOS | **Not supported yet.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but nothing has been built or tested; there is no macOS preset or package workflow. |
 
 ### Video playback (Qt Multimedia)
 
@@ -85,10 +84,9 @@ you are intentionally selecting a controlled prefix build. For a nonstandard
 Qt 6.12 SDK location, use an ignored `CMakeUserPresets.json` to set
 `CMAKE_PREFIX_PATH`.
 
-**Legacy/CI prefix mode:** The following variables are still required by
-`linux-debug` and `linux-release`, which remain unchanged for Windows/Linux
-release compatibility. The packages can be prepared using the pinned vcpkg
-workflow described in [`../packaging/README.md`](../packaging/README.md).
+**Prefix mode:** `linux-debug` and `linux-release` need the following
+variables. The dependency prefix is prepared with the pinned vcpkg workflow
+described in [`../packaging/README.md`](../packaging/README.md).
 
 ```sh
 export QT_ROOT='<Qt 6.12.x SDK directory>'
@@ -241,5 +239,5 @@ The Windows packager and Linux AppImage script accept the explicit build tree;
 the Linux AppImage must still be assembled in a fresh ext4 staging directory.
 The Linux script auto-discovers hash-valid `ketupaview-pinned-*` tools under
 `$HOME/tools/appimage`; set `APPIMAGE_TOOLS_DIR` only to override discovery.
-Packages are unsigned local test distributions, not installers or public
-releases.
+Local packages are unsigned test builds; releases come from
+KetupaView-CI (see [releasing](releasing.md)).

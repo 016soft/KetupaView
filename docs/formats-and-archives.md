@@ -81,9 +81,12 @@ are prefetched.
 CBR is a RAR archive with a comic-book extension, and CBZ is a ZIP. The outer
 extension never picks the image codec.
 
-Image members are read into memory on demand and are never extracted to disk
-(large video members are the one exception; see
-[Video playback](#video-playback-optional)). Archives are treated as untrusted
+Image members are read into memory on demand; the archive is not unpacked
+first. Two things do reach the disk: video members over 256 MiB are extracted
+to a temporary file while they play (see [Video playback](#video-playback-optional)),
+and the [thumbnail overview](thumbnail-overview.md) saves small thumbnails of
+the pages in its disk cache (on by default; it can be cleared on close or by
+hand). Archives are treated as untrusted
 input:
 
 - Member paths are sanitised. Only safe relative paths to regular files are listed.
@@ -154,14 +157,14 @@ meant to replace a video player. It is on by default and can be turned off in
   3gp` (`src/video/video_formats.cpp`). Codec support is whatever the FFmpeg
   build that Qt Multimedia uses provides. While playback is off, these files
   are not listed; turning it on or off lists the open folder or archive again.
-- **Qt 6.11 Flatpak experiment**: the first build compiled successfully but
-  AV1 failed when Qt chose Vulkan on a device without video decoding support.
-  The experiment excludes Vulkan from Qt Multimedia's default hardware decoder
-  list, retaining VA-API and CUDA (when the NVIDIA driver and decoder library
-  are available). An explicit `QT_FFMPEG_DECODING_HW_DEVICE_TYPES` environment
-  override takes precedence. Actual AV1 frame decoding remains mandatory in
-  the Flatpak tests; the workaround is pending runtime verification.
-  Windows, both AppImages and native builds retain their existing device policy.
+- **Flatpak (Qt 6.11)**: Qt 6.11's FFmpeg backend can pick a Vulkan device
+  that cannot decode video, and AV1 then fails without falling back to
+  software. The Flatpak build therefore leaves Vulkan out of Qt's hardware
+  decoder list and keeps VA-API, plus CUDA when the NVIDIA driver and decoder
+  library are present. An explicit `QT_FFMPEG_DECODING_HW_DEVICE_TYPES`
+  takes precedence. Windows, both AppImages and native builds use Qt's normal
+  device policy. H.264 and HEVC come from the runtime's `codecs-extra`
+  extension; see [OS integration](os-integration.md#flatpak-and-snap).
 - **AV1 on Windows**: the FFmpeg that Qt ships for Windows has no software AV1
   decoder (no libdav1d), only D3D11VA/DXVA2/D3D12VA hardware decoding, so AV1
   plays only with an AV1-capable GPU and driver. A video stream that yields
@@ -270,7 +273,5 @@ for example:
 ctest --test-dir <build-dir> -R '^ketupaview_rar_archive_tests$' --output-on-failure
 ```
 
-## Possible future work
-
-Password support for 7z, RAR and CBR would need a different backend, such as
-bit7z with the full 7-Zip engine. See the [roadmap](roadmap.md#archive-passwords-for-7z-and-rar).
+Password support for 7z, RAR and CBR is not available; see the
+[roadmap](roadmap.md#archive-passwords-for-7z-and-rar).
