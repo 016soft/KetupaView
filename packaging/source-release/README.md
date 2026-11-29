@@ -1,7 +1,9 @@
 # Corresponding-source input bundle
 
-The source-release script takes a committed, clean KetupaView revision and a
-directory of pinned third-party source archives. It records SHA-256 for every
+`packaging/create-source-release.ps1` takes a committed, clean KetupaView
+revision and a directory of pinned third-party source archives. It is a
+manual step: the CI build and `scripts/publish-release.py` do not run it, and
+it has not been run for a release yet. It records SHA-256 for every
 input, exports the project with `git archive` (never `.git`, ignored build
 trees, or the parent research workspace), and produces a source archive plus a
 manifest. It does not fetch changing upstream branches or publish tags.

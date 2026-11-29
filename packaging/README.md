@@ -271,7 +271,7 @@ application CMake build tree remains under the project.
 
 ### Local AppImage from a dependency prefix
 
-For an interactive build, run `bash scripts/build-linux-appimage.sh` from any
+For an interactive build, run `bash scripts/build-local-appimage.sh` from any
 directory. It reuses environment settings and discovers Qt/dependency paths
 from qmake, existing CMake caches, and standard home-directory locations. It
 also prefers CMake 3.30+ over older system CMake versions when found in the

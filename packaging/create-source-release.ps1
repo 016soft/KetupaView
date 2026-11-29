@@ -1,4 +1,4 @@
-# Copyright (C) 2026 [COPYRIGHT HOLDER TO CONFIRM]
+# Copyright (C) 2026 SzabKel (https://github.com/SzabKel)
 # SPDX-License-Identifier: GPL-3.0-only
 [CmdletBinding()]
 param(

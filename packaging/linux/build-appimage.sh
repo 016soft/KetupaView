@@ -53,7 +53,6 @@ output_appimage="${output_dir}/KetupaView-x86_64.AppImage"
     exit 1
 }
 
-# Hashes are shared with the read-only preflight in appimage-tools.sha256.
 build_type=$(sed -n 's/^CMAKE_BUILD_TYPE:STRING=//p' "${build_dir}/CMakeCache.txt" | tail -n 1)
 configurations=$(sed -n 's/^CMAKE_CONFIGURATION_TYPES:STRING=//p' "${build_dir}/CMakeCache.txt" | tail -n 1)
 if [[ -n "$build_type" && "$build_type" != Release ]]; then
