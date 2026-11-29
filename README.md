@@ -24,26 +24,47 @@ unpacking the archive first.
 Video clips found along the way play in place. It is written in C++20 with
 Qt 6 and runs natively on Windows and Linux.
 
-> Builds are not code-signed yet, so Windows SmartScreen may ask you to confirm
-> the first launch.
-
 ## Download and install
 
-Get the files from the [download page](https://ketupaview.com/en/download/) or
+Download the file for your system from the
+[download page](https://ketupaview.com/en/download/) or
 [GitHub Releases](https://github.com/016soft/KetupaView/releases).
 
-| System | Download | Install |
+| System | File | Tested on |
 | --- | --- | --- |
-| Windows 10/11 x64 | `…-Windows-x64-Setup.exe` | Run it. Updates itself. |
-| | `…-Windows-x64-Portable.zip` | Extract anywhere and run `ketupaview.exe`. |
-| Linux x86_64, glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 44 and newer) | `…-Linux-x86_64.AppImage` | `chmod +x` it and run it. Updates itself. |
-| Linux x86_64, older (glibc 2.27+) | `…-Linux-x86_64-Legacy.AppImage` | The same. |
-| Linux x86_64, any distribution | `…-Linux-x86_64.flatpak` | `flatpak install --user ./KetupaView-<version>-Linux-x86_64.flatpak`, then `flatpak run com.ketupaview.KetupaView` |
-| macOS | — | Not supported yet. |
+| Windows 10/11 x64 | `KetupaView-<version>-Windows-x64-Setup.exe` (installer) or `…-Windows-x64-Portable.zip` | |
+| Linux x86_64, glibc 2.39+ | `KetupaView-<version>-Linux-x86_64.AppImage` | Ubuntu 24.04+, Debian 13, Fedora 44, Rocky Linux 10, openSUSE Leap 16.0, Arch Linux |
+| Linux x86_64, glibc 2.27+ | `KetupaView-<version>-Linux-x86_64-Legacy.AppImage` | Ubuntu 18.04+, Debian 10+, Fedora 28+, Rocky Linux 8+, openSUSE Leap 15.3+ |
+| Linux x86_64, Flatpak 1.16+ | `KetupaView-<version>-Linux-x86_64.flatpak` | |
+| macOS | not supported yet | |
 
-Not sure which AppImage? `ldd --version` prints your glibc version. The
-[installation guide](docs/installation.md) covers installer options, FUSE,
-file-manager integration, updates and uninstalling.
+Not sure which AppImage? `ldd --version` prints your glibc version.
+
+**Windows installer:** run the `.exe`. It installs for your user without
+administrator rights, adds KetupaView to the Start Menu and *Open with*, and
+updates itself.
+
+**Windows portable:** extract the ZIP anywhere and run `ketupaview.exe`.
+
+**AppImage:** make it executable and run it. It updates itself.
+
+```sh
+chmod +x KetupaView-<version>-Linux-x86_64.AppImage
+./KetupaView-<version>-Linux-x86_64.AppImage
+```
+
+**Flatpak:** install it, then run it. The first command also adds Flathub and
+the KDE runtime.
+
+```sh
+flatpak install --user ./KetupaView-<version>-Linux-x86_64.flatpak
+flatpak run com.ketupaview.KetupaView
+```
+
+Builds are not code-signed yet, so Windows SmartScreen may ask you to confirm
+the first launch. The [installation guide](docs/installation.md) covers the
+details: installer options, FUSE, file-manager integration, updates and
+uninstalling.
 
 ## Features
 

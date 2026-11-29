@@ -40,8 +40,8 @@ running KetupaView windows first.
 
 | Option | Status | Best for |
 | --- | --- | --- |
-| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | Current distributions: glibc 2.39+ (Ubuntu 24.04, Debian 13, Fedora 44 and newer) |
-| AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | Older distributions: glibc 2.27+ (Ubuntu 18.04, Debian 10 and newer) |
+| AppImage (`KetupaView-<version>-Linux-x86_64.AppImage`) | Available | glibc 2.39+; tested on Ubuntu 24.04+, Debian 13, Fedora 44, Rocky Linux 10, openSUSE Leap 16.0 and Arch Linux |
+| AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | glibc 2.27+; tested on Ubuntu 18.04+, Debian 10+, Fedora 28+, Rocky Linux 8+ and openSUSE Leap 15.3+ |
 | Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Available | Sandboxed; uses KDE's stable 6.11 runtime from Flathub |
 | Build from source | Available | Distro packagers and developers |
 
