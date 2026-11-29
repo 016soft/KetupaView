@@ -50,14 +50,16 @@ std::optional<ViewerPreferences> editPreferences(
     QWidget *parent, const ViewerPreferences &current,
     ketupaview::i18n::ApplicationLanguageManager *languageManager,
     const QString &themeFile, const QString &logFilePath,
-    RememberedPositionsAccess rememberedPositions, AutomaticUpdateChecksAccess updateChecks)
+    RememberedPositionsAccess rememberedPositions, AutomaticUpdateChecksAccess updateChecks,
+    ThumbnailCacheAccess thumbnailCache)
 {
     std::optional<ViewerPreferences> accepted;
     {
         // The dialog is destroyed before the language changes, so it never
         // retranslates itself while closing.
         PreferencesDialog dialog(current, parent, themeFile, logFilePath,
-                                 std::move(rememberedPositions), std::move(updateChecks));
+                                 std::move(rememberedPositions), std::move(updateChecks),
+                                 std::move(thumbnailCache));
         if (dialog.exec() == QDialog::Accepted) {
             accepted = dialog.preferences();
         }

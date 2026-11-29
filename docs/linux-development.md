@@ -3,7 +3,7 @@
 This guide builds KetupaView with your distribution's native libraries. It does
 **not** use vcpkg or change the controlled Windows/AppImage build paths. The
 current tested development target is **Arch Linux x86_64**. Ubuntu package names
-may differ, and Ubuntu's stock Qt may be too old for Qt 6.12.
+may differ, and Ubuntu's stock Qt may be too old for the Qt 6.11 minimum.
 
 ## 1. Install dependencies on Arch
 
@@ -17,9 +17,9 @@ sudo pacman -S --needed base-devel cmake ninja git pkgconf gdb \
 ```
 
 These packages are installed into Arch's normal system-managed locations and
-updated by pacman. Qt must be **6.12 or newer**, including DBus, Qt Tools
+updated by pacman. Qt must be **6.11 or newer** (6.11 compatibility is experimental), including DBus, Qt Tools
 (LinguistTools), Qt Translations, and the TIFF image-format plugin. If Arch's
-Qt is a different version, select a matching Qt 6.12 SDK; see below.
+Qt is older than 6.11, select a matching Qt 6.12 SDK; see below.
 
 KDE **KImageFormats**, **KArchive**, and **ECM** are not manually installed:
 KetupaView CMake fetches the pinned KDE 6.31 sources at first build and builds

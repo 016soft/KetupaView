@@ -13,6 +13,7 @@ add_library(ketupaview_smoke STATIC
     tests/smoke/preferences_smoke_tests.cpp
     tests/smoke/preferences_dialog_smoke_support.cpp
     tests/smoke/startup_smoke_tests.cpp
+    tests/smoke/thumbnail_overview_smoke_tests.cpp
 )
 target_link_libraries(ketupaview_smoke PUBLIC ketupaview_viewer_smoke)
 set(KETUPAVIEW_TEST_STATE_DIR "${CMAKE_BINARY_DIR}/test-state")
@@ -228,12 +229,14 @@ add_executable(ketupaview_preferences_dialog_tests
     src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/platform/document_portal_path.cpp
     src/preferences/preferences_page_navigator.cpp
     src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
+    src/preferences/thumbnails_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
@@ -253,12 +256,14 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/preferences/media_controls_preferences_page.cpp
     src/preferences/mouse_bindings_page.cpp
     src/preferences/os_integration_page.cpp
+    src/platform/document_portal_path.cpp
     src/preferences/preferences_page_navigator.cpp
     src/preferences/remembered_positions_controls.cpp
     src/preferences/slideshow_preferences_page.cpp
     src/preferences/theme_selector.cpp
     src/preferences/wrapped_note.cpp
     src/preferences/video_preferences_page.cpp
+    src/preferences/thumbnails_preferences_page.cpp
     src/preferences/diagnostics_preferences_page.cpp
     src/video/video_formats.cpp
     src/theme/theme_file.cpp
@@ -275,6 +280,11 @@ if(KETUPAVIEW_ENABLE_VIDEO)
 endif()
 add_test(NAME ketupaview_preferences_theme_parity_tests
     COMMAND ketupaview_preferences_theme_parity_tests)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # OS Integration's file picker note asks the document portal (D-Bus).
+    target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::DBus)
+    target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::DBus)
+endif()
 
 add_executable(ketupaview_theme_tests tests/theme_tests.cpp)
 target_include_directories(ketupaview_theme_tests PRIVATE src)
@@ -306,6 +316,10 @@ if(KETUPAVIEW_ENABLE_VIDEO)
         src/video/qt_video_player.cpp)
     target_include_directories(ketupaview_qt_video_player_tests PRIVATE src)
     target_link_libraries(ketupaview_qt_video_player_tests PRIVATE ketupaview_ui Qt6::Multimedia)
+    if(KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND)
+        target_compile_definitions(ketupaview_qt_video_player_tests PRIVATE
+            KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND=1)
+    endif()
     add_dependencies(ketupaview_qt_video_player_tests ketupaview_video)
     add_executable(ketupaview_video_module_loader_tests tests/video_module_loader_tests.cpp)
     target_include_directories(ketupaview_video_module_loader_tests PRIVATE src)
@@ -397,6 +411,17 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     configure_file(tests/fixtures/animated.gif
         ${CMAKE_CURRENT_BINARY_DIR}/animated.gif COPYONLY)
     add_test(NAME ketupaview_archive_tests COMMAND ketupaview_archive_tests)
+    add_executable(ketupaview_thumbnail_tests
+        tests/thumbnail_tests.cpp
+        tests/archive_test_fixtures.cpp)
+    target_include_directories(ketupaview_thumbnail_tests PRIVATE src)
+    target_link_libraries(ketupaview_thumbnail_tests PRIVATE
+        Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
+    target_link_libraries(ketupaview_thumbnail_tests PRIVATE WebP::webp WebP::libwebpmux)
+    target_compile_definitions(ketupaview_thumbnail_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
+    add_test(NAME ketupaview_thumbnail_tests COMMAND ketupaview_thumbnail_tests)
+    set_tests_properties(ketupaview_thumbnail_tests PROPERTIES
+        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
     add_executable(ketupaview_rar_archive_tests tests/rar_archive_tests.cpp)
     target_include_directories(ketupaview_rar_archive_tests PRIVATE src)
     target_link_libraries(ketupaview_rar_archive_tests PRIVATE

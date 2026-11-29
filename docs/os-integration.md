@@ -62,9 +62,19 @@ that are remote only.
   the files were generated.
 - **Ownership**: files are written atomically below the user's XDG data
   directory, with a marker that holds a SHA-256 of the content and the
-  executable identity. Files that were edited or belong to someone else are
+  executable identity (a hash of the launcher path, or of the Flatpak
+  application ID). Files that were edited or are not KetupaView files are
   reported as conflicts and left alone. Removal only deletes unchanged files
   that KetupaView owns.
+- **Several installations**: the context-menu files have fixed names, so one
+  installation at a time owns the whole set; every AppImage path, and the
+  Flatpak, counts as a separate installation. Another installation's
+  unchanged entries are shown as *Used by another installation*, naming the
+  AppImage path or the Flatpak it opens (*Repair needed* when that launcher
+  no longer exists). Enabling or changing any context-menu entry there moves
+  the whole set to the current installation, keeping which entries are
+  enabled; until then the other installation's entries are left alone.
+  "Open With" entries are per installation and coexist.
 
 ## Flatpak and Snap
 
@@ -88,14 +98,31 @@ Neither is shipped. A Flatpak test bundle with the application ID
   This needs the package's read-only host access.
 - **Known limitation:** the portal records the real path only since
   xdg-desktop-portal 1.19.0 (first stable series: 1.20). On a host with an
-  older portal, such as Ubuntu 24.04 with 1.18, a file opened from the file
-  manager is shown alone, without next/previous navigation. Opening the file
-  or folder from inside KetupaView, or starting
-  `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal,
-  passes the real path and avoids this.
+  older portal, such as Ubuntu 22.04 (1.14) or 24.04 (1.18), a file opened
+  from the file manager is shown alone, without next/previous navigation.
+  The portal file chooser has the same problem, so on such hosts the Flatpak's
+  Open file/folder commands use Qt's built-in file dialog instead, which
+  browses the host through the read-only host access and passes the real
+  path. KetupaView detects this once by calling the Documents portal's
+  `GetHostPaths` (added in 1.19.0), and logs the answer
+  ("Document portal reports host paths"). Starting
+  `flatpak run com.ketupaview.KetupaView /path/to/image.jpg` from a terminal
+  also passes the real path.
+- **File picker preference (Linux only):** Preferences → OS Integration →
+  File picker chooses the dialog for Open file and Open folder, stored as
+  `General/filePicker`:
+  - `automatic` (default): the built-in dialog only in a Flatpak whose portal
+    cannot report host paths, otherwise the system dialog. The page states
+    which one Automatic uses on this system.
+  - `system`: always the system (portal or desktop) dialog, accepting that an
+    older portal opens the chosen file without its neighbours.
+  - `built-in`: always Qt's built-in dialog, which shows only the filter names
+    so that it fits on screen.
+
+  Other systems always use the native dialog and do not show the choice.
 - **Video codecs**: H.264 and HEVC need the runtime's codec extension
-  (`org.freedesktop.Platform.codecs-extra`), which the beta runtime does not
-  install by itself. When a video fails and the extension is missing, the
+  (`org.freedesktop.Platform.codecs-extra//25.08-extra` for the KDE 6.11
+  runtime), which the runtime does not install by itself. When a video fails and the extension is missing, the
   error ends with the command that installs it
   (`src/video/flatpak_codec_hint.cpp`).
 - The package needs write access to exactly `xdg-data/kio/servicemenus` and

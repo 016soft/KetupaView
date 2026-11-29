@@ -135,6 +135,14 @@ bool openDialogFilters()
                     ketupaview::ui::openDialogStartDirectory({}, lastDirectory) ==
                         lastDirectory,
                 "open dialogs start in the current folder, else the last directory");
+    using ketupaview::FilePickerMode;
+    using ketupaview::ui::usesBuiltInFilePicker;
+    ok &= check(usesBuiltInFilePicker(FilePickerMode::Automatic, true) &&
+                    !usesBuiltInFilePicker(FilePickerMode::Automatic, false),
+                "Automatic follows the portal-based choice");
+    ok &= check(usesBuiltInFilePicker(FilePickerMode::BuiltIn, false) &&
+                    !usesBuiltInFilePicker(FilePickerMode::System, true),
+                "an explicit file picker overrides the portal-based choice");
     return ok;
 }
 

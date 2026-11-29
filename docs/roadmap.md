@@ -11,7 +11,7 @@ its facts into the relevant guide and remove it from this page.
 | Windows x64 | Inno Setup installer, portable ZIP | Shipped (unsigned) |
 | Windows x64 | Microsoft Store | Planned |
 | Linux x86_64 | AppImage | Shipped (unsigned) |
-| Linux x86_64 | Flatpak | Private CI test bundle (`com.ketupaview.KetupaView`). On hold until KDE publishes a stable Qt 6.12 runtime; only `6.12-beta` exists |
+| Linux x86_64 | Flatpak | Private CI test bundle (`com.ketupaview.KetupaView`) on the stable KDE `6.11` runtime from Flathub (Qt 6.11 compatibility is experimental; Windows and the AppImages stay on Qt 6.12). Not published yet |
 | Linux x86_64 | Snap | Planned. Nothing is built or tested yet; see [Snap](#snap) |
 | Linux x86_64 | Distribution packages (e.g. AUR) | Not started. `cmake --install` already provides the package contract |
 | macOS | `.dmg` disk image | Planned for the future. No build, preset or test exists yet |

@@ -6,6 +6,7 @@
 #include <QAudioOutput>
 #include <QBuffer>
 #include <QFileInfo>
+#include <QLibrary>
 #include <QMediaMetaData>
 #include <QMediaPlayer>
 #include <QThread>
@@ -54,11 +55,43 @@ QString mediaDescription(const QString &name, qint64 bytes)
     return bytes >= 0 ? QStringLiteral("%1, %2 KiB").arg(suffix).arg(bytes / 1024) : suffix;
 }
 
+QMediaPlayer *createMediaPlayer(QObject *parent)
+{
+#ifdef KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND
+    // Qt 6.11's FFmpeg backend can successfully create a Vulkan device, then
+    // fail to decode AV1 because the device has no video decode queue. Qt
+    // only tries the software decoder if opening the hardware codec fails;
+    // a later frame failure does not trigger that fallback. Exclude Vulkan
+    // in this package, not all hardware acceleration. Qt caches the device
+    // list, so apply this before constructing the first multimedia object.
+    constexpr auto deviceVariable = "QT_FFMPEG_DECODING_HW_DEVICE_TYPES";
+    if (!qEnvironmentVariableIsSet(deviceVariable)) {
+        QByteArray devices("vaapi");
+        // An explicit device list bypasses Qt's normal NVIDIA driver precheck.
+        // Keep its checks before attempting CUDA on a Linux host.
+        if (QFileInfo::exists(QStringLiteral("/proc/driver/nvidia/version"))) {
+            QLibrary decoder(QStringLiteral("libnvcuvid.so"));
+            if (decoder.load()) {
+                decoder.unload();
+                devices.prepend("cuda,");
+            }
+        }
+        if (qputenv(deviceVariable, devices)) {
+            qCInfo(lcKetupaVideo).noquote()
+                << "Qt 6.11 Flatpak decoder workaround: hardware devices" << devices;
+        } else {
+            qCWarning(lcKetupaVideo) << "Could not configure Qt 6.11 Flatpak decoder devices";
+        }
+    }
+#endif
+    return new QMediaPlayer(parent);
+}
+
 } // namespace
 
 QtVideoPlayer::QtVideoPlayer(QObject *parent)
     : QObject(parent)
-    , player_(new QMediaPlayer(this))
+    , player_(createMediaPlayer(this))
     , audioOutput_(new QAudioOutput(this))
     , sink_(new QVideoSink(this))
     , firstFrameTimer_(new QTimer(this))

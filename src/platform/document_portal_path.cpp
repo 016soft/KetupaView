@@ -1,11 +1,17 @@
 #include "document_portal_path.h"
 
+#include <ketupaview/core/log_categories.h>
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
 
 #ifdef Q_OS_LINUX
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QStringList>
+
 #include <sys/xattr.h>
 #endif
 
@@ -70,6 +76,53 @@ QString resolveDocumentPortalPath(const QString &path)
 #else
     return path;
 #endif
+}
+
+bool runningInFlatpak()
+{
+    return qEnvironmentVariableIsSet("FLATPAK_ID");
+}
+
+bool documentPortalReportsHostPaths()
+{
+#ifdef Q_OS_LINUX
+    static const bool reports = [] {
+        const QDBusConnection sessionBus = QDBusConnection::sessionBus();
+        if (!sessionBus.isConnected()) {
+            return false;
+        }
+        // An empty request is valid on portals that have the method and fails
+        // with UnknownMethod on older ones (such as 1.14 on Ubuntu 22.04 and
+        // 1.18 on Ubuntu 24.04). The short timeout bounds the one-time wait
+        // when no portal answers.
+        QDBusMessage request = QDBusMessage::createMethodCall(
+            QStringLiteral("org.freedesktop.portal.Documents"),
+            QStringLiteral("/org/freedesktop/portal/documents"),
+            QStringLiteral("org.freedesktop.portal.Documents"), QStringLiteral("GetHostPaths"));
+        request << QStringList();
+        const QDBusMessage reply = sessionBus.call(request, QDBus::Block, 2000);
+        const bool supported = reply.type() == QDBusMessage::ReplyMessage;
+        qCInfo(lcKetupaApp) << "Document portal reports host paths:" << supported
+                            << (supported ? QString() : reply.errorName());
+        return supported;
+    }();
+    return reports;
+#else
+    return false;
+#endif
+}
+
+bool fileDialogsNeedBuiltInPicker(bool flatpakSandbox, bool portalReportsHostPaths)
+{
+    return flatpakSandbox && !portalReportsHostPaths;
+}
+
+bool fileDialogsNeedBuiltInPicker()
+{
+    // Only probe the portal inside a Flatpak; elsewhere the decision is false.
+    static const bool needed = runningInFlatpak() &&
+                               fileDialogsNeedBuiltInPicker(true, documentPortalReportsHostPaths());
+    return needed;
 }
 
 } // namespace ketupaview::platform

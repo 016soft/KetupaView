@@ -29,4 +29,23 @@ using PortalHostPathReader = std::function<QByteArray(const QString &portalPath)
 [[nodiscard]] QString resolveDocumentPortalPath(const QString &path,
                                                 const PortalHostPathReader &readHostPath);
 
+// Whether this process runs inside a Flatpak sandbox.
+[[nodiscard]] bool runningInFlatpak();
+
+// Whether the host's document portal can report the real path of a document
+// (xdg-desktop-portal 1.19.0+, which added both the host-path attribute and
+// the Documents.GetHostPaths method). Probed once by calling GetHostPaths
+// with no documents; the answer is cached. False outside Linux.
+[[nodiscard]] bool documentPortalReportsHostPaths();
+
+// Whether the Open image/folder pickers should use Qt's built-in dialog
+// instead of the portal file chooser. Inside a Flatpak with host read access,
+// the portal chooser returns document portal paths; when the portal cannot
+// map those back to the real path, the opened file or folder has no
+// siblings, so previous/next collection navigation is lost. Qt's own dialog
+// browses the host file system through the sandbox and returns real paths.
+[[nodiscard]] bool fileDialogsNeedBuiltInPicker(bool flatpakSandbox, bool portalReportsHostPaths);
+// The same decision for the running process (cached after the first call).
+[[nodiscard]] bool fileDialogsNeedBuiltInPicker();
+
 } // namespace ketupaview::platform

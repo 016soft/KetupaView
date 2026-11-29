@@ -83,100 +83,106 @@
         <translation>アーカイブのシーク処理を初期化できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="236"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="343"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="59"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="166"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="49"/>
         <source>Cannot allocate archive reader</source>
         <translation>アーカイブリーダーを確保できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="200"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="272"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="373"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="95"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="196"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="159"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="64"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="202"/>
         <source>Archive has too many entries</source>
         <translation>アーカイブの項目数が多すぎます</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="191"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="150"/>
         <source>Encrypted RAR entries are not supported</source>
         <translation>暗号化されたRARエントリーには対応していません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="194"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="153"/>
         <source>Multi-volume RAR archives are not supported</source>
         <translation>分割ボリュームRARアーカイブには対応していません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="197"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="202"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="156"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="161"/>
         <source>Could not validate RAR5 archive metadata</source>
         <translation>RAR5アーカイブのメタデータを検証できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="281"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="104"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="168"/>
         <source>Archive has too many image entries</source>
         <translation>アーカイブ内の画像が多すぎます</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="294"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="117"/>
         <source>Cannot read archive listing</source>
         <translation>アーカイブの一覧を読み取れません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="304"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="127"/>
         <source>Archive listing failed</source>
         <translation>アーカイブの一覧取得に失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="330"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="153"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="34"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="140"/>
         <source>Invalid archive entry size limit</source>
         <translation>アーカイブ項目のサイズ上限が無効です</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="379"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="202"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="72"/>
         <source>Cannot scan archive</source>
         <translation>アーカイブをスキャンできません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="385"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="208"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="80"/>
         <source>Archive entry is encrypted or not a regular file</source>
         <translation>アーカイブ項目が暗号化されているか、通常のファイルではありません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="396"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="178"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="304"/>
         <source>Archive image exceeds the configured size limit</source>
         <translation>アーカイブ内の画像が設定されたサイズ上限を超えています</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="428"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="205"/>
         <source>Archive entry read failed</source>
         <translation>アーカイブ項目の読み取りに失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="433"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="210"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="400"/>
         <source>Decompressed archive image exceeds the size limit</source>
         <translation>展開後のアーカイブ画像がサイズ上限を超えています</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="445"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="504"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="268"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="222"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="348"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="410"/>
         <source>Cannot store the extracted archive member</source>
         <translation>展開したアーカイブメンバーを保存できません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="458"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="222"/>
         <source>Image entry not found</source>
         <translation>画像項目が見つかりません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="460"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="224"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="96"/>
         <source>Archive scan failed</source>
         <translation>アーカイブのスキャンに失敗しました</translation>
     </message>
@@ -263,7 +269,7 @@
         <translation>ZIP の画像項目を開けません</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="439"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="216"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="402"/>
         <source>Archive image exceeds the supported buffer size</source>
         <translation>アーカイブ画像が対応するバッファーサイズを超えています</translation>
@@ -321,6 +327,7 @@
     <message>
         <location filename="../src/archive/archive_backend_stub.cpp" line="12"/>
         <location filename="../src/archive/archive_backend_stub.cpp" line="17"/>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="22"/>
         <source>Archive support is unavailable in this build</source>
         <translation>このビルドではアーカイブを利用できません</translation>
     </message>
@@ -717,7 +724,7 @@
     <message>
         <location filename="../src/window/window_chrome.cpp" line="133"/>
         <location filename="../src/window/window_chrome.cpp" line="274"/>
-        <location filename="../src/window/viewer_actions.cpp" line="207"/>
+        <location filename="../src/window/viewer_actions.cpp" line="208"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>閉じる</translation>
@@ -729,196 +736,202 @@
     </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="333"/>
-        <location filename="../src/window/viewer_actions.cpp" line="297"/>
+        <location filename="../src/window/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>全画面表示を終了</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="98"/>
-        <location filename="../src/window/viewer_actions.cpp" line="309"/>
+        <location filename="../src/window/viewer_actions.cpp" line="99"/>
+        <location filename="../src/window/viewer_actions.cpp" line="316"/>
         <source>Show the image filename, file size, modification date, and image type.</source>
         <translation>画像のファイル名、サイズ、更新日時、種類を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="103"/>
-        <location filename="../src/window/viewer_actions.cpp" line="321"/>
+        <location filename="../src/window/viewer_actions.cpp" line="104"/>
+        <location filename="../src/window/viewer_actions.cpp" line="328"/>
         <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
         <translation>オフの場合、ウィンドウ上部のタイトルバーまたはメニューバーの位置にポインターを移動すると、メニューバーと自動的に隠されたタイトルバーやステータスバーが表示されます。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="110"/>
-        <location filename="../src/window/viewer_actions.cpp" line="135"/>
+        <location filename="../src/window/viewer_actions.cpp" line="111"/>
+        <location filename="../src/window/viewer_actions.cpp" line="136"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n 秒</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="118"/>
+        <location filename="../src/window/viewer_actions.cpp" line="119"/>
         <source>&amp;Slideshow</source>
         <translation>スライドショー(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="124"/>
+        <location filename="../src/window/viewer_actions.cpp" line="125"/>
         <source>Stop Slideshow</source>
         <translation>スライドショーを停止</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="158"/>
+        <location filename="../src/window/viewer_actions.cpp" line="159"/>
         <source>Repeat</source>
         <translation>繰り返す</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="165"/>
+        <location filename="../src/window/viewer_actions.cpp" line="166"/>
         <source>Random</source>
         <translation>ランダム</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="189"/>
+        <location filename="../src/window/viewer_actions.cpp" line="190"/>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="191"/>
+        <location filename="../src/window/viewer_actions.cpp" line="192"/>
         <source>&amp;Open…</source>
         <translation>開く(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="197"/>
+        <location filename="../src/window/viewer_actions.cpp" line="198"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="111"/>
         <source>Open folder…</source>
         <translation>フォルダーを開く…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="212"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="241"/>
+        <location filename="../src/window/viewer_actions.cpp" line="213"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="249"/>
         <source>Delete current file…</source>
         <translation>現在のファイルを削除…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="217"/>
+        <location filename="../src/window/viewer_actions.cpp" line="218"/>
         <source>Preferences…</source>
         <translation>設定…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="222"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="261"/>
+        <location filename="../src/window/viewer_actions.cpp" line="223"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="269"/>
         <source>Exit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="232"/>
+        <location filename="../src/window/viewer_actions.cpp" line="233"/>
         <source>&amp;Navigate</source>
         <translation>移動(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="235"/>
+        <location filename="../src/window/viewer_actions.cpp" line="236"/>
         <source>Previous image/page</source>
         <translation>前の画像／ページ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="240"/>
+        <location filename="../src/window/viewer_actions.cpp" line="241"/>
         <source>Next image/page</source>
         <translation>次の画像／ページ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="246"/>
+        <location filename="../src/window/viewer_actions.cpp" line="247"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="149"/>
         <source>Previous folder/archive</source>
         <translation>前のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="251"/>
+        <location filename="../src/window/viewer_actions.cpp" line="252"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="155"/>
         <source>Next folder/archive</source>
         <translation>次のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="259"/>
+        <location filename="../src/window/viewer_actions.cpp" line="258"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="161"/>
+        <source>Thumbnails…</source>
+        <translation>サムネイル…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="266"/>
         <source>&amp;View</source>
         <translation>表示(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="269"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="191"/>
+        <location filename="../src/window/viewer_actions.cpp" line="276"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="199"/>
         <source>Fit to window</source>
         <translation>ウィンドウに合わせる</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="271"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="194"/>
+        <location filename="../src/window/viewer_actions.cpp" line="278"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="202"/>
         <source>Fit to width</source>
         <translation>幅に合わせる</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="273"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="197"/>
+        <location filename="../src/window/viewer_actions.cpp" line="280"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="205"/>
         <source>Actual size</source>
         <translation>実際のサイズ</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="275"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="181"/>
+        <location filename="../src/window/viewer_actions.cpp" line="282"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="189"/>
         <source>Zoom in</source>
         <translation>拡大</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="278"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="184"/>
+        <location filename="../src/window/viewer_actions.cpp" line="285"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="192"/>
         <source>Zoom out</source>
         <translation>縮小</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="281"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="210"/>
+        <location filename="../src/window/viewer_actions.cpp" line="288"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="218"/>
         <source>Rotate clockwise</source>
         <translation>右に回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="284"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="212"/>
+        <location filename="../src/window/viewer_actions.cpp" line="291"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="220"/>
         <source>Rotate counter-clockwise</source>
         <translation>左に回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="288"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="215"/>
+        <location filename="../src/window/viewer_actions.cpp" line="295"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="223"/>
         <source>Flip horizontally</source>
         <translation>左右反転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="291"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="217"/>
+        <location filename="../src/window/viewer_actions.cpp" line="298"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="225"/>
         <source>Flip vertically</source>
         <translation>上下反転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="294"/>
+        <location filename="../src/window/viewer_actions.cpp" line="301"/>
         <source>Fullscreen</source>
         <translation>全画面表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="303"/>
+        <location filename="../src/window/viewer_actions.cpp" line="310"/>
         <source>Show EXIF information</source>
         <translation>EXIF 情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="316"/>
+        <location filename="../src/window/viewer_actions.cpp" line="323"/>
         <source>Keep menu bar visible</source>
         <translation>メニューバーを常に表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="331"/>
+        <location filename="../src/window/viewer_actions.cpp" line="338"/>
         <source>&amp;Help</source>
         <translation>ヘルプ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="335"/>
+        <location filename="../src/window/viewer_actions.cpp" line="342"/>
         <source>Check for updates</source>
         <translation>更新を確認</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="344"/>
+        <location filename="../src/window/viewer_actions.cpp" line="351"/>
         <source>About KetupaView</source>
         <translation>KetupaView について</translation>
     </message>
@@ -929,50 +942,50 @@
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
-        <location filename="../src/main_window.cpp" line="123"/>
-        <location filename="../src/main_window.cpp" line="504"/>
+        <location filename="../src/main_window.cpp" line="124"/>
+        <location filename="../src/main_window.cpp" line="507"/>
         <source>First image</source>
         <translation>最初の画像</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
-        <location filename="../src/main_window.cpp" line="123"/>
-        <location filename="../src/main_window.cpp" line="504"/>
+        <location filename="../src/main_window.cpp" line="124"/>
+        <location filename="../src/main_window.cpp" line="507"/>
         <source>Last image</source>
         <translation>最後の画像</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="163"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="171"/>
         <source>Zoom</source>
         <translation>ズーム</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="187"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="195"/>
         <source>Reset zoom</source>
         <translation>ズームをリセット</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="200"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="208"/>
         <source>Rotate</source>
         <translation>回転</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="222"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="230"/>
         <source>Open containing folder</source>
         <translation>親フォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="231"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="239"/>
         <source>Show in folder</source>
         <translation>フォルダーに表示</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="234"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="242"/>
         <source>Open the containing folder and select the current file or archive.</source>
         <translation>親フォルダーを開き、現在のファイルまたはアーカイブを選択します。</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="250"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="258"/>
         <source>Copy image to clipboard</source>
         <translation>画像をクリップボードにコピー</translation>
     </message>
@@ -1070,23 +1083,23 @@
         <translation>読み取れない画像を含むコレクションをスキップ中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="86"/>
+        <location filename="../src/main_window.cpp" line="87"/>
         <location filename="../src/window/viewer_text.cpp" line="15"/>
         <source>KetupaView</source>
         <translation>KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="168"/>
+        <location filename="../src/main_window.cpp" line="169"/>
         <source>Could not play video: %1</source>
         <translation>動画を再生できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="169"/>
+        <location filename="../src/main_window.cpp" line="170"/>
         <source>Could not play video</source>
         <translation>動画を再生できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="173"/>
+        <location filename="../src/main_window.cpp" line="174"/>
         <source>This video cannot be played.
 
 %1</source>
@@ -1095,19 +1108,19 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="251"/>
+        <location filename="../src/main_window.cpp" line="254"/>
         <source>Open an image to start a slideshow.</source>
         <translation>スライドショーを開始するには画像を開いてください。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="286"/>
+        <location filename="../src/main_window.cpp" line="289"/>
         <source>Slideshow finished.</source>
         <translation>スライドショーが終了しました。</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="341"/>
-        <location filename="../src/main_window.cpp" line="422"/>
-        <location filename="../src/main_window.cpp" line="424"/>
+        <location filename="../src/main_window.cpp" line="344"/>
+        <location filename="../src/main_window.cpp" line="425"/>
+        <location filename="../src/main_window.cpp" line="427"/>
         <location filename="../src/window/source_session.cpp" line="286"/>
         <location filename="../src/window/source_session.cpp" line="295"/>
         <location filename="../src/window/source_session.cpp" line="433"/>
@@ -1131,14 +1144,14 @@
         <translation>フォルダーに対応画像がありません: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="421"/>
-        <location filename="../src/main_window.cpp" line="423"/>
+        <location filename="../src/main_window.cpp" line="424"/>
+        <location filename="../src/main_window.cpp" line="426"/>
         <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="428"/>
+        <location filename="../src/main_window.cpp" line="431"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
@@ -1173,12 +1186,12 @@
         <translation>削除の確認</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="322"/>
+        <location filename="../src/main_window.cpp" line="325"/>
         <source>Could not delete file</source>
         <translation>ファイルを削除できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="323"/>
+        <location filename="../src/main_window.cpp" line="326"/>
         <source>Could not delete the file:
 
 %1
@@ -1196,17 +1209,17 @@
         <translation>ファイルを削除しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="109"/>
         <source>All files (*)</source>
         <translation>すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="78"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="115"/>
         <source>Open image</source>
         <translation>画像を開く</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="84"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="123"/>
         <source>Open image folder</source>
         <translation>画像フォルダーを開く</translation>
     </message>
@@ -1268,22 +1281,22 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>%1 — KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="44"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
         <source>All supported (%1)</source>
         <translation>対応するすべての形式 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="48"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="62"/>
         <source>Supported images (%1)</source>
         <translation>対応画像 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="52"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="66"/>
         <source>Videos (%1)</source>
         <translation>動画 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
         <source>ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)</source>
         <translation>ZIP / CBZ / 7z / RAR / CBR アーカイブ (*.zip *.cbz *.7z *.rar *.cbr)</translation>
     </message>
@@ -1308,13 +1321,13 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="203"/>
+        <location filename="../src/window/viewer_actions.cpp" line="204"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="118"/>
         <source>Open as new instance</source>
         <translation>新しいインスタンスで開く</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="533"/>
+        <location filename="../src/main_window.cpp" line="536"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>新しい KetupaView インスタンスを開けませんでした。</translation>
     </message>
@@ -1530,6 +1543,11 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>登録の競合</translation>
     </message>
     <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="118"/>
+        <source>Used by another installation</source>
+        <translation>別のインストールで使用中</translation>
+    </message>
+    <message>
         <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>同じ名前のファイルはKetupaViewの所有物ではありません。</translation>
@@ -1550,17 +1568,17 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>この統合ファイルは別のKetupaViewインストールに属しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="155"/>
         <source>Cannot create the user integration directory.</source>
         <translation>ユーザー統合用フォルダーを作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="124"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="166"/>
         <source>Cannot set integration file permissions.</source>
         <translation>統合ファイルのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="142"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="185"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>所有する統合ファイルを削除できません。</translation>
     </message>
@@ -1570,22 +1588,22 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>フォルダーとアーカイブを移動できる画像ビューアー</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="147"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="226"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="164"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="243"/>
         <source>This selection type is not enabled.</source>
         <translation>この選択タイプは有効になっていません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="215"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="294"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>ユーザーのデスクトップエントリーキャッシュを更新できませんでした。「アプリで開く」にKetupaViewが表示されない場合は、デスクトップセッションを再起動してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="83"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="85"/>
         <source>Cannot remove the registered icon.</source>
         <translation>登録済みのアイコンを削除できません。</translation>
     </message>
@@ -1597,79 +1615,99 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="51"/>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="69"/>
         <source>A different icon already uses this integration name.</source>
         <translation>別のアイコンがこの統合名を使用しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="52"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="131"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snapパッケージのメタデータは含まれていません。このビルドではSnapのハンドラーをサポートしません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="161"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>Snapの厳格な隔離ではホストメニューへの書き込みは許可されません。personal-filesアクセスにはストアの承認が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="57"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="136"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Open Withのデスクトップエントリーはパッケージが管理します。KetupaViewは既定のアプリを変更しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="93"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="95"/>
         <source>Cannot create the user icon directory.</source>
         <translation>ユーザーアイコンフォルダーを作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="107"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="109"/>
         <source>Cannot set context-menu icon permissions.</source>
         <translation>コンテキストメニューアイコンのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="97"/>
+        <source>the KetupaView Flatpak</source>
+        <translation>KetupaView の Flatpak</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
+        <source>another KetupaView installation</source>
+        <translation>別の KetupaView インストール</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
+        <translation>このメニュー項目は %1 を開きますが、それはもう存在しません。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="105"/>
+        <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
+        <translation>このメニュー項目は %1 を開きます。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="126"/>
         <source>Flatpak exports the Open With entry and icons. Change the default application in desktop settings.</source>
         <translation>Flatpak が「このアプリケーションで開く」の項目とアイコンをエクスポートします。既定のアプリケーションはデスクトップの設定で変更してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="174"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="183"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="288"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="297"/>
         <source>The application launcher could not be located.</source>
         <translation>アプリケーションランチャーが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="74"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>移動前のAppImage登録が見つかりました。この項目を有効にすると、古い所有ファイルのみを置き換えます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="75"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="154"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Open Withの候補として登録するだけで、既定のアプリには設定しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="185"/>
         <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
         <translation>ファイルマネージャーの登録が一部欠けています。このオプションを一度オフにしてからオンにし、修復してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="104"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="187"/>
         <source>Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>ホスト側の Dolphin／Nautilus に追加する任意のアクションです。ファイル転送を使って Flatpak を起動します。この Flatpak を削除しても、これらのファイルは自動的には削除されません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="106"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="189"/>
         <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
         <translation>ユーザーごとのDolphinおよびNautilusメニュー項目を追加します。Nautilusでは「スクリプト」内に表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="286"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>ファイルハンドラーのメタデータはパッケージまたはサンドボックスポリシーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="181"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="295"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>このサンドボックスパッケージではホストファイルマネージャーとの統合を利用できません。</translation>
     </message>
@@ -1799,63 +1837,108 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>OsIntegrationPage</name>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="140"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="207"/>
         <source>File associations</source>
         <translation>ファイルの関連付け</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
         <source>Context menu</source>
         <translation>コンテキストメニュー</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>Folders</source>
         <translation>フォルダー</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
         <source>Make KetupaView available for images, CBZ and CBR</source>
         <translation>画像、CBZ、CBRでKetupaViewを使用可能にする</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="141"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="208"/>
         <source>Images, CBZ and CBR</source>
         <translation>画像、CBZ、CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>ZIP, 7z and RAR</source>
         <translation>ZIP、7z、RAR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="73"/>
         <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only.</source>
         <translation>ファイルの関連付けによりKetupaViewが「アプリで開く」の候補になりますが、既定のアプリは変更しません。ZIP、7z、RARはコンテキストメニューのみです。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="97"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="102"/>
+        <source>File picker</source>
+        <translation>ファイル選択</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="107"/>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <source>System file picker</source>
+        <translation>システムのファイル選択</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
+        <source>Built-in file picker</source>
+        <translation>内蔵のファイル選択</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
+        <source>Open file and Open folder use</source>
+        <translation>「ファイルを開く」と「フォルダーを開く」で使用</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="112"/>
+        <source>The system file picker matches your desktop. In a Flatpak on a system with an older desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), it does not tell KetupaView where the chosen file is: the file opens on its own, without the previous or next image, archive or folder. The built-in file picker always opens the real location, but looks different from your desktop.</source>
+        <translation>システムのファイル選択はデスクトップに合った外観で表示されます。古いデスクトップポータル（xdg-desktop-portal 1.19 より前。例: Ubuntu 22.04 と 24.04）のシステムで Flatpak として実行している場合、選んだファイルの場所が KetupaView に伝わりません。そのためファイルは単独で開かれ、前後の画像、アーカイブ、フォルダーには移動できません。内蔵のファイル選択は常に実際の場所を開きますが、デスクトップとは見た目が異なります。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="123"/>
+        <source>Automatic uses the system file picker: KetupaView is not running in a Flatpak.</source>
+        <translation>自動ではシステムのファイル選択を使用します。KetupaView が Flatpak で実行されていないためです。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="126"/>
+        <source>Automatic uses the system file picker: this system&apos;s desktop portal reports file locations.</source>
+        <translation>自動ではシステムのファイル選択を使用します。このシステムのデスクトップポータルがファイルの場所を通知できるためです。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="129"/>
+        <source>Automatic uses the built-in file picker: this system&apos;s desktop portal cannot report file locations.</source>
+        <translation>自動では内蔵のファイル選択を使用します。このシステムのデスクトップポータルがファイルの場所を通知できないためです。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="164"/>
         <source>Integration status is unavailable.</source>
         <translation>統合状態を取得できません。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="106"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="173"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="143"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="210"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="148"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
         <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
 %1</source>
         <translation>一部の統合設定を適用できませんでした。OSの現在の状態を再確認しました。一部の変更は既に有効な場合があります。
@@ -1898,375 +1981,380 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="48"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="50"/>
         <source>Preferences</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="67"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="70"/>
         <source>Restore defaults</source>
         <translation>既定値に戻す</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="77"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="80"/>
         <source>OS Integration</source>
         <translation>OS統合</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="84"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="87"/>
         <source>Diagnostics</source>
         <translation>診断</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="92"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
         <source>Remember the last opened directory</source>
         <translation>最後に開いたフォルダーを記憶</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
         <source>Remember the last image when switching folders or archives</source>
         <translation>フォルダーやアーカイブを切り替えるときに最後の画像を記憶</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="101"/>
         <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
         <translation>フォルダーまたはアーカイブを再度開いたとき、最後に表示した画像を開きます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="103"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="106"/>
         <source>Keep KetupaView above other windows</source>
         <translation>KetupaView を常に最前面に表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="107"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="110"/>
         <source>System default</source>
         <translation>システムの既定</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="111"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="114"/>
         <source>English</source>
         <translation>英語</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="117"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="120"/>
         <source>Exit fullscreen</source>
         <translation>全画面表示を終了</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="118"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="121"/>
         <source>Close the window</source>
         <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="119"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="122"/>
         <source>Do nothing</source>
         <translation>何もしない</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="123"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="126"/>
         <source>Stop at the first/last image</source>
         <translation>最初／最後の画像で停止</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="125"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="128"/>
         <source>Wrap to the opposite image</source>
         <translation>反対側の画像に移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="131"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="134"/>
         <source>Stop at the first/last archive page</source>
         <translation>アーカイブの最初／最後のページで停止</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="133"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="136"/>
         <source>Wrap within the archive</source>
         <translation>アーカイブ内で先頭／末尾に移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="138"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="141"/>
         <source>Stop at the first/last collection</source>
         <translation>最初／最後のコレクションで停止</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="140"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
         <source>Wrap to the opposite collection</source>
         <translation>反対側のコレクションに移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="150"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
         <source>Language</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="151"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
         <source>Escape key</source>
         <translation>Escape キー</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="152"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="155"/>
         <source>Folder image boundary</source>
         <translation>フォルダー内の画像の端</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
         <source>Archive page boundary</source>
         <translation>アーカイブページの端</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="157"/>
         <source>First/last folder/archive</source>
         <translation>最初／最後のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="159"/>
         <source>General</source>
         <translation>全般</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="164"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
         <source>Check for updates automatically</source>
         <translation>更新を自動的に確認する</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="170"/>
         <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
         <translation>1 日に 1 回、新しい KetupaView のリリースを確認します。確認なしに何かがインストールされることはありません。ヘルプ &gt; 更新を確認 はどちらの場合も使えます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="180"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="183"/>
         <source>Dark</source>
         <translation>ダーク</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="181"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="184"/>
         <source>Light</source>
         <translation>ライト</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="186"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="189"/>
         <source>Borderless main window</source>
         <translation>メインウィンドウの枠線を非表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="188"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
         <source>Show a colored border around the main window</source>
         <translation>メインウィンドウの周囲に色付きの枠線を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="194"/>
         <source>Keep the border visible when unfocused</source>
         <translation>フォーカスがないときも枠線を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="195"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="198"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>フォーカスがないとき枠線をウィンドウの背景になじませる</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="199"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>枠線の領域を保ちつつ、フォーカスがないときはウィンドウの色に合わせます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="208"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="219"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
         <source>Keep menu bar visible</source>
         <translation>メニューバーを常に表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="225"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>オフの場合、ウィンドウ上部のタイトルバーまたはメニューバーの位置にポインターを移動すると、メニューバーが表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="238"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="246"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="244"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>タイトル、メニュー、ステータスバーの背景の不透明度を設定します。100% は完全に不透明、0% は完全に透明です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>コンパクトな画像カウンターと EXIF 情報ボックスの背景の不透明度を設定します。100% は完全に不透明、0% は完全に透明です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>メニューバーを隠すときにタイトルバーも隠す</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>メニューバーの自動非表示が有効な場合はタイトルバーも隠し、ウィンドウ上部にポインターを移動すると両方を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>メニューバーを隠すときにステータスバーも隠す</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>メニューバーの自動非表示中に下部のステータスバーを隠します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>ステータスバーを隠すときにコンパクトな画像カウンターを表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="270"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>現在の画像番号と総数のみを表示します（例: 1/2）。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="272"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="275"/>
         <source>Bottom left</source>
         <translation>左下</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="274"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="277"/>
         <source>Bottom right</source>
         <translation>右下</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="276"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="279"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="287"/>
         <source>Top left</source>
         <translation>左上</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="281"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="289"/>
         <source>Top right</source>
         <translation>右上</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="299"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="302"/>
         <source>Show bottom image information</source>
         <translation>下部に画像情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="301"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="304"/>
         <source>Show filename and image information</source>
         <translation>ファイル名と画像情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="306"/>
         <source>Show zoom information</source>
         <translation>ズーム情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="305"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="308"/>
         <source>Show tooltips</source>
         <translation>ツールチップを表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="309"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>画像をパンせずにドラッグでウィンドウを移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="313"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="316"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>画像をズームしたときのパンを有効にする</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="320"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
         <source>Use a custom image canvas background color</source>
         <translation>画像キャンバスにカスタム背景色を使用</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="329"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="332"/>
         <source>Appearance</source>
         <translation>外観</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="330"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="333"/>
         <source>Theme</source>
         <translation>テーマ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
         <source>Window border width</source>
         <translation>ウィンドウ枠の幅</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="336"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>ウィンドウ枠の色（名前または #RRGGBB）</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="341"/>
         <source>Delay before hiding the menubar</source>
         <translation>メニューバーを隠すまでの待機時間</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="378"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="381"/>
         <source>Video</source>
         <translation>動画</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="388"/>
+        <source>Thumbnails</source>
+        <translation>サムネイル</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="234"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>ポインターを離してからメニューバーを隠すまでの待機時間を秒単位で設定します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="340"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="343"/>
         <source>Chrome background opacity</source>
         <translation>ウィンドウ装飾の背景の不透明度</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="342"/>
         <source>Image overlay opacity</source>
         <translation>画像オーバーレイの不透明度</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
         <source>Remembered folders and archives</source>
         <translation>記憶するフォルダーとアーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="344"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="347"/>
         <source>Compact counter position</source>
         <translation>コンパクトカウンターの位置</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="345"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="348"/>
         <source>Information overlay position</source>
         <translation>情報オーバーレイの位置</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="356"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>画像キャンバスの色（名前または #RRGGBB）</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="357"/>
         <source>View</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="227"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="230"/>
         <source>Immediately</source>
         <translation>すぐに</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="228"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
         <source> s</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="363"/>
         <source>Media Controls</source>
         <translation>メディアコントロール</translation>
     </message>
@@ -2282,12 +2370,12 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>ショートカット</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="369"/>
         <source>Keyboard</source>
         <translation>キーボード</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="372"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="375"/>
         <source>Slideshow</source>
         <translation>スライドショー</translation>
     </message>
@@ -2302,7 +2390,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>マウス入力</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="384"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="394"/>
         <source>Mouse</source>
         <translation>マウス</translation>
     </message>
@@ -2515,7 +2603,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>フォルダー／アーカイブ一覧キャッシュ</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="390"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="400"/>
         <source>Image Processing</source>
         <translation>画像処理</translation>
     </message>
@@ -2652,6 +2740,81 @@ Increase the archive image limit in Preferences to open it.</source>
         <location filename="../src/preferences/theme_selector.cpp" line="113"/>
         <source>%1 could not be created.</source>
         <translation>%1 を作成できませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>ThumbnailsPreferencesPage</name>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="26"/>
+        <source>Navigate → Thumbnails… (T by default) shows the pages of the current folder or archive; click one to show it. Videos are shown with a placeholder instead of a thumbnail.</source>
+        <translation>移動 → サムネイル…（既定は T）で現在のフォルダーまたはアーカイブのページを一覧表示します。クリックするとそのページを表示します。動画はサムネイルの代わりにプレースホルダーで表示されます。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="31"/>
+        <source>Thumbnail cache</source>
+        <translation>サムネイルキャッシュ</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="36"/>
+        <source>Until the cache limit is reached</source>
+        <translation>キャッシュの上限に達するまで</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="38"/>
+        <source>Until KetupaView closes</source>
+        <translation>KetupaView を閉じるまで</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="40"/>
+        <source>Keep thumbnails</source>
+        <translation>サムネイルの保持</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="45"/>
+        <source> MiB</source>
+        <translation> MiB</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="46"/>
+        <source>Cache limit</source>
+        <translation>キャッシュの上限</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="48"/>
+        <source>Saved thumbnails make a folder or archive open quickly the next time. This matters most for 7z and RAR archives, which are read once from start to end to make them. When the cache grows past its limit, the thumbnails viewed longest ago are removed. The file names do not show which files were viewed, but the thumbnails show the pages.</source>
+        <translation>保存されたサムネイルにより、次回フォルダーやアーカイブをすばやく開けます。特に 7z と RAR のアーカイブで効果があります。これらはサムネイルを作るために先頭から末尾まで一度読み込まれます。キャッシュが上限を超えると、最も長く表示されていないサムネイルから削除されます。ファイル名からは表示したファイルはわかりませんが、サムネイルにはページが写っています。</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="59"/>
+        <source>Location</source>
+        <translation>場所</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="63"/>
+        <source>In use</source>
+        <translation>使用量</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="64"/>
+        <source>Clear thumbnails</source>
+        <translation>サムネイルを削除</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="93"/>
+        <source>Not available</source>
+        <translation>利用できません</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="96"/>
+        <source>Counting…</source>
+        <translation>集計中…</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="100"/>
+        <source>%1 in %n thumbnail(s)</source>
+        <translation>
+            <numerusform>%1（サムネイル %n 件）</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3108,61 +3271,66 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>次のフォルダー／アーカイブ</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="41"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="38"/>
+        <source>Thumbnails</source>
+        <translation>サムネイル</translation>
+    </message>
+    <message>
+        <location filename="../src/core/keyboard_commands.cpp" line="42"/>
         <location filename="../src/core/viewer_display_names.cpp" line="58"/>
         <source>Zoom in</source>
         <translation>拡大</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="42"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="43"/>
         <location filename="../src/core/viewer_display_names.cpp" line="60"/>
         <source>Zoom out</source>
         <translation>縮小</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="38"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="39"/>
         <location filename="../src/core/viewer_display_names.cpp" line="62"/>
         <source>Fit to window</source>
         <translation>ウィンドウに合わせる</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="39"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="40"/>
         <location filename="../src/core/viewer_display_names.cpp" line="64"/>
         <source>Fit to width</source>
         <translation>幅に合わせる</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="40"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="41"/>
         <location filename="../src/core/viewer_display_names.cpp" line="66"/>
         <source>Actual size</source>
         <translation>実際のサイズ</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="49"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="50"/>
         <location filename="../src/core/viewer_display_names.cpp" line="68"/>
         <source>Toggle fullscreen</source>
         <translation>全画面表示を切り替え</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="43"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="44"/>
         <location filename="../src/core/viewer_display_names.cpp" line="70"/>
         <source>Rotate clockwise</source>
         <translation>右に回転</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="45"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="46"/>
         <location filename="../src/core/viewer_display_names.cpp" line="72"/>
         <source>Rotate counter-clockwise</source>
         <translation>左に回転</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="46"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="47"/>
         <location filename="../src/core/viewer_display_names.cpp" line="74"/>
         <source>Flip horizontally</source>
         <translation>左右反転</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="47"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="48"/>
         <location filename="../src/core/viewer_display_names.cpp" line="76"/>
         <source>Flip vertically</source>
         <translation>上下反転</translation>
@@ -3183,19 +3351,19 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>EXIF 情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="52"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="53"/>
         <source>Stop slideshow</source>
         <translation>スライドショーを停止</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/keyboard_commands.cpp" line="102"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="103"/>
         <source>Slideshow: %n second(s)</source>
         <translation>
             <numerusform>スライドショー: %n 秒</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="51"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="52"/>
         <source>Escape / close action</source>
         <translation>Esc／閉じる操作</translation>
     </message>
@@ -3276,19 +3444,32 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>ketupaview::ui::QtVideoPlayer</name>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="85"/>
+        <location filename="../src/video/qt_video_player.cpp" line="118"/>
         <source>The video could not be played.</source>
         <translation>動画を再生できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="183"/>
+        <location filename="../src/video/qt_video_player.cpp" line="216"/>
         <source>unknown</source>
         <translation>不明</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="188"/>
+        <location filename="../src/video/qt_video_player.cpp" line="221"/>
         <source>This video cannot be decoded on this system (%1 video). Its codec may need a hardware decoder that is not available.</source>
         <translation>このシステムではこの動画をデコードできません (%1 動画)。コーデックに、利用できないハードウェアデコーダーが必要な可能性があります。</translation>
+    </message>
+</context>
+<context>
+    <name>ketupaview::ui::ThumbnailOverviewWindow</name>
+    <message>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="98"/>
+        <source>Thumbnails</source>
+        <translation>サムネイル</translation>
+    </message>
+    <message>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="99"/>
+        <source>Thumbnails – %1</source>
+        <translation>サムネイル – %1</translation>
     </message>
 </context>
 <context>

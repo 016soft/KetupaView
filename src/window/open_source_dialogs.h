@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ketupaview/core/viewer_preferences.h>
+
 #include <QString>
 #include <QStringList>
 
@@ -23,9 +25,19 @@ namespace ketupaview::ui {
 [[nodiscard]] QString openDialogStartDirectory(const QString &currentPath,
                                                const QString &lastDirectory);
 
+// Whether a picker preference means Qt's built-in dialog. Automatic follows
+// `automaticChoosesBuiltIn` (see platform::fileDialogsNeedBuiltInPicker).
+[[nodiscard]] bool usesBuiltInFilePicker(ketupaview::FilePickerMode mode,
+                                         bool automaticChoosesBuiltIn);
+// The same for this process: on Linux the preference applies (Automatic
+// probes the portal once, inside a Flatpak); elsewhere always the native one.
+[[nodiscard]] bool usesBuiltInFilePicker(ketupaview::FilePickerMode mode);
+
 // Modal pickers; return an empty string when cancelled.
 [[nodiscard]] QString askForImageFile(QWidget *parent, const QString &startDirectory,
-                                      const QStringList &nameFilters);
-[[nodiscard]] QString askForImageFolder(QWidget *parent, const QString &startDirectory);
+                                      const QStringList &nameFilters,
+                                      ketupaview::FilePickerMode picker);
+[[nodiscard]] QString askForImageFolder(QWidget *parent, const QString &startDirectory,
+                                        ketupaview::FilePickerMode picker);
 
 } // namespace ketupaview::ui

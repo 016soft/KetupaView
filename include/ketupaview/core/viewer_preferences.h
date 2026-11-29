@@ -47,8 +47,21 @@ inline constexpr bool DefaultKeepOnlyNearbyPages = true;
 // is loaded (0: every step loads at once).
 inline constexpr int DefaultPageTurnSettleMilliseconds = 150;
 inline constexpr int MaximumPageTurnSettleMilliseconds = 1000;
+// The thumbnail overview's disk cache: its size limit, and whether it is
+// kept between sessions.
+inline constexpr int DefaultThumbnailCacheLimitMiB = 512;
+inline constexpr int MinimumThumbnailCacheLimitMiB = 16;
+inline constexpr int MaximumThumbnailCacheLimitMiB = 64 * 1024;
 inline constexpr std::array<int, 7> AdditionalSlideshowIntervalsSeconds{
     10, 15, 20, 25, 30, 60, 90};
+
+enum class ThumbnailCacheMode : int {
+    // Kept between sessions; the thumbnails used longest ago are removed
+    // when the cache grows past its limit.
+    KeepUntilLimit = 0,
+    // Removed when KetupaView closes (the limit still applies meanwhile).
+    ClearOnClose = 1,
+};
 
 enum class NavigationBoundary : int {
     Stop = 0,
@@ -76,6 +89,15 @@ enum class EscapeBehavior : int {
     ExitFullscreen = 0,
     CloseWindow = 1,
     DoNothing = 2,
+};
+
+// Which file picker the Open file/folder commands use (Linux only; other
+// systems always use the native dialog). Automatic picks the built-in Qt
+// dialog only where the system picker would hide a file's real folder.
+enum class FilePickerMode : int {
+    Automatic = 0,
+    System = 1,
+    BuiltIn = 2,
 };
 
 enum class ImageScalingMode : int {
@@ -189,6 +211,9 @@ struct ViewerPreferences final {
     int scaledImageCacheMiB = DefaultScaledImageCacheBudgetMiB;
     int collectionListingCacheMiB = DefaultCollectionListingCacheBudgetMiB;
     EscapeBehavior escapeBehavior = EscapeBehavior::ExitFullscreen;
+    FilePickerMode filePicker = FilePickerMode::Automatic;
+    ThumbnailCacheMode thumbnailCache = ThumbnailCacheMode::KeepUntilLimit;
+    int thumbnailCacheLimitMiB = DefaultThumbnailCacheLimitMiB;
     NavigationBoundary folderPageBoundary = NavigationBoundary::Stop;
     NavigationBoundary archivePageBoundary = NavigationBoundary::Stop;
     NavigationBoundary collectionBoundary = NavigationBoundary::Stop;

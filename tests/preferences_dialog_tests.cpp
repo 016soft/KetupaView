@@ -202,6 +202,52 @@ bool testAutomaticUpdateChecksOption(const ketupaview::ViewerPreferences &defaul
     return ok;
 }
 
+// The Linux-only file picker choice on OS Integration: shows the stored
+// mode, saves a change on OK, and Restore defaults selects Automatic.
+bool testFilePickerOption(const ketupaview::ViewerPreferences &defaults)
+{
+    bool ok = true;
+    ketupaview::ViewerPreferences stored = defaults;
+    stored.filePicker = ketupaview::FilePickerMode::BuiltIn;
+    PreferencesDialog dialog(stored);
+    auto *picker = dialog.findChild<QComboBox *>(QStringLiteral("filePickerMode"));
+#if defined(Q_OS_LINUX)
+    ok &= check(picker != nullptr && picker->count() == 3 &&
+                    picker->currentData().toInt() ==
+                        static_cast<int>(ketupaview::FilePickerMode::BuiltIn) &&
+                    dialog.findChild<QLabel *>(QStringLiteral("filePickerAutomaticStatus")) !=
+                        nullptr,
+                "OS Integration shows the stored file picker and what Automatic chooses");
+    if (picker == nullptr) {
+        return false;
+    }
+    QPushButton *restore = nullptr;
+    for (QPushButton *button : dialog.findChildren<QPushButton *>()) {
+        if (button->text() == QStringLiteral("Restore defaults")) {
+            restore = button;
+        }
+    }
+    if (restore != nullptr) {
+        restore->click();
+    }
+    ok &= check(restore != nullptr &&
+                    picker->currentData().toInt() ==
+                        static_cast<int>(ketupaview::FilePickerMode::Automatic),
+                "Restore defaults selects the Automatic file picker");
+    picker->setCurrentIndex(
+        picker->findData(static_cast<int>(ketupaview::FilePickerMode::System)));
+    if (auto *buttons = dialog.findChild<QDialogButtonBox *>()) {
+        buttons->button(QDialogButtonBox::Ok)->click();
+    }
+    ok &= check(dialog.result() == QDialog::Accepted &&
+                    dialog.preferences().filePicker == ketupaview::FilePickerMode::System,
+                "OK saves the chosen file picker");
+#else
+    ok &= check(picker == nullptr, "the file picker choice is shown on Linux only");
+#endif
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -278,6 +324,7 @@ int main(int argc, char **argv)
     }
 
     ok &= testAutomaticUpdateChecksOption(defaults);
+    ok &= testFilePickerOption(defaults);
     ok &= check(wrappedLabelsFitWithLargeFont(defaults, app),
                 "wrapped Preferences notes grow to their text height with a large font");
 

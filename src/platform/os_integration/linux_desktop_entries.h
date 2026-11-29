@@ -26,7 +26,19 @@ QString desktopQuote(const QString &value);
 
 QString shellQuote(QString value);
 
+// The Nautilus script to manage: ours if present, else an existing script of
+// another KetupaView installation (so a handover replaces it instead of adding
+// a second entry), else the system-language name.
 QString nautilusScriptPath(const IntegrationOptions &options);
+
+// The installation a context-menu file (Dolphin service menu or Nautilus
+// script) launches, read from its command line: the Flatpak or a launcher
+// path. Empty `path` and no `flatpak` when the command is not recognised.
+struct ContextMenuLauncher final {
+    bool flatpak = false;
+    QString path;
+};
+ContextMenuLauncher contextMenuLauncher(const QByteArray &body);
 
 QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &options,
                         const IntegrationCatalog &catalog);

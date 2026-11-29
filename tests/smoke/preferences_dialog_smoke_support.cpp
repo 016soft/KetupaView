@@ -81,7 +81,13 @@ bool verifyPreferencesDialogControls(const ketupaview::ViewerPreferences &prefer
         dialog.findChild<QCheckBox *>(QStringLiteral("enableVideoPlayback"));
     const auto *unloadVideoPlayer =
         dialog.findChild<QCheckBox *>(QStringLiteral("unloadVideoPlayer"));
-    return tabs != nullptr && tabs->count() == 10 && shortcut != nullptr &&
+    const auto *thumbnailCacheMode =
+        dialog.findChild<QComboBox *>(QStringLiteral("thumbnailCacheMode"));
+    const auto *thumbnailCacheLimit =
+        dialog.findChild<QSpinBox *>(QStringLiteral("thumbnailCacheLimitMiB"));
+    return tabs != nullptr && tabs->count() == 11 && shortcut != nullptr &&
+           thumbnailCacheMode != nullptr && thumbnailCacheLimit != nullptr &&
+           thumbnailCacheLimit->value() == preferences.thumbnailCacheLimitMiB &&
            enableVideoPlayback != nullptr && unloadVideoPlayer != nullptr &&
            enableVideoPlayback->isChecked() == preferences.enableVideoPlayback &&
            showExifInformationShortcut != nullptr && deleteCurrentFileShortcut != nullptr &&

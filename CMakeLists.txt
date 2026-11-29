@@ -35,9 +35,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OpenGL_GL_PREFERENCE LEGACY)
 endif()
 
-find_package(Qt6 6.12 REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
+# Qt 6.11 is the minimum for the stable KDE Flatpak runtime experiment.
+# Windows and both AppImage release toolchains remain pinned to Qt 6.12 in CI.
+set(KETUPAVIEW_MIN_QT_VERSION 6.11)
+find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
+message(STATUS "KetupaView Qt version: ${Qt6_VERSION} (minimum ${KETUPAVIEW_MIN_QT_VERSION})")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    find_package(Qt6 6.12 REQUIRED COMPONENTS DBus)
+    find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS DBus)
 endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewDependencies.cmake")
 
@@ -121,6 +125,7 @@ add_library(ketupaview_core
     src/core/keyboard_commands.cpp
     src/core/viewer_display_names.cpp
     src/core/viewer_preferences.cpp
+    src/core/preference_value_names.cpp
     src/core/system_memory.cpp
     src/core/logging_settings.cpp
     src/core/application_log.cpp
@@ -141,7 +146,9 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     set(KETUPAVIEW_ARCHIVE_BACKEND
         src/archive/archive_errors.cpp
         src/archive/libarchive_backend.cpp
+        src/archive/libarchive_entry_reading.cpp
         src/archive/libarchive_file_reader.cpp
+        src/archive/libarchive_member_pass.cpp
         src/archive/rar5_metadata_scanner.cpp
         src/archive/zip_archive_utils.cpp
         src/archive/zip_listing_backend.cpp
@@ -256,6 +263,12 @@ add_library(ketupaview_ui
     src/window/source_session.cpp
     src/window/page_step_scheduler.cpp
     src/window/minimized_memory_release.cpp
+    src/preferences/thumbnails_preferences_page.cpp
+    src/thumbnails/thumbnail_disk_cache.cpp
+    src/thumbnails/thumbnail_generator.cpp
+    src/thumbnails/thumbnail_list_model.cpp
+    src/thumbnails/thumbnail_overview.cpp
+    src/thumbnails/thumbnail_overview_window.cpp
 )
 set_target_properties(ketupaview_ui PROPERTIES AUTORCC ON)
 target_include_directories(ketupaview_ui PRIVATE src)
@@ -267,7 +280,7 @@ target_compile_definitions(ketupaview_ui PRIVATE KETUPAVIEW_HAS_WEBP=1
     # Debug builds fail when a loading-layer file operation runs on the GUI thread.
     $<$<CONFIG:Debug>:KETUPAVIEW_CHECK_WORKER_THREAD_IO=1>)
 if(KETUPAVIEW_ENABLE_VIDEO)
-    find_package(Qt6 6.12 REQUIRED COMPONENTS Multimedia)
+    find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS Multimedia)
     # Qt Multimedia lives only in this separately loaded module, never in the
     # application: on Linux it requires the host's OpenGL libraries, and a host
     # without them must still start KetupaView (src/video/video_module_loader.h).
@@ -277,6 +290,15 @@ if(KETUPAVIEW_ENABLE_VIDEO)
     set_target_properties(ketupaview_video PROPERTIES PREFIX "")
     target_include_directories(ketupaview_video PRIVATE src)
     target_link_libraries(ketupaview_video PRIVATE Qt6::Multimedia Qt6::Gui ketupaview_core)
+    # Only the Qt 6.11 Flatpak experiment has the Vulkan AV1 decoder failure.
+    # Keep the Qt 6.12 packages and native builds on Qt's normal device policy.
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND KETUPAVIEW_FLATPAK_CODEC_EXTENSION
+       AND Qt6Multimedia_VERSION VERSION_LESS "6.12")
+        set(KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND ON)
+        target_compile_definitions(ketupaview_video PRIVATE
+            KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND=1)
+        message(STATUS "Qt 6.11 Flatpak: prefer CUDA/VA-API over the broken Vulkan decoder")
+    endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         include(GNUInstallDirs)
         set(_ketupaview_video_libdir "${CMAKE_INSTALL_LIBDIR}")
@@ -394,7 +416,9 @@ qt_add_translations(
         src/archive/archive_backend_stub.cpp
         src/archive/archive_errors.cpp
         src/archive/libarchive_backend.cpp
+        src/archive/libarchive_entry_reading.cpp
         src/archive/libarchive_file_reader.cpp
+        src/archive/libarchive_member_pass.cpp
         src/archive/zip_listing_backend.cpp
         src/archive/zip_member_reader.cpp
     TS_FILE_BASE ketupaview

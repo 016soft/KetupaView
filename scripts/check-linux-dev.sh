@@ -51,7 +51,7 @@ done
 if [[ -n $qt_cmake_dir ]]; then
     echo "INFO Qt CMake config: $qt_cmake_dir"
 else
-    echo "INFO Qt: run 'cmake --preset linux-system-debug' for precise Qt 6.12/component validation."
+    echo "INFO Qt: run 'cmake --preset linux-system-debug' for precise Qt 6.11+ component validation."
 fi
 printf '\nNative Linux packages are checked without modifying your machine.\n'
 if ((failures)); then

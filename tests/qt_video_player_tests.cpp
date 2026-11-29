@@ -37,6 +37,24 @@ bool check(bool condition, const std::string &description)
     return condition;
 }
 
+bool decoderDevicePolicy()
+{
+    constexpr auto variable = "QT_FFMPEG_DECODING_HW_DEVICE_TYPES";
+    const bool wasSet = qEnvironmentVariableIsSet(variable);
+    const QByteArray previous = qgetenv(variable);
+    QtVideoPlayer player;
+#ifdef KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND
+    if (!wasSet) {
+        const QByteArray selected = qgetenv(variable);
+        return check(selected == "vaapi" || selected == "cuda,vaapi",
+                     "Qt 6.11 Flatpak: exclude Vulkan, retain supported hardware backends");
+    }
+#endif
+    return check(qEnvironmentVariableIsSet(variable) == wasSet &&
+                     qgetenv(variable) == previous,
+                 "decoder policy respects an explicit override or unchanged native default");
+}
+
 bool waitFor(const std::function<bool()> &condition, int timeoutMs)
 {
     QElapsedTimer timer;
@@ -435,7 +453,7 @@ int main(int argc, char **argv)
         return 2;
     }
     const QDir fixtures(QString::fromLocal8Bit(argv[1]));
-    bool ok = true;
+    bool ok = decoderDevicePolicy();
     ok &= canvasKeepsViewForFrames();
     ok &= canvasClickTogglesVideo();
     ok &= videoClickDefersWindowMove();

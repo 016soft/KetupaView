@@ -15,6 +15,7 @@
 #include "navigation/slideshow_controller.h"
 #include "video/video_playback_controller.h"
 #include "video/video_formats.h"
+#include "thumbnails/thumbnail_overview.h"
 #include "ui/application_theme.h"
 #include "platform/new_instance_launcher.h"
 #include "window/open_source_dialogs.h"
@@ -216,6 +217,8 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     if (!startup.geometry.isEmpty()) {
         restoreGeometry(startup.geometry);
     }
+    thumbnails_ = new ketupaview::ui::ThumbnailOverview(this, *navigationController_);
+    thumbnails_->setCacheLocation(settingsStore_.filePath(), startup.positionStoreKey);
     navigationController_->setPositionStoreDirectory(std::move(startup.positionStoreDirectory),
                                                      std::move(startup.positionStoreKey));
     preferences_ = std::move(startup.preferences);
@@ -579,8 +582,8 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
         const QString startDirectory =
             ketupaview::ui::openDialogStartDirectory(sourceSession_->currentPath(), sourceSession_->lastDirectory());
         const QString path = command == ketupaview::ViewerCommand::OpenImage
-            ? ketupaview::ui::askForImageFile(this, startDirectory, supportedNameFilters())
-            : ketupaview::ui::askForImageFolder(this, startDirectory);
+            ? ketupaview::ui::askForImageFile(this, startDirectory, supportedNameFilters(), preferences_.filePicker)
+            : ketupaview::ui::askForImageFolder(this, startDirectory, preferences_.filePicker);
         const auto openOperation = ketupaview::ui::NavigationTraceSession::beginCommand(
             ketupaview::ui::viewerCommandTraceName(command), input);
         if (!path.isEmpty()) {
@@ -611,7 +614,7 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
                                                 ketupaview::logFilePathForSettingsFile(
                                                     settingsStore_.filePath()),
                                                 std::move(positions),
-                                                updateController_->automaticChecksAccess())) {
+                                                updateController_->automaticChecksAccess(), thumbnails_->cacheAccess())) {
             preferences_ = std::move(*accepted);
             savePreferences();
             // The theme file may have been edited from the dialog.
@@ -632,6 +635,7 @@ void MainWindow::dispatchCommand(ketupaview::ViewerCommand command,
     case ketupaview::ViewerCommand::NextCollection:
         navigateCollection(true, operationId, input);
         break;
+    case ketupaview::ViewerCommand::ShowThumbnails: thumbnails_->show(); break;
     case ketupaview::ViewerCommand::FitToWindow: canvas_->fitToWindow(); updateStatus(); break;
     case ketupaview::ViewerCommand::FitToWidth: canvas_->fitToWidth(); updateStatus(); break;
     case ketupaview::ViewerCommand::ActualSize: canvas_->showActualSize(); updateStatus(); break;
@@ -722,6 +726,7 @@ void MainWindow::applyPreferences()
         // Video files stop or start being pages: list the current collection again.
         navigationController_->supportedFormatsChanged();
     }
+    thumbnails_->applyPreferences(preferences_, static_cast<std::int64_t>(preferences_.archiveImageEntryLimitMiB) * 1024 * 1024, imageLoadingController_->pageFormats());
     if (slideshowController_ != nullptr) {
         slideshowController_->setRepeat(preferences_.slideshowRepeat);
         slideshowController_->setRandom(preferences_.slideshowRandom);
@@ -810,8 +815,9 @@ bool MainWindow::shutdownBackgroundWork(int timeoutMilliseconds)
     QDeadlineTimer deadline(timeoutMilliseconds);
     const bool positionsWritten =
         navigationController_->flushPositions(static_cast<int>(deadline.remainingTime()));
+    const bool thumbnailsStopped = thumbnails_->shutdown(static_cast<int>(deadline.remainingTime()));
     return imageLoadingController_->shutdown(static_cast<int>(deadline.remainingTime())) &&
-           positionsWritten;
+           positionsWritten && thumbnailsStopped;
 }
 
 void MainWindow::updateWindowTitle()
@@ -829,6 +835,7 @@ void MainWindow::updateStatus()
     const ketupaview::ImageSequence &sequence = navigationController_->sequence();
     mediaControlPanel_->updateSequenceState(sequence.count(), sequence.currentIndex(),
                                             sequence.hasCurrent() && canvas_->hasImage());
+    thumbnails_->update();
 }
 
 QStringList MainWindow::supportedNameFilters() const

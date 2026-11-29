@@ -17,7 +17,7 @@ struct KeyboardCommand final {
 };
 
 // Preferences row order. Slideshow interval N maps to an N-second interval.
-constexpr std::array<KeyboardCommand, 32> KeyboardCommands{{
+constexpr std::array<KeyboardCommand, 33> KeyboardCommands{{
     {"openImageAction", "Ctrl+O", QT_TRANSLATE_NOOP("ViewerPreferences", "Open image"), 0},
     {"openFolderAction", "Ctrl+Shift+O", QT_TRANSLATE_NOOP("ViewerPreferences", "Open folder"), 0},
     {"openNewInstanceAction", "",
@@ -35,6 +35,7 @@ constexpr std::array<KeyboardCommand, 32> KeyboardCommands{{
      QT_TRANSLATE_NOOP("ViewerPreferences", "Previous folder/archive"), 0},
     {"nextCollectionAction", "Ctrl+Right",
      QT_TRANSLATE_NOOP("ViewerPreferences", "Next folder/archive"), 0},
+    {"showThumbnailsAction", "T", QT_TRANSLATE_NOOP("ViewerPreferences", "Thumbnails"), 0},
     {"fitWindowAction", "F", QT_TRANSLATE_NOOP("ViewerPreferences", "Fit to window"), 0},
     {"fitWidthAction", "W", QT_TRANSLATE_NOOP("ViewerPreferences", "Fit to width"), 0},
     {"actualSizeAction", "1", QT_TRANSLATE_NOOP("ViewerPreferences", "Actual size"), 0},

@@ -2,13 +2,19 @@
 
 #include "wrapped_note.h"
 
+#include "platform/document_portal_path.h"
+
 #include <QCheckBox>
+#include <QComboBox>
+#include <QFormLayout>
 #include <QGridLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QVBoxLayout>
 
 #include <algorithm>
 
+using ketupaview::FilePickerMode;
 using ketupaview::platform::IntegrationFeature;
 using ketupaview::platform::IntegrationRequest;
 using ketupaview::platform::IntegrationResult;
@@ -24,7 +30,8 @@ std::size_t featureIndex(IntegrationFeature feature)
 
 } // namespace
 
-OsIntegrationPage::OsIntegrationPage(QWidget *parent)
+OsIntegrationPage::OsIntegrationPage(const ketupaview::ViewerPreferences &preferences,
+                                     QWidget *parent)
     : QWidget(parent)
 {
     setObjectName(QStringLiteral("osIntegrationPage"));
@@ -67,6 +74,7 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
         this);
     makeWrappedNote(notice);
     layout->addWidget(notice);
+    addFilePickerGroup(layout);
     errorStatus_ = new QLabel(this);
     errorStatus_->setObjectName(QStringLiteral("osIntegrationError"));
     makeWrappedNote(errorStatus_);
@@ -85,6 +93,65 @@ OsIntegrationPage::OsIntegrationPage(QWidget *parent)
     track(IntegrationFeature::FolderContextMenu);
     refreshStates();
     touched_.fill(false);
+    setPreferences(preferences);
+}
+
+void OsIntegrationPage::addFilePickerGroup(QLayout *layout)
+{
+#ifdef Q_OS_LINUX
+    auto *group = new QGroupBox(tr("File picker"), this);
+    auto *form = new QFormLayout(group);
+    form->setLabelAlignment(Qt::AlignLeft);
+    filePicker_ = new QComboBox(group);
+    filePicker_->setObjectName(QStringLiteral("filePickerMode"));
+    filePicker_->addItem(tr("Automatic"), static_cast<int>(FilePickerMode::Automatic));
+    filePicker_->addItem(tr("System file picker"), static_cast<int>(FilePickerMode::System));
+    filePicker_->addItem(tr("Built-in file picker"), static_cast<int>(FilePickerMode::BuiltIn));
+    form->addRow(tr("Open file and Open folder use"), filePicker_);
+    form->addRow(createWrappedNote(
+        tr("The system file picker matches your desktop. In a Flatpak on a system with an older "
+           "desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), "
+           "it does not tell KetupaView where the chosen file is: the file opens on its own, "
+           "without the previous or next image, archive or folder. The built-in file picker "
+           "always opens the real location, but looks different from your desktop."),
+        group));
+
+    // What Automatic chooses here. Inside a Flatpak this asks the portal once
+    // (cached), the same answer the Open commands use.
+    QString automatic;
+    if (!ketupaview::platform::runningInFlatpak()) {
+        automatic = tr("Automatic uses the system file picker: KetupaView is not running in a "
+                       "Flatpak.");
+    } else if (ketupaview::platform::documentPortalReportsHostPaths()) {
+        automatic = tr("Automatic uses the system file picker: this system's desktop portal "
+                       "reports file locations.");
+    } else {
+        automatic = tr("Automatic uses the built-in file picker: this system's desktop portal "
+                       "cannot report file locations.");
+    }
+    QLabel *automaticStatus = createWrappedNote(automatic, group);
+    automaticStatus->setObjectName(QStringLiteral("filePickerAutomaticStatus"));
+    form->addRow(automaticStatus);
+    layout->addWidget(group);
+#else
+    Q_UNUSED(layout)
+#endif
+}
+
+void OsIntegrationPage::setPreferences(const ketupaview::ViewerPreferences &preferences)
+{
+    if (filePicker_ != nullptr) {
+        filePicker_->setCurrentIndex(
+            filePicker_->findData(static_cast<int>(preferences.filePicker)));
+    }
+}
+
+void OsIntegrationPage::applyTo(ketupaview::ViewerPreferences &preferences) const
+{
+    if (filePicker_ != nullptr) {
+        preferences.filePicker =
+            static_cast<FilePickerMode>(filePicker_->currentData().toInt());
+    }
 }
 
 void OsIntegrationPage::updateRow(IntegrationFeature feature, QCheckBox *checkBox,

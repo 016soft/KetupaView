@@ -14,7 +14,9 @@ ALLOWED = {
     # and dispatchCommand maps every viewer command. The next cut would be a
     # command dispatcher of its own (see the APP-1 review notes). 839: wiring
     # of the self-updater (src/update/UpdateController owns its behaviour).
-    "src/main_window.cpp": 839,
+    # 846: wiring of the thumbnail overview (src/thumbnails/ThumbnailOverview
+    # owns its window, generator and disk cache).
+    "src/main_window.cpp": 846,
 }
 
 

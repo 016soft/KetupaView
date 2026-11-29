@@ -78,4 +78,17 @@ struct ZipEntryLocator final {
                                         std::int64_t maxBytes = MaxImageEntryBytes,
                                         MemberSink *sink = nullptr);
 
+// Reads several members in one pass from the start of the archive to its
+// end, calling `visit` with each member of `entryPaths` in archive order.
+// Formats that must decompress everything before a member (solid 7z and RAR)
+// then decompress the archive once instead of once per member; ZIP members
+// are read one by one through the central directory. A member that cannot be
+// read is visited with ReadResult::error set and no bytes. `visit` returns
+// false to stop early. Returns an error for the archive as a whole (it could
+// not be opened or scanned), else empty; members never reached are not
+// visited. Stops when cancellationRequested().
+using EntryVisitor = std::function<bool(const QString &entryPath, ReadResult result)>;
+[[nodiscard]] QString readImageEntries(const QString &archivePath, const QStringList &entryPaths,
+                                       std::int64_t maxBytes, const EntryVisitor &visit);
+
 } // namespace ketupaview::archive

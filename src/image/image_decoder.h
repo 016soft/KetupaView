@@ -97,4 +97,10 @@ struct ImageDecodeResult final {
                                                ketupaview::archive::MaxImageEntryBytes,
                                            const DisplayDecodeTarget &display = {});
 
+// decodeImage() for an archive member whose bytes were already read (see
+// ketupaview::archive::readImageEntries); `source` names the member.
+[[nodiscard]] ImageDecodeResult decodeImageData(const ImageReference &source,
+                                               const QByteArray &bytes, bool autoOrientation,
+                                               const DisplayDecodeTarget &display = {});
+
 } // namespace ketupaview::ui

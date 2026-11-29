@@ -451,7 +451,7 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
                 result.archivePasswordRequired = bytes.passwordRequired;
                 return result;
             }
-            webpBytes = bytes.bytes;
+            return decodeImageData(source, bytes.bytes, autoOrientation, display);
         } else {
             QFile file(fromUtf8(source.containerPath));
             if (!file.open(QIODevice::ReadOnly)) {
@@ -527,18 +527,37 @@ ImageDecodeResult decodeImage(const ImageReference &source, bool autoOrientation
         result.archivePasswordRequired = bytes.passwordRequired;
         return result;
     }
+    return decodeImageData(source, bytes.bytes, autoOrientation, display);
+}
+
+ImageDecodeResult decodeImageData(const ImageReference &source, const QByteArray &bytes,
+                                  bool autoOrientation, const DisplayDecodeTarget &display)
+{
+#ifdef KETUPAVIEW_HAS_WEBP
+    if (isWebPSource(source)) {
+        // An animated WebP plays from the bytes at full size; decodeWebP
+        // only reduces still images.
+        ImageDecodeResult webp = decodeWebP(bytes, display);
+        webp.encodedBytes = bytes.size();
+        if (ketupaview::cancellationRequested()) {
+            markCancelled(webp);
+        }
+        return webp;
+    }
+#endif
+    ImageDecodeResult result;
     QBuffer buffer;
-    buffer.setData(bytes.bytes);
+    buffer.setData(bytes);
     if (!buffer.open(QIODevice::ReadOnly)) {
         result.error = buffer.errorString();
         return result;
     }
-    result.encodedBytes = bytes.bytes.size();
+    result.encodedBytes = bytes.size();
     readCancellably(&buffer, formatOverrideForAlias(source), source, autoOrientation, display,
                     false, result);
     if (result.animated) {
         // Keep archive bytes in the result because playback starts after this reader is destroyed.
-        result.animationData = bytes.bytes;
+        result.animationData = bytes;
     }
     return result;
 }

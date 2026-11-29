@@ -32,6 +32,7 @@ system, exits without running the destructors that would wait for it.
 | Image | `src/image` | `ImageLoadingController` (image requests, decoded cache, prefetch, shutdown) with `ListingService` (folder and archive listings, revisions, sibling discovery, open targets) and the injectable `ImageLoadingFileOperations`; `PageFormats` (which suffixes are pages, images plus videos while video is on); decoder; caches; reading positions (`CollectionPositionStore`, written in the background by `CollectionPositionWriter`); `ImageCanvas` (display, transform, scaling) with `CanvasMouseController` (mouse actions, pan/window drags, click-to-pause) and `CanvasOverlays` (information and warning boxes) |
 | Theme | `src/theme` | Overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, the `theme.ini` key table (`theme_keys`), parsing and watching |
 | Video | `src/video` | Qt Multimedia playback: `VideoPlaybackController` (play/stop, transport, Space to pause, closing an idle player) the `VideoPlayer` interface and `video_module_loader` (loads the separate `ketupaview_video` module on the first video, with a readable message when a host library is missing), and `QtVideoPlayer` inside that module (`QMediaPlayer` + `QVideoSink`, archive members from memory or, above 256 MiB, from an extracted temporary file; frame orientation and statistics). Frames are drawn by `ImageCanvas::setVideoFrame()`, so view commands need no video path |
+| Thumbnails | `src/thumbnails` | The thumbnail overview: `ThumbnailOverview` (what `MainWindow` talks to), its window and model, `ThumbnailGenerator` (thumbnails on background threads, one pass over 7z/RAR archives) and `ThumbnailDiskCache` |
 | Navigation | `src/navigation` | Page and collection navigation state machines, collection catalog, slideshow timer. Talks to the UI only through callbacks |
 | Window / UI | `src/window`, `src/ui` | `SourceSession`, frameless chrome, menus, context menu, overlays, toasts, loading indicator, dialogs, settings store, theme |
 | Preferences / i18n | `src/preferences`, `src/i18n` | Preference pages that edit a copy of `ViewerPreferences`; translation catalog installation |
@@ -97,6 +98,7 @@ system, exits without running the destructors that would wait for it.
 | General pool (3) | Revisions, fingerprints, sibling discovery, open targets, cache-hit verification |
 | Prefetch (1) | Neighbour decodes (at most 2 queued) |
 | Position writer (1) | Reading positions: writes, pruning, migration, counting, clearing |
+| Thumbnails (2 + 1 + 1) | Overview thumbnails at low priority: page decodes, one 7z/RAR archive pass, disk cache pruning, counting and clearing |
 | Trace writer (1) | JSONL output, only with `--perf-log` |
 
 | Cache | Default budget | Key / validation |
@@ -104,6 +106,8 @@ system, exits without running the destructors that would wait for it.
 | Decoded images (`DecodedImageCache`) | 256 MiB | page + orientation + archive limit; the entry records its source revision, checked in the background on a hit |
 | Scaled images (`ScaledImageProvider`) | 64 MiB | display identity + device-pixel size |
 | Listings (`CollectionListingCache`) | 32 MiB, 128 entries | path + kind, validated by revision and page-format revision |
+| Thumbnails (`ThumbnailDiskCache`) | on disk, 512 MiB, kept or cleared on close | HMAC-SHA256(path + revision) under the per-installation key; least recently used removed past the limit |
+| Overview thumbnails (`ThumbnailListModel`) | 96 MiB | row of the open overview |
 | Reading positions (`CollectionPositionStore`) | on disk, unlimited by default | HMAC-SHA256(path) under a per-installation key; no path stored; page count must match |
 
 The overall budget is split 8:2:1 across the first three caches, or set per
@@ -115,6 +119,7 @@ cache in advanced mode in Image Processing preferences.
 | --- | --- |
 | Open → decode → display | `src/window/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
 | Reading positions | `src/image/collection_position_store.cpp`, `src/image/collection_position_writer.cpp`, `src/preferences/remembered_positions_controls.cpp` |
+| Thumbnail overview | `src/thumbnails/` (see [thumbnail overview](thumbnail-overview.md)) |
 | Mouse input on the image | `src/image/canvas_mouse_controller.cpp`, `src/image/canvas_mouse_mapping.cpp` |
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |

@@ -17,4 +17,9 @@ ReadResult readImageEntry(const QString &, const QString &, std::int64_t, Member
     return {{}, QCoreApplication::translate("ArchiveErrors", "Archive support is unavailable in this build"), false};
 }
 
+QString readImageEntries(const QString &, const QStringList &, std::int64_t, const EntryVisitor &)
+{
+    return QCoreApplication::translate("ArchiveErrors", "Archive support is unavailable in this build");
+}
+
 } // namespace ketupaview::archive

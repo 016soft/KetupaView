@@ -83,100 +83,106 @@
         <translation>Impossibile inizializzare la funzione di ricerca dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="236"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="343"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="59"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="166"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="49"/>
         <source>Cannot allocate archive reader</source>
         <translation>Impossibile allocare il lettore di archivi</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="200"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="272"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="373"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="95"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="196"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="159"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="64"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="121"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="202"/>
         <source>Archive has too many entries</source>
         <translation>L&apos;archivio contiene troppe voci</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="191"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="150"/>
         <source>Encrypted RAR entries are not supported</source>
         <translation>Le voci RAR cifrate non sono supportate</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="194"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="153"/>
         <source>Multi-volume RAR archives are not supported</source>
         <translation>Gli archivi RAR multi-volume non sono supportati</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="197"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="202"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="156"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="161"/>
         <source>Could not validate RAR5 archive metadata</source>
         <translation>Impossibile convalidare i metadati dell&apos;archivio RAR5</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="281"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="104"/>
         <location filename="../src/archive/zip_listing_backend.cpp" line="168"/>
         <source>Archive has too many image entries</source>
         <translation>L&apos;archivio contiene troppe immagini</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="294"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="117"/>
         <source>Cannot read archive listing</source>
         <translation>Impossibile leggere l&apos;elenco dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="304"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="127"/>
         <source>Archive listing failed</source>
         <translation>Impossibile creare l&apos;elenco dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="330"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="153"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="34"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="140"/>
         <source>Invalid archive entry size limit</source>
         <translation>Limite di dimensione della voce di archivio non valido</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="379"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="202"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="72"/>
         <source>Cannot scan archive</source>
         <translation>Impossibile esaminare l&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="385"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="208"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="80"/>
         <source>Archive entry is encrypted or not a regular file</source>
         <translation>La voce dell&apos;archivio è crittografata o non è un file normale</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="396"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="178"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="304"/>
         <source>Archive image exceeds the configured size limit</source>
         <translation>L&apos;immagine nell&apos;archivio supera il limite di dimensione configurato</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="428"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="205"/>
         <source>Archive entry read failed</source>
         <translation>Impossibile leggere la voce dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="433"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="210"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="400"/>
         <source>Decompressed archive image exceeds the size limit</source>
         <translation>L&apos;immagine estratta dall&apos;archivio supera il limite di dimensione</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="445"/>
-        <location filename="../src/archive/libarchive_backend.cpp" line="504"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="268"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="222"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="348"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="410"/>
         <source>Cannot store the extracted archive member</source>
         <translation>Impossibile salvare l&apos;elemento estratto dall&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="458"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="222"/>
         <source>Image entry not found</source>
         <translation>Voce immagine non trovata</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="460"/>
+        <location filename="../src/archive/libarchive_backend.cpp" line="224"/>
+        <location filename="../src/archive/libarchive_member_pass.cpp" line="96"/>
         <source>Archive scan failed</source>
         <translation>Impossibile esaminare l&apos;archivio</translation>
     </message>
@@ -263,7 +269,7 @@
         <translation>Impossibile aprire la voce immagine ZIP</translation>
     </message>
     <message>
-        <location filename="../src/archive/libarchive_backend.cpp" line="439"/>
+        <location filename="../src/archive/libarchive_entry_reading.cpp" line="216"/>
         <location filename="../src/archive/zip_member_reader.cpp" line="402"/>
         <source>Archive image exceeds the supported buffer size</source>
         <translation>L&apos;immagine nell&apos;archivio supera la dimensione del buffer supportata</translation>
@@ -321,6 +327,7 @@
     <message>
         <location filename="../src/archive/archive_backend_stub.cpp" line="12"/>
         <location filename="../src/archive/archive_backend_stub.cpp" line="17"/>
+        <location filename="../src/archive/archive_backend_stub.cpp" line="22"/>
         <source>Archive support is unavailable in this build</source>
         <translation>Il supporto per gli archivi non è disponibile in questa build</translation>
     </message>
@@ -717,7 +724,7 @@
     <message>
         <location filename="../src/window/window_chrome.cpp" line="133"/>
         <location filename="../src/window/window_chrome.cpp" line="274"/>
-        <location filename="../src/window/viewer_actions.cpp" line="207"/>
+        <location filename="../src/window/viewer_actions.cpp" line="208"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>Chiudi</translation>
@@ -729,25 +736,25 @@
     </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="333"/>
-        <location filename="../src/window/viewer_actions.cpp" line="297"/>
+        <location filename="../src/window/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>Esci dallo schermo intero</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="98"/>
-        <location filename="../src/window/viewer_actions.cpp" line="309"/>
+        <location filename="../src/window/viewer_actions.cpp" line="99"/>
+        <location filename="../src/window/viewer_actions.cpp" line="316"/>
         <source>Show the image filename, file size, modification date, and image type.</source>
         <translation>Mostra nome, dimensione, data di modifica e tipo dell&apos;immagine.</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="103"/>
-        <location filename="../src/window/viewer_actions.cpp" line="321"/>
+        <location filename="../src/window/viewer_actions.cpp" line="104"/>
+        <location filename="../src/window/viewer_actions.cpp" line="328"/>
         <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
         <translation>Se disattivato, sposta il puntatore sull&apos;area superiore del titolo o della barra dei menu per mostrare la barra dei menu e le barre del titolo o di stato nascoste automaticamente.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="110"/>
-        <location filename="../src/window/viewer_actions.cpp" line="135"/>
+        <location filename="../src/window/viewer_actions.cpp" line="111"/>
+        <location filename="../src/window/viewer_actions.cpp" line="136"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n secondo</numerusform>
@@ -755,171 +762,177 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="118"/>
+        <location filename="../src/window/viewer_actions.cpp" line="119"/>
         <source>&amp;Slideshow</source>
         <translation>&amp;Presentazione</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="124"/>
+        <location filename="../src/window/viewer_actions.cpp" line="125"/>
         <source>Stop Slideshow</source>
         <translation>Interrompi presentazione</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="158"/>
+        <location filename="../src/window/viewer_actions.cpp" line="159"/>
         <source>Repeat</source>
         <translation>Ripeti</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="165"/>
+        <location filename="../src/window/viewer_actions.cpp" line="166"/>
         <source>Random</source>
         <translation>Casuale</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="189"/>
+        <location filename="../src/window/viewer_actions.cpp" line="190"/>
         <source>&amp;File</source>
         <translation>&amp;File</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="191"/>
+        <location filename="../src/window/viewer_actions.cpp" line="192"/>
         <source>&amp;Open…</source>
         <translation>&amp;Apri…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="197"/>
+        <location filename="../src/window/viewer_actions.cpp" line="198"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="111"/>
         <source>Open folder…</source>
         <translation>Apri cartella…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="212"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="241"/>
+        <location filename="../src/window/viewer_actions.cpp" line="213"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="249"/>
         <source>Delete current file…</source>
         <translation>Elimina file corrente…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="217"/>
+        <location filename="../src/window/viewer_actions.cpp" line="218"/>
         <source>Preferences…</source>
         <translation>Preferenze…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="222"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="261"/>
+        <location filename="../src/window/viewer_actions.cpp" line="223"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="269"/>
         <source>Exit</source>
         <translation>Esci</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="232"/>
+        <location filename="../src/window/viewer_actions.cpp" line="233"/>
         <source>&amp;Navigate</source>
         <translation>&amp;Navigazione</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="235"/>
+        <location filename="../src/window/viewer_actions.cpp" line="236"/>
         <source>Previous image/page</source>
         <translation>Immagine/pagina precedente</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="240"/>
+        <location filename="../src/window/viewer_actions.cpp" line="241"/>
         <source>Next image/page</source>
         <translation>Immagine/pagina successiva</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="246"/>
+        <location filename="../src/window/viewer_actions.cpp" line="247"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="149"/>
         <source>Previous folder/archive</source>
         <translation>Cartella/archivio precedente</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="251"/>
+        <location filename="../src/window/viewer_actions.cpp" line="252"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="155"/>
         <source>Next folder/archive</source>
         <translation>Cartella/archivio successiva</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="259"/>
+        <location filename="../src/window/viewer_actions.cpp" line="258"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="161"/>
+        <source>Thumbnails…</source>
+        <translation>Miniature…</translation>
+    </message>
+    <message>
+        <location filename="../src/window/viewer_actions.cpp" line="266"/>
         <source>&amp;View</source>
         <translation>&amp;Visualizza</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="269"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="191"/>
+        <location filename="../src/window/viewer_actions.cpp" line="276"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="199"/>
         <source>Fit to window</source>
         <translation>Adatta alla finestra</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="271"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="194"/>
+        <location filename="../src/window/viewer_actions.cpp" line="278"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="202"/>
         <source>Fit to width</source>
         <translation>Adatta alla larghezza</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="273"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="197"/>
+        <location filename="../src/window/viewer_actions.cpp" line="280"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="205"/>
         <source>Actual size</source>
         <translation>Dimensioni effettive</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="275"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="181"/>
+        <location filename="../src/window/viewer_actions.cpp" line="282"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="189"/>
         <source>Zoom in</source>
         <translation>Ingrandisci</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="278"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="184"/>
+        <location filename="../src/window/viewer_actions.cpp" line="285"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="192"/>
         <source>Zoom out</source>
         <translation>Riduci</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="281"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="210"/>
+        <location filename="../src/window/viewer_actions.cpp" line="288"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="218"/>
         <source>Rotate clockwise</source>
         <translation>Ruota in senso orario</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="284"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="212"/>
+        <location filename="../src/window/viewer_actions.cpp" line="291"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="220"/>
         <source>Rotate counter-clockwise</source>
         <translation>Ruota in senso antiorario</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="288"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="215"/>
+        <location filename="../src/window/viewer_actions.cpp" line="295"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="223"/>
         <source>Flip horizontally</source>
         <translation>Rifletti orizzontalmente</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="291"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="217"/>
+        <location filename="../src/window/viewer_actions.cpp" line="298"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="225"/>
         <source>Flip vertically</source>
         <translation>Rifletti verticalmente</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="294"/>
+        <location filename="../src/window/viewer_actions.cpp" line="301"/>
         <source>Fullscreen</source>
         <translation>Schermo intero</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="303"/>
+        <location filename="../src/window/viewer_actions.cpp" line="310"/>
         <source>Show EXIF information</source>
         <translation>Mostra informazioni EXIF</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="316"/>
+        <location filename="../src/window/viewer_actions.cpp" line="323"/>
         <source>Keep menu bar visible</source>
         <translation>Mantieni visibile la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="331"/>
+        <location filename="../src/window/viewer_actions.cpp" line="338"/>
         <source>&amp;Help</source>
         <translation>&amp;Aiuto</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="335"/>
+        <location filename="../src/window/viewer_actions.cpp" line="342"/>
         <source>Check for updates</source>
         <translation>Controlla gli aggiornamenti</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="344"/>
+        <location filename="../src/window/viewer_actions.cpp" line="351"/>
         <source>About KetupaView</source>
         <translation>Informazioni su KetupaView</translation>
     </message>
@@ -930,50 +943,50 @@
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
-        <location filename="../src/main_window.cpp" line="123"/>
-        <location filename="../src/main_window.cpp" line="504"/>
+        <location filename="../src/main_window.cpp" line="124"/>
+        <location filename="../src/main_window.cpp" line="507"/>
         <source>First image</source>
         <translation>Prima immagine</translation>
     </message>
     <message>
         <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
-        <location filename="../src/main_window.cpp" line="123"/>
-        <location filename="../src/main_window.cpp" line="504"/>
+        <location filename="../src/main_window.cpp" line="124"/>
+        <location filename="../src/main_window.cpp" line="507"/>
         <source>Last image</source>
         <translation>Ultima immagine</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="163"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="171"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="187"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="195"/>
         <source>Reset zoom</source>
         <translation>Reimposta zoom</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="200"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="208"/>
         <source>Rotate</source>
         <translation>Ruota</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="222"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="230"/>
         <source>Open containing folder</source>
         <translation>Apri cartella contenitore</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="231"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="239"/>
         <source>Show in folder</source>
         <translation>Mostra nella cartella</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="234"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="242"/>
         <source>Open the containing folder and select the current file or archive.</source>
         <translation>Apre la cartella contenitore e seleziona il file o l&apos;archivio corrente.</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="250"/>
+        <location filename="../src/window/viewer_context_menu.cpp" line="258"/>
         <source>Copy image to clipboard</source>
         <translation>Copia immagine negli appunti</translation>
     </message>
@@ -1071,23 +1084,23 @@
         <translation>Salto della raccolta con immagini non leggibili…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="86"/>
+        <location filename="../src/main_window.cpp" line="87"/>
         <location filename="../src/window/viewer_text.cpp" line="15"/>
         <source>KetupaView</source>
         <translation>KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="168"/>
+        <location filename="../src/main_window.cpp" line="169"/>
         <source>Could not play video: %1</source>
         <translation>Impossibile riprodurre il video: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="169"/>
+        <location filename="../src/main_window.cpp" line="170"/>
         <source>Could not play video</source>
         <translation>Impossibile riprodurre il video</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="173"/>
+        <location filename="../src/main_window.cpp" line="174"/>
         <source>This video cannot be played.
 
 %1</source>
@@ -1096,19 +1109,19 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="251"/>
+        <location filename="../src/main_window.cpp" line="254"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Apri un&apos;immagine per avviare la presentazione.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="286"/>
+        <location filename="../src/main_window.cpp" line="289"/>
         <source>Slideshow finished.</source>
         <translation>Presentazione terminata.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="341"/>
-        <location filename="../src/main_window.cpp" line="422"/>
-        <location filename="../src/main_window.cpp" line="424"/>
+        <location filename="../src/main_window.cpp" line="344"/>
+        <location filename="../src/main_window.cpp" line="425"/>
+        <location filename="../src/main_window.cpp" line="427"/>
         <location filename="../src/window/source_session.cpp" line="286"/>
         <location filename="../src/window/source_session.cpp" line="295"/>
         <location filename="../src/window/source_session.cpp" line="433"/>
@@ -1132,14 +1145,14 @@
         <translation>Nessuna immagine supportata nella cartella: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="421"/>
-        <location filename="../src/main_window.cpp" line="423"/>
+        <location filename="../src/main_window.cpp" line="424"/>
+        <location filename="../src/main_window.cpp" line="426"/>
         <location filename="../src/window/source_session.cpp" line="329"/>
         <source>Loading…</source>
         <translation>Caricamento…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="428"/>
+        <location filename="../src/main_window.cpp" line="431"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
         <location filename="../src/window/source_session.cpp" line="374"/>
         <source>Could not open image: %1</source>
@@ -1174,12 +1187,12 @@
         <translation>Conferma eliminazione</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="322"/>
+        <location filename="../src/main_window.cpp" line="325"/>
         <source>Could not delete file</source>
         <translation>Impossibile eliminare il file</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="323"/>
+        <location filename="../src/main_window.cpp" line="326"/>
         <source>Could not delete the file:
 
 %1
@@ -1197,17 +1210,17 @@
         <translation>File eliminato: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="109"/>
         <source>All files (*)</source>
         <translation>Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="78"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="115"/>
         <source>Open image</source>
         <translation>Apri immagine</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="84"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="123"/>
         <source>Open image folder</source>
         <translation>Apri cartella immagini</translation>
     </message>
@@ -1269,22 +1282,22 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>%1 — KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="44"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
         <source>All supported (%1)</source>
         <translation>Tutti i formati supportati (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="48"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="62"/>
         <source>Supported images (%1)</source>
         <translation>Immagini supportate (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="52"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="66"/>
         <source>Videos (%1)</source>
         <translation>Video (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
+        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
         <source>ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)</source>
         <translation>Archivi ZIP / CBZ / 7z / RAR / CBR (*.zip *.cbz *.7z *.rar *.cbr)</translation>
     </message>
@@ -1309,13 +1322,13 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="203"/>
+        <location filename="../src/window/viewer_actions.cpp" line="204"/>
         <location filename="../src/window/viewer_context_menu.cpp" line="118"/>
         <source>Open as new instance</source>
         <translation>Apri in una nuova istanza</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="533"/>
+        <location filename="../src/main_window.cpp" line="536"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Impossibile aprire una nuova istanza di KetupaView.</translation>
     </message>
@@ -1531,6 +1544,11 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Conflitto di registrazione</translation>
     </message>
     <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="118"/>
+        <source>Used by another installation</source>
+        <translation>Usato da un&apos;altra installazione</translation>
+    </message>
+    <message>
         <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>Un file con questo nome non appartiene a KetupaView.</translation>
@@ -1551,17 +1569,17 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Questo file di integrazione appartiene a un&apos;altra installazione di KetupaView.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="155"/>
         <source>Cannot create the user integration directory.</source>
         <translation>Impossibile creare la cartella di integrazione dell&apos;utente.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="124"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="166"/>
         <source>Cannot set integration file permissions.</source>
         <translation>Impossibile impostare i permessi del file di integrazione.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="142"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="185"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>Impossibile rimuovere il file di integrazione di KetupaView.</translation>
     </message>
@@ -1571,22 +1589,22 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Visualizzatore di immagini con navigazione tra cartelle e archivi</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="147"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="226"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaView richiede la selezione di un file o una cartella locale.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="164"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="243"/>
         <source>This selection type is not enabled.</source>
         <translation>Questo tipo di selezione non è abilitato.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="215"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="294"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Impossibile aggiornare la cache delle voci desktop dell&apos;utente; riavviare la sessione desktop se KetupaView non appare in Apri con.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="83"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="85"/>
         <source>Cannot remove the registered icon.</source>
         <translation>Impossibile rimuovere l&apos;icona registrata.</translation>
     </message>
@@ -1598,79 +1616,99 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="51"/>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="69"/>
         <source>A different icon already uses this integration name.</source>
         <translation>Un&apos;altra icona usa già questo nome di integrazione.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="52"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="131"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>I metadati del pacchetto Snap non sono inclusi; questa build non dichiara un gestore Snap confinato.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="161"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>Il confinamento rigoroso di Snap non consente di scrivere nei menu host; l&apos;accesso personal-files richiede l&apos;approvazione dello store.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="57"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="136"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>La voce desktop Open With è gestita dal pacchetto; KetupaView non cambia l&apos;app predefinita.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="93"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="95"/>
         <source>Cannot create the user icon directory.</source>
         <translation>Impossibile creare la cartella delle icone dell&apos;utente.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="107"/>
+        <location filename="../src/platform/os_integration/linux_managed_icons.cpp" line="109"/>
         <source>Cannot set context-menu icon permissions.</source>
         <translation>Impossibile impostare i permessi dell&apos;icona del menu contestuale.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="97"/>
+        <source>the KetupaView Flatpak</source>
+        <translation>il Flatpak di KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
+        <source>another KetupaView installation</source>
+        <translation>un&apos;altra installazione di KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
+        <translation>Questa voce di menu apre %1, che non esiste più. Abilitandola qui, tutte le voci del menu contestuale di KetupaView passano a questa installazione.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="105"/>
+        <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
+        <translation>Questa voce di menu apre %1. Abilitandola qui, tutte le voci del menu contestuale di KetupaView passano a questa installazione.</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="126"/>
         <source>Flatpak exports the Open With entry and icons. Change the default application in desktop settings.</source>
         <translation>Flatpak esporta la voce «Apri con» e le icone. Cambia l&apos;applicazione predefinita nelle impostazioni del desktop.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="72"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="174"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="183"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="288"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="297"/>
         <source>The application launcher could not be located.</source>
         <translation>Impossibile trovare il launcher dell&apos;applicazione.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="74"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>È stata trovata la registrazione di un&apos;AppImage spostata; abilitando questa voce verranno sostituiti solo i suoi file obsoleti.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="75"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="154"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Registra KetupaView solo tra le opzioni Open With e non la imposta come predefinita.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="185"/>
         <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
         <translation>Manca una registrazione del file manager; disattivare e riattivare questa opzione per ripararla.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="104"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="187"/>
         <source>Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>Azioni facoltative di Dolphin/Nautilus sul sistema host; avviano il Flatpak tramite l&apos;inoltro dei file. La rimozione di questo Flatpak non elimina automaticamente questi file.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="106"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="189"/>
         <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
         <translation>Aggiunge azioni per utente a Dolphin e Nautilus; in Nautilus compaiono in Script.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="286"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>I metadati dell&apos;associazione file sono gestiti dal pacchetto o dai criteri sandbox.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="181"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="295"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>L&apos;integrazione con il file manager host non è disponibile per questo pacchetto sandbox.</translation>
     </message>
@@ -1800,63 +1838,108 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>OsIntegrationPage</name>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="140"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="207"/>
         <source>File associations</source>
         <translation>Associazioni file</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
         <source>Context menu</source>
         <translation>Menu contestuale</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="61"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>Folders</source>
         <translation>Cartelle</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="55"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
         <source>Make KetupaView available for images, CBZ and CBR</source>
         <translation>Rendi KetupaView disponibile per immagini, CBZ e CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="57"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="141"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="208"/>
         <source>Images, CBZ and CBR</source>
         <translation>Immagini, CBZ e CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="59"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="142"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
         <source>ZIP, 7z and RAR</source>
         <translation>ZIP, 7z e RAR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="73"/>
         <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only.</source>
         <translation>Le associazioni rendono KetupaView disponibile in Apri con senza cambiare l&apos;app predefinita. ZIP, 7z e RAR sono disponibili solo nel menu contestuale.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="97"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="102"/>
+        <source>File picker</source>
+        <translation>Selettore file</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="107"/>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <source>System file picker</source>
+        <translation>Selettore file di sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
+        <source>Built-in file picker</source>
+        <translation>Selettore file integrato</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
+        <source>Open file and Open folder use</source>
+        <translation>«Apri file» e «Apri cartella» usano</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="112"/>
+        <source>The system file picker matches your desktop. In a Flatpak on a system with an older desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), it does not tell KetupaView where the chosen file is: the file opens on its own, without the previous or next image, archive or folder. The built-in file picker always opens the real location, but looks different from your desktop.</source>
+        <translation>Il selettore file di sistema si adatta al tuo desktop. In un Flatpak, su un sistema con un portale desktop meno recente (precedente a xdg-desktop-portal 1.19, per esempio Ubuntu 22.04 e 24.04), non comunica a KetupaView dove si trova il file scelto: il file si apre da solo, senza l&apos;immagine, l&apos;archivio o la cartella precedente o successiva. Il selettore file integrato apre sempre la posizione reale, ma ha un aspetto diverso dal tuo desktop.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="123"/>
+        <source>Automatic uses the system file picker: KetupaView is not running in a Flatpak.</source>
+        <translation>Automatico usa il selettore file di sistema: KetupaView non è in esecuzione in un Flatpak.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="126"/>
+        <source>Automatic uses the system file picker: this system&apos;s desktop portal reports file locations.</source>
+        <translation>Automatico usa il selettore file di sistema: il portale desktop di questo sistema comunica la posizione dei file.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="129"/>
+        <source>Automatic uses the built-in file picker: this system&apos;s desktop portal cannot report file locations.</source>
+        <translation>Automatico usa il selettore file integrato: il portale desktop di questo sistema non può comunicare la posizione dei file.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="164"/>
         <source>Integration status is unavailable.</source>
         <translation>Lo stato dell&apos;integrazione non è disponibile.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="106"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="173"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="143"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="210"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="148"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
         <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
 %1</source>
         <translation>Alcune modifiche all&apos;integrazione non sono state applicate. Lo stato attuale del sistema è stato riletto; alcune modifiche potrebbero essere già attive.
@@ -1899,375 +1982,380 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="48"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="50"/>
         <source>Preferences</source>
         <translation>Preferenze</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="67"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="70"/>
         <source>Restore defaults</source>
         <translation>Ripristina valori predefiniti</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="77"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="80"/>
         <source>OS Integration</source>
         <translation>Integrazione sistema operativo</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="84"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="87"/>
         <source>Diagnostics</source>
         <translation>Diagnostica</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="92"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
         <source>Remember the last opened directory</source>
         <translation>Ricorda l&apos;ultima cartella aperta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
         <source>Remember the last image when switching folders or archives</source>
         <translation>Ricorda l&apos;ultima immagine quando si cambia cartella o archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="101"/>
         <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
         <translation>Quando riapri una cartella o un archivio, apre l&apos;ultima immagine visualizzata.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="103"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="106"/>
         <source>Keep KetupaView above other windows</source>
         <translation>Mantieni KetupaView sopra le altre finestre</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="107"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="110"/>
         <source>System default</source>
         <translation>Predefinita di sistema</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="111"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="114"/>
         <source>English</source>
         <translation>Inglese</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="117"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="120"/>
         <source>Exit fullscreen</source>
         <translation>Esci dallo schermo intero</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="118"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="121"/>
         <source>Close the window</source>
         <translation>Chiudi la finestra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="119"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="122"/>
         <source>Do nothing</source>
         <translation>Non fare nulla</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="123"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="126"/>
         <source>Stop at the first/last image</source>
         <translation>Fermati alla prima/ultima immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="125"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="128"/>
         <source>Wrap to the opposite image</source>
         <translation>Passa all&apos;immagine all&apos;estremità opposta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="131"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="134"/>
         <source>Stop at the first/last archive page</source>
         <translation>Fermati alla prima/ultima pagina dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="133"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="136"/>
         <source>Wrap within the archive</source>
         <translation>Riprendi dall&apos;altro estremo dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="138"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="141"/>
         <source>Stop at the first/last collection</source>
         <translation>Fermati alla prima/ultima raccolta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="140"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
         <source>Wrap to the opposite collection</source>
         <translation>Passa alla raccolta all&apos;estremità opposta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="150"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
         <source>Language</source>
         <translation>Lingua</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="151"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
         <source>Escape key</source>
         <translation>Tasto Esc</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="152"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="155"/>
         <source>Folder image boundary</source>
         <translation>Limite delle immagini nella cartella</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
         <source>Archive page boundary</source>
         <translation>Limite delle pagine dell&apos;archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="157"/>
         <source>First/last folder/archive</source>
         <translation>Prima/ultima cartella o archivio</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="159"/>
         <source>General</source>
         <translation>Generale</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="164"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
         <source>Check for updates automatically</source>
         <translation>Controlla automaticamente gli aggiornamenti</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="170"/>
         <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
         <translation>Una volta al giorno cerca una versione più recente di KetupaView. Nulla viene installato senza chiedere. Aiuto &gt; Controlla gli aggiornamenti funziona in ogni caso.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="180"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="183"/>
         <source>Dark</source>
         <translation>Scuro</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="181"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="184"/>
         <source>Light</source>
         <translation>Chiaro</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="186"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="189"/>
         <source>Borderless main window</source>
         <translation>Finestra principale senza bordi</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="188"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
         <source>Show a colored border around the main window</source>
         <translation>Mostra un bordo colorato intorno alla finestra principale</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="194"/>
         <source>Keep the border visible when unfocused</source>
         <translation>Mantieni visibile il bordo quando la finestra non è attiva</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="195"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="198"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>Fondi il bordo con lo sfondo della finestra quando non è attiva</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="199"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>Mantiene lo spazio del bordo, ma quando la finestra non è attiva usa il colore della finestra.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="208"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="219"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
         <source>Keep menu bar visible</source>
         <translation>Mantieni visibile la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="225"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>Se disattivato, sposta il puntatore nell&apos;area superiore del titolo o della barra dei menu per mostrare la barra dei menu.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="238"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="246"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="244"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Imposta l&apos;opacità dello sfondo delle barre del titolo, dei menu e di stato. 100% è opaco, 0% è trasparente.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Imposta l&apos;opacità dello sfondo del contatore compatto e del riquadro EXIF. 100% è opaco, 0% è trasparente.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>Nascondi la barra del titolo quando è nascosta la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>Quando è attivo il nascondimento automatico della barra dei menu, nascondi anche la barra del titolo e mostra entrambe nella parte superiore della finestra.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>Nascondi la barra di stato quando è nascosta la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>Nasconde la barra di stato inferiore quando la barra dei menu si nasconde automaticamente.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>Mostra il contatore compatto quando la barra di stato è nascosta</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="270"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>Mostra solo l&apos;immagine corrente e il totale, ad esempio 1/2.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="272"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="275"/>
         <source>Bottom left</source>
         <translation>In basso a sinistra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="274"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="277"/>
         <source>Bottom right</source>
         <translation>In basso a destra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="276"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="284"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="279"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="287"/>
         <source>Top left</source>
         <translation>In alto a sinistra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="286"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="281"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="289"/>
         <source>Top right</source>
         <translation>In alto a destra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="299"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="302"/>
         <source>Show bottom image information</source>
         <translation>Mostra le informazioni dell&apos;immagine in basso</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="301"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="304"/>
         <source>Show filename and image information</source>
         <translation>Mostra nome file e informazioni dell&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="306"/>
         <source>Show zoom information</source>
         <translation>Mostra informazioni sullo zoom</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="305"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="308"/>
         <source>Show tooltips</source>
         <translation>Mostra suggerimenti</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="309"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>Trascina per spostare la finestra invece di scorrere l&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="313"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="316"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>Abilita lo scorrimento dell&apos;immagine dopo lo zoom</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="320"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
         <source>Use a custom image canvas background color</source>
         <translation>Usa un colore di sfondo personalizzato per l&apos;area dell&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="329"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="332"/>
         <source>Appearance</source>
         <translation>Aspetto</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="330"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="333"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
         <source>Window border width</source>
         <translation>Spessore del bordo della finestra</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="336"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Colore del bordo della finestra (nome o #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="341"/>
         <source>Delay before hiding the menubar</source>
         <translation>Ritardo prima di nascondere la barra dei menu</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="378"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="381"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="388"/>
+        <source>Thumbnails</source>
+        <translation>Miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="234"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>Attendi questo numero di secondi dopo che il puntatore si è allontanato prima di nascondere la barra dei menu.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="340"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="343"/>
         <source>Chrome background opacity</source>
         <translation>Opacità dello sfondo dell&apos;interfaccia</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="342"/>
         <source>Image overlay opacity</source>
         <translation>Opacità della sovrapposizione sull&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
         <source>Remembered folders and archives</source>
         <translation>Cartelle e archivi ricordati</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="344"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="347"/>
         <source>Compact counter position</source>
         <translation>Posizione del contatore compatto</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="345"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="348"/>
         <source>Information overlay position</source>
         <translation>Posizione della sovrapposizione informativa</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="353"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="356"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>Colore dell&apos;area immagine (nome o #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="357"/>
         <source>View</source>
         <translation>Visualizza</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="227"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="230"/>
         <source>Immediately</source>
         <translation>Subito</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="228"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="363"/>
         <source>Media Controls</source>
         <translation>Controlli multimediali</translation>
     </message>
@@ -2283,12 +2371,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Scorciatoia</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="366"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="369"/>
         <source>Keyboard</source>
         <translation>Tastiera</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="372"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="375"/>
         <source>Slideshow</source>
         <translation>Presentazione</translation>
     </message>
@@ -2303,7 +2391,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Input del mouse</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="384"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="394"/>
         <source>Mouse</source>
         <translation>Mouse</translation>
     </message>
@@ -2516,7 +2604,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Cache degli elenchi di cartelle/archivi</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="390"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="400"/>
         <source>Image Processing</source>
         <translation>Elaborazione immagini</translation>
     </message>
@@ -2654,6 +2742,82 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <location filename="../src/preferences/theme_selector.cpp" line="113"/>
         <source>%1 could not be created.</source>
         <translation>Impossibile creare %1.</translation>
+    </message>
+</context>
+<context>
+    <name>ThumbnailsPreferencesPage</name>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="26"/>
+        <source>Navigate → Thumbnails… (T by default) shows the pages of the current folder or archive; click one to show it. Videos are shown with a placeholder instead of a thumbnail.</source>
+        <translation>Navigazione → Miniature… (T per impostazione predefinita) mostra le pagine della cartella o dell’archivio corrente; fai clic su una pagina per mostrarla. I video sono indicati da un segnaposto invece che da una miniatura.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="31"/>
+        <source>Thumbnail cache</source>
+        <translation>Cache delle miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="36"/>
+        <source>Until the cache limit is reached</source>
+        <translation>Finché non si raggiunge il limite della cache</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="38"/>
+        <source>Until KetupaView closes</source>
+        <translation>Fino alla chiusura di KetupaView</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="40"/>
+        <source>Keep thumbnails</source>
+        <translation>Conserva le miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="45"/>
+        <source> MiB</source>
+        <translation> MiB</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="46"/>
+        <source>Cache limit</source>
+        <translation>Limite della cache</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="48"/>
+        <source>Saved thumbnails make a folder or archive open quickly the next time. This matters most for 7z and RAR archives, which are read once from start to end to make them. When the cache grows past its limit, the thumbnails viewed longest ago are removed. The file names do not show which files were viewed, but the thumbnails show the pages.</source>
+        <translation>Le miniature salvate fanno aprire rapidamente una cartella o un archivio la volta successiva. Conta soprattutto per gli archivi 7z e RAR, che per crearle vengono letti una volta dall’inizio alla fine. Quando la cache supera il suo limite, vengono rimosse le miniature viste da più tempo. I nomi dei file non rivelano quali file sono stati visti, ma le miniature mostrano le pagine.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="59"/>
+        <source>Location</source>
+        <translation>Posizione</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="63"/>
+        <source>In use</source>
+        <translation>In uso</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="64"/>
+        <source>Clear thumbnails</source>
+        <translation>Elimina le miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="93"/>
+        <source>Not available</source>
+        <translation>Non disponibile</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="96"/>
+        <source>Counting…</source>
+        <translation>Conteggio…</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="100"/>
+        <source>%1 in %n thumbnail(s)</source>
+        <translation>
+            <numerusform>%1 in %n miniatura</numerusform>
+            <numerusform>%1 in %n miniature</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3110,61 +3274,66 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Cartella/archivio successiva</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="41"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="38"/>
+        <source>Thumbnails</source>
+        <translation>Miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/core/keyboard_commands.cpp" line="42"/>
         <location filename="../src/core/viewer_display_names.cpp" line="58"/>
         <source>Zoom in</source>
         <translation>Ingrandisci</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="42"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="43"/>
         <location filename="../src/core/viewer_display_names.cpp" line="60"/>
         <source>Zoom out</source>
         <translation>Riduci</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="38"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="39"/>
         <location filename="../src/core/viewer_display_names.cpp" line="62"/>
         <source>Fit to window</source>
         <translation>Adatta alla finestra</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="39"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="40"/>
         <location filename="../src/core/viewer_display_names.cpp" line="64"/>
         <source>Fit to width</source>
         <translation>Adatta alla larghezza</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="40"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="41"/>
         <location filename="../src/core/viewer_display_names.cpp" line="66"/>
         <source>Actual size</source>
         <translation>Dimensioni effettive</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="49"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="50"/>
         <location filename="../src/core/viewer_display_names.cpp" line="68"/>
         <source>Toggle fullscreen</source>
         <translation>Attiva/disattiva schermo intero</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="43"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="44"/>
         <location filename="../src/core/viewer_display_names.cpp" line="70"/>
         <source>Rotate clockwise</source>
         <translation>Ruota in senso orario</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="45"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="46"/>
         <location filename="../src/core/viewer_display_names.cpp" line="72"/>
         <source>Rotate counter-clockwise</source>
         <translation>Ruota in senso antiorario</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="46"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="47"/>
         <location filename="../src/core/viewer_display_names.cpp" line="74"/>
         <source>Flip horizontally</source>
         <translation>Rifletti orizzontalmente</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="47"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="48"/>
         <location filename="../src/core/viewer_display_names.cpp" line="76"/>
         <source>Flip vertically</source>
         <translation>Rifletti verticalmente</translation>
@@ -3185,12 +3354,12 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Mostra informazioni EXIF</translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="52"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="53"/>
         <source>Stop slideshow</source>
         <translation>Interrompi presentazione</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/keyboard_commands.cpp" line="102"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="103"/>
         <source>Slideshow: %n second(s)</source>
         <translation>
             <numerusform>Presentazione: %n secondo</numerusform>
@@ -3198,7 +3367,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         </translation>
     </message>
     <message>
-        <location filename="../src/core/keyboard_commands.cpp" line="51"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="52"/>
         <source>Escape / close action</source>
         <translation>Azione Esc / chiusura</translation>
     </message>
@@ -3279,19 +3448,32 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>ketupaview::ui::QtVideoPlayer</name>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="85"/>
+        <location filename="../src/video/qt_video_player.cpp" line="118"/>
         <source>The video could not be played.</source>
         <translation>Impossibile riprodurre il video.</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="183"/>
+        <location filename="../src/video/qt_video_player.cpp" line="216"/>
         <source>unknown</source>
         <translation>sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/video/qt_video_player.cpp" line="188"/>
+        <location filename="../src/video/qt_video_player.cpp" line="221"/>
         <source>This video cannot be decoded on this system (%1 video). Its codec may need a hardware decoder that is not available.</source>
         <translation>Impossibile decodificare questo video su questo sistema (video %1). Il suo codec potrebbe richiedere un decodificatore hardware non disponibile.</translation>
+    </message>
+</context>
+<context>
+    <name>ketupaview::ui::ThumbnailOverviewWindow</name>
+    <message>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="98"/>
+        <source>Thumbnails</source>
+        <translation>Miniature</translation>
+    </message>
+    <message>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="99"/>
+        <source>Thumbnails – %1</source>
+        <translation>Miniature – %1</translation>
     </message>
 </context>
 <context>

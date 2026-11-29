@@ -372,11 +372,86 @@ int main(int argc, char **argv)
     IntegrationOptions otherOptions = options;
     otherOptions.executablePath = otherExecutable;
     IntegrationManager otherManager(otherOptions);
-    const auto otherInstallAttempt = apply(otherManager, {
+    // The context-menu files are one shared set. Another installation sees
+    // the entries this one owns, names it, and may take the whole set over.
+    const IntegrationState foreignZip = state(otherManager, IntegrationFeature::ZipAnd7zContextMenu);
+    ok &= check(otherCopied && foreignZip.status == IntegrationStatus::OtherInstallation &&
+                    !foreignZip.enabled && foreignZip.canModify &&
+                    foreignZip.explanation.contains(QDir::toNativeSeparators(executable)) &&
+                    state(otherManager, IntegrationFeature::FolderContextMenu).status ==
+                        IntegrationStatus::OtherInstallation &&
+                    state(otherManager, IntegrationFeature::ImageAndCbzContextMenu).status ==
+                        IntegrationStatus::Available,
+                "another installation's entries are shown as used by it, naming its launcher");
+    const auto takeover = apply(otherManager, {
         {IntegrationFeature::ImageAndCbzContextMenu, true}});
-    ok &= check(otherCopied && !allSucceeded(otherInstallAttempt) &&
-                !QFileInfo::exists(dolphinImages),
-                "a second KetupaView path cannot overwrite or partially claim the first install's shared Nautilus script");
+    // Read and closed at once: on Windows an open handle blocks the atomic
+    // replace of the hand-back below.
+    const auto readClosed = [](const QString &path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    const QByteArray takenOverFoldersBody = readClosed(dolphinFolders);
+    const QByteArray takenOverScriptBody = readClosed(nautilus);
+    ok &= check(allSucceeded(takeover) &&
+                    state(otherManager, IntegrationFeature::ImageAndCbzContextMenu).enabled &&
+                    state(otherManager, IntegrationFeature::ZipAnd7zContextMenu).enabled &&
+                    state(otherManager, IntegrationFeature::FolderContextMenu).enabled &&
+                    takenOverFoldersBody.contains("Other KetupaView.exe") &&
+                    takenOverScriptBody.contains("Other KetupaView.exe") &&
+                    QDir(dataHome + QStringLiteral("/nautilus/scripts")).entryList(QDir::Files).size() == 1,
+                "enabling an entry takes over the whole set and keeps the enabled entries");
+    ok &= check(state(manager, IntegrationFeature::FolderContextMenu).status ==
+                    IntegrationStatus::OtherInstallation &&
+                    state(manager, IntegrationFeature::FolderContextMenu)
+                        .explanation.contains(QDir::toNativeSeparators(otherExecutable)),
+                "the previous owner then sees the entries as used by the other installation");
+    // Hand back (switching images off on the way): the original state returns.
+    ok &= check(allSucceeded(apply(manager, {
+                    {IntegrationFeature::ImageAndCbzContextMenu, false}})) &&
+                    !QFileInfo::exists(dolphinImages) &&
+                    !state(manager, IntegrationFeature::ImageAndCbzContextMenu).enabled &&
+                    state(manager, IntegrationFeature::ZipAnd7zContextMenu).status ==
+                        IntegrationStatus::Enabled &&
+                    state(manager, IntegrationFeature::FolderContextMenu).status ==
+                        IntegrationStatus::Enabled,
+                "the set can be handed back, with an entry switched off in the same save");
+
+    // An installation whose launcher is gone (a deleted or moved AppImage)
+    // needs repair; enabling an entry here replaces its files.
+    const QString goneExecutable = temporary.filePath(QStringLiteral("Gone KetupaView.exe"));
+    const bool goneCopied = QFile::copy(QCoreApplication::applicationFilePath(), goneExecutable);
+    QFile::setPermissions(goneExecutable, QFile::permissions(goneExecutable) | QFileDevice::ExeOwner);
+    IntegrationOptions goneOptions = options;
+    goneOptions.executablePath = goneExecutable;
+    IntegrationManager goneManager(goneOptions);
+    const bool goneTookOver = goneCopied && allSucceeded(apply(goneManager, {
+        {IntegrationFeature::ZipAnd7zContextMenu, true}}));
+    QFile::remove(goneExecutable);
+    const IntegrationState staleFolders = state(manager, IntegrationFeature::FolderContextMenu);
+    ok &= check(goneTookOver && staleFolders.status == IntegrationStatus::NeedsRepair &&
+                    staleFolders.canModify &&
+                    staleFolders.explanation.contains(QDir::toNativeSeparators(goneExecutable)),
+                "entries of a launcher that no longer exists need repair");
+    ok &= check(allSucceeded(apply(manager, {{IntegrationFeature::FolderContextMenu, true}})) &&
+                    state(manager, IntegrationFeature::ZipAnd7zContextMenu).status ==
+                        IntegrationStatus::Enabled &&
+                    state(manager, IntegrationFeature::FolderContextMenu).status ==
+                        IntegrationStatus::Enabled,
+                "repair moves the stale entries back to this installation");
+
+    // Both command formats name the launcher, including awkward paths.
+    using ketupaview::platform::linux_detail::contextMenuLauncher;
+    using ketupaview::platform::linux_detail::desktopQuote;
+    using ketupaview::platform::linux_detail::shellQuote;
+    const QString awkward = QStringLiteral("/tmp/Ketupa View & ' $ \\ \" 50%.AppImage");
+    ok &= check(contextMenuLauncher(("Exec=" + desktopQuote(awkward) + " -- %F\n").toUtf8()).path ==
+                        awkward &&
+                    contextMenuLauncher(("exec " + shellQuote(awkward) + " -- \"$selected\"\n")
+                                            .toUtf8()).path == awkward &&
+                    contextMenuLauncher("exec flatpak run --file-forwarding com.ketupaview.KetupaView -- @@ \"$selected\" @@\n")
+                        .flatpak,
+                "the launcher is read back from Dolphin and Nautilus command lines");
 
     const auto associationOn = apply(manager, {
         {IntegrationFeature::ImageAndCbzAssociation, true}});

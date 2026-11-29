@@ -4,8 +4,8 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="110"/>
-        <location filename="../src/window/viewer_actions.cpp" line="135"/>
+        <location filename="../src/window/viewer_actions.cpp" line="111"/>
+        <location filename="../src/window/viewer_actions.cpp" line="136"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n second</numerusform>
@@ -25,9 +25,20 @@
     </message>
 </context>
 <context>
+    <name>ThumbnailsPreferencesPage</name>
+    <message numerus="yes">
+        <location filename="../src/preferences/thumbnails_preferences_page.cpp" line="100"/>
+        <source>%1 in %n thumbnail(s)</source>
+        <translation>
+            <numerusform>%1 in %n thumbnail</numerusform>
+            <numerusform>%1 in %n thumbnails</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ViewerPreferences</name>
     <message numerus="yes">
-        <location filename="../src/core/keyboard_commands.cpp" line="102"/>
+        <location filename="../src/core/keyboard_commands.cpp" line="103"/>
         <source>Slideshow: %n second(s)</source>
         <translation>
             <numerusform>Slideshow: %n second</numerusform>

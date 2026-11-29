@@ -496,7 +496,10 @@ bool MainWindowSmokeTests::viewerSmokeTest()
     }
     corruptFile.close();
     openImage(corruptPath);
-    if (!waitForPendingLoads(5000) || !canvas_->hasImage() ||
+    // A file no format recognises is probed by every image plugin before it
+    // fails; the installed Flatpak has many, so allow a slow runner the same
+    // time as the burst above.
+    if (!waitForPendingLoads(10000) || !canvas_->hasImage() ||
         !windowTitle().startsWith(QStringLiteral("burst11.png")) ||
         !canvas_->warningOverlayMessage().contains(tr("Could not open image")) ||
         !statusBar()->currentMessage().contains(tr("Could not open image"))) {
