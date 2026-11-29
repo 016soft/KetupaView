@@ -529,7 +529,9 @@ from a log-linear histogram with eight buckets per power of two (within about
 6%).
 
 To look at a report, open `tools/performance_report_viewer.html` in a browser
-and drop one or more reports on it. It runs offline and uploads nothing. It
+(or the copy on the website,
+<https://ketupaview.com/tools/performance-report-viewer.html>) and drop one or
+more reports on it. It runs in the browser and uploads nothing. It
 shows the session and settings, the memory samples, then sortable tables with min–max, p50–p90
 and mean ranges for commands (choose command → first paint, command → image
 set or image set → first paint, optionally merged per command), archives,

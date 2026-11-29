@@ -248,7 +248,8 @@ in-process caches were cold or warm.
 
 The report holds only command and stage names, file type categories, counts,
 sizes and timings, never file, member or folder names or paths. Open
-`tools/performance_report_viewer.html` from the source tree in a browser and
+`tools/performance_report_viewer.html` from the source tree in a browser, or
+the [online copy](https://ketupaview.com/tools/performance-report-viewer.html), and
 drop reports on it to see, per command, archive, image type and pipeline
 step, the count, sum, average, minimum, maximum and percentiles. The format
 is described in
