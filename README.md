@@ -112,8 +112,8 @@ public release yet. It needs Flatpak 1.16 or newer. Download the `.flatpak`
 file (`KetupaView-x86_64.flatpak` in CI builds,
 `KetupaView-<version>-Linux-x86_64.flatpak` in a release) and install it with
 one command in the folder that contains it. The bundle names Flathub as its
-runtime source, so Flatpak adds Flathub and the runtime by itself (answer
-*yes* when it asks):
+runtime source, so Flatpak adds Flathub and the runtime, including the
+H.264/HEVC codec extension, by itself (answer *yes* when it asks):
 
 ```sh
 flatpak install --user ./KetupaView-<version>-Linux-x86_64.flatpak
@@ -125,11 +125,10 @@ Run it:
 flatpak run com.ketupaview.KetupaView
 ```
 
-Optional, for H.264 and HEVC video, install the codec extension once:
-
-```sh
-flatpak install --user flathub org.freedesktop.Platform.codecs-extra//25.08-extra
-```
+If H.264 or HEVC videos say they cannot be decoded, the codec extension was
+removed later (for example by `flatpak uninstall --unused`); KetupaView shows
+the command that installs it again:
+`flatpak install --user flathub org.freedesktop.Platform.codecs-extra//25.08-extra`.
 
 The bundle does not update itself. After opening a file from the file
 manager, next/previous navigation needs xdg-desktop-portal 1.19 or newer on
