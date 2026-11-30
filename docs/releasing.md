@@ -93,11 +93,11 @@ A release passes through three repositories. Only steps 2 and 4 are manual.
 
 4. **Review and publish on GitHub.** Open the draft under Releases, test the
    downloads, edit the notes, and choose **Publish release**.
-5. **The website updates itself.** `.github/workflows/notify-website.yml`
-   starts the website repository's *Sync releases* workflow, which commits the
-   new release data; Cloudflare Pages then redeploys <https://ketupaview.com>.
-   The website also checks for releases every hour, so it catches up without
-   this workflow.
+5. **The website updates itself.** The website repository checks this
+   repository's releases every hour, commits the new release data, and
+   Cloudflare Pages redeploys <https://ketupaview.com>. To update it at once,
+   run *Sync releases* by hand in the website repository. Nothing in this
+   repository writes to the website repository.
 
 ### What `publish-release.py` checks and does
 
@@ -143,19 +143,6 @@ The draft's body has two parts, separated by the line `<!-- build-info -->`:
   GitHub only. Keep the marker line when editing.
 
 Editing the notes of a published release updates the website the same way.
-
-### One-time setup for the website notification
-
-- Enable GitHub Actions for this repository (allowing
-  `notify-website.yml` is enough).
-- Add the Actions secret `WEBSITE_DISPATCH_TOKEN`: a fine-grained personal
-  access token limited to `016soft/KetupaView-Web` with **Contents: read and
-  write**.
-- A release event runs the workflow file from the released tag's commit, so
-  the workflow must be part of the tagged revision.
-
-Without this setup the website still updates at its next hourly check, or
-when *Sync releases* is started by hand in the website repository.
 
 Release downloads are served from this repository's release assets. They
 work for visitors only once this repository is public.
