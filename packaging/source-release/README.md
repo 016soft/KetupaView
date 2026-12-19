@@ -1,7 +1,9 @@
 # Corresponding-source input bundle
 
-The source-release script takes a committed, clean KetupaView revision and a
-directory of pinned third-party source archives. It records SHA-256 for every
+`packaging/create-source-release.ps1` takes a committed, clean KetupaView
+revision and a directory of pinned third-party source archives. It is a
+manual step: the CI build and `scripts/publish-release.py` do not run it, and
+it has not been run for a release yet. It records SHA-256 for every
 input, exports the project with `git archive` (never `.git`, ignored build
 trees, or the parent research workspace), and produces a source archive plus a
 manifest. It does not fetch changing upstream branches or publish tags.
@@ -11,8 +13,8 @@ configuration, and component notices needed for the target binary. At minimum,
 review the actual package inventory and include the exact Qt source release and
 build modifications, libarchive, libwebp, compression libraries, all other
 bundled linked libraries as required, and the AppImage runtime plus its static
-components for Linux. KetupaView's current supported builds require Qt 6.12 or
-newer; use [`../README.md`](../README.md) for the verified release versions and
+components for Linux. Windows and the AppImages are built with Qt 6.12 and the
+Flatpak with its runtime's Qt 6.11; use [`../README.md`](../README.md) for the verified release versions and
 inspect the exact package being matched. Older artifact inspections recorded in
 [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) are not a substitute for matching
 the target binary. Include source packages, not just URLs.

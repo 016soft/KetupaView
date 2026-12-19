@@ -78,9 +78,8 @@ that are remote only.
 
 ## Flatpak and Snap
 
-Neither is shipped. A Flatpak test bundle with the application ID
-`com.ketupaview.KetupaView` is built by CI but is on hold for release (see the
-[roadmap](roadmap.md#flatpak)). Inside it:
+The Flatpak (application ID `com.ketupaview.KetupaView`) is released as a
+bundle; there is no Snap yet. Inside the Flatpak:
 
 - **Open With** is reported as *Managed by package*: Flatpak exports the
   desktop entry and icons, and KetupaView cannot change it.
@@ -120,20 +119,19 @@ Neither is shipped. A Flatpak test bundle with the application ID
     so that it fits on screen.
 
   Other systems always use the native dialog and do not show the choice.
-- **Video codecs**: H.264 and HEVC need the runtime's codec extension
+- **Video codecs**: H.264 and HEVC come from the runtime's codec extension
   (`org.freedesktop.Platform.codecs-extra//25.08-extra` for the KDE 6.11
-  runtime), which the runtime does not install by itself. When a video fails and the extension is missing, the
-  error ends with the command that installs it
+  runtime), which Flatpak installs together with the runtime. If it was
+  removed later (for example by `flatpak uninstall --unused`), a failing
+  video's error ends with the command that installs it again
   (`src/video/flatpak_codec_hint.cpp`).
 - The package needs write access to exactly `xdg-data/kio/servicemenus` and
   `xdg-data/nautilus/scripts`. Flatpak does not remove these host files on
   uninstall; disable the groups in Preferences first.
 
-A Snap is planned but not started (see the [roadmap](roadmap.md#snap)). It
-would use strict confinement; writing hidden host file-manager folders would
-need a store-approved `personal-files` plug, so host context menus are not
-planned for it. Inside a Snap, Preferences reports host integration as needing
-permission instead of asking for broad access.
+There is no Snap yet (see the [roadmap](roadmap.md#distribution-channels)).
+The code already detects one: inside a Snap, Preferences reports host
+integration as needing permission instead of asking for broad access.
 
 ## Repair and removal
 

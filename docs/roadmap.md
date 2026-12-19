@@ -1,8 +1,7 @@
 # Roadmap
 
-Planned work that is **not implemented yet**. This replaces the earlier
-`RELEASE_PLAN.md` and the bit7z evaluation proposal. When an item ships, move
-its facts into the relevant guide and remove it from this page.
+Work that is **not done yet**. When an item ships, move its facts into the
+guide it belongs in and remove it from this page.
 
 ## Distribution channels
 
@@ -10,182 +9,65 @@ its facts into the relevant guide and remove it from this page.
 | --- | --- | --- |
 | Windows x64 | Inno Setup installer, portable ZIP | Shipped (unsigned) |
 | Windows x64 | Microsoft Store | Planned |
-| Linux x86_64 | AppImage | Shipped (unsigned) |
-| Linux x86_64 | Flatpak | Private CI test bundle (`com.ketupaview.KetupaView`) on the stable KDE `6.11` runtime from Flathub (Qt 6.11 compatibility is experimental; Windows and the AppImages stay on Qt 6.12). Not published yet |
-| Linux x86_64 | Snap | Planned. Nothing is built or tested yet; see [Snap](#snap) |
-| Linux x86_64 | Distribution packages (e.g. AUR) | Not started. `cmake --install` already provides the package contract |
-| macOS | `.dmg` disk image | Planned for the future. No build, preset or test exists yet |
+| Linux x86_64 | AppImage and Legacy AppImage | Shipped (unsigned) |
+| Linux x86_64 | Flatpak bundle on KDE's stable `6.11` runtime | Shipped as a release file; not on Flathub |
+| Linux x86_64 | Flatpak repository or Flathub listing | Planned |
+| Linux x86_64 | Snap | Planned, not started |
+| Linux x86_64 | Distribution packages (e.g. AUR) | Not started; `cmake --install` provides the [package contract](../packaging/linux/native/README.md) |
+| macOS | `.dmg` disk image | Planned; no build, preset or test exists |
 
 Keep the application identity and user settings unchanged across releases and
 channels.
 
-### Flatpak
+- **Flatpak updates:** the bundle does not update itself. Publishing to a
+  signed Flatpak repository (or Flathub) would let `flatpak update` and the
+  software centre update it; the app never replaces its own files there.
+- **Snap:** strict confinement would allow home and removable media only, and
+  host context menus would need a store-approved `personal-files` plug.
+  Decide between the Snap Store and a side-loaded file, and how installed
+  snaps are tested in CI, before starting.
+- **Microsoft Store:** check how Store packaging interacts with the per-user
+  *Open with* and context-menu registration in Preferences.
+- **macOS:** needs a preset, native build and test, bundle deployment of Qt
+  and the KImageFormats plugins, and a `.dmg`.
 
-- Publish to a GPG-signed OSTree repository with a `.flatpakref` file for
-  one-click installation. Optionally also provide a `.flatpak` bundle built with
-  `--repo-url`/`--gpg-keys` so it can update itself.
-- Updates come from `flatpak update` or the software centre. The app never
-  replaces its own files.
-- Host file-manager integration is opt-in and uses two narrow writable
-  directories; see [OS integration](os-integration.md#flatpak-and-snap). It
-  still needs a test in Dolphin and Nautilus on a real desktop.
-- The build needs `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON` (image plugins
-  come from the runtime and the manifest, not from CMake downloads) and, since
-  the build has no `.git`, the commit in `KETUPAVIEW_SOURCE_COMMIT`.
-  `-DKETUPAVIEW_FLATPAK_CODEC_EXTENSION=<id>//<branch>` names the runtime
-  codec extension for the in-app hint. The manifest and build script live in
-  the CI repository.
+## Updates
 
-### Snap
+The Windows installer and the AppImages update themselves; see
+[automatic updates](auto-update.md). Still open:
 
-Planned, not started. The points below are an assessment made on 2026-11-14
-from how snaps work and from the existing builds; **none of it is tested**.
-
-Approach:
-
-- Base `core24` (Ubuntu 24.04) and strict confinement. The main AppImage is
-  already built against Ubuntu 24.04 libraries and the official Qt 6.12 SDK,
-  so the snap repacks that compiled tree with a `snap.yaml`, a launch wrapper
-  and an interface list. No second dependency stack.
-- Bundle our own Qt 6.12, as the AppImage does. Unlike the Flatpak, the snap
-  then does not wait for a runtime. KDE's snap extension with a shared Qt is
-  the alternative; whether it provides Qt 6.12 has not been checked.
-- Classic confinement is not planned: it removes the file-access limits but
-  needs a manual store approval an image viewer is unlikely to get.
-
-Known work and limits:
-
-- **Launch environment:** Qt plugin paths, fonts, icon themes and graphics
-  inside confinement. A `core24` snap gets its GPU drivers from a separate
-  content snap, not from the host, which affects OpenGL and video output.
-  This is the part most likely to take longer than estimated.
-- **File access** is narrower than the Flatpak's read-only host access:
-  non-hidden files in the home directory, plus `/media`, `/run/media` and
-  `/mnt` when the removable-media interface is connected. Files elsewhere
-  arrive through the document portal and, without access to their real
-  location, are shown alone without next/previous navigation (the
-  [limitation described for Flatpak](os-integration.md#flatpak-and-snap)).
-- **Host context menus** would need the `personal-files` interface, which
-  requires store approval. Not planned: Preferences keeps reporting them as
-  needing permission. *Open With* comes from the snap's own desktop entry.
-- **CI testing:** installing a snap needs snapd and root, and snapd does not
-  run in a plain Docker container. CI does not use `sudo` on the runner
-  today. Open decision: a narrowly scoped `sudo snap install --dangerous`,
-  a VM, or structural checks in CI with installed-snap tests by hand.
-- **Distribution:** a `.snap` file can be side-loaded with `--dangerous` but
-  does not update itself. The Snap Store needs a registered name and a
-  request to auto-connect removable media.
-- **Licence notices:** the same bundled libraries as the main AppImage, so
-  the snap inherits that package's open notice work.
-
-Rough effort:
-
-| Step | Effort | Needs |
-| --- | --- | --- |
-| Prototype from the Ubuntu 24.04 build, side-loaded and tried by hand | 1–2 days | a machine with snapd (for example an Ubuntu VM) |
-| CI job: build, provenance and structural checks | about 1 day | |
-| Installed-snap tests in CI | about 1 day | the decision on snapd and root on the runner |
-| Application changes | small | Snap detection and the document-portal path lookup exist |
-| Store registration and interface requests | little work, weeks of waiting | a Snapcraft account |
-
-Decide before starting: Snap Store or only a side-loadable test file, and
-how installed snaps are tested.
-
-### Microsoft Store
-
-- Reuse the tested Windows deployment directory. The Store handles updates.
-- Check how Store packaging interacts with the per-user *Open with* and
-  context-menu registration in Preferences.
-
-### macOS
-
-- Needs a preset, native configure/build/test, bundle deployment of Qt and the
-  KImageFormats plugins, and a `.dmg`. CMake already handles the macOS plugin
-  suffixes and loader paths, but none of this has been verified.
-
-## Video playback in packages
-
-Playback uses Qt Multimedia's FFmpeg backend, so packages ship Qt's own
-multimedia plugins and FFmpeg libraries; nothing multimedia-specific is built
-from source.
-
-- [x] **Windows:** `windeployqt` deploys Qt Multimedia, its `multimedia`
-  plugins and Qt's LGPL FFmpeg DLLs; the packager checks the FFmpeg plugin's
-  imports survive pruning.
-- [ ] Pass native Windows playback and ZIP/installer smoke tests.
-- [ ] **Linux AppImage:** provide Qt Multimedia and an LGPL FFmpeg in the
-  Ubuntu 18.04 build environment, bundle them, and verify playback on X11 and
-  Wayland. The packager already refuses an AppDir whose FFmpeg resolves from
-  the host.
-- [ ] Review Qt Multimedia and FFmpeg notices and corresponding source before
-  enabling public video-enabled releases.
-
-See [development](development.md#video-playback-qt-multimedia) and
-[packaging](../packaging/README.md#video-playback-in-release-packages).
-
-## Update checks
-
-Checking, downloading and installing updates for the Windows installer and
-the AppImages is built; see [automatic updates](auto-update.md). Still open:
-
-- **AppImage delta updates with standard tools.** Embed update information
-  with `appimagetool -u` and publish one `.zsync` file per AppImage, so
-  AppImageUpdate, Gear Lever and AppImageLauncher can update KetupaView:
-
-  | Package | Update information |
-  | --- | --- |
-  | AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64.AppImage.zsync` |
-  | Legacy AppImage | `gh-releases-zsync\|016soft\|KetupaView\|latest\|KetupaView-*-Linux-x86_64-Legacy.AppImage.zsync` |
-
-  Create the `.zsync` file after `publish-release.py` renames the packages (it
-  records the file name); embedding the update information changes the
-  AppImage bytes, so that happens in the build, before the release manifest
-  is written. Bundling `appimageupdatetool` for in-app delta downloads is not
-  planned.
-- **Signatures.** The updater verifies the release's SHA-256, which proves
-  integrity, not the publisher. Verify a signature (Authenticode on Windows,
-  AppImage's embedded GPG signature) before ever updating without asking.
-- **The Legacy AppImage on hosts without OpenSSL 3** (Ubuntu 18.04/20.04)
-  cannot check: bundling OpenSSL there needs a notice decision.
-- Store, Flatpak and Snap builds leave updates to their platform.
+- **AppImage delta updates** for AppImageUpdate, Gear Lever and
+  AppImageLauncher: embed update information with `appimagetool -u` and
+  publish one `.zsync` file per AppImage.
+- **Signatures:** the updater verifies the release's SHA-256, which proves
+  integrity, not the publisher. Verify a signature before ever updating
+  without asking.
+- **Legacy AppImage on hosts without OpenSSL 3** (Ubuntu 18.04/20.04) cannot
+  check for updates; bundling OpenSSL there needs a notice decision.
 
 ## Code signing
 
-Releases are unsigned. Investigate free open-source signing (for example the
-SignPath Foundation) before shipping any automatic installer execution.
-
-## Windows 11 compact context menu
-
-Show **View with KetupaView** in Windows 11's first-level Explorer menu as
-well as under **Show more options**. This needs a signed sparse package, so it
-waits for free open-source signing (above). See the
-[Windows 11 context menu plan](windows11-context-menu.md).
+Releases are unsigned. The free option for an open-source project is the
+SignPath Foundation, which expects public source and builds from public CI.
+Signing would also allow Windows 11's compact Explorer menu entry, which needs
+a signed sparse package; today the entry is under **Show more options**.
 
 ## Archive passwords for 7z and RAR
 
-libarchive cannot decrypt 7z/RAR/CBR content. One candidate is
-[bit7z](https://github.com/rikyoz/bit7z) with the full 7-Zip engine:
+libarchive cannot decrypt 7z, RAR or CBR content. A different backend (for
+example bit7z with the full 7-Zip engine) would be needed, and its licences
+(MPL-2.0, LGPL, and unRAR's restrictions) must be compatible with GPL source
+distribution before it can ship.
 
-1. Run a standalone spike for 7z/RAR3/RAR5/CBR with right/wrong passwords and
-   encrypted headers, extracting a single image into memory.
-2. If the spike works, write an adapter behind the existing
-   `listImages`/`readImageEntry` contract. Add a `passwordRequired` result for
-   *listing* (needed for encrypted headers) and reuse the session-only password
-   dialog.
-3. Run the full archive test matrix and keep every existing safety limit.
-   Measure latency and memory.
-4. Licensing gate: bit7z is MPL-2.0 and 7-Zip is LGPL, and the unRAR licence
-   restrictions may conflict with GPL corresponding-source distribution.
-   Resolve this before shipping.
+## Before a public release
 
-Keep libzip for ZIP/CBZ. Replace libarchive only if every use of it, including
-the ZIP fallback, is covered.
-
-## Release acceptance still pending
-
-- Native install, upgrade and uninstall in both Windows installer scopes, run
-  on disposable VMs.
-- Windows Explorer context-menu activation, and native Nautilus and GNOME
-  sessions. See the [OS integration test matrix](os-integration-test-matrix.md).
+- Licence notices and corresponding source for the shipped binaries,
+  including Qt, Qt Multimedia and FFmpeg; see [THIRD_PARTY.md](../THIRD_PARTY.md).
+- Artwork rights for the owl icon; see [THIRD_PARTY.md](../THIRD_PARTY.md#artwork-and-fixtures).
+- Native install, upgrade and uninstall in both Windows installer scopes on
+  disposable VMs, Windows Explorer context menus, and Dolphin/Nautilus on real
+  desktops. See the [OS integration test matrix](os-integration-test-matrix.md).
 - Native-speaker review of the translations.
 - HEIC/HEVC patent and redistribution review for the target territories.
+- The application repository must be public for release downloads and update
+  checks to work without a token.

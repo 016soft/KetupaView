@@ -21,7 +21,7 @@ edge. Every page is looked up in the disk cache first.
 | Source | How a missing thumbnail is made |
 | --- | --- |
 | Folder | Read the file and decode it at reduced size (for JPEG, the decoder builds the smaller image directly). The thumbnails on screen come first, then about one screen ahead and half a screen behind. |
-| ZIP / CBZ | The same, page by page: the ZIP central directory gives direct access to each member, so nothing is extracted. |
+| ZIP / CBZ | The same, page by page: the ZIP central directory gives direct access to each member, so the archive is not unpacked. |
 | 7z / RAR / CBR | The first missing page starts **one pass** over the archive from start to end, which makes every missing thumbnail in archive order (`ketupaview::archive::readImageEntries`). In a solid archive, reaching a member means decompressing everything before it, so asking for each member separately would cost about the square of the page count. One pass decompresses the archive once, keeps one member in memory at a time, and writes nothing to disk except the thumbnails. |
 
 The disk cache is what makes the second opening fast, especially for solid

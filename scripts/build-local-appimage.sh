@@ -368,7 +368,7 @@ fi
 
 export KETUPAVIEW_BUILD_DIR="$build_dir"
 cd "$project_dir"
-bash "$project_dir/scripts/check-deps.sh"
+bash "$project_dir/scripts/check-appimage-prefix-deps.sh"
 
 "$CMAKE_EXE" --preset linux-release -B "$build_dir"
 "$CMAKE_EXE" --build "$build_dir" --parallel

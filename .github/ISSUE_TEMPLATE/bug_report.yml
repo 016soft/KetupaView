@@ -1,0 +1,70 @@
+name: Bug report
+description: Something doesn't work, crashes, or a file won't open or looks wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: English or Hungarian are both fine. / Írhatsz magyarul is.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: KetupaView version
+      description: "Help → About, or `ketupaview --version`."
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - Windows installer
+        - Windows portable ZIP
+        - AppImage
+        - Legacy AppImage
+        - Flatpak
+        - Built from source
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      description: On Linux, the distribution and version; the desktop and Wayland/X11 if you know them.
+      placeholder: Windows 11 24H2 / Ubuntu 24.04, KDE Plasma, Wayland
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you expected and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce
+      description: The steps that lead to the problem. Mention the file type if it is about a specific file; issues are public, so attach only files you are happy to share.
+      placeholder: |
+        1. Open a CBZ with 300 pages
+        2. Press T
+        3. ...
+    validations:
+      required: true

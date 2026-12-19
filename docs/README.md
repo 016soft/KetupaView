@@ -7,6 +7,8 @@ These pages are for contributors and maintainers.
 
 | Guide | What it covers |
 | --- | --- |
+| [Installation](installation.md) | Every package in detail: installer options, portable ZIP, AppImages, Flatpak, updates, uninstalling |
+| [Features](features.md) | The complete feature list |
 | [Themes](themes.md) | Built-in themes, `theme.ini` keys for the controls, notifications, EXIF box and counter, where the theme code lives |
 | [Formats and archives](formats-and-archives.md) | Supported image formats, archive backends, ZIP passwords, RAR/CBR limits, video playback, related tests |
 | [Thumbnail overview](thumbnail-overview.md) | The thumbnail window, how thumbnails of folders, ZIP and solid 7z/RAR archives are made, the disk cache and its preferences |
@@ -28,11 +30,10 @@ These pages are for contributors and maintainers.
 
 | Guide | What it covers |
 | --- | --- |
-| [Packaging](../packaging/README.md) | Windows ZIP/installer and Linux AppImage packaging, acceptance checklist |
+| [Packaging](../packaging/README.md) | Windows ZIP/installer, Linux AppImage and Flatpak packaging, acceptance checklist |
 | [Releasing](releasing.md) | Version number, tags, preparing a draft GitHub Release |
 | [Automatic updates](auto-update.md) | How the Windows installer and AppImages update themselves, failure handling, testing while the repository is private |
-| [Roadmap](roadmap.md) | Planned work: Microsoft Store, Flatpak, macOS `.dmg`, video in the Linux AppImage, AppImage delta updates, signing, 7z/RAR passwords |
-| [Windows 11 context menu](windows11-context-menu.md) | Planned: compact Explorer menu entry through a signed sparse package |
+| [Roadmap](roadmap.md) | Open work: more distribution channels, update signatures, code signing, 7z/RAR passwords, public-release blockers |
 
 Keep each fact in one place. When planned work ships, move it out of the
 roadmap and into the guide it belongs in.

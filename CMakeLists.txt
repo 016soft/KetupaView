@@ -35,8 +35,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(OpenGL_GL_PREFERENCE LEGACY)
 endif()
 
-# Qt 6.11 is the minimum for the stable KDE Flatpak runtime experiment.
-# Windows and both AppImage release toolchains remain pinned to Qt 6.12 in CI.
+# Qt 6.11 is the minimum because the Flatpak builds against the stable KDE 6.11
+# runtime. Windows and both AppImage release toolchains stay on Qt 6.12 in CI.
 set(KETUPAVIEW_MIN_QT_VERSION 6.11)
 find_package(Qt6 ${KETUPAVIEW_MIN_QT_VERSION} REQUIRED COMPONENTS Core Widgets Concurrent Network LinguistTools)
 message(STATUS "KetupaView Qt version: ${Qt6_VERSION} (minimum ${KETUPAVIEW_MIN_QT_VERSION})")
@@ -290,7 +290,7 @@ if(KETUPAVIEW_ENABLE_VIDEO)
     set_target_properties(ketupaview_video PROPERTIES PREFIX "")
     target_include_directories(ketupaview_video PRIVATE src)
     target_link_libraries(ketupaview_video PRIVATE Qt6::Multimedia Qt6::Gui ketupaview_core)
-    # Only the Qt 6.11 Flatpak experiment has the Vulkan AV1 decoder failure.
+    # Only the Qt 6.11 Flatpak has the Vulkan AV1 decoder failure.
     # Keep the Qt 6.12 packages and native builds on Qt's normal device policy.
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND KETUPAVIEW_FLATPAK_CODEC_EXTENSION
        AND Qt6Multimedia_VERSION VERSION_LESS "6.12")
