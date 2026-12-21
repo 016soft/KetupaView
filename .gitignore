@@ -3,6 +3,7 @@
 /out/
 /release/
 /vcpkg_installed/
+/.flatpak-builder/
 /CMakeUserPresets.json
 
 # CMake artifacts accidentally generated in the source tree.

@@ -53,12 +53,34 @@ that are remote only.
   `StartupWMClass=KetupaView`, which matches Qt/XCB's `WM_CLASS` class. Plasma
   needs both the matching class and a resolvable icon name, or it shows a
   question-mark taskbar icon. If `update-desktop-database` is installed, it
-  refreshes the MIME cache.
+  refreshes the MIME cache. When an AppImage manager (Gear Lever,
+  AppImageLauncher, appimaged or similar) already added this AppImage to the
+  menu, Preferences shows *Added by another tool* with that entry's file name
+  and does not add a second one. Such entries are recognised by their `Exec`
+  or `TryExec` running this AppImage, not by their file names; hidden entries
+  are ignored. An entry of KetupaView's own that already exists stays
+  removable, and its row names the other entry.
+- **Wayland app ID**: Wayland ignores `StartupWMClass` and matches a window to
+  its desktop entry only by app ID, which Qt takes from
+  `QGuiApplication::desktopFileName`. At startup the app sets it to the entry
+  that represents the running copy: `com.ketupaview.KetupaView` in the Flatpak,
+  `ketupaview-user-<launcher-hash>` while an AppImage's opt-in entry exists,
+  the AppImage manager's entry name when one runs this AppImage, and
+  `ketupaview` otherwise (the native entry and the AppImage's embedded one).
+  Without it, Qt used the executable name, which is `AppRun` in an AppImage.
+  Changing the AppImage opt-in updates it for new windows; the main window
+  picks it up at the next start.
 - **Dolphin / Nautilus**: Dolphin gets per-user Service Menu files filtered by
   MIME group. Nautilus gets a single script under **Scripts → View with
-  KetupaView** that classifies the first local path and refuses disabled
-  groups. Nautilus cannot filter by MIME type, so the script is visible while
-  any group is enabled. Labels use the interface language that was active when
+  KetupaView**. Nautilus cannot filter scripts by type, so the script is
+  visible for every selection while any group is enabled. It passes the first
+  local path to KetupaView with the hidden `--context-menu` option; KetupaView
+  then checks the path's group (folder; ZIP, 7z or RAR; any other file counts
+  as an image) and, when that group is turned off, explains it in a dialog
+  with *Open anyway* and *Cancel* instead of failing silently. The script
+  records its groups in a `# KetupaView context-menu groups:` line, which
+  Preferences reads back; scripts written before that line still read
+  correctly and are rewritten when a group is next saved. Labels use the interface language that was active when
   the files were generated.
 - **Ownership**: files are written atomically below the user's XDG data
   directory, with a marker that holds a SHA-256 of the content and the

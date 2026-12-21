@@ -19,6 +19,45 @@ TRANSLATIONS: dict[tuple[str, str], tuple[str, str, str, str]] = {
     ("OsIntegration", "Available"): ("Elérhető", "利用可能", "Verfügbar", "Disponibile"),
     ("OsIntegration", "Enabled"): ("Engedélyezve", "有効", "Aktiviert", "Attivo"),
     ("OsIntegration", "Managed by package"): ("A csomag kezeli", "パッケージ管理", "Vom Paket verwaltet", "Gestito dal pacchetto"),
+    ("OsIntegration", "Added by another tool"):
+        ("Egy másik eszköz hozzáadta", "別のツールで追加済み", "Von einem anderen Werkzeug hinzugefügt", "Aggiunto da un altro strumento"),
+    ("OsIntegration", "Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry."):
+        ("Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe (%1), ezért a KetupaView nem ad hozzá második bejegyzést.",
+         "別のツールがこのAppImageをすでにアプリケーションメニューに追加しているため（%1）、KetupaViewは2つ目の項目を追加しません。",
+         "Ein anderes Werkzeug hat dieses AppImage bereits zum Anwendungsmenü hinzugefügt (%1), daher fügt KetupaView keinen zweiten Eintrag hinzu.",
+         "Un altro strumento ha già aggiunto questa AppImage al menu delle applicazioni (%1), quindi KetupaView non aggiunge una seconda voce."),
+    ("OsIntegration", "Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry."):
+        ("Egy másik eszköz is felvette ezt az AppImage-et az alkalmazásmenübe (%1). Kapcsolja ki ezt, hogy csak egy bejegyzés maradjon.",
+         "別のツールもこのAppImageをアプリケーションメニューに追加しています（%1）。項目を1つだけにするには、これをオフにしてください。",
+         "Ein anderes Werkzeug hat dieses AppImage ebenfalls zum Anwendungsmenü hinzugefügt (%1). Schalten Sie dies aus, damit nur ein Eintrag bleibt.",
+         "Anche un altro strumento ha aggiunto questa AppImage al menu delle applicazioni (%1). Disattiva questa opzione per tenere una sola voce."),
+    ("OsIntegration", "Another tool already added this AppImage to the applications menu."):
+        ("Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe.",
+         "別のツールがこのAppImageをすでにアプリケーションメニューに追加しています。",
+         "Ein anderes Werkzeug hat dieses AppImage bereits zum Anwendungsmenü hinzugefügt.",
+         "Un altro strumento ha già aggiunto questa AppImage al menu delle applicazioni."),
+    ("OsIntegration", "Opening folders from the file manager menu is turned off."):
+        ("A mappák megnyitása a fájlkezelő menüjéből ki van kapcsolva.",
+         "ファイルマネージャーのメニューからフォルダーを開く機能はオフになっています。",
+         "Das Öffnen von Ordnern über das Dateimanager-Menü ist ausgeschaltet.",
+         "L'apertura delle cartelle dal menu del file manager è disattivata."),
+    ("OsIntegration", "Opening ZIP, 7z and RAR archives from the file manager menu is turned off."):
+        ("A ZIP-, 7z- és RAR-archívumok megnyitása a fájlkezelő menüjéből ki van kapcsolva.",
+         "ファイルマネージャーのメニューからZIP、7z、RARアーカイブを開く機能はオフになっています。",
+         "Das Öffnen von ZIP-, 7z- und RAR-Archiven über das Dateimanager-Menü ist ausgeschaltet.",
+         "L'apertura degli archivi ZIP, 7z e RAR dal menu del file manager è disattivata."),
+    ("OsIntegration", "Opening images, CBZ and CBR files from the file manager menu is turned off."):
+        ("A képek, CBZ- és CBR-fájlok megnyitása a fájlkezelő menüjéből ki van kapcsolva.",
+         "ファイルマネージャーのメニューから画像、CBZ、CBRファイルを開く機能はオフになっています。",
+         "Das Öffnen von Bildern, CBZ- und CBR-Dateien über das Dateimanager-Menü ist ausgeschaltet.",
+         "L'apertura di immagini e file CBZ e CBR dal menu del file manager è disattivata."),
+    ("OsIntegration", "The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration."):
+        ("A fájlkezelő minden kijelölésnél megjeleníti a „Megtekintés a KetupaView alkalmazással” menüpontot. Ezt a csoportot a Beállítások → Operációs rendszer integráció oldalon kapcsolhatja be.",
+         "ファイルマネージャーは、どの選択に対しても「KetupaViewで表示」を表示します。このグループは［設定］→［OS統合］でオンにできます。",
+         "Der Dateimanager zeigt „Mit KetupaView anzeigen“ für jede Auswahl. Sie können diese Gruppe unter Einstellungen → Betriebssystemintegration einschalten.",
+         "Il file manager mostra «Visualizza con KetupaView» per ogni selezione. Puoi attivare questo gruppo in Preferenze → Integrazione sistema operativo."),
+    ("OsIntegration", "Open anyway"):
+        ("Megnyitás mégis", "このまま開く", "Trotzdem öffnen", "Apri comunque"),
     ("OsIntegration", "Permission required"): ("Engedély szükséges", "アクセス許可が必要", "Berechtigung erforderlich", "Autorizzazione richiesta"),
     ("OsIntegration", "Repair needed"): ("Javítás szükséges", "修復が必要", "Reparatur erforderlich", "Riparazione necessaria"),
     ("OsIntegration", "Unsupported"): ("Nem támogatott", "非対応", "Nicht unterstützt", "Non supportato"),
@@ -115,8 +154,6 @@ TRANSLATIONS: dict[tuple[str, str], tuple[str, str, str, str]] = {
         ("Megtekintés a KetupaView alkalmazással", "KetupaViewで表示", "Mit KetupaView anzeigen", "Visualizza con KetupaView"),
     ("OsIntegration", "KetupaView needs a local file or folder selection."):
         ("A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.", "KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。", "KetupaView benötigt eine lokale Datei- oder Ordnerauswahl.", "KetupaView richiede la selezione di un file o una cartella locale."),
-    ("OsIntegration", "This selection type is not enabled."):
-        ("Ez a kijelöléstípus nincs engedélyezve.", "この選択タイプは有効になっていません。", "Dieser Auswahltyp ist nicht aktiviert.", "Questo tipo di selezione non è abilitato."),
     ("OsIntegration", "Image, CBZ and CBR handlers are managed by the KetupaView installer."):
         ("A kép-, CBZ- és CBR-kezelőket a KetupaView telepítője kezeli.", "画像、CBZ、CBRのハンドラーはKetupaViewインストーラーが管理します。", "Bild-, CBZ- und CBR-Zuordnungen werden vom KetupaView-Installationsprogramm verwaltet.", "Le associazioni per immagini, CBZ e CBR sono gestite dal programma di installazione di KetupaView."),
     ("OsIntegration", "The registered application value changed; it was left untouched."):

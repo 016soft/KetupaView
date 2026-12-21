@@ -1,7 +1,8 @@
 # Native Linux package contract
 
 CMake installs KetupaView's executable, a generated `ketupaview.desktop` entry,
-and hicolor icons using `GNUInstallDirs`. A distro package should run install
+hicolor icons and the AppStream metainfo
+(`share/metainfo/com.ketupaview.KetupaView.metainfo.xml`) using `GNUInstallDirs`. A distro package should run install
 into its package staging root (for example, with `DESTDIR` and
 `CMAKE_INSTALL_PREFIX=/usr`) and let its package manager own and remove those
 files. The install rules do not bundle Qt, KImageFormats, archive libraries, or
@@ -27,6 +28,8 @@ cmake --install build/agents/<task>/linux-release \
   --prefix build/agents/<task>/linux-release/install-check
 desktop-file-validate \
   build/agents/<task>/linux-release/install-check/share/applications/ketupaview.desktop
+appstreamcli validate --no-net \
+  build/agents/<task>/linux-release/install-check/share/metainfo/com.ketupaview.KetupaView.metainfo.xml
 ```
 
 Use a fresh prefix under the task-specific build tree for each check; do not

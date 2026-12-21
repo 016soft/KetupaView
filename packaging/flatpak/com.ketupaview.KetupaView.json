@@ -1,0 +1,188 @@
+{
+  "id": "com.ketupaview.KetupaView",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.11",
+  "sdk": "org.kde.Sdk",
+  "command": "ketupaview",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--socket=pulseaudio",
+    "--filesystem=host:ro",
+    "--env=QT_PLUGIN_PATH=/app/lib/qt6/plugins",
+    "--filesystem=xdg-data/kio/servicemenus:create",
+    "--filesystem=xdg-data/nautilus/scripts:create",
+    "--system-talk-name=org.freedesktop.UDisks2"
+  ],
+  "build-options": {
+    "env": {
+      "QT_PLUGIN_PATH": "/app/lib/qt6/plugins"
+    }
+  },
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/lib/cmake",
+    "/share/man",
+    "*.la",
+    "*.a"
+  ],
+  "modules": [
+    {
+      "name": "openjpeg",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DBUILD_CODEC=OFF",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_JPIP=OFF"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/uclouvain/openjpeg.git",
+          "tag": "v2.5.4",
+          "commit": "6c4a29b00211eb0430fa0e5e890f1ce5c80f409f"
+        }
+      ]
+    },
+    {
+      "name": "libraw",
+      "buildsystem": "simple",
+      "build-commands": [
+        "autoreconf --install --force",
+        "./configure --prefix=/app --disable-static --disable-examples",
+        "make -j2",
+        "make install"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/LibRaw/LibRaw.git",
+          "tag": "0.22.0",
+          "commit": "0b56545a4f828743f28a4345cdfdd4c49f9f9a2a"
+        }
+      ]
+    },
+    {
+      "name": "libzip",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DBUILD_TOOLS=OFF",
+        "-DBUILD_REGRESS=OFF",
+        "-DBUILD_EXAMPLES=OFF"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/nih-at/libzip.git",
+          "tag": "v1.11.4",
+          "commit": "6f8a0cdd24a0dc6cce9dac4a7679da784ab124ea"
+        }
+      ]
+    },
+    {
+      "name": "libde265",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DENABLE_SDL=OFF",
+        "-DENABLE_ENCODER=OFF",
+        "-DENABLE_DECODER=ON",
+        "-DBUILD_SHARED_LIBS=ON"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/strukturag/libde265.git",
+          "tag": "v1.0.16",
+          "commit": "7ba65889d3d6d8a0d99b5360b028243ba843be3a"
+        }
+      ]
+    },
+    {
+      "name": "libheif",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DENABLE_PLUGIN_LOADING=OFF",
+        "-DWITH_LIBDE265=ON",
+        "-DWITH_LIBDE265_PLUGIN=OFF",
+        "-DWITH_X265=OFF",
+        "-DWITH_X264=OFF",
+        "-DWITH_OPENH264_DECODER=OFF",
+        "-DWITH_AOM_DECODER=OFF",
+        "-DWITH_AOM_ENCODER=OFF",
+        "-DWITH_LIBSHARPYUV=OFF",
+        "-DWITH_EXAMPLES=OFF",
+        "-DWITH_GDK_PIXBUF=OFF",
+        "-DBUILD_DOCUMENTATION=OFF",
+        "-DBUILD_TESTING=OFF"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/strukturag/libheif.git",
+          "tag": "v1.21.2",
+          "commit": "62f1b8c76ed4d8305071fdacbe74ef9717bacac5"
+        }
+      ]
+    },
+    {
+      "name": "kimageformats",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DBUILD_TESTING=OFF",
+        "-DKIMAGEFORMATS_HEIF=ON",
+        "-DKIMAGEFORMATS_JP2=ON",
+        "-DKIMAGEFORMATS_JXL=OFF",
+        "-DKIMAGEFORMATS_HEIC_TEST=OFF",
+        "-DKIMAGEFORMATS_HEIF_TEST=OFF",
+        "-DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://invent.kde.org/frameworks/kimageformats.git",
+          "tag": "v6.31.0",
+          "commit": "6efce8ae4e637b7bdde1a025516fbd499f7c57c7"
+        }
+      ]
+    },
+    {
+      "name": "ketupaview",
+      "buildsystem": "simple",
+      "build-commands": [
+        "set -eu; pkg-config --modversion libwebp libwebpdemux libwebpmux libraw lcms2 libheif libde265",
+        "set -eu; test -d /app/lib/qt6/plugins/imageformats && find /app/lib/qt6/plugins/imageformats -type f -name '*.so' -print",
+        "cmake -S . -B _flatpak_build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib -DKETUPAVIEW_DEPENDENCY_PROVIDER=SYSTEM -DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON -DKETUPAVIEW_ENABLE_ARCHIVES=ON -DKETUPAVIEW_REQUIRE_ARCHIVES=ON -DKETUPAVIEW_ENABLE_VIDEO=ON -DKETUPAVIEW_FLATPAK_CODEC_EXTENSION=$KETUPAVIEW_FLATPAK_CODEC_EXTENSION",
+        "cmake --build _flatpak_build --parallel 2",
+        "QT_QPA_PLATFORM=offscreen ctest --test-dir _flatpak_build --output-on-failure -R '^(ketupaview_core_tests|ketupaview_document_portal_path_tests|ketupaview_flatpak_codec_hint_tests|ketupaview_qt_video_player_tests|ketupaview_video_module_loader_tests|ketupaview_image_format_tests|ketupaview_preferences_tests|ketupaview_os_integration_tests)$'",
+        "cmake --install _flatpak_build",
+        "install -Dm644 LICENSE /app/share/licenses/com.ketupaview.KetupaView/LICENSE.txt",
+        "install -Dm644 NOTICE /app/share/licenses/com.ketupaview.KetupaView/NOTICE.txt",
+        "mv /app/share/applications/ketupaview.desktop /app/share/applications/com.ketupaview.KetupaView.desktop",
+        "sed -i 's/^Icon=ketupaview$/Icon=com.ketupaview.KetupaView/' /app/share/applications/com.ketupaview.KetupaView.desktop",
+        "sed -i 's|<launchable type=\"desktop-id\">ketupaview.desktop</launchable>|<launchable type=\"desktop-id\">com.ketupaview.KetupaView.desktop</launchable>|' /app/share/metainfo/com.ketupaview.KetupaView.metainfo.xml",
+        "find /app/share/icons/hicolor -type f -name ketupaview.png -exec sh -c 'for image do mv \"$image\" \"${image%/*}/com.ketupaview.KetupaView.png\"; done' sh '{}' +",
+        "rm -f /app/share/icons/hicolor/1024x1024/apps/com.ketupaview.KetupaView.png",
+        "test -s /app/share/icons/hicolor/512x512/apps/com.ketupaview.KetupaView.png && test ! -e /app/share/icons/hicolor/1024x1024/apps/com.ketupaview.KetupaView.png",
+        "test -x /app/bin/ketupaview && grep -Fxq 'Icon=com.ketupaview.KetupaView' /app/share/applications/com.ketupaview.KetupaView.desktop",
+        "grep -Fq '<launchable type=\"desktop-id\">com.ketupaview.KetupaView.desktop</launchable>' /app/share/metainfo/com.ketupaview.KetupaView.metainfo.xml",
+        "test -s /app/lib/ketupaview_video.so"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            ".git",
+            "build",
+            "release",
+            ".flatpak-builder"
+          ]
+        }
+      ]
+    }
+  ]
+}

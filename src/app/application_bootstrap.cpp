@@ -3,6 +3,7 @@
 #include "../i18n/application_language_manager.h"
 #include "../performance/performance_diagnostics.h"
 #include "../image/cancelled_decode_log_filter.h"
+#include "../platform/os_integration/integration_manager.h"
 #include "../platform/startup_diagnostics.h"
 #include "../ui/application_theme.h"
 
@@ -50,6 +51,12 @@ ApplicationBootstrap::ApplicationBootstrap(QApplication &app)
     QApplication::setApplicationName(QStringLiteral("KetupaView"));
     QCoreApplication::setApplicationVersion(QStringLiteral(KETUPAVIEW_VERSION_STRING));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/ketupaview.png")));
+#ifdef Q_OS_LINUX
+    // Wayland matches windows to desktop entries only by app ID, which Qt takes
+    // from desktopFileName; unset, it would be the executable's base name
+    // ("AppRun" in an AppImage), so the taskbar showed no icon or entry.
+    QGuiApplication::setDesktopFileName(ketupaview::platform::IntegrationManager().desktopFileId());
+#endif
 
     QSettings languageSettings(QSettings::IniFormat, QSettings::UserScope,
                                QStringLiteral("KetupaView"), QStringLiteral("KetupaView"));

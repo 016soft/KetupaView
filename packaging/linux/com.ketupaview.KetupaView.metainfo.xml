@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream metadata: the name, description, screenshots and releases that
+  software centres (GNOME Software, KDE Discover, Flathub) show for KetupaView.
+
+  Installed as share/metainfo/com.ketupaview.KetupaView.metainfo.xml. The
+  launchable names the native and AppImage desktop entry (ketupaview.desktop);
+  the Flatpak build renames it to com.ketupaview.KetupaView.desktop, as it does
+  the desktop file itself.
+
+  Every version needs a <release> entry, newest first:
+  scripts/new-version-tag.py adds one when it sets a new version, and
+  tests/packaging_contract_tests.py checks it.
+
+  The screenshots are placeholders (docs/screenshots/) until real ones replace
+  them; the URLs must stay reachable for Flathub.
+-->
+<component type="desktop-application">
+  <id>com.ketupaview.KetupaView</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>KetupaView</name>
+  <summary>Image and comic viewer for folders and archives</summary>
+  <summary xml:lang="de">Bild- und Comicbetrachter für Ordner und Archive</summary>
+  <summary xml:lang="hu">Kép- és képregénynézegető mappákhoz és archívumokhoz</summary>
+  <summary xml:lang="it">Visualizzatore di immagini e fumetti per cartelle e archivi</summary>
+  <summary xml:lang="ja">フォルダーとアーカイブ向けの画像・コミックビューアー</summary>
+
+  <developer id="com.ketupaview">
+    <name>SzabKel</name>
+  </developer>
+
+  <description>
+    <p>
+      KetupaView is a fast image and comic viewer for single pictures, whole
+      folders and archives. One key pages through the current folder or
+      archive; another jumps to the neighbouring one. Pages are read straight
+      from ZIP, CBZ, 7z, RAR and CBR archives into memory, without unpacking
+      them first. Video clips found along the way play in place.
+    </p>
+    <ul>
+      <li>Natural sorting, remembered reading positions, a slideshow and a thumbnail overview of the current folder or archive</li>
+      <li>Fit, zoom, rotate and flip, fullscreen, a frameless window and an EXIF overlay</li>
+      <li>JPEG, PNG, GIF, WebP, TIFF, HEIC/HEIF, JPEG 2000, camera RAW, PSD, XCF, KRA and more; animated GIF, WebP and ANI play</li>
+      <li>Password-protected ZIP and CBZ archives; passwords are never saved</li>
+      <li>MP4, MKV, WebM and other videos play in the same view, and can be turned off</li>
+      <li>Themes, remappable keys and mouse buttons, and five interface languages</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">ketupaview.desktop</launchable>
+  <provides>
+    <binary>ketupaview</binary>
+  </provides>
+
+  <url type="homepage">https://ketupaview.com</url>
+  <url type="bugtracker">https://github.com/016soft/KetupaView/issues</url>
+  <url type="vcs-browser">https://github.com/016soft/KetupaView</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#f1d5aa</color>
+    <color type="primary" scheme_preference="dark">#15304c</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>A picture in the main view</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/016soft/KetupaView/main/docs/screenshots/01-viewer.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Thumbnail overview of a folder</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/016soft/KetupaView/main/docs/screenshots/02-thumbnails.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A comic page read straight from a CBZ archive</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/016soft/KetupaView/main/docs/screenshots/03-comic.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preferences</caption>
+      <image type="source" width="1600" height="1000">https://raw.githubusercontent.com/016soft/KetupaView/main/docs/screenshots/04-preferences.png</image>
+    </screenshot>
+  </screenshots>
+
+  <categories>
+    <category>Graphics</category>
+    <category>Viewer</category>
+  </categories>
+  <keywords>
+    <keyword>image</keyword>
+    <keyword>photo</keyword>
+    <keyword>picture</keyword>
+    <keyword>comic</keyword>
+    <keyword>manga</keyword>
+    <keyword>archive</keyword>
+    <keyword>cbz</keyword>
+    <keyword>cbr</keyword>
+  </keywords>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <display_length compare="ge">768</display_length>
+  </recommends>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2026-11-03">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

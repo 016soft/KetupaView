@@ -12,7 +12,9 @@ The script fetches the tags from the remote, finds the latest vMAJOR.MINOR.PATCH
 tag, suggests the next version and asks for confirmation. Once accepted it sets
 `project(KetupaView VERSION ...)` in CMakeLists.txt, commits that change (unless
 the version is already set), and creates an annotated tag on the commit. It then
-asks before pushing the commit and the tag. It never moves, replaces or deletes
+asks before pushing the commit and the tag. The same commit adds the version's
+<release> entry to the AppStream metainfo when it has none yet; write the
+release notes in that entry before or after tagging. It never moves, replaces or deletes
 an existing tag.
 
 Version rules follow docs/releasing.md: stable MAJOR.MINOR.PATCH, no leading
@@ -23,6 +25,7 @@ are the version with a "v" prefix.
 from __future__ import annotations
 
 import argparse
+import datetime
 import re
 import subprocess
 import sys
@@ -35,6 +38,8 @@ PROJECT_PATTERN = re.compile(
     r"^(project\(KetupaView VERSION )([0-9]+\.[0-9]+\.[0-9]+)( LANGUAGES CXX\))$", re.MULTILINE
 )
 RELEASE_BRANCH = "main"
+METAINFO = Path("packaging/linux/com.ketupaview.KetupaView.metainfo.xml")
+RELEASES_PATTERN = re.compile(r"^([ \t]*)<releases>\n", re.MULTILINE)
 
 Version = tuple[int, int, int]
 
@@ -97,6 +102,18 @@ def read_cmake_version(cmake_file: Path) -> tuple[str, Version]:
             f"expected exactly one 'project(KetupaView VERSION x.y.z LANGUAGES CXX)' line "
             f"in {cmake_file}, found {len(matches)}")
     return text, parse_version(matches[0][1])
+
+
+def add_release_entry(metainfo_text: str, version_text: str, date: str) -> str | None:
+    """Return the metainfo with a <release> for the version first in
+    <releases>, or None when the version already has one."""
+    if f'<release version="{version_text}"' in metainfo_text:
+        return None
+    match = RELEASES_PATTERN.search(metainfo_text)
+    if not match:
+        raise ScriptError(f"no <releases> element in {METAINFO}")
+    entry = f'{match.group(1)}  <release version="{version_text}" date="{date}"/>\n'
+    return metainfo_text[:match.end()] + entry + metainfo_text[match.end():]
 
 
 def choose_version(suggested: Version, latest: Version | None, existing: set[Version]) -> Version:
@@ -189,13 +206,27 @@ def main() -> int:
     version_text = format_version(new_version)
     tag = f"v{version_text}"
 
-    needs_commit = new_version != cmake_version
+    metainfo_file = root / METAINFO
+    release_date = datetime.date.today().isoformat()
+    updated_metainfo = add_release_entry(
+        metainfo_file.read_text(encoding="utf-8"), version_text, release_date)
+    needs_cmake = new_version != cmake_version
+    needs_commit = needs_cmake or updated_metainfo is not None
     print("\nPlan:")
-    if needs_commit:
+    if needs_cmake:
         print(f"  1. Set project(KetupaView VERSION {version_text}) in CMakeLists.txt "
-              f"(was {format_version(cmake_version)}) and commit it on {branch}")
+              f"(was {format_version(cmake_version)})")
     else:
-        print(f"  1. CMakeLists.txt already has version {version_text}; no commit needed")
+        print(f"  1. CMakeLists.txt already has version {version_text}")
+    if updated_metainfo is not None:
+        print(f"     Add <release version=\"{version_text}\" date=\"{release_date}\"/> "
+              f"to {METAINFO}")
+    else:
+        print(f"     {METAINFO} already has a release entry for {version_text}")
+    if needs_commit:
+        print(f"     and commit it on {branch}")
+    else:
+        print("     no commit needed")
     print(f"  2. Create the annotated tag {tag} on that commit")
     print(f"  3. Ask before pushing {branch} and {tag} to {arguments.remote}")
     if branch != RELEASE_BRANCH:
@@ -208,10 +239,14 @@ def main() -> int:
         raise ScriptError("cancelled; nothing was changed")
 
     if needs_commit:
-        updated = PROJECT_PATTERN.sub(
-            lambda match: f"{match.group(1)}{version_text}{match.group(3)}", cmake_text, count=1)
-        cmake_file.write_text(updated, encoding="utf-8")
-        git("add", "--", str(cmake_file))
+        if needs_cmake:
+            updated = PROJECT_PATTERN.sub(
+                lambda match: f"{match.group(1)}{version_text}{match.group(3)}", cmake_text, count=1)
+            cmake_file.write_text(updated, encoding="utf-8")
+            git("add", "--", str(cmake_file))
+        if updated_metainfo is not None:
+            metainfo_file.write_text(updated_metainfo, encoding="utf-8")
+            git("add", "--", str(metainfo_file))
         git("commit", "-m", f"Set version to {version_text}")
         print(f"Committed version {version_text} ({git('rev-parse', '--short', 'HEAD')}).")
     git("tag", "-a", tag, "-m", f"KetupaView {version_text}")

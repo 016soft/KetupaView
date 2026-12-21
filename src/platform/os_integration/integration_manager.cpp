@@ -1,5 +1,6 @@
 #include "integration_manager.h"
 
+#include "integration_catalog.h"
 #include "linux_integration.h"
 #include "windows_integration.h"
 
@@ -105,6 +106,45 @@ QVector<IntegrationResult> IntegrationManager::apply(
     return applyLinuxIntegrations(options_, requests);
 }
 
+QString IntegrationManager::desktopFileId() const
+{
+#ifdef Q_OS_WIN
+    if (!options_.forceFilesystemBackend) {
+        return {};
+    }
+#endif
+    return linuxDesktopFileId(options_);
+}
+
+QString IntegrationManager::contextMenuNotice(const QString &path) const
+{
+    const QFileInfo info(path);
+    const IntegrationCatalog &catalog = integrationCatalog();
+    // Every file that is not a ZIP, 7z or RAR archive belongs to the images
+    // group, as the script classified it before the app took over the check.
+    const IntegrationFeature feature = info.isDir()
+        ? IntegrationFeature::FolderContextMenu
+        : catalog.archiveExtensions.contains(info.suffix().toLower())
+            ? IntegrationFeature::ZipAnd7zContextMenu
+            : IntegrationFeature::ImageAndCbzContextMenu;
+    for (const IntegrationState &state : inspect()) {
+        if (state.feature == feature && state.enabled) {
+            return {};
+        }
+    }
+    switch (feature) {
+    case IntegrationFeature::FolderContextMenu:
+        return QCoreApplication::translate("OsIntegration",
+            "Opening folders from the file manager menu is turned off.");
+    case IntegrationFeature::ZipAnd7zContextMenu:
+        return QCoreApplication::translate("OsIntegration",
+            "Opening ZIP, 7z and RAR archives from the file manager menu is turned off.");
+    default:
+        return QCoreApplication::translate("OsIntegration",
+            "Opening images, CBZ and CBR files from the file manager menu is turned off.");
+    }
+}
+
 QString IntegrationManager::statusName(IntegrationStatus status)
 {
     switch (status) {
@@ -116,6 +156,7 @@ QString IntegrationManager::statusName(IntegrationStatus status)
     case IntegrationStatus::Unsupported: return QCoreApplication::translate("OsIntegration", "Unsupported");
     case IntegrationStatus::Conflict: return QCoreApplication::translate("OsIntegration", "Registration conflict");
     case IntegrationStatus::OtherInstallation: return QCoreApplication::translate("OsIntegration", "Used by another installation");
+    case IntegrationStatus::OtherTool: return QCoreApplication::translate("OsIntegration", "Added by another tool");
     }
     return {};
 }

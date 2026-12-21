@@ -21,7 +21,9 @@ enum class IntegrationStatus {
     Unsupported,
     Conflict,
     // Written by another KetupaView installation; enabling here takes it over.
-    OtherInstallation
+    OtherInstallation,
+    // Provided by another tool, such as an AppImage manager's menu entry.
+    OtherTool
 };
 
 struct IntegrationState final {

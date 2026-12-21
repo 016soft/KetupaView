@@ -14,7 +14,6 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("catalog", type=Path)
     parser.add_argument("desktop", type=Path)
-    parser.add_argument("--appimage-desktop", type=Path)
     parser.add_argument("--installer", type=Path)
     args = parser.parse_args()
 
@@ -64,8 +63,6 @@ def main() -> int:
        "application/vnd.rar" in image_mimes:
         raise ValueError("RAR must use application/vnd.rar in the general archive context group")
     desktop_files = [args.desktop]
-    if args.appimage_desktop:
-        desktop_files.append(args.appimage_desktop)
     for desktop_path in desktop_files:
         desktop = desktop_path.read_text(encoding="utf-8")
         if desktop.count("[Desktop Entry]") != 1:

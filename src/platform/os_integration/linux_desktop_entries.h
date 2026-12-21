@@ -43,7 +43,9 @@ ContextMenuLauncher contextMenuLauncher(const QByteArray &body);
 QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &options,
                         const IntegrationCatalog &catalog);
 
-QString nautilusScriptBody(const IntegrationOptions &options, const IntegrationCatalog &catalog,
+// Always starts KetupaView with --context-menu; the enabled groups are only
+// recorded for nautilusFeatureEnabled() (IntegrationManager::contextMenuNotice).
+QString nautilusScriptBody(const IntegrationOptions &options,
                            const QSet<IntegrationFeature> &enabled);
 
 bool nautilusFeatureEnabled(const QString &path, IntegrationFeature feature);

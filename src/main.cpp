@@ -6,6 +6,7 @@
 #include <QIcon>
 #include <QImageReader>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QStyle>
 #include <QStyleFactory>
@@ -18,6 +19,7 @@
 #include "i18n/application_language_manager.h"
 #include "image/cancelled_decode_log_filter.h"
 #include "platform/installer_app_mutex.h"
+#include "platform/os_integration/integration_manager.h"
 #include "platform/startup_diagnostics.h"
 #include "performance/navigation_trace_session.h"
 #include "performance/performance_diagnostics.h"
@@ -133,6 +135,31 @@ bool validateTraceArguments(const QString &path, const QString &scenario, QStrin
     return true;
 }
 
+// KetupaView's Nautilus script passes --context-menu. Nautilus shows the script
+// for every selection, so a group the user turned off is explained here, with
+// the choice to open the item anyway; the script itself cannot tell the user.
+bool confirmContextMenuSelection(const QString &path)
+{
+    const QString notice = ketupaview::platform::IntegrationManager().contextMenuNotice(path);
+    if (notice.isEmpty()) {
+        return true;
+    }
+    QTextStream(stderr) << notice << Qt::endl;
+    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+        return false;
+    }
+    QMessageBox box(QMessageBox::Information, QStringLiteral("KetupaView"), notice,
+                    QMessageBox::Cancel);
+    box.setInformativeText(QCoreApplication::translate("OsIntegration",
+        "The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration."));
+    QPushButton *openAnyway =
+        box.addButton(QCoreApplication::translate("OsIntegration", "Open anyway"),
+                      QMessageBox::AcceptRole);
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.exec();
+    return box.clickedButton() == openAnyway;
+}
+
 // Runs the smoke-test scenario the arguments name and returns its exit code.
 int runSmokeMode(MainWindowSmokeTests &window, const QStringList &smokeArguments)
 {
@@ -177,6 +204,7 @@ int main(int argc, char *argv[])
     std::optional<std::size_t> initialArchiveIndex;
     QString parseError;
     bool perfHelp = false;
+    bool fromContextMenu = false;
     bool scenarioProvided = false;
     QStringList smokeArguments;
 
@@ -229,6 +257,11 @@ int main(int argc, char *argv[])
                               "CommandLine",
                               "Diagnostic: run the built-in viewer self-test and exit with code "
                               "0 if it passes.")});
+        // Passed only by KetupaView's Nautilus script; see confirmContextMenuSelection().
+        QCommandLineOption contextMenuOption(QStringLiteral("context-menu"),
+                                             QStringLiteral("Started from the Nautilus script."));
+        contextMenuOption.setFlags(QCommandLineOption::HiddenFromHelp);
+        parser.addOption(contextMenuOption);
         parser.addPositionalArgument(QStringLiteral("source"),
                                       QCoreApplication::translate(
                                           "CommandLine",
@@ -255,6 +288,7 @@ int main(int argc, char *argv[])
         if (!positional.isEmpty()) {
             initialSource = positional.front();
         }
+        fromContextMenu = parser.isSet(contextMenuOption);
         const bool hasArchiveIndex = parser.isSet(QStringLiteral("archive-index"));
         const bool hasArchiveEntry = parser.isSet(QStringLiteral("archive-entry"));
         if (hasArchiveIndex && hasArchiveEntry) {
@@ -329,6 +363,10 @@ int main(int argc, char *argv[])
     if (smokeMode) {
         MainWindowSmokeTests window(nullptr, {}, &languageManager);
         return runSmokeMode(window, smokeArguments);
+    }
+    if (fromContextMenu && !initialSource.isEmpty() &&
+        !confirmContextMenuSelection(initialSource)) {
+        return 0;
     }
     MainWindow window(nullptr, {}, &languageManager);
     if (qEnvironmentVariableIsSet("KETUPAVIEW_TEST_CLI_PROBE")) {
