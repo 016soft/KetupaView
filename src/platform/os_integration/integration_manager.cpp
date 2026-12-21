@@ -27,6 +27,15 @@ IntegrationOptions detectOptions(IntegrationOptions options)
             options.dataHome = QDir::homePath() + QStringLiteral("/.local/share");
         }
     }
+    [[maybe_unused]] const bool customConfigHome = !options.configHome.isEmpty();
+    if (options.configHome.isEmpty()) {
+        options.configHome = customDataHome
+            ? options.dataHome + QStringLiteral("/.config-home")
+            : qEnvironmentVariable("XDG_CONFIG_HOME");
+        if (options.configHome.isEmpty()) {
+            options.configHome = QDir::homePath() + QStringLiteral("/.config");
+        }
+    }
     if (options.executablePath.isEmpty()) {
         options.executablePath = QCoreApplication::applicationFilePath();
     }
@@ -50,6 +59,11 @@ IntegrationOptions detectOptions(IntegrationOptions options)
         // Flatpak. With the narrow xdg-data/ permissions, host file-manager
         // metadata is exposed at ~/.local/share, not the private app data dir.
         options.dataHome = QDir::homePath() + QStringLiteral("/.local/share");
+    }
+    if (options.flatpak && !customConfigHome && !customDataHome) {
+        // The same for XDG_CONFIG_HOME (~/.var/app/$FLATPAK_ID/config): the
+        // xdg-config/caja/scripts permission exposes the host's ~/.config.
+        options.configHome = QDir::homePath() + QStringLiteral("/.config");
     }
     if (!options.appImage) {
         const QString candidate = qEnvironmentVariable("APPIMAGE");

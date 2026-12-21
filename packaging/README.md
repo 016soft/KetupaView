@@ -256,8 +256,9 @@ fallback. `packaging/linux/README.txt` is the user README inside both.
 
 The desktop entry advertises selected image types and CBZ/CBR as Open With
 candidates without setting default-app ownership; ZIP, 7z and RAR are not
-advertised. Preferences creates optional Dolphin and Nautilus integrations
-only below the current user's XDG data directory; it never writes `/usr` or
+advertised. Preferences creates optional Dolphin, Nemo, Nautilus and Caja
+integrations only below the current user's XDG data and config directories; it
+never writes `/usr` or
 changes `xdg-mime` defaults. See
 [`docs/developer/os-integration.md`](../docs/developer/os-integration.md) and, for native
 packages, [`linux/native/README.md`](linux/native/README.md).

@@ -17,7 +17,7 @@ ctest --test-dir <build-dir> -R '^ketupaview_rar_archive_tests$' --output-on-fai
 - On Windows use `ctest --preset windows-debug`; with a multi-config
   generator add `--build-config Debug` or `Release`.
 - Agents use their own build tree under `build/agents/<task-name>/`; see
-  [isolated agent builds](building.md#isolated-codexagent-builds).
+  [isolated agent builds](building.md#isolated-agent-builds).
 - Native Windows tests can be run from Linux in the
   [Windows VM](windows-vm/README.md).
 
@@ -50,6 +50,8 @@ Files above 540 lines are listed as notices. `ketupaview_file_size_check_tests`
 | --- | --- |
 | `ketupaview_preferences_fit_tests` | Preferences fits small screens in every language at 11 pt: minimum size, no scrolling on a large screen, no sideways scrolling on a 1366×768 laptop at 125 % |
 | `ketupaview_os_integration_page_tests` (Linux) | OS Integration work off the GUI thread: busy state, refused overlap, event-loop gaps during a slow helper, closing or destroying the dialog mid-apply |
+| `ketupaview_preferences_pages_tests` | The General and View pages alone: every option round-trips, dependent controls follow their option, the update check is saved only on OK |
+| `ketupaview_windows_registration_tests` | Owner identity everywhere; on Windows, Explorer verbs and the portable *Open with* registration refuse to change or remove edited or foreign entries (INI registry adapter) |
 | `ketupaview_integration_task_runner_tests` | The background runner on Linux and Windows, including the Windows registry redirect on the worker thread |
 | `ketupaview_viewer_command_dispatcher_tests` | Viewer commands, zoom, fullscreen/Escape, navigation boundaries and their toasts, command traces |
 | `ketupaview_loading_state_smoke` | What `SourceSession` reports to the loading indicator: opening, a page request with its name, a starting video, video extraction, page-list and collection waits, and idle afterwards |

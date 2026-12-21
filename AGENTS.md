@@ -1,5 +1,10 @@
 # Agent instructions
 
+These rules apply to every change, by people or coding agents. Human
+contributors can start with [CONTRIBUTING.md](CONTRIBUTING.md); the build
+directory, Windows VM and reporting rules are written for agents, but the
+code, theme, test and translation rules apply to everyone.
+
 ## Development and agent build workflow
 
 - For a code change, configure, build, and run the relevant tests on the
@@ -124,7 +129,7 @@ tracked Linux scripts and desktop file LF-normalized.
 - Extract responsibilities into real components that own their relevant logic and state. Do not merely distribute one monolithic class across multiple `.cpp` files to reduce line counts.
 - Organize related `.cpp` and `.h` files into feature-based directories where appropriate, avoiding unnecessary nesting.
 - Keep components independently understandable so future AI agents can work on individual features with minimal unrelated context.
-- Extract cohesive responsibilities rather than splitting files to meet a number. If an oversized file is best kept intact, briefly explain why: add it with its reason and maximum to the allow-list in `scripts/check-file-sizes.py`, which `ketupaview_file_size_tests` enforces.
+- Extract cohesive responsibilities rather than splitting files to meet a number. If an oversized file is best kept intact, briefly explain why: add it to the allow-list in `scripts/check-file-sizes.py` with its reason, maximum and planned split; `ketupaview_file_size_tests` enforces it. A maximum may only go down, and the entry must be removed once the file is back under 600 lines.
 - `MainWindow` wires components, dispatches commands and forwards Qt events; give new behaviour its own component (as `SourceSession`, `ListingService`) instead of growing `main_window.cpp`.
 - Test-only scenarios belong in `tests/smoke/` (`MainWindowSmokeTests`, run by `ketupaview_smoke_tests`), not in the shipped executable. CMake test targets live in `cmake/KetupaViewTests.cmake`, Linux install rules in `cmake/KetupaViewInstall.cmake`.
 - Keep files, classes, and functions focused on cohesive responsibilities; prefer small, readable modules without excessive fragmentation or needless abstractions.

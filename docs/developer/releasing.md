@@ -91,7 +91,8 @@ uploads their versioned names.
 
 ## Release pipeline
 
-A release passes through three repositories. Only steps 2 and 4 are manual.
+A release passes through three repositories. You run steps 1 and 3 here,
+start step 2 and do step 4 on GitHub; step 5 is automatic.
 
 1. **Tag the version here.** `scripts/new-version-tag.py` sets the CMake
    version, creates `vX.Y.Z` and pushes it.

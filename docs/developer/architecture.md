@@ -45,7 +45,7 @@ system, exits without running the destructors that would wait for it.
 | Dialogs | `src/dialogs` | About, archive password, open file/folder, and the dialog helpers `MainWindow` uses |
 | Media controls | `src/media_controls` | The media control panel, its style, the video transport bar |
 | Overlays | `src/overlays` | Toast notifications and the loading indicator |
-| Preferences / i18n | `src/preferences`, `src/i18n` | Preference pages that edit a copy of `ViewerPreferences`; translation catalog installation |
+| Preferences / i18n | `src/preferences`, `src/i18n` | `PreferencesDialog` and one page component per tab (`GeneralPreferencesPage`, `ViewPreferencesPage`, ...), each showing and applying its part of a copy of `ViewerPreferences`; translation catalog installation |
 | Application | `src/app` | `main.cpp`, `MainWindow` (wires the components), `ApplicationBootstrap` (start-up shared with the smoke-test executable), the settings store, the package self-check (`startup_smoke_test.cpp`) |
 | Platform | `src/platform` | OS integration (XDG files and the Windows registry), show in folder, open as new instance |
 | Performance | `src/performance` | Instrumentation bus and the opt-in JSONL trace (`--perf-log`) |
@@ -135,7 +135,8 @@ cache in advanced mode in Image Processing preferences.
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |
-| Menus, chrome, preferences | `src/commands/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` |
+| Menus, chrome, preferences | `src/commands/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` (pages, OK/Cancel, sizing); one `*_page.cpp` per Preferences page, such as `general_preferences_page.cpp` and `view_preferences_page.cpp` |
+| Windows Open with and context menus | `src/platform/os_integration/windows_integration.cpp` (inspect/apply), `windows_context_menu.cpp`, `windows_portable_association.cpp`, `windows_registration_owner.cpp`, `windows_registry.cpp` (see [OS integration internals](os-integration.md)) |
 | Video playback | `src/video/`, `src/media_controls/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback)) |
 | Themes (look of the overlays) | `src/theme/`, `src/media_controls/media_control_style.cpp` (see [theme code](themes.md)) |
 | Application appearance | `src/theme/application_theme.cpp` (follow the theme invariants in `AGENTS.md`) |

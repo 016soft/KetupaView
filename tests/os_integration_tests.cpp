@@ -494,7 +494,7 @@ int main(int argc, char **argv)
         noArchiveAssociation = desktop.open(QIODevice::ReadOnly);
         if (noArchiveAssociation) {
             registeredContents = desktop.readAll();
-            noArchiveAssociation = registeredContents.contains("%F") &&
+            noArchiveAssociation = registeredContents.contains("\" -- %F\n") &&
                 registeredContents.contains("application/vnd.comicbook+zip") &&
                 registeredContents.contains("application/vnd.comicbook-rar") &&
                 !registeredContents.contains("application/zip") &&
@@ -1085,6 +1085,13 @@ int main(int argc, char **argv)
         ok &= check(desktopQuote(QStringLiteral("/a b/100%")) ==
                         QStringLiteral("\"/a b/100%%\""),
                     "desktop Exec arguments are quoted and percent-escaped");
+        // Quoting escapes, then the key-file escapes (GLib rejects "\$").
+        ok &= check(desktopQuote(QStringLiteral("/a$b\\c\"d`e")) ==
+                        QStringLiteral("\"/a\\\\$b\\\\\\\\c\\\\\"d\\\\`e\""),
+                    "desktop Exec arguments are escaped for the Desktop Entry key file");
+        ok &= check(contextMenuLauncher("Exec=\"/old \\$path\" -- %F\n").path ==
+                        QStringLiteral("/old $path"),
+                    "a launcher written before the key-file escaping still reads back");
         const QByteArray body =
             "[Desktop Entry]\nX-KetupaView-Launcher=" +
             QByteArray("/opt/Keta View.AppImage")

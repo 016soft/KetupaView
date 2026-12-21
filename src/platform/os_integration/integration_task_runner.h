@@ -18,11 +18,11 @@ namespace ketupaview::platform {
 // The worker only uses copies (the options and requests); it never touches
 // this object or any widget. Destroying the runner while work is running is
 // therefore safe and does not wait: the result is dropped, and the operation
-// finishes on its own. Operations from all runners are serialized, so a
-// Preferences dialog opened again reads the state after an earlier apply.
-// QCoreApplication waits for the global thread pool on exit, so an apply is
-// never cut off halfway; each step is bounded (the cache refresh helper by
-// its timeouts).
+// finishes on its own. Operations from all runners run one at a time in the
+// order they were started, so a Preferences dialog opened again reads the
+// state after an earlier apply. The application waits for them on exit, so
+// an apply is never cut off halfway; each step is bounded (the cache refresh
+// helper by its timeouts).
 class IntegrationTaskRunner final : public QObject {
     Q_OBJECT
 

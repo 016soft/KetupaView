@@ -547,6 +547,124 @@
     </message>
 </context>
 <context>
+    <name>GeneralPreferencesPage</name>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="37"/>
+        <source>Remember the last opened directory</source>
+        <translation>Utoljára megnyitott mappa megjegyzése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="39"/>
+        <source>Remember the last image when switching folders or archives</source>
+        <translation>Utolsó kép megjegyzése mappa- vagy archívumváltáskor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="42"/>
+        <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
+        <translation>Mappa vagy archívum újbóli megnyitásakor nyissa meg a legutóbb megtekintett képet.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="49"/>
+        <source>Keep KetupaView above other windows</source>
+        <translation>A KetupaView maradjon a többi ablak fölött</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="52"/>
+        <source>System default</source>
+        <translation>Rendszer alapértelmezése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="55"/>
+        <source>English</source>
+        <translation>Angol</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="60"/>
+        <source>Exit fullscreen</source>
+        <translation>Kilépés a teljes képernyőből</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="62"/>
+        <source>Close the window</source>
+        <translation>Ablak bezárása</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="64"/>
+        <source>Do nothing</source>
+        <translation>Nincs művelet</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="66"/>
+        <source>Stop at the first/last image</source>
+        <translation>Megállás az első/utolsó képnél</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="67"/>
+        <source>Wrap to the opposite image</source>
+        <translation>Váltás az ellenkező oldali képre</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="69"/>
+        <source>Stop at the first/last archive page</source>
+        <translation>Megállás az archívum első/utolsó oldalán</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="70"/>
+        <source>Wrap within the archive</source>
+        <translation>Körbefordulás az archívumon belül</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="72"/>
+        <source>Stop at the first/last collection</source>
+        <translation>Megállás az első/utolsó gyűjteménynél</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="73"/>
+        <source>Wrap to the opposite collection</source>
+        <translation>Váltás az ellenkező oldali gyűjteményre</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="78"/>
+        <source>Remembered folders and archives</source>
+        <translation>Megjegyzett mappák és archívumok</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="81"/>
+        <source>Language</source>
+        <translation>Nyelv</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="82"/>
+        <source>Escape key</source>
+        <translation>Escape billentyű</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="83"/>
+        <source>Folder image boundary</source>
+        <translation>Mappában lévő képek széle</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="84"/>
+        <source>Archive page boundary</source>
+        <translation>Archívumoldalak széle</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="85"/>
+        <source>First/last folder/archive</source>
+        <translation>Első/utolsó mappa vagy archívum</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="87"/>
+        <source>Check for updates automatically</source>
+        <translation>Frissítések automatikus keresése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/general_preferences_page.cpp" line="90"/>
+        <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
+        <translation>Naponta egyszer megkeresi a KetupaView újabb kiadását. Kérdés nélkül semmi nem települ. A Súgó &gt; Frissítések keresése mindkét esetben működik.</translation>
+    </message>
+</context>
+<context>
     <name>ImageCanvas</name>
     <message>
         <location filename="../src/image/image_canvas.cpp" line="34"/>
@@ -1515,62 +1633,62 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>OsIntegration</name>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="137"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="151"/>
         <source>Opening folders from the file manager menu is turned off.</source>
         <translation>A mappák megnyitása a fájlkezelő menüjéből ki van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="140"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="154"/>
         <source>Opening ZIP, 7z and RAR archives from the file manager menu is turned off.</source>
         <translation>A ZIP-, 7z- és RAR-archívumok megnyitása a fájlkezelő menüjéből ki van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="143"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="157"/>
         <source>Opening images, CBZ and CBR files from the file manager menu is turned off.</source>
         <translation>A képek, CBZ- és CBR-fájlok megnyitása a fájlkezelő menüjéből ki van kapcsolva.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="165"/>
         <source>Available</source>
         <translation>Elérhető</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="152"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="166"/>
         <source>Enabled</source>
         <translation>Engedélyezve</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="167"/>
         <source>Managed by package</source>
         <translation>A csomag kezeli</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="154"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="168"/>
         <source>Permission required</source>
         <translation>Engedély szükséges</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="155"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="169"/>
         <source>Repair needed</source>
         <translation>Javítás szükséges</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="156"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="170"/>
         <source>Unsupported</source>
         <translation>Nem támogatott</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="157"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="171"/>
         <source>Registration conflict</source>
         <translation>Regisztrációs ütközés</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="158"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="172"/>
         <source>Used by another installation</source>
         <translation>Egy másik telepítés használja</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="159"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="173"/>
         <source>Added by another tool</source>
         <translation>Egy másik eszköz hozzáadta</translation>
     </message>
@@ -1610,17 +1728,17 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Nem távolítható el a saját integrációs fájl.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="24"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
         <source>Image viewer with folder and archive navigation</source>
         <translation>Képnézegető mappa- és archívumnavigációval</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="247"/>
+        <location filename="../src/platform/os_integration/linux_context_scripts.cpp" line="98"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="300"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="195"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Nem sikerült frissíteni a felhasználói asztali bejegyzések gyorsítótárát; ha a Megnyitás ezzel menüben nem jelenik meg a KetupaView, indítsa újra az asztali munkamenetet.</translation>
     </message>
@@ -1642,17 +1760,17 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Másik ikon használja ezt az integrációs nevet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="132"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snap-csomagmetaadat nem része ennek a buildnek; ez a build nem állítja, hogy támogatott a Snap-kezelő.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="179"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>A szigorú Snap-elkülönítés nem engedélyezi a gazdamenük írását; a personal-files hozzáféréshez áruházi jóváhagyás kell.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="137"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="86"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Az Open With asztali bejegyzést a csomag kezeli; a KetupaView nem módosítja az alapértelmezett alkalmazást.</translation>
     </message>
@@ -1667,84 +1785,84 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Nem állíthatók be a helyi menü ikonjának engedélyei.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="98"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="45"/>
         <source>the KetupaView Flatpak</source>
         <translation>a KetupaView Flatpak</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="100"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
         <source>another KetupaView installation</source>
         <translation>egy másik KetupaView-telepítés</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="103"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="50"/>
         <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Ez a menübejegyzés ezt nyitja meg: %1, de az már nem létezik. Ha itt engedélyezi, az összes KetupaView helyimenü-bejegyzés ehhez a telepítéshez kerül át.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="106"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="53"/>
         <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Ez a menübejegyzés ezt nyitja meg: %1. Ha itt engedélyezi, az összes KetupaView helyimenü-bejegyzés ehhez a telepítéshez kerül át.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="127"/>
-        <source>Flatpak exports the Open With entry and icons. Change the default application in desktop settings.</source>
-        <translation>A Flatpak exportálja a „Megnyitás ezzel” bejegyzést és az ikonokat. Az alapértelmezett alkalmazást az asztali környezet beállításaiban módosíthatja.</translation>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="76"/>
+        <source>Flatpak exports the Open With entry and icons. If KetupaView is missing from the application menu or Open With right after Flatpak was installed, log out and back in once. Change the default application in desktop settings.</source>
+        <translation>A Flatpak exportálja a „Megnyitás ezzel” bejegyzést és az ikonokat. Ha a KetupaView a Flatpak telepítése után nem jelenik meg az alkalmazásmenüben vagy a „Megnyitás ezzel” listában, jelentkezzen ki, majd be egyszer. Az alapértelmezett alkalmazást az asztali környezet beállításaiban módosíthatja.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
         <source>Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.</source>
         <translation>Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe (%1), ezért a KetupaView nem ad hozzá második bejegyzést.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="158"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="325"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="338"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="107"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="255"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="268"/>
         <source>The application launcher could not be located.</source>
         <translation>Az alkalmazásindító nem található.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="160"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="109"/>
         <source>Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.</source>
         <translation>Egy másik eszköz is felvette ezt az AppImage-et az alkalmazásmenübe (%1). Kapcsolja ki ezt, hogy csak egy bejegyzés maradjon.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="164"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="113"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>A rendszer áthelyezett AppImage-regisztrációt talált; a bejegyzés engedélyezése csak az elavult, saját fájlokat cseréli le.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="165"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="114"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Csak Open With lehetőségként regisztrálja; nem állítja be alapértelmezettnek.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="203"/>
-        <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
-        <translation>Az egyik fájlkezelő-regisztráció hiányzik; javításhoz kapcsolja ki, majd be ezt a beállítást.</translation>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="147"/>
+        <source>Missing menu entries: %1. Turn this option off and on to repair them.</source>
+        <translation>Hiányzó menübejegyzések: %1. A javításhoz kapcsolja ki, majd be ezt a beállítást.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="205"/>
-        <source>Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
-        <translation>Választható Dolphin-/Nautilus-műveletek a gazdarendszeren; a Flatpakot fájltovábbítással indítják. A Flatpak eltávolítása nem törli automatikusan ezeket a fájlokat.</translation>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <source>Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
+        <translation>Választható Dolphin-, Nemo-, Nautilus- és Caja-műveletek a gazdarendszeren; a Flatpakot fájltovábbítással indítják. A Flatpak eltávolítása nem törli automatikusan ezeket a fájlokat.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="207"/>
-        <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
-        <translation>Felhasználónkénti Dolphin- és Nautilus-műveleteket ad hozzá; a Nautilusban a Parancsfájlok alatt jelennek meg.</translation>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <source>Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.</source>
+        <translation>Felhasználónkénti Dolphin-, Nemo-, Nautilus- és Caja-műveleteket ad hozzá; a Nautilus és a Caja a Parancsfájlok alatt jeleníti meg őket.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="323"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="253"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>A fájltársítási metaadatokat a csomag vagy a sandbox szabályzata kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="328"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="258"/>
         <source>Another tool already added this AppImage to the applications menu.</source>
         <translation>Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="336"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="266"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>A gazdagép fájlkezelő-integrációja nem érhető el ehhez a sandboxcsomaghoz.</translation>
     </message>
@@ -1754,119 +1872,119 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>A Windows-regisztráció nem sikerült (a rendszerleíró adatbázis állapota: %1).</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="159"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="150"/>
         <source>A Windows context-menu entry is not owned by this KetupaView installation.</source>
         <translation>A Windows helyi menü bejegyzése nem ehhez a KetupaView-telepítéshez tartozik.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="170"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="161"/>
         <source>A Windows context-menu entry already exists and was left unchanged.</source>
         <translation>Már létezik Windows helyi menü bejegyzés; változatlanul maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="175"/>
+        <location filename="../src/platform/os_integration/linux_context_scripts.cpp" line="15"/>
+        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="13"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="166"/>
         <source>View with KetupaView</source>
         <translation>Megtekintés a KetupaView alkalmazással</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="30"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="26"/>
         <source>KetupaView image viewer</source>
         <translation>KetupaView képnézegető</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="200"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="191"/>
         <source>Could not verify ownership of the Windows context-menu entry.</source>
         <translation>Nem sikerült ellenőrizni a Windows helyi menü bejegyzésének tulajdonosát.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="234"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="104"/>
         <source>A stale portable registration contains a modified ProgID; it was left untouched.</source>
         <translation>Az elavult hordozható regisztráció módosított ProgID-t tartalmaz; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="244"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="112"/>
         <source>Could not remove a stale portable image-handler entry.</source>
         <translation>Nem távolítható el az elavult hordozható képkezelő-bejegyzés.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="250"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="120"/>
         <source>Could not remove stale portable application capabilities.</source>
         <translation>Nem távolíthatók el az elavult hordozható alkalmazás-képességek.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="324"/>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="328"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="233"/>
         <source>A stale Explorer verb was modified; it was left untouched.</source>
         <translation>Az elavult Explorer-műveletet módosították; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="332"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="237"/>
         <source>Could not remove a stale owned Explorer verb.</source>
         <translation>Nem távolítható el az elavult, saját Explorer-művelet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="342"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="170"/>
         <source>Image, CBZ and CBR handlers are managed by the KetupaView installer.</source>
         <translation>A kép-, CBZ- és CBR-kezelőket a KetupaView telepítője kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="356"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="184"/>
         <source>The registered application value changed; it was left untouched.</source>
         <translation>A regisztrált alkalmazás értéke megváltozott; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="363"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="190"/>
         <source>A KetupaView ProgID was modified by another owner; it was left untouched.</source>
         <translation>Egy másik tulajdonos módosította a KetupaView ProgID-t; érintetlenül maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="373"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="198"/>
         <source>Could not remove an owned Windows image-handler entry.</source>
         <translation>Nem távolítható el a saját Windows képkezelő-bejegyzés.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="391"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="223"/>
         <source>The registered application name belongs to another registration.</source>
         <translation>A regisztrált alkalmazás neve egy másik regisztrációhoz tartozik.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="398"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="229"/>
         <source>A KetupaView ProgID name is already owned by another registration.</source>
         <translation>Egy másik regisztráció már birtokolja ezt a KetupaView ProgID-nevet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="404"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="234"/>
         <source>Could not record the portable registration owner.</source>
         <translation>Nem sikerült rögzíteni a hordozható regisztráció tulajdonosát.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="423"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="250"/>
         <source>Could not add an Open With image-handler entry.</source>
         <translation>Nem sikerült hozzáadni az Open With képkezelő-bejegyzést.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="494"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="153"/>
         <source>Image, CBZ and CBR Open With registration is managed by the installer.</source>
         <translation>A képek, CBZ és CBR Open With-regisztrációját a telepítő kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="502"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="163"/>
         <source>A moved portable registration was found; enabling this entry will remove only stale records whose executable is missing.</source>
         <translation>Áthelyezett hordozható regisztráció található; a bejegyzés bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult adatokat távolítja el.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="503"/>
+        <location filename="../src/platform/os_integration/windows_portable_association.cpp" line="164"/>
         <source>Registers an Open With candidate only; the user&apos;s default and UserChoice are never written.</source>
         <translation>Csak Open With lehetőségként regisztrálja; a felhasználói alapértelmezett beállítást és a UserChoice értéket nem írja.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="539"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="122"/>
         <source>A moved portable Explorer verb was found; enabling this group will remove only stale entries whose executable is missing.</source>
         <translation>Áthelyezett hordozható Explorer-művelet található; a csoport bekapcsolása csak a hiányzó futtatható fájlhoz tartozó elavult bejegyzéseket távolítja el.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/windows_integration.cpp" line="540"/>
+        <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="123"/>
         <source>Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification.</source>
         <translation>Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.</translation>
     </message>
@@ -2038,380 +2156,47 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="53"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="33"/>
         <source>Preferences</source>
         <translation>Beállítások</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="72"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="55"/>
         <source>Restore defaults</source>
         <translation>Alapértelmezések visszaállítása</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="113"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="96"/>
         <source>OS Integration</source>
         <translation>Operációs rendszer integráció</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="135"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="118"/>
         <source>Diagnostics</source>
         <translation>Diagnosztika</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
-        <source>Remember the last opened directory</source>
-        <translation>Utoljára megnyitott mappa megjegyzése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
-        <source>Remember the last image when switching folders or archives</source>
-        <translation>Utolsó kép megjegyzése mappa- vagy archívumváltáskor</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
-        <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
-        <translation>Mappa vagy archívum újbóli megnyitásakor nyissa meg a legutóbb megtekintett képet.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
-        <source>Keep KetupaView above other windows</source>
-        <translation>A KetupaView maradjon a többi ablak fölött</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="158"/>
-        <source>System default</source>
-        <translation>Rendszer alapértelmezése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="162"/>
-        <source>English</source>
-        <translation>Angol</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="168"/>
-        <source>Exit fullscreen</source>
-        <translation>Kilépés a teljes képernyőből</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="169"/>
-        <source>Close the window</source>
-        <translation>Ablak bezárása</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="170"/>
-        <source>Do nothing</source>
-        <translation>Nincs művelet</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="174"/>
-        <source>Stop at the first/last image</source>
-        <translation>Megállás az első/utolsó képnél</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="176"/>
-        <source>Wrap to the opposite image</source>
-        <translation>Váltás az ellenkező oldali képre</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
-        <source>Stop at the first/last archive page</source>
-        <translation>Megállás az archívum első/utolsó oldalán</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="184"/>
-        <source>Wrap within the archive</source>
-        <translation>Körbefordulás az archívumon belül</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="189"/>
-        <source>Stop at the first/last collection</source>
-        <translation>Megállás az első/utolsó gyűjteménynél</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
-        <source>Wrap to the opposite collection</source>
-        <translation>Váltás az ellenkező oldali gyűjteményre</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="201"/>
-        <source>Language</source>
-        <translation>Nyelv</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
-        <source>Escape key</source>
-        <translation>Escape billentyű</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="203"/>
-        <source>Folder image boundary</source>
-        <translation>Mappában lévő képek széle</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
-        <source>Archive page boundary</source>
-        <translation>Archívumoldalak széle</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
-        <source>First/last folder/archive</source>
-        <translation>Első/utolsó mappa vagy archívum</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="40"/>
         <source>General</source>
         <translation>Általános</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="215"/>
-        <source>Check for updates automatically</source>
-        <translation>Frissítések automatikus keresése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="218"/>
-        <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
-        <translation>Naponta egyszer megkeresi a KetupaView újabb kiadását. Kérdés nélkül semmi nem települ. A Súgó &gt; Frissítések keresése mindkét esetben működik.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
-        <source>Dark</source>
-        <translation>Sötét</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="232"/>
-        <source>Light</source>
-        <translation>Világos</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="237"/>
-        <source>Borderless main window</source>
-        <translation>Szegély nélküli főablak</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="239"/>
-        <source>Show a colored border around the main window</source>
-        <translation>Színes keret megjelenítése a főablak körül</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="242"/>
-        <source>Keep the border visible when unfocused</source>
-        <translation>Keret megjelenítése fókuszvesztéskor is</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="246"/>
-        <source>Blend the border into the window background when unfocused</source>
-        <translation>Keret beleolvasztása az ablak hátterébe fókuszvesztéskor</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="250"/>
-        <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
-        <translation>A keret helye megmarad, de fókuszvesztéskor felveszi az ablak színét.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="256"/>
-        <source> px</source>
-        <translation> px</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="270"/>
-        <source>Keep menu bar visible</source>
-        <translation>Menüsor folyamatos megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="273"/>
-        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
-        <translation>Ha nincs bejelölve, vigye a mutatót az ablak felső cím- vagy menüsorának területére a menüsor megjelenítéséhez.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="289"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
-        <source>%</source>
-        <translation>%</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="292"/>
-        <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
-        <translation>Beállítja a címsor, a menüsor és az állapotsor hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="300"/>
-        <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
-        <translation>Beállítja a kompakt képszámláló és az EXIF-adatokat tartalmazó doboz hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
-        <source>Hide title bar when menu bar is hidden</source>
-        <translation>Címsor elrejtése a menüsor elrejtésekor</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="306"/>
-        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
-        <translation>A menüsor automatikus elrejtésekor a címsort is elrejti; mindkettő megjeleníthető, ha a mutatót az ablak felső részére viszi.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="309"/>
-        <source>Hide status bar when menu bar is hidden</source>
-        <translation>Állapotsor elrejtése a menüsor elrejtésekor</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
-        <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
-        <translation>Az alsó állapotsor elrejtése a menüsor automatikus elrejtésekor.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="315"/>
-        <source>Show compact image counter when status bar is hidden</source>
-        <translation>Kompakt képszámláló megjelenítése az állapotsor elrejtésekor</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="318"/>
-        <source>Show only the current image and image count, for example 1/2.</source>
-        <translation>Csak az aktuális kép sorszámának és a képek számának megjelenítése, például: 1/2.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
-        <source>Bottom left</source>
-        <translation>Bal alsó</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="325"/>
-        <source>Bottom right</source>
-        <translation>Jobb alsó</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
-        <source>Top left</source>
-        <translation>Bal felső</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="329"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="337"/>
-        <source>Top right</source>
-        <translation>Jobb felső</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="350"/>
-        <source>Show bottom image information</source>
-        <translation>Alsó képadatok megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="352"/>
-        <source>Show filename and image information</source>
-        <translation>Fájlnév és képadatok megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
-        <source>Show zoom information</source>
-        <translation>Nagyítási adatok megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="356"/>
-        <source>Show tooltips</source>
-        <translation>Eszköztippek megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
-        <source>Drag to move window instead of panning the image</source>
-        <translation>Húzással az ablak mozgatása a kép pásztázása helyett</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="364"/>
-        <source>Enable image panning when image zoom is used</source>
-        <translation>Kép pásztázásának engedélyezése nagyítás után</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="371"/>
-        <source>Use a custom image canvas background color</source>
-        <translation>Egyéni képfelület-háttérszín használata</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="380"/>
-        <source>Appearance</source>
-        <translation>Megjelenés</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="381"/>
-        <source>Theme</source>
-        <translation>Téma</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="386"/>
-        <source>Window border width</source>
-        <translation>Ablakkeret vastagsága</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="387"/>
-        <source>Window border color (name or #RRGGBB)</source>
-        <translation>Ablakkeret színe (név vagy #RRGGBB)</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="389"/>
-        <source>Delay before hiding the menubar</source>
-        <translation>Késleltetés a menüsor elrejtése előtt</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="429"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="142"/>
         <source>Video</source>
         <translation>Videó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="436"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
         <source>Thumbnails</source>
         <translation>Bélyegképek</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="282"/>
-        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
-        <translation>A mutató eltávolítása után ennyi másodpercet várjon a menüsor elrejtésével.</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="391"/>
-        <source>Chrome background opacity</source>
-        <translation>Kezelőfelület hátterének átlátszatlansága</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="390"/>
-        <source>Image overlay opacity</source>
-        <translation>Képinformációs réteg átlátszatlansága</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="197"/>
-        <source>Remembered folders and archives</source>
-        <translation>Megjegyzett mappák és archívumok</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="395"/>
-        <source>Compact counter position</source>
-        <translation>Kompakt számláló pozíciója</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="396"/>
-        <source>Information overlay position</source>
-        <translation>Információs réteg pozíciója</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="404"/>
-        <source>Image canvas color (name or #RRGGBB)</source>
-        <translation>Képfelület színe (név vagy #RRGGBB)</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="405"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="42"/>
         <source>View</source>
         <translation>Nézet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
-        <source>Immediately</source>
-        <translation>Azonnal</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="279"/>
-        <source> s</source>
-        <translation> s</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="411"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="124"/>
         <source>Media Controls</source>
         <translation>Médiavezérlők</translation>
     </message>
@@ -2427,12 +2212,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Billentyűparancs</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="417"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="130"/>
         <source>Keyboard</source>
         <translation>Billentyűzet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="423"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="136"/>
         <source>Slideshow</source>
         <translation>Diavetítés</translation>
     </message>
@@ -2447,7 +2232,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Egérbemenet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="442"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="155"/>
         <source>Mouse</source>
         <translation>Egér</translation>
     </message>
@@ -2660,7 +2445,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Mappa-/archívumlisták gyorsítótára</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="448"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="161"/>
         <source>Image Processing</source>
         <translation>Képfeldolgozás</translation>
     </message>
@@ -3221,6 +3006,226 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/media_controls/video_transport_bar.cpp" line="287"/>
         <source>Volume</source>
         <translation>Hangerő</translation>
+    </message>
+</context>
+<context>
+    <name>ViewPreferencesPage</name>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="25"/>
+        <source>%</source>
+        <translation>%</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="43"/>
+        <source>Dark</source>
+        <translation>Sötét</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="44"/>
+        <source>Light</source>
+        <translation>Világos</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="53"/>
+        <source>Appearance</source>
+        <translation>Megjelenés</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="54"/>
+        <source>Theme</source>
+        <translation>Téma</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="59"/>
+        <source>Window border width</source>
+        <translation>Ablakkeret vastagsága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="60"/>
+        <source>Window border color (name or #RRGGBB)</source>
+        <translation>Ablakkeret színe (név vagy #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="62"/>
+        <source>Delay before hiding the menubar</source>
+        <translation>Késleltetés a menüsor elrejtése előtt</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="63"/>
+        <source>Image overlay opacity</source>
+        <translation>Képinformációs réteg átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="64"/>
+        <source>Chrome background opacity</source>
+        <translation>Kezelőfelület hátterének átlátszatlansága</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="68"/>
+        <source>Compact counter position</source>
+        <translation>Kompakt számláló pozíciója</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="69"/>
+        <source>Information overlay position</source>
+        <translation>Információs réteg pozíciója</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="77"/>
+        <source>Image canvas color (name or #RRGGBB)</source>
+        <translation>Képfelület színe (név vagy #RRGGBB)</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
+        <source>Borderless main window</source>
+        <translation>Szegély nélküli főablak</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="90"/>
+        <source>Show a colored border around the main window</source>
+        <translation>Színes keret megjelenítése a főablak körül</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="92"/>
+        <source>Keep the border visible when unfocused</source>
+        <translation>Keret megjelenítése fókuszvesztéskor is</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="95"/>
+        <source>Blend the border into the window background when unfocused</source>
+        <translation>Keret beleolvasztása az ablak hátterébe fókuszvesztéskor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="98"/>
+        <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
+        <translation>A keret helye megmarad, de fókuszvesztéskor felveszi az ablak színét.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="102"/>
+        <source> px</source>
+        <translation> px</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="109"/>
+        <source>Keep menu bar visible</source>
+        <translation>Menüsor folyamatos megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="111"/>
+        <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
+        <translation>Ha nincs bejelölve, vigye a mutatót az ablak felső cím- vagy menüsorának területére a menüsor megjelenítéséhez.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
+        <source>Immediately</source>
+        <translation>Azonnal</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="116"/>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="118"/>
+        <source>Wait this many seconds after moving away before hiding the menu bar.</source>
+        <translation>A mutató eltávolítása után ennyi másodpercet várjon a menüsor elrejtésével.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="125"/>
+        <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
+        <translation>Beállítja a címsor, a menüsor és az állapotsor hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="130"/>
+        <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
+        <translation>Beállítja a kompakt képszámláló és az EXIF-adatokat tartalmazó doboz hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="133"/>
+        <source>Hide title bar when menu bar is hidden</source>
+        <translation>Címsor elrejtése a menüsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
+        <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
+        <translation>A menüsor automatikus elrejtésekor a címsort is elrejti; mindkettő megjeleníthető, ha a mutatót az ablak felső részére viszi.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="137"/>
+        <source>Hide status bar when menu bar is hidden</source>
+        <translation>Állapotsor elrejtése a menüsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="140"/>
+        <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
+        <translation>Az alsó állapotsor elrejtése a menüsor automatikus elrejtésekor.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="142"/>
+        <source>Show compact image counter when status bar is hidden</source>
+        <translation>Kompakt képszámláló megjelenítése az állapotsor elrejtésekor</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="145"/>
+        <source>Show only the current image and image count, for example 1/2.</source>
+        <translation>Csak az aktuális kép sorszámának és a képek számának megjelenítése, például: 1/2.</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="149"/>
+        <source>Bottom left</source>
+        <translation>Bal alsó</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="151"/>
+        <source>Bottom right</source>
+        <translation>Jobb alsó</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="153"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="160"/>
+        <source>Top left</source>
+        <translation>Bal felső</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="155"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="162"/>
+        <source>Top right</source>
+        <translation>Jobb felső</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
+        <source>Show bottom image information</source>
+        <translation>Alsó képadatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
+        <source>Show filename and image information</source>
+        <translation>Fájlnév és képadatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="166"/>
+        <source>Show zoom information</source>
+        <translation>Nagyítási adatok megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="167"/>
+        <source>Show tooltips</source>
+        <translation>Eszköztippek megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="173"/>
+        <source>Drag to move window instead of panning the image</source>
+        <translation>Húzással az ablak mozgatása a kép pásztázása helyett</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="176"/>
+        <source>Enable image panning when image zoom is used</source>
+        <translation>Kép pásztázásának engedélyezése nagyítás után</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="179"/>
+        <source>Use a custom image canvas background color</source>
+        <translation>Egyéni képfelület-háttérszín használata</translation>
     </message>
 </context>
 <context>

@@ -14,6 +14,8 @@
     "--env=QT_PLUGIN_PATH=/app/lib/qt6/plugins",
     "--filesystem=xdg-data/kio/servicemenus:create",
     "--filesystem=xdg-data/nautilus/scripts:create",
+    "--filesystem=xdg-data/nemo/actions:create",
+    "--filesystem=xdg-config/caja/scripts:create",
     "--system-talk-name=org.freedesktop.UDisks2"
   ],
   "build-options": {

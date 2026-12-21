@@ -47,11 +47,14 @@ class FlatpakManifestTests(unittest.TestCase):
         for required in ("--filesystem=host:ro",
                          "--filesystem=xdg-data/kio/servicemenus:create",
                          "--filesystem=xdg-data/nautilus/scripts:create",
+                         "--filesystem=xdg-data/nemo/actions:create",
+                         "--filesystem=xdg-config/caja/scripts:create",
                          "--system-talk-name=org.freedesktop.UDisks2"):
             with self.subTest(required=required):
                 self.assertIn(required, arguments)
         for forbidden in ("--filesystem=host", "--filesystem=host:rw", "--filesystem=home",
                           "--filesystem=home:rw", "--filesystem=xdg-data:create",
+                          "--filesystem=xdg-config", "--filesystem=xdg-config:create",
                           "--share=network", "--talk-name=org.freedesktop.Flatpak",
                           "--socket=x11", "--socket=system-bus", "--socket=session-bus"):
             with self.subTest(forbidden=forbidden):

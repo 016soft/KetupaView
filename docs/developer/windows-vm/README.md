@@ -38,5 +38,6 @@ bash scripts/vm/linux/run.sh --run           # build and open KetupaView in the 
 - **Not proof of desktop behavior:** SSH runs noninteractively; use the
   [interactive GUI tests](usage.md#interactive-gui-testing) for desktop
   context.
-- **Not end-to-end tested yet:** see
+- **Partly verified:** builds and CTest runs are; new-guest setup and the
+  interactive tests are not yet, see
   [validation status](troubleshooting.md#validation-status).

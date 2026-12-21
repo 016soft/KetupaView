@@ -65,8 +65,8 @@ distribution before it can ship.
   including Qt, Qt Multimedia and FFmpeg; see [THIRD_PARTY.md](../../THIRD_PARTY.md).
 - Artwork rights for the owl icon; see [THIRD_PARTY.md](../../THIRD_PARTY.md#artwork-and-fixtures).
 - Native install, upgrade and uninstall in both Windows installer scopes on
-  disposable VMs, Windows Explorer context menus, and Dolphin/Nautilus on real
-  desktops. See the [OS integration test matrix](os-integration-test-matrix.md).
+  disposable VMs, Windows Explorer context menus, and Dolphin/Nemo/Nautilus/Caja
+  on real desktops. See the [OS integration test matrix](os-integration-test-matrix.md).
 - Native-speaker review of the translations.
 - HEIC/HEVC patent and redistribution review for the target territories.
 - The application repository must be public for release downloads and update

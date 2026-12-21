@@ -90,7 +90,8 @@ its detailed page.
 - Interface languages: English, Magyar, Deutsch, Italiano, 日本語 (see
   [interface language](#interface-language)).
 - Opt-in desktop integration: *Open with* and context-menu actions in Windows
-  Explorer, Dolphin and Nautilus. KetupaView never changes your default apps.
+  Explorer, Dolphin, Nemo, Nautilus and Caja. KetupaView never changes your
+  default apps.
 
 ## Interface language
 

@@ -14,7 +14,7 @@ to install it.
 | [Formats, archives and videos](user/formats-and-archives.md) | What opens, loading options for large images, archive passwords and limits, video playback |
 | [Thumbnail overview](user/thumbnail-overview.md) | The thumbnail window and its disk cache |
 | [Themes](user/themes.md) | Built-in themes and every `theme.ini` key |
-| [Open with and context menus](user/os-integration.md) | *Open with*, Explorer/Dolphin/Nautilus menus, Flatpak notes, removal |
+| [Open with and context menus](user/os-integration.md) | *Open with*, Explorer/Dolphin/Nemo/Nautilus/Caja menus, Flatpak notes, removal |
 | [Updates](user/updates.md) | Which packages update themselves and how to turn it off |
 | [Logs and diagnostics](user/diagnostics.md) | The log file and the opt-in performance report for bug reports |
 

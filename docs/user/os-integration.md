@@ -37,17 +37,26 @@ Selecting several files opens only the first one.
 
 ## Linux
 
-| Package | *Open with* and menu entry | Dolphin / Nautilus context menus |
+| Package | *Open with* and menu entry | Dolphin / Nemo / Nautilus / Caja context menus |
 | --- | --- | --- |
 | Native install (`cmake --install`, distribution package) | Installed by the package; Preferences never changes it | Opt-in in Preferences |
 | AppImage | Opt-in in Preferences, for your user only | Opt-in in Preferences |
 | Flatpak | *Managed by package*: Flatpak provides it | Opt-in in Preferences |
 
-- **Dolphin** gets service-menu entries filtered by file type.
-- **Nautilus** gets one script under **Scripts → View with KetupaView**. It
-  is visible for every selection while any group is on, because Nautilus
-  cannot filter by file type. For a file of a group that is off, KetupaView
-  says so and offers *Open anyway*.
+After installing Flatpak itself for the first time, log out and back in
+once: until then the desktop does not see Flatpak apps, so KetupaView is
+missing from the application menu and *Open with*.
+
+- **Dolphin** (KDE) and **Nemo** (Cinnamon) get menu entries filtered by
+  file type. Dolphin needs KDE Frameworks 5.85 or newer (Plasma 5.23 era, or
+  Plasma 6); older Dolphin versions do not show the entry.
+- **Nautilus** (GNOME) and **Caja** (MATE) get one script under
+  **Scripts → View with KetupaView**. It is visible for every selection while
+  any group is on, because these file managers cannot filter scripts by file
+  type. For a file of a group that is off, KetupaView says so and offers
+  *Open anyway*.
+- The entries are written for all four file managers, whichever you have
+  installed; they are small files that the others ignore.
 - **AppImage managers:** if Gear Lever, AppImageLauncher or a similar tool
   already put this AppImage in the applications menu, Preferences shows
   *Added by another tool* and does not add a second entry.
@@ -64,7 +73,8 @@ Selecting several files opens only the first one.
 
 ### Flatpak
 
-- **Context menus** are written to your normal `~/.local/share` and start
+- **Context menus** are written to your normal `~/.local/share` (Caja's
+  script to `~/.config/caja/scripts`) and start
   `flatpak run --file-forwarding com.ketupaview.KetupaView`.
 - **Uninstalling:** Flatpak does not remove these context-menu files. Turn the
   groups off in Preferences first.
@@ -105,6 +115,10 @@ A Snap package is **planned and not available yet** (see the
 - If a registration is partial, or a new version changed the generated files
   (icons, the Explorer command), turn the group off and on again. Known older
   icon layouts are upgraded automatically.
+- After updating from a version without Nemo and Caja support, the enabled
+  groups show *Repair needed* and name the missing file managers. Saving any
+  context-menu change (for example turning one group off and on) adds the
+  missing entries to every enabled group.
 - Remove context actions in Preferences **before uninstalling**, while the app
   is still available. The package manager or uninstaller removes the package's
   own entries.

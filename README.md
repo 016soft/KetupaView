@@ -104,9 +104,8 @@ can use the distribution's packages.
 
 ## Contributing
 
-Read the [developer guides](docs/developer/README.md), starting with
-[building](docs/developer/building.md) and [testing](docs/developer/testing.md).
-Contributors and coding agents also follow [AGENTS.md](AGENTS.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and code rules,
+and the [developer guides](docs/developer/README.md) for the details.
 
 ## License
 

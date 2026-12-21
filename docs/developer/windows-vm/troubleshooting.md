@@ -24,7 +24,10 @@ The build cache is never inside the synced source directory.
 
 ## Validation status
 
-These scripts were created from repository configuration and have not
-been end-to-end tested on a provisioned Windows VM. Validate setup,
-builds, headless tests and interactive tests on your actual guest before
-using their results as a release acceptance gate.
+- **Verified** (December 2026, Windows 11 guest): `run.sh --build-only`
+  and `run.sh --test-only`, with the full CTest suite and with `--filter`.
+- **Not verified end to end:** provisioning a new guest with the bootstrap
+  and setup scripts, and the interactive GUI tests. Check them on your guest
+  before relying on them.
+- The VM is a development aid, not a release gate: release packages are
+  built and tested by CI ([releasing](../releasing.md)).
