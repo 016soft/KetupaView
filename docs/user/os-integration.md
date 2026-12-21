@@ -43,6 +43,19 @@ Selecting several files opens only the first one.
 | AppImage | Opt-in in Preferences, for your user only | Opt-in in Preferences |
 | Flatpak | *Managed by package*: Flatpak provides it | Opt-in in Preferences |
 
+### Supported file managers
+
+| File manager | Desktop | Where the entry appears |
+| --- | --- | --- |
+| Windows Explorer | Windows 10/11 | Context menu (Windows 11: *Show more options*) |
+| Dolphin | KDE Plasma | Context menu, for matching file types |
+| Nautilus (Files) | GNOME | **Scripts → View with KetupaView** |
+| Nemo | Cinnamon | Context menu, for matching file types |
+| Caja | MATE | **Scripts → View with KetupaView** |
+
+Other file managers, such as Thunar (Xfce) and PCManFM-Qt (LXQt), get no
+context-menu entry; *Open with* still lists KetupaView there.
+
 After installing Flatpak itself for the first time, log out and back in
 once: until then the desktop does not see Flatpak apps, so KetupaView is
 missing from the application menu and *Open with*.

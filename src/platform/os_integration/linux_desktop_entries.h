@@ -17,22 +17,21 @@
 
 namespace ketupaview::platform::linux_detail {
 
-// `key=English` followed by `key[language]=translation` for each translated
-// language; the desktop environment picks the one for its locale.
-QString localizedDesktopKey(const QString &key, const char *sourceText);
+class KeyFileWriter;
 
-// The string-value escapes of a key file (Desktop Entry, Nemo action):
-// backslash, newline, tab and carriage return.
-QString keyFileEscape(QString value);
+// `key=English` followed by `key[language]=translation` for each language
+// the OsIntegration catalogs translate `sourceText` into; the desktop
+// environment picks the one for its locale.
+void setTranslated(KeyFileWriter &file, QStringView key, const char *sourceText);
 
-// Undoes keyFileEscape() (and \s); other backslash sequences are kept.
+// Undoes the key-file string escapes (KeyFileWriter::escapeValue); other
+// backslash sequences are kept.
 QString keyFileUnescape(QStringView value);
 
-// An Exec argument for a double-quoted Desktop Entry argument, including the
-// key-file escaping, so GLib and KDE read back the original text.
-QString desktopEscape(QString value);
-
-QString desktopQuote(const QString &value);
+// `value` as one double-quoted argument of a Desktop Entry Exec line
+// (\\ \" \` \$ escaped, % doubled). Write it with KeyFileWriter, which adds
+// the key-file escapes, so GLib and KDE read back the original text.
+QString desktopExecQuote(QString value);
 
 // A POSIX shell single-quoted word; also what GLib's g_shell_parse_argv reads.
 QString shellQuote(QString value);
@@ -58,6 +57,9 @@ QString launcherFromDesktopBody(const QByteArray &body);
 QVector<QString> staleAppImageDesktopEntries(const IntegrationOptions &options);
 
 bool removeStaleAppImageDesktopEntries(const IntegrationOptions &options, QString *error);
+
+// The AppImage "Open with" desktop entry, without the ownership header.
+QString appImageDesktopBody(const IntegrationOptions &options, const IntegrationCatalog &catalog);
 
 bool writeAppImageAssociation(const IntegrationOptions &options, const IntegrationCatalog &catalog,
                               bool enabled, QString *error);

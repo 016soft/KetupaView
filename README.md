@@ -105,7 +105,9 @@ can use the distribution's packages.
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test and code rules,
-and the [developer guides](docs/developer/README.md) for the details.
+and the [developer guides](docs/developer/README.md) for the details. Report
+security problems privately, as described in [SECURITY.md](SECURITY.md).
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

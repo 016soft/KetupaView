@@ -29,6 +29,9 @@ QString ownerIdentity(const IntegrationOptions &options);
 
 QString ownerFromHeader(const QString &path);
 
+// `body` with the ownership header as its first line, or as its second line
+// after a script's "#!" line. readOwnedFile() and ownerFromHeader() accept
+// both places, so scripts written with the header first still read back.
 QByteArray markOwned(const QByteArray &body, const QString &owner);
 
 bool readOwnedFile(const QString &path, QString *owner, QByteArray *body, QString *error);

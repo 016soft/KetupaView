@@ -41,11 +41,12 @@ IntegrationState otherInstallationState(IntegrationFeature feature, const Contex
     const ContextMenuLauncher launcher = set.otherLauncher();
     const bool launcherGone = !launcher.flatpak && !launcher.path.isEmpty() &&
                               !QFileInfo::exists(launcher.path);
-    const QString name = launcher.flatpak
-        ? QCoreApplication::translate("OsIntegration", "the KetupaView Flatpak")
-        : launcher.path.isEmpty()
-            ? QCoreApplication::translate("OsIntegration", "another KetupaView installation")
-            : QDir::toNativeSeparators(launcher.path);
+    QString name = QDir::toNativeSeparators(launcher.path);
+    if (launcher.flatpak) {
+        name = QCoreApplication::translate("OsIntegration", "the KetupaView Flatpak");
+    } else if (launcher.path.isEmpty()) {
+        name = QCoreApplication::translate("OsIntegration", "another KetupaView installation");
+    }
     const QString explanation = launcherGone
         ? QCoreApplication::translate("OsIntegration",
               "This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.")
@@ -57,6 +58,75 @@ IntegrationState otherInstallationState(IntegrationFeature feature, const Contex
                     launcherGone ? IntegrationStatus::NeedsRepair
                                  : IntegrationStatus::OtherInstallation,
                     false, canModify, explanation);
+}
+
+// What inspect found about the AppImage "Open with" entry.
+struct AssociationFacts final {
+    bool exists = false;
+    bool owned = false;
+    bool launcherAvailable = false;
+    bool canModify = false;
+    bool staleEntries = false;
+    QString externalName; // an entry another tool made, if any
+    QString ownershipError;
+};
+
+IntegrationStatus associationStatus(const AssociationFacts &facts)
+{
+    if (facts.exists) {
+        return facts.owned ? IntegrationStatus::Enabled : IntegrationStatus::Conflict;
+    }
+    if (facts.staleEntries) {
+        return IntegrationStatus::NeedsRepair;
+    }
+    return facts.canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported;
+}
+
+QString associationExplanation(const AssociationFacts &facts)
+{
+    if (facts.exists && !facts.owned) {
+        return facts.ownershipError;
+    }
+    if (!facts.launcherAvailable) {
+        return QCoreApplication::translate("OsIntegration", "The application launcher could not be located.");
+    }
+    if (facts.exists && !facts.externalName.isEmpty()) {
+        return QCoreApplication::translate("OsIntegration",
+            "Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.")
+            .arg(facts.externalName);
+    }
+    if (facts.staleEntries) {
+        return QCoreApplication::translate("OsIntegration", "A moved AppImage registration was found; enabling this entry will replace only its stale owned files.");
+    }
+    return QCoreApplication::translate("OsIntegration", "Registers an Open With candidate only; it never sets the default app.");
+}
+
+// A context-menu row that this installation owns, or that nobody owns yet.
+IntegrationStatus contextMenuStatus(const QStringList &missingFileManagers, bool anyPresent,
+                                    bool canModify)
+{
+    if (!missingFileManagers.isEmpty()) {
+        return IntegrationStatus::NeedsRepair;
+    }
+    if (anyPresent) {
+        return IntegrationStatus::Enabled;
+    }
+    return canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported;
+}
+
+QString contextMenuExplanation(const QStringList &missingFileManagers, bool flatpak)
+{
+    if (!missingFileManagers.isEmpty()) {
+        return QCoreApplication::translate("OsIntegration",
+            "Missing menu entries: %1. Turn this option off and on to repair them.")
+            .arg(missingFileManagers.join(QStringLiteral(", ")));
+    }
+    if (flatpak) {
+        return QCoreApplication::translate("OsIntegration",
+            "Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.");
+    }
+    return QCoreApplication::translate("OsIntegration",
+        "Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.");
 }
 
 } // namespace
@@ -103,21 +173,11 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
                     "Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.")
                     .arg(externalName)));
         } else {
-            const QString explanation = exists && !owned ? error : !launcherAvailable
-                ? QCoreApplication::translate("OsIntegration", "The application launcher could not be located.")
-                : exists && !externalEntries.isEmpty()
-                    ? QCoreApplication::translate("OsIntegration",
-                          "Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.")
-                          .arg(externalName)
-                : !staleAppImageEntries.isEmpty()
-                    ? QCoreApplication::translate("OsIntegration", "A moved AppImage registration was found; enabling this entry will replace only its stale owned files.")
-                : QCoreApplication::translate("OsIntegration", "Registers an Open With candidate only; it never sets the default app.");
+            const AssociationFacts facts{exists, owned, launcherAvailable, canModify,
+                                         !staleAppImageEntries.isEmpty(), externalName, error};
             states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
-                exists && !owned ? IntegrationStatus::Conflict :
-                exists ? IntegrationStatus::Enabled :
-                !staleAppImageEntries.isEmpty() ? IntegrationStatus::NeedsRepair :
-                canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported,
-                exists && owned, canModify, explanation));
+                                   associationStatus(facts), exists && owned, canModify,
+                                   associationExplanation(facts)));
         }
     }
 
@@ -143,19 +203,8 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
         const bool any = contextMenus.anyPresent(feature);
         // Also after an upgrade from a version that wrote fewer file managers.
         const QStringList missing = contextMenus.missingFileManagers(feature);
-        const QString explanation = !missing.isEmpty()
-            ? QCoreApplication::translate("OsIntegration",
-                  "Missing menu entries: %1. Turn this option off and on to repair them.")
-                  .arg(missing.join(QStringLiteral(", ")))
-            : options.flatpak
-                ? QCoreApplication::translate("OsIntegration",
-                    "Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.")
-                : QCoreApplication::translate("OsIntegration",
-                    "Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.");
-        states.append(stateFor(feature, !missing.isEmpty() ? IntegrationStatus::NeedsRepair
-            : any ? IntegrationStatus::Enabled
-            : canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported,
-            any, canModify, explanation));
+        states.append(stateFor(feature, contextMenuStatus(missing, any, canModify), any, canModify,
+                               contextMenuExplanation(missing, options.flatpak)));
     }
     return states;
 }

@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 GENERATOR = Path(sys.argv.pop(1) if len(sys.argv) > 1 else
-                 Path(__file__).resolve().parents[1] / "packaging/third-party/generate-notices.py")
+                 Path(__file__).resolve().parents[2] / "packaging/third-party/generate-notices.py")
 spec = importlib.util.spec_from_file_location("generate_notices", GENERATOR)
 notices = importlib.util.module_from_spec(spec)
 sys.modules["generate_notices"] = notices  # dataclasses look the module up

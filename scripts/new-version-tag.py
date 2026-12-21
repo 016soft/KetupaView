@@ -13,8 +13,9 @@ tag, suggests the next version and asks for confirmation. Once accepted it sets
 `project(KetupaView VERSION ...)` in CMakeLists.txt, commits that change (unless
 the version is already set), and creates an annotated tag on the commit. It then
 asks before pushing the commit and the tag. The same commit adds the version's
-<release> entry to the AppStream metainfo when it has none yet; write the
-release notes in that entry before or after tagging. It never moves, replaces or deletes
+<release> entry to the AppStream metainfo when it has none yet, and the
+regenerated CHANGELOG.md; write the release notes in that entry before or
+after tagging (then run scripts/generate-changelog.py again). It never moves, replaces or deletes
 an existing tag.
 
 Version rules follow docs/developer/releasing.md: stable MAJOR.MINOR.PATCH, no
@@ -102,6 +103,16 @@ def read_cmake_version(cmake_file: Path) -> tuple[str, Version]:
             f"expected exactly one 'project(KetupaView VERSION x.y.z LANGUAGES CXX)' line "
             f"in {cmake_file}, found {len(matches)}")
     return text, parse_version(matches[0][1])
+
+
+def changelog_generator():
+    """scripts/generate-changelog.py, loaded as a module."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "generate_changelog", Path(__file__).resolve().parent / "generate-changelog.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def add_release_entry(metainfo_text: str, version_text: str, date: str) -> str | None:
@@ -220,7 +231,7 @@ def main() -> int:
         print(f"  1. CMakeLists.txt already has version {version_text}")
     if updated_metainfo is not None:
         print(f"     Add <release version=\"{version_text}\" date=\"{release_date}\"/> "
-              f"to {METAINFO}")
+              f"to {METAINFO} and regenerate CHANGELOG.md")
     else:
         print(f"     {METAINFO} already has a release entry for {version_text}")
     if needs_commit:
@@ -246,7 +257,10 @@ def main() -> int:
             git("add", "--", str(cmake_file))
         if updated_metainfo is not None:
             metainfo_file.write_text(updated_metainfo, encoding="utf-8")
-            git("add", "--", str(metainfo_file))
+            changelog_file = root / "CHANGELOG.md"
+            changelog_file.write_text(changelog_generator().changelog(updated_metainfo),
+                                      encoding="utf-8")
+            git("add", "--", str(metainfo_file), str(changelog_file))
         git("commit", "-m", f"Set version to {version_text}")
         print(f"Committed version {version_text} ({git('rev-parse', '--short', 'HEAD')}).")
     git("tag", "-a", tag, "-m", f"KetupaView {version_text}")

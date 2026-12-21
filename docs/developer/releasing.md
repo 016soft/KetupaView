@@ -29,8 +29,8 @@ version (a CMake version already ahead of the tags is offered as is). At the
 prompt, Enter accepts the suggestion; `major`, `minor`, `patch` or an exact
 `X.Y.Z` choose another. The version must follow the contract below and be
 newer than every existing tag. After confirmation it sets the CMake version,
-adds a `<release>` entry for it to the AppStream metainfo when it has none,
-commits both as `Set version to X.Y.Z` (skipped when nothing changed),
+adds a `<release>` entry for it to the AppStream metainfo when it has none
+(and regenerates `CHANGELOG.md`), commits them as `Set version to X.Y.Z` (skipped when nothing changed),
 creates the annotated tag `vX.Y.Z` on that commit, and asks before pushing the
 branch and the tag. It never moves or replaces an existing tag, and it warns
 when the current branch is not `main`.
@@ -45,6 +45,11 @@ version has none. `new-version-tag.py` adds an empty entry dated today. To
 ship release notes in software centres, add the entry with a short
 `<description>` in a commit before running the script (it keeps an existing
 entry), or fill it in afterwards for the next build.
+
+[`CHANGELOG.md`](../../CHANGELOG.md) is generated from these entries: after
+editing release notes, run `python3 scripts/generate-changelog.py`.
+`ketupaview_packaging_contract_tests` fails while it is out of date. The
+GitHub release notes (below) are written separately for each release.
 
 ## Version contract
 
@@ -201,11 +206,11 @@ The open items before a public release are listed in the
 
 The regular CTest suite includes version metadata tests and About/i18n version
 checks. The publish script's checks run without network access:
-`python3 tests/publish_release_tests.py`. The metadata tests can also run
+`python3 tests/python/publish_release_tests.py`. The metadata tests can also run
 without Qt:
 
 ```bash
-python3 tests/version_metadata_tests.py \
+python3 tests/python/version_metadata_tests.py \
   --cmake cmake \
   --module cmake/KetupaViewVersion.cmake \
   --work-dir build/agents/version-check/fixtures

@@ -10,7 +10,7 @@
 
   Every version needs a <release> entry, newest first:
   scripts/new-version-tag.py adds one when it sets a new version, and
-  tests/packaging_contract_tests.py checks it.
+  tests/python/packaging_contract_tests.py checks it.
 
   The screenshots are placeholders (docs/screenshots/) until real ones replace
   them; the URLs must stay reachable for Flathub.

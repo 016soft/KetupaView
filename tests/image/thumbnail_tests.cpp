@@ -1,5 +1,5 @@
 #include "archive_test_fixtures.h"
-#include "smoke/main_window_smoke_tests.h"
+#include "main_window_smoke_tests.h"
 
 #include "image/page_formats.h"
 #include "thumbnails/thumbnail_disk_cache.h"

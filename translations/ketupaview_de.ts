@@ -822,38 +822,38 @@
         <translation>Eingabe des Archivpassworts abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="115"/>
-        <location filename="../src/window/window_chrome.cpp" line="334"/>
+        <location filename="../src/window/window_chrome.cpp" line="90"/>
+        <location filename="../src/window/window_chrome.cpp" line="293"/>
         <source>Enter fullscreen</source>
         <translation>Vollbild aktivieren</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="122"/>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="97"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Maximize</source>
         <translation>Maximieren</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="129"/>
-        <location filename="../src/window/window_chrome.cpp" line="273"/>
+        <location filename="../src/window/window_chrome.cpp" line="104"/>
+        <location filename="../src/window/window_chrome.cpp" line="234"/>
         <source>Minimize</source>
         <translation>Minimieren</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="133"/>
-        <location filename="../src/window/window_chrome.cpp" line="274"/>
+        <location filename="../src/window/window_chrome.cpp" line="108"/>
+        <location filename="../src/window/window_chrome.cpp" line="235"/>
         <location filename="../src/commands/viewer_actions.cpp" line="208"/>
         <location filename="../src/commands/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Restore</source>
         <translation>Wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="333"/>
+        <location filename="../src/window/window_chrome.cpp" line="292"/>
         <location filename="../src/commands/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>Vollbild verlassen</translation>
@@ -1694,42 +1694,42 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Von einem anderen Werkzeug hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="101"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>Eine Datei mit diesem Namen gehört nicht KetupaView.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="74"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="108"/>
         <source>The KetupaView integration ownership marker is invalid.</source>
         <translation>Die KetupaView-Eigentumsmarkierung der Integration ist ungültig.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="80"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="115"/>
         <source>A KetupaView integration file was edited; it was left unchanged.</source>
         <translation>Eine KetupaView-Integrationsdatei wurde bearbeitet und unverändert gelassen.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="100"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="135"/>
         <source>This integration file belongs to a different KetupaView installation.</source>
         <translation>Diese Integrationsdatei gehört zu einer anderen KetupaView-Installation.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="155"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="190"/>
         <source>Cannot create the user integration directory.</source>
         <translation>Das Integrationsverzeichnis des Benutzers kann nicht erstellt werden.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="166"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="201"/>
         <source>Cannot set integration file permissions.</source>
         <translation>Die Berechtigungen der Integrationsdatei können nicht gesetzt werden.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="185"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="220"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>Die eigene Integrationsdatei kann nicht entfernt werden.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="23"/>
         <source>Image viewer with folder and archive navigation</source>
         <translation>Bildbetrachter mit Ordner- und Archivnavigation</translation>
     </message>
@@ -1739,7 +1739,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>KetupaView benötigt eine lokale Datei- oder Ordnerauswahl.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="195"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="178"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Der Desktop-Eintrag-Cache des Benutzers konnte nicht aktualisiert werden. Starten Sie die Sitzung neu, falls KetupaView nicht unter „Öffnen mit“ erscheint.</translation>
     </message>
@@ -1761,17 +1761,17 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Ein anderes Symbol verwendet bereits diesen Integrationsnamen.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snap-Paketmetadaten sind nicht enthalten; dieser Build beansprucht keinen Handler für ein eingeschränktes Snap.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="188"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>Die strikte Snap-Abschirmung erlaubt keine Schreibzugriffe auf Hostmenüs; personal-files-Zugriff benötigt eine Store-Freigabe.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="86"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="156"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Der Open-With-Desktophinweis gehört zum Paket; KetupaView ändert die Standardanwendung nicht.</translation>
     </message>
@@ -1786,84 +1786,84 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Die Berechtigungen des Kontextmenüsymbols können nicht gesetzt werden.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="45"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="46"/>
         <source>the KetupaView Flatpak</source>
         <translation>das KetupaView-Flatpak</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="48"/>
         <source>another KetupaView installation</source>
         <translation>eine andere KetupaView-Installation</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="50"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="51"/>
         <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Dieser Menüeintrag öffnet %1; dieses Programm ist nicht mehr vorhanden. Wenn Sie ihn hier aktivieren, werden alle KetupaView-Kontextmenüeinträge zu dieser Installation verschoben.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="53"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="54"/>
         <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Dieser Menüeintrag öffnet %1. Wenn Sie ihn hier aktivieren, werden alle KetupaView-Kontextmenüeinträge zu dieser Installation verschoben.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="76"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="146"/>
         <source>Flatpak exports the Open With entry and icons. If KetupaView is missing from the application menu or Open With right after Flatpak was installed, log out and back in once. Change the default application in desktop settings.</source>
         <translation>Flatpak exportiert den „Öffnen mit“-Eintrag und die Symbole. Fehlt KetupaView direkt nach der Installation von Flatpak im Anwendungsmenü oder unter „Öffnen mit“, melden Sie sich einmal ab und wieder an. Die Standardanwendung ändern Sie in den Desktop-Einstellungen.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
         <source>Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.</source>
         <translation>Ein anderes Werkzeug hat dieses AppImage bereits zum Anwendungsmenü hinzugefügt (%1), daher fügt KetupaView keinen zweiten Eintrag hinzu.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="107"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="255"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="268"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="91"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="304"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="317"/>
         <source>The application launcher could not be located.</source>
         <translation>Der Anwendungsstarter wurde nicht gefunden.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="109"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="94"/>
         <source>Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.</source>
         <translation>Ein anderes Werkzeug hat dieses AppImage ebenfalls zum Anwendungsmenü hinzugefügt (%1). Schalten Sie dies aus, damit nur ein Eintrag bleibt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>Eine Registrierung eines verschobenen AppImage wurde gefunden. Beim Aktivieren werden nur dessen veraltete eigene Dateien ersetzt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="114"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="101"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Registriert KetupaView nur als Open-With-Auswahl und legt es nicht als Standard fest.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="147"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="120"/>
         <source>Missing menu entries: %1. Turn this option off and on to repair them.</source>
         <translation>Fehlende Menüeinträge: %1. Schalten Sie diese Option aus und wieder ein, um sie zu reparieren.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="125"/>
         <source>Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>Optionale Dolphin-, Nemo-, Nautilus- und Caja-Aktionen auf dem Hostsystem; sie starten das Flatpak per Dateiweiterleitung. Beim Entfernen dieses Flatpaks werden diese Dateien nicht automatisch gelöscht.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
         <source>Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.</source>
         <translation>Fügt benutzerspezifische Aktionen für Dolphin, Nemo, Nautilus und Caja hinzu; Nautilus und Caja zeigen sie unter „Skripte“.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="253"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="302"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>Die Dateizuordnungsmetadaten werden vom Paket oder der Sandbox-Richtlinie verwaltet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="258"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="307"/>
         <source>Another tool already added this AppImage to the applications menu.</source>
         <translation>Ein anderes Werkzeug hat dieses AppImage bereits zum Anwendungsmenü hinzugefügt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="266"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="315"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>Die Host-Dateimanager-Integration ist für dieses Sandbox-Paket nicht verfügbar.</translation>
     </message>
@@ -1884,7 +1884,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_context_scripts.cpp" line="15"/>
-        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="13"/>
+        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="14"/>
         <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="166"/>
         <source>View with KetupaView</source>
         <translation>Mit KetupaView anzeigen</translation>

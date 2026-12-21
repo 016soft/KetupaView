@@ -29,16 +29,42 @@ QString ownerIdentity(const IntegrationOptions &options)
         QCryptographicHash::hash(identity, QCryptographicHash::Sha256).toHex().left(16));
 }
 
+namespace {
+
+// Where the ownership header line starts in `contents`, or -1. A script keeps
+// its "#!" line first, so its header is on line 2; files written before that
+// (and every non-script) have it on line 1.
+qsizetype headerStart(const QByteArray &contents)
+{
+    if (contents.startsWith(ownershipPrefix)) {
+        return 0;
+    }
+    if (contents.startsWith("#!")) {
+        const qsizetype secondLine = contents.indexOf('\n') + 1;
+        if (secondLine > 0 && contents.mid(secondLine).startsWith(ownershipPrefix)) {
+            return secondLine;
+        }
+    }
+    return -1;
+}
+
+} // namespace
+
 QString ownerFromHeader(const QString &path)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         return {};
     }
-    const QByteArray header = file.readLine();
-    if (!header.startsWith(ownershipPrefix)) {
+    QByteArray firstLines = file.readLine();
+    if (firstLines.startsWith("#!")) {
+        firstLines += file.readLine();
+    }
+    const qsizetype start = headerStart(firstLines);
+    if (start < 0) {
         return {};
     }
+    const QByteArray header = firstLines.mid(start);
     const QByteArray identity = header.mid(sizeof(ownershipPrefix) - 1).trimmed();
     const qsizetype separator = identity.indexOf(" owner=");
     return separator < 0 ? QString()
@@ -48,7 +74,14 @@ QString ownerFromHeader(const QString &path)
 QByteArray markOwned(const QByteArray &body, const QString &owner)
 {
     const QByteArray hash = QCryptographicHash::hash(body, QCryptographicHash::Sha256).toHex();
-    return QByteArray(ownershipPrefix) + hash + " owner=" + owner.toLatin1() + '\n' + body;
+    const QByteArray header =
+        QByteArray(ownershipPrefix) + hash + " owner=" + owner.toLatin1() + '\n';
+    // execve() runs a script only when "#!" is its first line.
+    const qsizetype secondLine = body.indexOf('\n') + 1;
+    if (body.startsWith("#!") && secondLine > 0) {
+        return body.left(secondLine) + header + body.mid(secondLine);
+    }
+    return header + body;
 }
 
 bool readOwnedFile(const QString &path, QString *owner, QByteArray *body, QString *error)
@@ -62,20 +95,22 @@ bool readOwnedFile(const QString &path, QString *owner, QByteArray *body, QStrin
         return false;
     }
     const QByteArray contents = existing.readAll();
-    const qsizetype newline = contents.indexOf('\n');
-    if (newline < 0 || !contents.startsWith(ownershipPrefix)) {
+    const qsizetype start = headerStart(contents);
+    const qsizetype newline = start < 0 ? -1 : contents.indexOf('\n', start);
+    if (newline < 0) {
         *error = QCoreApplication::translate("OsIntegration", "A file with that name is not owned by KetupaView.");
         return false;
     }
-    const QByteArray identity = contents.mid(sizeof(ownershipPrefix) - 1,
-                                              newline - (sizeof(ownershipPrefix) - 1));
+    const qsizetype identityStart = start + qsizetype(sizeof(ownershipPrefix) - 1);
+    const QByteArray identity = contents.mid(identityStart, newline - identityStart);
     const qsizetype separator = identity.indexOf(" owner=");
     if (separator < 0) {
         *error = QCoreApplication::translate("OsIntegration", "The KetupaView integration ownership marker is invalid.");
         return false;
     }
     const QByteArray expected = identity.left(separator);
-    const QByteArray fileBody = contents.mid(newline + 1);
+    // The hash covers the file without its header line.
+    const QByteArray fileBody = contents.left(start) + contents.mid(newline + 1);
     if (expected != QCryptographicHash::hash(fileBody, QCryptographicHash::Sha256).toHex()) {
         *error = QCoreApplication::translate("OsIntegration", "A KetupaView integration file was edited; it was left unchanged.");
         return false;

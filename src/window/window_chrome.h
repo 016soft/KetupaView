@@ -14,9 +14,9 @@ class QStatusBar;
 class QToolButton;
 class QWidget;
 class QLabel;
-class QTimer;
 class QEvent;
 class FramelessWindowController;
+class MenuBarAutoHide;
 class QVBoxLayout;
 namespace ketupaview::ui {
 class TitleBarButton;
@@ -40,9 +40,11 @@ public:
     [[nodiscard]] QToolButton *maximizeButton() const noexcept;
     [[nodiscard]] QToolButton *fullscreenButton() const noexcept;
     [[nodiscard]] QToolButton *closeButton() const noexcept;
+    [[nodiscard]] MenuBarAutoHide *menuBarAutoHide() const noexcept;
 
     void setPreferences(const ketupaview::ViewerPreferences &preferences);
     void applyPreferences(const ketupaview::ViewerPreferences &preferences);
+    // Call once the menus exist: closing any of them restarts the auto-hide delay.
     void connectMenuAutoHideSignals();
     void updateWindowTitle(const QString &title);
     void retranslate();
@@ -52,9 +54,9 @@ public:
     void handleActivationChange();
     void handleWindowActivationEvent();
     void updateWindowBorder();
+    // Derives title bar, status bar and overlay visibility from the menu
+    // bar's current (possibly auto-hidden) state.
     void updateAutoHideChrome();
-    void updateMenuBarAutoHide(const QPoint &globalPosition);
-    void hideMenuBarIfPointerAway(const QPoint &globalPosition);
 
 private:
     void createWidgets(QWidget *canvas);
@@ -63,8 +65,8 @@ private:
     void updateOverlayGeometry();
     void updateChromeBackgrounds();
     void updateTitleBarButtons();
-    [[nodiscard]] bool isInMenuBarRevealZone(const QPoint &globalPosition) const;
-    [[nodiscard]] bool isOverTitleBar(const QPoint &globalPosition) const;
+    [[nodiscard]] int topChromeHeight() const;
+    [[nodiscard]] bool isInTopChromeArea(const QPoint &globalPosition) const;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -87,8 +89,7 @@ private:
     QMenuBar *menuBar_ = nullptr;
     QStatusBar *overlayStatusBar_ = nullptr;
     QVBoxLayout *centralLayout_ = nullptr;
-    QTimer *menuBarAutoHideTimer_ = nullptr;
-    bool pointerOutsideWindow_ = false;
+    MenuBarAutoHide *menuBarAutoHide_ = nullptr;
     bool chromeOverlayMode_ = false;
     bool titleBarWindowStateInitialized_ = false;
     bool titleBarWasMaximized_ = false;

@@ -822,38 +822,38 @@
         <translation>アーカイブのパスワード入力をキャンセルしました</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="115"/>
-        <location filename="../src/window/window_chrome.cpp" line="334"/>
+        <location filename="../src/window/window_chrome.cpp" line="90"/>
+        <location filename="../src/window/window_chrome.cpp" line="293"/>
         <source>Enter fullscreen</source>
         <translation>全画面表示にする</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="122"/>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="97"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Maximize</source>
         <translation>最大化</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="129"/>
-        <location filename="../src/window/window_chrome.cpp" line="273"/>
+        <location filename="../src/window/window_chrome.cpp" line="104"/>
+        <location filename="../src/window/window_chrome.cpp" line="234"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="133"/>
-        <location filename="../src/window/window_chrome.cpp" line="274"/>
+        <location filename="../src/window/window_chrome.cpp" line="108"/>
+        <location filename="../src/window/window_chrome.cpp" line="235"/>
         <location filename="../src/commands/viewer_actions.cpp" line="208"/>
         <location filename="../src/commands/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Restore</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="333"/>
+        <location filename="../src/window/window_chrome.cpp" line="292"/>
         <location filename="../src/commands/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>全画面表示を終了</translation>
@@ -1693,42 +1693,42 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>別のツールで追加済み</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="101"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>同じ名前のファイルはKetupaViewの所有物ではありません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="74"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="108"/>
         <source>The KetupaView integration ownership marker is invalid.</source>
         <translation>KetupaView統合の所有者マーカーが無効です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="80"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="115"/>
         <source>A KetupaView integration file was edited; it was left unchanged.</source>
         <translation>KetupaViewの統合ファイルが編集されているため、変更しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="100"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="135"/>
         <source>This integration file belongs to a different KetupaView installation.</source>
         <translation>この統合ファイルは別のKetupaViewインストールに属しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="155"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="190"/>
         <source>Cannot create the user integration directory.</source>
         <translation>ユーザー統合用フォルダーを作成できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="166"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="201"/>
         <source>Cannot set integration file permissions.</source>
         <translation>統合ファイルのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="185"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="220"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>所有する統合ファイルを削除できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="23"/>
         <source>Image viewer with folder and archive navigation</source>
         <translation>フォルダーとアーカイブを移動できる画像ビューアー</translation>
     </message>
@@ -1738,7 +1738,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="195"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="178"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>ユーザーのデスクトップエントリーキャッシュを更新できませんでした。「アプリで開く」にKetupaViewが表示されない場合は、デスクトップセッションを再起動してください。</translation>
     </message>
@@ -1760,17 +1760,17 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>別のアイコンがこの統合名を使用しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snapパッケージのメタデータは含まれていません。このビルドではSnapのハンドラーをサポートしません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="188"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>Snapの厳格な隔離ではホストメニューへの書き込みは許可されません。personal-filesアクセスにはストアの承認が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="86"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="156"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Open Withのデスクトップエントリーはパッケージが管理します。KetupaViewは既定のアプリを変更しません。</translation>
     </message>
@@ -1785,84 +1785,84 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>コンテキストメニューアイコンのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="45"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="46"/>
         <source>the KetupaView Flatpak</source>
         <translation>KetupaView の Flatpak</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="48"/>
         <source>another KetupaView installation</source>
         <translation>別の KetupaView インストール</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="50"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="51"/>
         <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>このメニュー項目は %1 を開きますが、それはもう存在しません。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="53"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="54"/>
         <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>このメニュー項目は %1 を開きます。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="76"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="146"/>
         <source>Flatpak exports the Open With entry and icons. If KetupaView is missing from the application menu or Open With right after Flatpak was installed, log out and back in once. Change the default application in desktop settings.</source>
         <translation>Flatpak が「このアプリケーションで開く」の項目とアイコンをエクスポートします。Flatpak をインストールした直後に KetupaView がアプリケーションメニューや「このアプリケーションで開く」に表示されない場合は、一度ログアウトしてから再度ログインしてください。既定のアプリケーションはデスクトップの設定で変更してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
         <source>Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.</source>
         <translation>別のツールがこのAppImageをすでにアプリケーションメニューに追加しているため（%1）、KetupaViewは2つ目の項目を追加しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="107"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="255"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="268"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="91"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="304"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="317"/>
         <source>The application launcher could not be located.</source>
         <translation>アプリケーションランチャーが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="109"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="94"/>
         <source>Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.</source>
         <translation>別のツールもこのAppImageをアプリケーションメニューに追加しています（%1）。項目を1つだけにするには、これをオフにしてください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>移動前のAppImage登録が見つかりました。この項目を有効にすると、古い所有ファイルのみを置き換えます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="114"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="101"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Open Withの候補として登録するだけで、既定のアプリには設定しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="147"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="120"/>
         <source>Missing menu entries: %1. Turn this option off and on to repair them.</source>
         <translation>不足しているメニュー項目: %1。修復するには、このオプションを一度オフにしてからオンにしてください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="125"/>
         <source>Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>ホスト側の Dolphin／Nemo／Nautilus／Caja に追加する任意のアクションです。ファイル転送を使って Flatpak を起動します。この Flatpak を削除しても、これらのファイルは自動的には削除されません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
         <source>Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.</source>
-        <translation>ユーザーごとのDolphin、Nemo、Nautilus、Cajaメニュー項目を追加します。NautilusとCajaでは「スクリプト」内に表示されます。</translation>
+        <translation>ユーザーごとのDolphin／Nemo／Nautilus／Cajaメニュー項目を追加します。NautilusとCajaでは「スクリプト」内に表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="253"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="302"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>ファイルハンドラーのメタデータはパッケージまたはサンドボックスポリシーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="258"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="307"/>
         <source>Another tool already added this AppImage to the applications menu.</source>
         <translation>別のツールがこのAppImageをすでにアプリケーションメニューに追加しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="266"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="315"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>このサンドボックスパッケージではホストファイルマネージャーとの統合を利用できません。</translation>
     </message>
@@ -1883,7 +1883,7 @@ Increase the archive image limit in Preferences to open it.</source>
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_context_scripts.cpp" line="15"/>
-        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="13"/>
+        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="14"/>
         <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="166"/>
         <source>View with KetupaView</source>
         <translation>KetupaViewで表示</translation>

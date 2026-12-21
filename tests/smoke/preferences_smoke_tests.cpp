@@ -9,6 +9,7 @@
 #include "preferences_dialog_smoke_support.h"
 #include "theme/application_theme.h"
 #include "window/window_chrome_helpers.h"
+#include "window/menu_bar_auto_hide.h"
 #include "window/window_chrome.h"
 #include <QAction>
 #include <QAbstractSpinBox>
@@ -544,7 +545,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
     if (exifTopInset <= 0) {
         return fail(60);
     }
-    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->hideIfPointerAway(awayPosition);
     QCoreApplication::processEvents();
     if (configuredWindow.windowChrome_->menuBar()->isVisible() || !configuredWindow.windowChrome_->titleBar()->isHidden() ||
         !configuredWindow.statusBar()->isHidden() ||
@@ -557,16 +558,16 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
     }
     // The hidden menu should be reachable across its original on-screen area,
     // while hovering over the image below that area should leave it hidden.
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(belowMenuPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(belowMenuPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
         return fail(84);
     }
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(originalMenuPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(originalMenuPosition);
     if (configuredWindow.windowChrome_->menuBar()->isHidden() ||
         configuredWindow.windowChrome_->titleBar()->isHidden()) {
         return fail(85);
     }
-    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->hideIfPointerAway(awayPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isHidden() ||
         !configuredWindow.windowChrome_->titleBar()->isHidden()) {
         return fail(86);
@@ -623,7 +624,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
                          << "layoutGeometry=" << central->layout()->geometry();
         return fail(92, details);
     }
-    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(awayPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->hideIfPointerAway(awayPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isHidden()) {
         return fail(88);
     }
@@ -642,7 +643,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
         return fail(15);
     }
     const QPoint revealPosition = configuredWindow.mapToGlobal(QPoint(20, 2));
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(revealPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(revealPosition);
     if (!configuredWindow.windowChrome_->menuBar()->isVisible() || configuredWindow.windowChrome_->titleBar()->isHidden() ||
         !configuredWindow.statusBar()->isHidden() ||
         configuredWindow.windowChrome_->overlayStatusBar()->isHidden() ||
@@ -690,8 +691,8 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
         }
         const QPoint pointerPosition = configuredWindow.canvas_->mapToGlobal(
             configuredWindow.canvas_->rect().center());
-        configuredWindow.windowChrome_->updateMenuBarAutoHide(pointerPosition);
-        configuredWindow.windowChrome_->hideMenuBarIfPointerAway(pointerPosition);
+        configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(pointerPosition);
+        configuredWindow.windowChrome_->menuBarAutoHide()->hideIfPointerAway(pointerPosition);
         contextMenuKeptChromeHidden = configuredWindow.windowChrome_->menuBar()->isHidden() &&
                                       configuredWindow.windowChrome_->titleBar()->isHidden() &&
                                       configuredWindow.windowChrome_->overlayStatusBar()->isHidden();
@@ -782,7 +783,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
     // Obtain the menu center only after it has been revealed; a hidden
     // widget's geometry is not necessarily a reliable input coordinate.
     const QPoint menuPosition = menuBar->mapToGlobal(menuBar->rect().center());
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(menuPosition);
     if (!menuBar->isVisible() || menuTimer->isActive()) {
         QString details;
         QDebug(&details) << "Wayland auto-hide setup did not leave the menu visible"
@@ -805,14 +806,14 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
         return fail(79);
     }
     const int countdownRemaining = menuTimer->remainingTime();
-    configuredWindow.windowChrome_->updateMenuBarAutoHide(menuPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->updateForPointer(menuPosition);
     if (!menuTimer->isActive() || menuTimer->remainingTime() > countdownRemaining) {
         return fail(80);
     }
     // The actual timeout is asynchronous; invoke its handler with the stale
     // position to verify that leaving the window overrides the cursor query.
     menuTimer->stop();
-    configuredWindow.windowChrome_->hideMenuBarIfPointerAway(menuPosition);
+    configuredWindow.windowChrome_->menuBarAutoHide()->hideIfPointerAway(menuPosition);
     if (!menuBar->isHidden()) {
         return fail(81);
     }

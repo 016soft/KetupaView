@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks of scripts/publish-release.py that need no network and no GitHub CLI.
 
-    python3 tests/publish_release_tests.py
+    python3 tests/python/publish_release_tests.py
 """
 
 import copy
@@ -10,7 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "publish-release.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "publish-release.py"
 spec = importlib.util.spec_from_file_location("publish_release", SCRIPT)
 publish = importlib.util.module_from_spec(spec)
 sys.modules["publish_release"] = publish

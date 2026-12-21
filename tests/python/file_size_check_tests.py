@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "check-file-sizes.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "check-file-sizes.py"
 spec = importlib.util.spec_from_file_location("check_file_sizes", SCRIPT)
 check_file_sizes = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_file_sizes)
