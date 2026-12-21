@@ -2,7 +2,7 @@
 
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QAbstractItemView>
 #include <QApplication>

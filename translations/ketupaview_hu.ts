@@ -4,37 +4,37 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="35"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="35"/>
         <source>About KetupaView</source>
         <translation>A KetupaView névjegye</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="42"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="42"/>
         <source>KetupaView logo</source>
         <translation>A KetupaView emblémája</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="57"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="57"/>
         <source>Version: %1</source>
         <translation>Verzió: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="61"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="61"/>
         <source>Build time: %1</source>
         <translation>Fordítás ideje: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="76"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="76"/>
         <source>KetupaView is free and open-source software licensed under the GNU General Public License version 3 only (GPL-3.0-only).</source>
         <translation>A KetupaView szabad, nyílt forráskódú szoftver, amelynek licence kizárólag a GNU General Public License 3. verziója (GPL-3.0-only).</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="85"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="85"/>
         <source>GNU General Public License v3 (GPL-3.0-only)</source>
         <translation>GNU General Public License v3 (GPL-3.0-only)</translation>
     </message>
     <message>
-        <location filename="../src/window/about_dialog.cpp" line="95"/>
+        <location filename="../src/dialogs/about_dialog.cpp" line="95"/>
         <source>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</source>
         <translation>Ezt a programot abban a reményben terjesztjük, hogy hasznos lesz, de BÁRMIFÉLE GARANCIA NÉLKÜL, még az ELADHATÓSÁGRA vagy az EGY ADOTT CÉLRA VALÓ ALKALMASSÁGRA vonatkozó hallgatólagos garanciát is beleértve.</translation>
     </message>
@@ -335,12 +335,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="69"/>
+        <location filename="../src/app/main.cpp" line="69"/>
         <source>%1 requires a value.</source>
         <translation>A(z) %1 kapcsolónak értéket kell megadni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="97"/>
+        <location filename="../src/app/main.cpp" line="97"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -355,94 +355,94 @@
   A Qt vászonrajzolást mérjük; a natív kompozitor megjelenítését nem.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="107"/>
+        <location filename="../src/app/main.cpp" line="107"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView teljesítménynaplózás</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="118"/>
+        <location filename="../src/app/main.cpp" line="118"/>
         <source>KetupaView could not start</source>
         <translation>A KetupaView nem indítható el</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="126"/>
+        <location filename="../src/app/main.cpp" line="126"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>A --perf-log nem üres, abszolút fájlútvonalat igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="131"/>
-        <location filename="../src/main.cpp" line="339"/>
+        <location filename="../src/app/main.cpp" line="131"/>
+        <location filename="../src/app/main.cpp" line="339"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>A --perf-scenario értéke 1–48 ASCII betű, szám, &apos;_&apos; vagy &apos;-&apos; lehet.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="221"/>
+        <location filename="../src/app/main.cpp" line="221"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView képnézegető opcionális, privát navigációs időzítési naplóval.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="226"/>
+        <location filename="../src/app/main.cpp" line="226"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Opcionális JSONL navigációs nyomvonal mentése egy új, helyben kiválasztott fájlba.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="232"/>
+        <location filename="../src/app/main.cpp" line="232"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Tisztított forgatókönyvcímke hozzáfűzése a nyomvonalhoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="236"/>
+        <location filename="../src/app/main.cpp" line="236"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Adatvédelmi és használati tudnivalók megjelenítése a teljesítménynaplózáshoz.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="251"/>
+        <location filename="../src/app/main.cpp" line="251"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnosztika: megnyitja a forrást, ellenőrzi, hogy megjelenik-e, és sikeres megjelenítés esetén 0 kóddal lép ki (üres mappához adja meg a --expect-empty kapcsolót is).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="256"/>
+        <location filename="../src/app/main.cpp" line="256"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnosztika: lefuttatja a beépített megjelenítő-önellenőrzést, és sikeres futás esetén 0 kóddal lép ki.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="266"/>
+        <location filename="../src/app/main.cpp" line="266"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Opcionális kép-, mappa- vagy archívumútvonalak; csak az első nyílik meg.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="283"/>
-        <location filename="../src/main.cpp" line="334"/>
+        <location filename="../src/app/main.cpp" line="283"/>
+        <location filename="../src/app/main.cpp" line="334"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="240"/>
+        <location filename="../src/app/main.cpp" line="240"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Nullától számozott képindex megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="245"/>
+        <location filename="../src/app/main.cpp" line="245"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>A megadott pontos képtag megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="295"/>
+        <location filename="../src/app/main.cpp" line="295"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Vagy a --archive-index, vagy a --archive-entry kapcsolót használja, ne mindkettőt.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="301"/>
+        <location filename="../src/app/main.cpp" line="301"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Az archívumképre vonatkozó kapcsolókhoz archívumforrás-útvonal szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="310"/>
+        <location filename="../src/app/main.cpp" line="310"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>A --archive-index nemnegatív egész számot igényel.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="319"/>
+        <location filename="../src/app/main.cpp" line="319"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>A --archive-entry nem üres tagútvonalat igényel.</translation>
     </message>
@@ -557,17 +557,17 @@
 <context>
     <name>ImageDecoder</name>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="41"/>
+        <location filename="../src/image/image_decoder.cpp" line="129"/>
         <source>Image decoding was cancelled</source>
         <translation>A kép dekódolása megszakítva</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="162"/>
+        <location filename="../src/image/archive_member_read.cpp" line="45"/>
         <source>Archive changed since its images were listed</source>
         <translation>Az archívum megváltozott a képek listázása óta</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="179"/>
+        <location filename="../src/image/archive_member_read.cpp" line="62"/>
         <source>Archive changed while an image was being read</source>
         <translation>Az archívum megváltozott a kép olvasása közben</translation>
     </message>
@@ -598,43 +598,43 @@
         <translation>Nem dekódolható a WebP-kép</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="215"/>
+        <location filename="../src/image/image_decoder.cpp" line="160"/>
         <source>Image dimensions exceed the image allocation limit</source>
         <translation>A kép méretei meghaladják a képekhez foglalható memória korlátját</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="332"/>
+        <location filename="../src/image/video_page_loading.cpp" line="40"/>
         <source>Cannot create a temporary file for the video: %1</source>
         <translation>Nem hozható létre ideiglenes fájl a videóhoz: %1</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="340"/>
+        <location filename="../src/image/video_page_loading.cpp" line="48"/>
         <source>Not enough free disk space to extract the video</source>
         <translation>Nincs elég szabad lemezterület a videó kibontásához</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="352"/>
-        <location filename="../src/image/image_decoder.cpp" line="394"/>
+        <location filename="../src/image/video_page_loading.cpp" line="60"/>
+        <location filename="../src/image/video_page_loading.cpp" line="102"/>
         <source>Archive video entry is empty</source>
         <translation>Az archívumban lévő videó üres</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="406"/>
+        <location filename="../src/image/video_page_loading.cpp" line="114"/>
         <source>The video file cannot be read</source>
         <translation>A videófájl nem olvasható</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="448"/>
+        <location filename="../src/image/image_decoder.cpp" line="284"/>
         <source>Archive WebP entry is empty</source>
         <translation>Az archívumban lévő WebP-bejegyzés üres</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="466"/>
+        <location filename="../src/image/image_decoder.cpp" line="302"/>
         <source>Image file exceeds the image allocation limit</source>
         <translation>A képfájl meghaladja a képekhez foglalható memória korlátját</translation>
     </message>
     <message>
-        <location filename="../src/image/image_decoder.cpp" line="523"/>
+        <location filename="../src/image/image_decoder.cpp" line="359"/>
         <source>Archive image entry is empty</source>
         <translation>Az archívum képfájlbejegyzése üres</translation>
     </message>
@@ -686,7 +686,7 @@
 <context>
     <name>LoadingIndicator</name>
     <message>
-        <location filename="../src/window/loading_indicator.cpp" line="259"/>
+        <location filename="../src/overlays/loading_indicator.cpp" line="259"/>
         <source>%1 (%2 s)</source>
         <translation>%1 (%2 mp)</translation>
     </message>
@@ -699,7 +699,7 @@
         <translation>Kép betöltése…</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="355"/>
+        <location filename="../src/navigation/source_session.cpp" line="385"/>
         <source>Archive password entry cancelled</source>
         <translation>Az archívumjelszó megadását megszakították</translation>
     </message>
@@ -724,8 +724,8 @@
     <message>
         <location filename="../src/window/window_chrome.cpp" line="133"/>
         <location filename="../src/window/window_chrome.cpp" line="274"/>
-        <location filename="../src/window/viewer_actions.cpp" line="208"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="127"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="208"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
@@ -736,256 +736,252 @@
     </message>
     <message>
         <location filename="../src/window/window_chrome.cpp" line="333"/>
-        <location filename="../src/window/viewer_actions.cpp" line="304"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>Kilépés a teljes képernyőből</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="99"/>
-        <location filename="../src/window/viewer_actions.cpp" line="316"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="99"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="316"/>
         <source>Show the image filename, file size, modification date, and image type.</source>
         <translation>A kép fájlnevének, méretének, módosítási dátumának és típusának megjelenítése.</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="104"/>
-        <location filename="../src/window/viewer_actions.cpp" line="328"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="104"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="328"/>
         <source>When unchecked, move the pointer over the top title/menu area to reveal the menu bar and any auto-hidden title or status bars.</source>
         <translation>Ha nincs bejelölve, vigye a mutatót a felső cím- vagy menüsor területére a menüsor, valamint az automatikusan elrejtett cím- és állapotsor megjelenítéséhez.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/window/viewer_actions.cpp" line="111"/>
-        <location filename="../src/window/viewer_actions.cpp" line="136"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="111"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="136"/>
         <source>%n second(s)</source>
         <translation>
             <numerusform>%n másodperc</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="119"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="119"/>
         <source>&amp;Slideshow</source>
         <translation>&amp;Diavetítés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="125"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="125"/>
         <source>Stop Slideshow</source>
         <translation>Diavetítés leállítása</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="159"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="159"/>
         <source>Repeat</source>
         <translation>Ismétlés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="166"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="166"/>
         <source>Random</source>
         <translation>Véletlenszerű</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="190"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="190"/>
         <source>&amp;File</source>
         <translation>&amp;Fájl</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="192"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="192"/>
         <source>&amp;Open…</source>
         <translation>&amp;Megnyitás…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="198"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="111"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="198"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="111"/>
         <source>Open folder…</source>
         <translation>Mappa megnyitása…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="213"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="249"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="213"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="249"/>
         <source>Delete current file…</source>
         <translation>Jelenlegi fájl törlése…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="218"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="218"/>
         <source>Preferences…</source>
         <translation>Beállítások…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="223"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="269"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="223"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="269"/>
         <source>Exit</source>
         <translation>Kilépés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="233"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="233"/>
         <source>&amp;Navigate</source>
         <translation>&amp;Navigálás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="236"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="236"/>
         <source>Previous image/page</source>
         <translation>Előző kép/oldal</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="241"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="241"/>
         <source>Next image/page</source>
         <translation>Következő kép/oldal</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="247"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="149"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="247"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="149"/>
         <source>Previous folder/archive</source>
         <translation>Előző mappa/archívum</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="252"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="155"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="252"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="155"/>
         <source>Next folder/archive</source>
         <translation>Következő mappa/archívum</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="258"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="161"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="258"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="161"/>
         <source>Thumbnails…</source>
         <translation>Bélyegképek…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="266"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="266"/>
         <source>&amp;View</source>
         <translation>&amp;Nézet</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="276"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="199"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="276"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="199"/>
         <source>Fit to window</source>
         <translation>Ablakhoz igazítás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="278"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="202"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="278"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="202"/>
         <source>Fit to width</source>
         <translation>Szélességhez igazítás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="280"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="205"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="280"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="205"/>
         <source>Actual size</source>
         <translation>Eredeti méret</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="282"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="189"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="282"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="189"/>
         <source>Zoom in</source>
         <translation>Nagyítás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="285"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="192"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="285"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="192"/>
         <source>Zoom out</source>
         <translation>Kicsinyítés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="288"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="218"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="288"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="218"/>
         <source>Rotate clockwise</source>
         <translation>Forgatás jobbra</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="291"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="220"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="291"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="220"/>
         <source>Rotate counter-clockwise</source>
         <translation>Forgatás balra</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="295"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="223"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="295"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="223"/>
         <source>Flip horizontally</source>
         <translation>Vízszintes tükrözés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="298"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="225"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="298"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="225"/>
         <source>Flip vertically</source>
         <translation>Függőleges tükrözés</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="301"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="301"/>
         <source>Fullscreen</source>
         <translation>Teljes képernyő</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="310"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="310"/>
         <source>Show EXIF information</source>
         <translation>EXIF-adatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="323"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="323"/>
         <source>Keep menu bar visible</source>
         <translation>Menüsor folyamatos megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="338"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="338"/>
         <source>&amp;Help</source>
         <translation>&amp;Súgó</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="342"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="342"/>
         <source>Check for updates</source>
         <translation>Frissítések keresése</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="351"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="351"/>
         <source>About KetupaView</source>
         <translation>A KetupaView névjegye</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="105"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="105"/>
         <source>Open file…</source>
         <translation>Fájl megnyitása…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="138"/>
-        <location filename="../src/main_window.cpp" line="124"/>
-        <location filename="../src/main_window.cpp" line="507"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="138"/>
         <source>First image</source>
         <translation>Első kép</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="143"/>
-        <location filename="../src/main_window.cpp" line="124"/>
-        <location filename="../src/main_window.cpp" line="507"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="143"/>
         <source>Last image</source>
         <translation>Utolsó kép</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="171"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="171"/>
         <source>Zoom</source>
         <translation>Nagyítás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="195"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="195"/>
         <source>Reset zoom</source>
         <translation>Nagyítás visszaállítása</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="208"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="208"/>
         <source>Rotate</source>
         <translation>Forgatás</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="230"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="230"/>
         <source>Open containing folder</source>
         <translation>Tartalmazó mappa megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="239"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="239"/>
         <source>Show in folder</source>
         <translation>Megjelenítés a mappában</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="242"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="242"/>
         <source>Open the containing folder and select the current file or archive.</source>
         <translation>Megnyitja a tartalmazó mappát, és kijelöli a jelenlegi fájlt vagy archívumot.</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_context_menu.cpp" line="258"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="258"/>
         <source>Copy image to clipboard</source>
         <translation>Kép másolása a vágólapra</translation>
     </message>
@@ -1083,23 +1079,23 @@
         <translation>Kihagyás: a gyűjtemény képei nem olvashatók…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="87"/>
+        <location filename="../src/app/main_window.cpp" line="88"/>
         <location filename="../src/window/viewer_text.cpp" line="15"/>
         <source>KetupaView</source>
         <translation>KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="169"/>
+        <location filename="../src/app/main_window.cpp" line="159"/>
         <source>Could not play video: %1</source>
         <translation>Nem sikerült lejátszani a videót: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="170"/>
+        <location filename="../src/app/main_window.cpp" line="160"/>
         <source>Could not play video</source>
         <translation>Nem sikerült lejátszani a videót</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="174"/>
+        <location filename="../src/app/main_window.cpp" line="164"/>
         <source>This video cannot be played.
 
 %1</source>
@@ -1108,62 +1104,60 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="254"/>
+        <location filename="../src/app/main_window.cpp" line="243"/>
         <source>Open an image to start a slideshow.</source>
         <translation>Nyisson meg egy képet a diavetítés indításához.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="289"/>
+        <location filename="../src/app/main_window.cpp" line="280"/>
         <source>Slideshow finished.</source>
         <translation>A diavetítés befejeződött.</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="344"/>
-        <location filename="../src/main_window.cpp" line="425"/>
-        <location filename="../src/main_window.cpp" line="427"/>
-        <location filename="../src/window/source_session.cpp" line="286"/>
-        <location filename="../src/window/source_session.cpp" line="295"/>
-        <location filename="../src/window/source_session.cpp" line="433"/>
+        <location filename="../src/app/main_window.cpp" line="373"/>
+        <location filename="../src/navigation/source_session.cpp" line="286"/>
+        <location filename="../src/navigation/source_session.cpp" line="295"/>
+        <location filename="../src/navigation/source_session.cpp" line="307"/>
+        <location filename="../src/navigation/source_session.cpp" line="463"/>
         <source>Open an image to begin</source>
         <translation>A kezdéshez nyisson meg egy képet</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="163"/>
+        <location filename="../src/navigation/source_session.cpp" line="163"/>
         <source>Cannot read folder: %1</source>
         <translation>Nem olvasható a mappa: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="168"/>
+        <location filename="../src/navigation/source_session.cpp" line="168"/>
         <source>Finding images in %1…</source>
         <translation>Képek keresése itt: %1…</translation>
     </message>
     <message>
-        <location filename="../src/startup_smoke_test.cpp" line="28"/>
-        <location filename="../src/window/source_session.cpp" line="180"/>
+        <location filename="../src/app/startup_smoke_test.cpp" line="28"/>
+        <location filename="../src/navigation/source_session.cpp" line="180"/>
         <source>No supported images in folder: %1</source>
         <translation>Nincsenek támogatott képek a mappában: %1</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="424"/>
-        <location filename="../src/main_window.cpp" line="426"/>
-        <location filename="../src/window/source_session.cpp" line="329"/>
+        <location filename="../src/navigation/source_session.cpp" line="306"/>
+        <location filename="../src/navigation/source_session.cpp" line="359"/>
         <source>Loading…</source>
         <translation>Betöltés…</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="431"/>
         <location filename="../src/window/viewer_text.cpp" line="44"/>
-        <location filename="../src/window/source_session.cpp" line="374"/>
+        <location filename="../src/navigation/source_session.cpp" line="302"/>
+        <location filename="../src/navigation/source_session.cpp" line="404"/>
         <source>Could not open image: %1</source>
         <translation>Nem sikerült megnyitni a képet: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="230"/>
+        <location filename="../src/navigation/source_session.cpp" line="230"/>
         <source>The current file no longer exists: %1</source>
         <translation>A jelenlegi fájl már nem létezik: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_dialogs.cpp" line="19"/>
+        <location filename="../src/dialogs/viewer_dialogs.cpp" line="19"/>
         <source>The current image is inside an archive. Delete the entire archive file?
 
 %1</source>
@@ -1172,7 +1166,7 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_dialogs.cpp" line="23"/>
+        <location filename="../src/dialogs/viewer_dialogs.cpp" line="23"/>
         <source>Delete this image file?
 
 %1</source>
@@ -1181,17 +1175,17 @@
 %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_dialogs.cpp" line="26"/>
+        <location filename="../src/dialogs/viewer_dialogs.cpp" line="26"/>
         <source>Confirm deletion</source>
         <translation>Törlés megerősítése</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="325"/>
+        <location filename="../src/app/main_window.cpp" line="316"/>
         <source>Could not delete file</source>
         <translation>Nem sikerült törölni a fájlt</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="326"/>
+        <location filename="../src/app/main_window.cpp" line="317"/>
         <source>Could not delete the file:
 
 %1
@@ -1204,22 +1198,22 @@
 %2</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="267"/>
+        <location filename="../src/navigation/source_session.cpp" line="267"/>
         <source>Deleted file: %1</source>
         <translation>Fájl törölve: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="109"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="109"/>
         <source>All files (*)</source>
         <translation>Minden fájl (*)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="115"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="115"/>
         <source>Open image</source>
         <translation>Kép megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="123"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="123"/>
         <source>Open image folder</source>
         <translation>Képmappa megnyitása</translation>
     </message>
@@ -1256,7 +1250,7 @@ Increase the archive image limit in Preferences to open it.</source>
 A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</translation>
     </message>
     <message>
-        <location filename="../src/window/source_session.cpp" line="331"/>
+        <location filename="../src/navigation/source_session.cpp" line="361"/>
         <source>Loading %1…</source>
         <translation>Betöltés: %1…</translation>
     </message>
@@ -1281,22 +1275,22 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>%1 — KetupaView</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="58"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="58"/>
         <source>All supported (%1)</source>
         <translation>Minden támogatott (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="62"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="62"/>
         <source>Supported images (%1)</source>
         <translation>Támogatott képek (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="66"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="66"/>
         <source>Videos (%1)</source>
         <translation>Videók (%1)</translation>
     </message>
     <message>
-        <location filename="../src/window/open_source_dialogs.cpp" line="72"/>
+        <location filename="../src/dialogs/open_source_dialogs.cpp" line="72"/>
         <source>ZIP / CBZ / 7z / RAR / CBR archives (*.zip *.cbz *.7z *.rar *.cbr)</source>
         <translation>ZIP / CBZ / 7z / RAR / CBR-archívumok (*.zip *.cbz *.7z *.rar *.cbr)</translation>
     </message>
@@ -1321,13 +1315,13 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>%1/%2</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_actions.cpp" line="204"/>
-        <location filename="../src/window/viewer_context_menu.cpp" line="118"/>
+        <location filename="../src/commands/viewer_actions.cpp" line="204"/>
+        <location filename="../src/commands/viewer_context_menu.cpp" line="118"/>
         <source>Open as new instance</source>
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/main_window.cpp" line="536"/>
+        <location filename="../src/app/main_window.cpp" line="517"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>
@@ -1345,85 +1339,85 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>MediaControlPanel</name>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="127"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="127"/>
         <source>Click or drag to seek through images</source>
         <translation>Kattintson vagy húzza a csúszkát a képek közötti léptetéshez</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="131"/>
-        <location filename="../src/window/media_control_panel.cpp" line="368"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="131"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="368"/>
         <source>Open image</source>
         <translation>Kép megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="133"/>
-        <location filename="../src/window/media_control_panel.cpp" line="369"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="133"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="369"/>
         <source>Open folder</source>
         <translation>Mappa megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="134"/>
-        <location filename="../src/window/media_control_panel.cpp" line="370"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="134"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="370"/>
         <source>Zoom out</source>
         <translation>Kicsinyítés</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="135"/>
-        <location filename="../src/window/media_control_panel.cpp" line="371"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="135"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="371"/>
         <source>Zoom in</source>
         <translation>Nagyítás</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="137"/>
-        <location filename="../src/window/media_control_panel.cpp" line="372"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="137"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="372"/>
         <source>Rotate left</source>
         <translation>Forgatás balra</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="139"/>
-        <location filename="../src/window/media_control_panel.cpp" line="373"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="139"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="373"/>
         <source>Rotate right</source>
         <translation>Forgatás jobbra</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="141"/>
-        <location filename="../src/window/media_control_panel.cpp" line="374"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="141"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="374"/>
         <source>Previous image</source>
         <translation>Előző kép</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="142"/>
-        <location filename="../src/window/media_control_panel.cpp" line="375"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="142"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="375"/>
         <source>Next image</source>
         <translation>Következő kép</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="145"/>
-        <location filename="../src/window/media_control_panel.cpp" line="376"/>
-        <location filename="../src/window/media_control_panel.cpp" line="515"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="145"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="376"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="515"/>
         <source>Keep controls visible</source>
         <translation>Vezérlők folyamatos megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="179"/>
-        <location filename="../src/window/media_control_panel.cpp" line="378"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="179"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="378"/>
         <source>Current image and image count</source>
         <translation>Jelenlegi kép és képszám</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="340"/>
-        <location filename="../src/window/media_control_panel.cpp" line="381"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="340"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="381"/>
         <source>Image %1 of %2 — click or drag to seek</source>
         <translation>%1/%2. kép — kattintson vagy húzza a léptetéshez</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="343"/>
-        <location filename="../src/window/media_control_panel.cpp" line="384"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="343"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="384"/>
         <source>Open a collection to seek through images</source>
         <translation>Nyisson meg egy gyűjteményt a képek közötti léptetéshez</translation>
     </message>
     <message>
-        <location filename="../src/window/media_control_panel.cpp" line="514"/>
+        <location filename="../src/media_controls/media_control_panel.cpp" line="514"/>
         <source>Controls pinned — click to auto-hide</source>
         <translation>A vezérlők rögzítve vannak — kattintson az automatikus elrejtéshez</translation>
     </message>
@@ -1490,6 +1484,19 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <location filename="../src/preferences/media_controls_preferences_page.cpp" line="47"/>
         <source>Notification opacity</source>
         <translation>Értesítések átlátszatlansága</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationCommands</name>
+    <message>
+        <location filename="../src/navigation/navigation_commands.cpp" line="38"/>
+        <source>Last image</source>
+        <translation>Utolsó kép</translation>
+    </message>
+    <message>
+        <location filename="../src/navigation/navigation_commands.cpp" line="38"/>
+        <source>First image</source>
+        <translation>Első kép</translation>
     </message>
 </context>
 <context>
@@ -1864,12 +1871,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="153"/>
+        <location filename="../src/app/main.cpp" line="153"/>
         <source>The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration.</source>
         <translation>A fájlkezelő minden kijelölésnél megjeleníti a „Megtekintés a KetupaView alkalmazással” menüpontot. Ezt a csoportot a Beállítások → Operációs rendszer integráció oldalon kapcsolhatja be.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="156"/>
+        <location filename="../src/app/main.cpp" line="156"/>
         <source>Open anyway</source>
         <translation>Megnyitás mégis</translation>
     </message>
@@ -1877,108 +1884,118 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>OsIntegrationPage</name>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="214"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="74"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="269"/>
         <source>File associations</source>
         <translation>Fájltársítások</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="65"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="67"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="69"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="76"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="78"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="80"/>
         <source>Context menu</source>
         <translation>Helyi menü</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="69"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="216"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="80"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="271"/>
         <source>Folders</source>
         <translation>Mappák</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="74"/>
         <source>Make KetupaView available for images, CBZ and CBR</source>
         <translation>A KetupaView legyen elérhető képekhez, CBZ- és CBR-fájlokhoz</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="65"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="76"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="270"/>
         <source>Images, CBZ and CBR</source>
         <translation>Képek, CBZ és CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="67"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="216"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="78"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="271"/>
         <source>ZIP, 7z and RAR</source>
         <translation>ZIP, 7z és RAR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="74"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="85"/>
         <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only.</source>
         <translation>A fájltársításokkal a KetupaView választható lesz a Megnyitás ezzel menüben; az alapértelmezett alkalmazás nem változik. A ZIP, 7z és RAR csak a helyi menüben érhető el.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="103"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="112"/>
+        <source>Checking the current integration state…</source>
+        <translation>Az integráció aktuális állapotának ellenőrzése…</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="119"/>
         <source>File picker</source>
         <translation>Fájlválasztó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="124"/>
         <source>Automatic</source>
         <translation>Automatikus</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="125"/>
         <source>System file picker</source>
         <translation>A rendszer fájlválasztója</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="126"/>
         <source>Built-in file picker</source>
         <translation>Beépített fájlválasztó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="111"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="127"/>
         <source>Open file and Open folder use</source>
         <translation>A „Fájl megnyitása” és a „Mappa megnyitása” ezt használja</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="113"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="129"/>
         <source>The system file picker matches your desktop. In a Flatpak on a system with an older desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), it does not tell KetupaView where the chosen file is: the file opens on its own, without the previous or next image, archive or folder. The built-in file picker always opens the real location, but looks different from your desktop.</source>
         <translation>A rendszer fájlválasztója illeszkedik az asztali környezethez. Flatpakban, régebbi asztali portállal rendelkező rendszeren (az xdg-desktop-portal 1.19 előtt, például Ubuntu 22.04 és 24.04) nem közli a KetupaView-val, hol található a kiválasztott fájl: a fájl önmagában nyílik meg, az előző vagy következő kép, archívum vagy mappa nélkül. A beépített fájlválasztó mindig a valódi helyet nyitja meg, de másképp néz ki, mint az asztali környezet.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="124"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="140"/>
         <source>Automatic uses the system file picker: KetupaView is not running in a Flatpak.</source>
         <translation>Az Automatikus a rendszer fájlválasztóját használja: a KetupaView nem Flatpakban fut.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="127"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="143"/>
         <source>Automatic uses the system file picker: this system&apos;s desktop portal reports file locations.</source>
         <translation>Az Automatikus a rendszer fájlválasztóját használja: a rendszer asztali portálja megadja a fájlok helyét.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="130"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="146"/>
         <source>Automatic uses the built-in file picker: this system&apos;s desktop portal cannot report file locations.</source>
         <translation>Az Automatikus a beépített fájlválasztót használja: a rendszer asztali portálja nem tudja megadni a fájlok helyét.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="165"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="181"/>
         <source>Integration status is unavailable.</source>
         <translation>Az integráció állapota nem érhető el.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="174"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="192"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="217"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="240"/>
+        <source>Applying the integration changes…</source>
+        <translation>Az integrációs módosítások alkalmazása…</translation>
+    </message>
+    <message>
+        <location filename="../src/preferences/os_integration_page.cpp" line="272"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="222"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="278"/>
         <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
 %1</source>
         <translation>Nem minden integrációs módosítás alkalmazható. Az aktuális operációsrendszer-állapot újbóli lekérdezése megtörtént; részleges módosítások már aktívak lehetnek.
@@ -2021,380 +2038,380 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="50"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="53"/>
         <source>Preferences</source>
         <translation>Beállítások</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="70"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="72"/>
         <source>Restore defaults</source>
         <translation>Alapértelmezések visszaállítása</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="80"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="113"/>
         <source>OS Integration</source>
         <translation>Operációs rendszer integráció</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="87"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="135"/>
         <source>Diagnostics</source>
         <translation>Diagnosztika</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="95"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
         <source>Remember the last opened directory</source>
         <translation>Utoljára megnyitott mappa megjegyzése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="98"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="146"/>
         <source>Remember the last image when switching folders or archives</source>
         <translation>Utolsó kép megjegyzése mappa- vagy archívumváltáskor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="101"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
         <source>When revisiting a folder or archive, reopen the image you last viewed there.</source>
         <translation>Mappa vagy archívum újbóli megnyitásakor nyissa meg a legutóbb megtekintett képet.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="106"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
         <source>Keep KetupaView above other windows</source>
         <translation>A KetupaView maradjon a többi ablak fölött</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="110"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="158"/>
         <source>System default</source>
         <translation>Rendszer alapértelmezése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="114"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="162"/>
         <source>English</source>
         <translation>Angol</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="120"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="168"/>
         <source>Exit fullscreen</source>
         <translation>Kilépés a teljes képernyőből</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="121"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="169"/>
         <source>Close the window</source>
         <translation>Ablak bezárása</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="122"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="170"/>
         <source>Do nothing</source>
         <translation>Nincs művelet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="126"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="174"/>
         <source>Stop at the first/last image</source>
         <translation>Megállás az első/utolsó képnél</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="128"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="176"/>
         <source>Wrap to the opposite image</source>
         <translation>Váltás az ellenkező oldali képre</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="134"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="182"/>
         <source>Stop at the first/last archive page</source>
         <translation>Megállás az archívum első/utolsó oldalán</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="136"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="184"/>
         <source>Wrap within the archive</source>
         <translation>Körbefordulás az archívumon belül</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="141"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="189"/>
         <source>Stop at the first/last collection</source>
         <translation>Megállás az első/utolsó gyűjteménynél</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="143"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
         <source>Wrap to the opposite collection</source>
         <translation>Váltás az ellenkező oldali gyűjteményre</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="153"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="201"/>
         <source>Language</source>
         <translation>Nyelv</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="154"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
         <source>Escape key</source>
         <translation>Escape billentyű</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="155"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="203"/>
         <source>Folder image boundary</source>
         <translation>Mappában lévő képek széle</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="156"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="204"/>
         <source>Archive page boundary</source>
         <translation>Archívumoldalak széle</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="157"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="205"/>
         <source>First/last folder/archive</source>
         <translation>Első/utolsó mappa vagy archívum</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="159"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="207"/>
         <source>General</source>
         <translation>Általános</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="167"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="215"/>
         <source>Check for updates automatically</source>
         <translation>Frissítések automatikus keresése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="170"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="218"/>
         <source>Once a day, look for a newer KetupaView release. Nothing is installed without asking. Help &gt; Check for updates works either way.</source>
         <translation>Naponta egyszer megkeresi a KetupaView újabb kiadását. Kérdés nélkül semmi nem települ. A Súgó &gt; Frissítések keresése mindkét esetben működik.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="183"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
         <source>Dark</source>
         <translation>Sötét</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="184"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="232"/>
         <source>Light</source>
         <translation>Világos</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="189"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="237"/>
         <source>Borderless main window</source>
         <translation>Szegély nélküli főablak</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="191"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="239"/>
         <source>Show a colored border around the main window</source>
         <translation>Színes keret megjelenítése a főablak körül</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="194"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="242"/>
         <source>Keep the border visible when unfocused</source>
         <translation>Keret megjelenítése fókuszvesztéskor is</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="198"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="246"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>Keret beleolvasztása az ablak hátterébe fókuszvesztéskor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="202"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="250"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>A keret helye megmarad, de fókuszvesztéskor felveszi az ablak színét.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="208"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="256"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="222"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="270"/>
         <source>Keep menu bar visible</source>
         <translation>Menüsor folyamatos megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="225"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="273"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>Ha nincs bejelölve, vigye a mutatót az ablak felső cím- vagy menüsorának területére a menüsor megjelenítéséhez.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="241"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="249"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="289"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="297"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="244"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="292"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Beállítja a címsor, a menüsor és az állapotsor hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="252"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="300"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Beállítja a kompakt képszámláló és az EXIF-adatokat tartalmazó doboz hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="255"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="303"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>Címsor elrejtése a menüsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="258"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="306"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>A menüsor automatikus elrejtésekor a címsort is elrejti; mindkettő megjeleníthető, ha a mutatót az ablak felső részére viszi.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="261"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="309"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>Állapotsor elrejtése a menüsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="264"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>Az alsó állapotsor elrejtése a menüsor automatikus elrejtésekor.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="267"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="315"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>Kompakt képszámláló megjelenítése az állapotsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="270"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="318"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>Csak az aktuális kép sorszámának és a képek számának megjelenítése, például: 1/2.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="275"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
         <source>Bottom left</source>
         <translation>Bal alsó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="277"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="325"/>
         <source>Bottom right</source>
         <translation>Jobb alsó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="279"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="287"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="327"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="335"/>
         <source>Top left</source>
         <translation>Bal felső</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="281"/>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="289"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="329"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="337"/>
         <source>Top right</source>
         <translation>Jobb felső</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="302"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="350"/>
         <source>Show bottom image information</source>
         <translation>Alsó képadatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="304"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="352"/>
         <source>Show filename and image information</source>
         <translation>Fájlnév és képadatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="306"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="354"/>
         <source>Show zoom information</source>
         <translation>Nagyítási adatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="308"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="356"/>
         <source>Show tooltips</source>
         <translation>Eszköztippek megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="312"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="360"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>Húzással az ablak mozgatása a kép pásztázása helyett</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="316"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="364"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>Kép pásztázásának engedélyezése nagyítás után</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="323"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="371"/>
         <source>Use a custom image canvas background color</source>
         <translation>Egyéni képfelület-háttérszín használata</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="332"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="380"/>
         <source>Appearance</source>
         <translation>Megjelenés</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="333"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="381"/>
         <source>Theme</source>
         <translation>Téma</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="338"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="386"/>
         <source>Window border width</source>
         <translation>Ablakkeret vastagsága</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="339"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="387"/>
         <source>Window border color (name or #RRGGBB)</source>
         <translation>Ablakkeret színe (név vagy #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="341"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="389"/>
         <source>Delay before hiding the menubar</source>
         <translation>Késleltetés a menüsor elrejtése előtt</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="381"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="429"/>
         <source>Video</source>
         <translation>Videó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="388"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="436"/>
         <source>Thumbnails</source>
         <translation>Bélyegképek</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="234"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="282"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>A mutató eltávolítása után ennyi másodpercet várjon a menüsor elrejtésével.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="343"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="391"/>
         <source>Chrome background opacity</source>
         <translation>Kezelőfelület hátterének átlátszatlansága</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="342"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="390"/>
         <source>Image overlay opacity</source>
         <translation>Képinformációs réteg átlátszatlansága</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="149"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="197"/>
         <source>Remembered folders and archives</source>
         <translation>Megjegyzett mappák és archívumok</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="347"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="395"/>
         <source>Compact counter position</source>
         <translation>Kompakt számláló pozíciója</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="348"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="396"/>
         <source>Information overlay position</source>
         <translation>Információs réteg pozíciója</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="356"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="404"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>Képfelület színe (név vagy #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="357"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="405"/>
         <source>View</source>
         <translation>Nézet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="230"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="278"/>
         <source>Immediately</source>
         <translation>Azonnal</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="231"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="279"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="363"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="411"/>
         <source>Media Controls</source>
         <translation>Médiavezérlők</translation>
     </message>
@@ -2410,12 +2427,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Billentyűparancs</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="369"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="417"/>
         <source>Keyboard</source>
         <translation>Billentyűzet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="375"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="423"/>
         <source>Slideshow</source>
         <translation>Diavetítés</translation>
     </message>
@@ -2430,7 +2447,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Egérbemenet</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="394"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="442"/>
         <source>Mouse</source>
         <translation>Egér</translation>
     </message>
@@ -2643,7 +2660,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Mappa-/archívumlisták gyorsítótára</translation>
     </message>
     <message>
-        <location filename="../src/preferences/preferences_dialog.cpp" line="400"/>
+        <location filename="../src/preferences/preferences_dialog.cpp" line="448"/>
         <source>Image Processing</source>
         <translation>Képfeldolgozás</translation>
     </message>
@@ -3181,27 +3198,27 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>VideoTransportBar</name>
     <message>
-        <location filename="../src/window/video_transport_bar.cpp" line="154"/>
-        <location filename="../src/window/video_transport_bar.cpp" line="281"/>
-        <location filename="../src/window/video_transport_bar.cpp" line="282"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="154"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="281"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="282"/>
         <source>Play/pause</source>
         <translation>Lejátszás/szünet</translation>
     </message>
     <message>
-        <location filename="../src/window/video_transport_bar.cpp" line="165"/>
-        <location filename="../src/window/video_transport_bar.cpp" line="283"/>
-        <location filename="../src/window/video_transport_bar.cpp" line="284"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="165"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="283"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="284"/>
         <source>Mute</source>
         <translation>Némítás</translation>
     </message>
     <message>
-        <location filename="../src/window/video_transport_bar.cpp" line="285"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="285"/>
         <source>Click or drag to seek in the video</source>
         <translation>Kattintson vagy húzza a csúszkát a videóban való ugráshoz</translation>
     </message>
     <message>
-        <location filename="../src/window/video_transport_bar.cpp" line="286"/>
-        <location filename="../src/window/video_transport_bar.cpp" line="287"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="286"/>
+        <location filename="../src/media_controls/video_transport_bar.cpp" line="287"/>
         <source>Volume</source>
         <translation>Hangerő</translation>
     </message>

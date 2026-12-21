@@ -1,10 +1,10 @@
-#include <ketupaview/archive/archive_format.h>
-#include <ketupaview/core/collection_navigator.h>
-#include <ketupaview/core/collection_path.h>
-#include <ketupaview/core/image_sequence.h>
-#include <ketupaview/core/natural_order.h>
-#include <ketupaview/core/slideshow_sequence.h>
-#include <ketupaview/core/view_transform.h>
+#include "archive/archive_format.h"
+#include "core/collection_navigator.h"
+#include "core/collection_path.h"
+#include "core/image_sequence.h"
+#include "core/natural_order.h"
+#include "core/slideshow_sequence.h"
+#include "core/view_transform.h"
 
 #include <QStringList>
 

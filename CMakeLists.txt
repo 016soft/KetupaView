@@ -6,8 +6,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake")
 set(KETUPAVIEW_VERSION_METADATA "${CMAKE_CURRENT_BINARY_DIR}/ketupaview-version.json")
 ketupaview_write_version_metadata("${CMAKE_CURRENT_SOURCE_DIR}"
     "${KETUPAVIEW_VERSION_METADATA}" "${PROJECT_VERSION}")
-configure_file(include/ketupaview/version.h.in
-    "${CMAKE_CURRENT_BINARY_DIR}/generated/ketupaview/version.h" @ONLY)
+configure_file(src/core/version.h.in
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/core/version.h" @ONLY)
 add_custom_target(ketupaview_version_metadata ALL
     COMMAND "${CMAKE_COMMAND}"
         "-DKETUPAVIEW_VERSION_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
@@ -84,7 +84,7 @@ elseif(KETUPAVIEW_ENABLE_ARCHIVES)
         "Archive browsing is explicitly feature-reduced: libarchive and/or libzip was not found. "
         "Set KETUPAVIEW_REQUIRE_ARCHIVES=ON for a full-feature build.")
 endif()
-# Must match include/ketupaview/core/supported_languages.h (checked by
+# Must match src/core/supported_languages.h (checked by
 # ketupaview_i18n_tests through KETUPAVIEW_TRANSLATED_LANGUAGES).
 set(KETUPAVIEW_TRANSLATED_LANGUAGES hu ja de it)
 qt_standard_project_setup(
@@ -97,6 +97,7 @@ add_library(ketupaview_core
     src/i18n/system_text.cpp
     src/platform/os_integration/integration_manager.cpp
     src/platform/os_integration/integration_catalog.cpp
+    src/platform/os_integration/integration_task_runner.cpp
     src/platform/os_integration/linux_desktop_entries.cpp
     src/platform/os_integration/linux_external_entries.cpp
     src/platform/os_integration/linux_integration.cpp
@@ -114,6 +115,7 @@ add_library(ketupaview_core
     src/performance/navigation_performance.cpp
     src/performance/navigation_trace_writer.cpp
     src/performance/navigation_trace_session.cpp
+    src/performance/navigation_trace_recorder.cpp
     src/performance/log_histogram.cpp
     src/performance/image_trace.cpp
     src/performance/storage_read_meter.cpp
@@ -132,10 +134,12 @@ add_library(ketupaview_core
     src/core/application_log.cpp
     src/core/log_categories.cpp
 )
-target_include_directories(ketupaview_core PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_include_directories(ketupaview_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set_target_properties(ketupaview_core PROPERTIES AUTORCC ON)
 target_compile_features(ketupaview_core PUBLIC cxx_std_20)
 target_link_libraries(ketupaview_core PUBLIC Qt6::Core)
+# IntegrationTaskRunner runs the OS integration work on a worker thread.
+target_link_libraries(ketupaview_core PRIVATE Qt6::Concurrent)
 target_compile_definitions(ketupaview_core PRIVATE KETUPAVIEW_BUILD_ID="${PROJECT_VERSION}")
 if(WIN32)
     # psapi: GetProcessMemoryInfo for the performance diagnostics.
@@ -159,7 +163,7 @@ else()
 endif()
 add_library(ketupaview_archive ${KETUPAVIEW_ARCHIVE_BACKEND}
     src/archive/archive_password_session.cpp)
-target_include_directories(ketupaview_archive PUBLIC include)
+target_include_directories(ketupaview_archive PUBLIC src)
 target_link_libraries(ketupaview_archive PUBLIC Qt6::Core ketupaview_core)
 if(KETUPAVIEW_ARCHIVES_FOUND)
     target_link_libraries(ketupaview_archive PRIVATE LibArchive::LibArchive)
@@ -167,27 +171,27 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
 endif()
 
 add_library(ketupaview_ui
-    src/ui/application_theme.cpp
+    src/theme/application_theme.cpp
     src/window/frameless_window_controller.cpp
     src/window/title_bar_button.cpp
     src/window/chrome_style_sheets.cpp
     src/window/window_chrome.cpp
-    src/window/viewer_actions.cpp
-    src/window/viewer_context_menu.cpp
-    src/window/about_dialog.cpp
-    src/window/archive_password_dialog.h
+    src/commands/viewer_actions.cpp
+    src/commands/viewer_context_menu.cpp
+    src/dialogs/about_dialog.cpp
+    src/dialogs/archive_password_dialog.h
     src/platform/document_portal_path.cpp
     src/platform/file_manager_reveal.cpp
-    src/window/media_control_panel.cpp
-    src/window/media_control_style.cpp
+    src/media_controls/media_control_panel.cpp
+    src/media_controls/media_control_style.cpp
     src/theme/notification_style.cpp
     src/theme/theme_file.cpp
     src/theme/theme_keys.cpp
     src/theme/theme_store.cpp
     src/theme/viewer_theme.cpp
-    src/window/toast_notification.cpp
-    src/window/loading_indicator.cpp
-    src/window/loading_indicator_clock.cpp
+    src/overlays/toast_notification.cpp
+    src/overlays/loading_indicator.cpp
+    src/overlays/loading_indicator_clock.cpp
     src/image/background_task.cpp
     src/image/decoded_image_cache.cpp
     src/image/image_loading_controller.cpp
@@ -206,9 +210,12 @@ add_library(ketupaview_ui
     src/navigation/collection_navigation_attempt.cpp
     src/navigation/image_navigation_controller.cpp
     src/navigation/slideshow_controller.cpp
+    src/navigation/navigation_commands.cpp
     src/image/image_animation.cpp
     src/image/image_collection_state.cpp
     src/image/image_decoder.cpp
+    src/image/archive_member_read.cpp
+    src/image/video_page_loading.cpp
     src/image/cancellable_read_device.cpp
     src/image/display_size_decoding.cpp
     src/image/reduced_image_tracker.cpp
@@ -218,7 +225,7 @@ add_library(ketupaview_ui
     src/image/cancelled_decode_log_filter.cpp
     src/image/image_information_overlay.cpp
     src/image/image_source_catalog.cpp
-    src/main_window.cpp
+    src/app/main_window.cpp
     src/app/application_bootstrap.cpp
     src/app/process_heap.cpp
     src/platform/installer_app_mutex.cpp
@@ -231,13 +238,15 @@ add_library(ketupaview_ui
     src/update/update_dialogs.cpp
     src/update/update_release.cpp
     src/update/update_settings.cpp
-    src/window/open_source_dialogs.cpp
-    src/window/viewer_command_trace.cpp
-    src/window/viewer_dialogs.cpp
-    src/window/viewer_settings_store.cpp
+    src/dialogs/open_source_dialogs.cpp
+    src/commands/viewer_command_trace.cpp
+    src/commands/viewer_command_dispatcher.cpp
+    src/dialogs/viewer_dialogs.cpp
+    src/app/viewer_settings_store.cpp
     src/window/viewer_text.cpp
-    src/startup_smoke_test.cpp
+    src/app/startup_smoke_test.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_first_paint_trace.cpp
     src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
     src/image/canvas_overlays.cpp
@@ -259,10 +268,10 @@ add_library(ketupaview_ui
     src/video/flatpak_codec_hint.cpp
     src/video/video_formats.cpp
     src/video/video_playback_controller.cpp
-    src/window/video_transport_bar.cpp
+    src/media_controls/video_transport_bar.cpp
     src/window/window_status_display.cpp
-    src/window/source_session.cpp
-    src/window/page_step_scheduler.cpp
+    src/navigation/source_session.cpp
+    src/navigation/page_step_scheduler.cpp
     src/window/minimized_memory_release.cpp
     src/preferences/thumbnails_preferences_page.cpp
     src/thumbnails/thumbnail_disk_cache.cpp
@@ -335,7 +344,7 @@ if(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS AND NOT KETUPAVIEW_ARCHIVES_FOUND)
 endif()
 
 qt_add_executable(ketupaview WIN32
-    src/main.cpp
+    src/app/main.cpp
     resources/icons/ketupaview.qrc
 )
 set_target_properties(ketupaview PROPERTIES AUTORCC ON)

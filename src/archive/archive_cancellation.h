@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QCoreApplication>
 #include <QString>

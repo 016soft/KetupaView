@@ -4,13 +4,14 @@
 #include "remembered_positions_controls.h"
 #include "thumbnails/thumbnail_cache_access.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QDialog>
 
 #include <vector>
 
 class QCheckBox;
+class QDialogButtonBox;
 class QFormLayout;
 class QComboBox;
 class QLabel;
@@ -52,6 +53,9 @@ public:
     // otherwise. The constructor applies it for the screen the dialog opens on.
     void fitToAvailableArea(const QSize &availableArea);
 
+public slots:
+    void reject() override;
+
 private:
     void createUpdateCheckOption(QFormLayout *form, QWidget *page);
     void createGeneralPage(const ketupaview::ViewerPreferences &preferences,
@@ -74,6 +78,7 @@ private:
 
     ketupaview::ViewerPreferences result_;
     PreferencesPageNavigator *pages_ = nullptr;
+    QDialogButtonBox *buttons_ = nullptr;
     QCheckBox *rememberDirectory_ = nullptr;
     QCheckBox *rememberCollectionPosition_ = nullptr;
     RememberedPositionsControls *rememberedPositions_ = nullptr;

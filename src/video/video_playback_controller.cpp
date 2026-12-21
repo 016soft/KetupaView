@@ -3,7 +3,7 @@
 #include "flatpak_codec_hint.h"
 #include "video_formats.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #ifdef KETUPAVIEW_HAS_VIDEO
 #include "video_module_loader.h"

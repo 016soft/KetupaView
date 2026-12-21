@@ -5,11 +5,11 @@
 #include "../image/cancelled_decode_log_filter.h"
 #include "../platform/os_integration/integration_manager.h"
 #include "../platform/startup_diagnostics.h"
-#include "../ui/application_theme.h"
+#include "theme/application_theme.h"
 
-#include <ketupaview/core/application_log.h>
-#include <ketupaview/core/viewer_preferences.h>
-#include <ketupaview/version.h>
+#include "core/application_log.h"
+#include "core/viewer_preferences.h"
+#include "core/version.h"
 
 #include <QApplication>
 #include <QDir>

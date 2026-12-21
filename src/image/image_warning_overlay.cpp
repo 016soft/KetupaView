@@ -1,6 +1,6 @@
 #include "image_warning_overlay.h"
 
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QColor>
 #include <QFontMetrics>

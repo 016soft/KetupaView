@@ -1,7 +1,7 @@
 #include "main_window_smoke_tests.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/archive/archive_format.h>
+#include "archive/archive_backend.h"
+#include "archive/archive_format.h"
 
 #include "image/image_decoder.h"
 #include "image/image_source_catalog.h"

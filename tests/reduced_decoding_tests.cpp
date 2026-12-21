@@ -9,7 +9,7 @@
 #include "performance/media_statistics.h"
 #include "preferences/image_processing_page.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QApplication>
 #include <QCheckBox>

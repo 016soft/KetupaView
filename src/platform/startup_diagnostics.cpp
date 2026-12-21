@@ -1,8 +1,8 @@
 #include "startup_diagnostics.h"
 
-#include <ketupaview/core/application_log.h>
-#include <ketupaview/core/log_categories.h>
-#include <ketupaview/version.h>
+#include "core/application_log.h"
+#include "core/log_categories.h"
+#include "core/version.h"
 
 #include <QDateTime>
 #include <QGuiApplication>

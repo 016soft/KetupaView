@@ -1,13 +1,14 @@
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/archive/archive_password_session.h>
-#include <ketupaview/core/cancellation.h>
+#include "archive/archive_backend.h"
+#include "archive/archive_password_session.h"
+#include "core/cancellation.h"
 
-#include "window/archive_password_dialog.h"
+#include "dialogs/archive_password_dialog.h"
 
 #include "archive_test_fixtures.h"
 
 #include "main_window_smoke_tests.h"
 #include "image/image_decoder.h"
+#include "image/video_page_loading.h"
 #include "image/image_source_catalog.h"
 #include "video/video_playback_controller.h"
 #include "performance/navigation_performance.h"

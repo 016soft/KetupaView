@@ -224,6 +224,10 @@ TRANSLATIONS: dict[tuple[str, str], tuple[str, str, str, str]] = {
         ("%1 — %2", "%1 — %2", "%1 — %2", "%1 — %2"),
     ("OsIntegrationPage", "%1: %2"):
         ("%1: %2", "%1: %2", "%1: %2", "%1: %2"),
+    ("OsIntegrationPage", "Checking the current integration state…"):
+        ("Az integráció aktuális állapotának ellenőrzése…", "現在の統合状態を確認しています…", "Der aktuelle Integrationsstatus wird geprüft…", "Verifica dello stato attuale dell'integrazione…"),
+    ("OsIntegrationPage", "Applying the integration changes…"):
+        ("Az integrációs módosítások alkalmazása…", "統合の変更を適用しています…", "Die Integrationsänderungen werden angewendet…", "Applicazione delle modifiche all'integrazione…"),
     ("OsIntegrationPage", "Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.\n%1"):
         ("Nem minden integrációs módosítás alkalmazható. Az aktuális operációsrendszer-állapot újbóli lekérdezése megtörtént; részleges módosítások már aktívak lehetnek.\n%1", "一部の統合設定を適用できませんでした。OSの現在の状態を再確認しました。一部の変更は既に有効な場合があります。\n%1", "Einige Integrationsänderungen wurden nicht angewendet. Der aktuelle Betriebssystemstatus wurde erneut gelesen; Teiländerungen können bereits aktiv sein.\n%1", "Alcune modifiche all'integrazione non sono state applicate. Lo stato attuale del sistema è stato riletto; alcune modifiche potrebbero essere già attive.\n%1"),
     ("PreferencesDialog", "OS Integration"):

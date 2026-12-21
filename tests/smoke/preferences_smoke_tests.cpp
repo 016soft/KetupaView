@@ -1,13 +1,13 @@
 #include "main_window_smoke_tests.h"
-#include "window/source_session.h"
-#include "window/media_control_panel.h"
+#include "navigation/source_session.h"
+#include "media_controls/media_control_panel.h"
 #include "image/image_canvas.h"
 #include "image/image_source_catalog.h"
 #include "navigation/image_navigation_controller.h"
 #include "navigation/slideshow_controller.h"
 #include "preferences/preferences_dialog.h"
 #include "preferences_dialog_smoke_support.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 #include "window/window_chrome_helpers.h"
 #include "window/window_chrome.h"
 #include <QAction>
@@ -711,7 +711,7 @@ bool MainWindowSmokeTests::preferencesSmokeTest()
         return fail(19);
     }
     const auto openPreferences = [&configuredWindow] {
-        configuredWindow.dispatchCommand(ketupaview::ViewerCommand::OpenPreferences);
+        configuredWindow.commands_->dispatch(ketupaview::ViewerCommand::OpenPreferences);
     };
     const auto persistedAppearance = [&settingsPath] {
         QSettings savedSettings(settingsPath, QSettings::IniFormat);

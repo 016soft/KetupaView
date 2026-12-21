@@ -2,7 +2,7 @@
 
 #include "background_task.h"
 
-#include <ketupaview/core/collection_path.h>
+#include "core/collection_path.h"
 
 #include <QDeadlineTimer>
 #include <QRunnable>

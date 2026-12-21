@@ -1,6 +1,6 @@
 #include "video_module_loader.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #include <QCoreApplication>
 #include <QDir>

@@ -5,7 +5,7 @@
 #include "image/image_loading_controller.h"
 #include "image/loading_activity.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QElapsedTimer>
 #include <QFile>

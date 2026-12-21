@@ -5,8 +5,8 @@
 #include "../image/image_loading_controller.h"
 #include "../performance/navigation_trace_session.h"
 
-#include <ketupaview/archive/archive_format.h>
-#include <ketupaview/core/collection_path.h>
+#include "archive/archive_format.h"
+#include "core/collection_path.h"
 
 #include <QCoreApplication>
 

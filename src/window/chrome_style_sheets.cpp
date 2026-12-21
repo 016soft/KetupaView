@@ -1,6 +1,6 @@
 #include "chrome_style_sheets.h"
 
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <algorithm>
 

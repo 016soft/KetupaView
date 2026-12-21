@@ -1,6 +1,6 @@
 #include "cancelled_decode_log_filter.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QByteArray>
 #include <QtLogging>

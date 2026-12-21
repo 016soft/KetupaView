@@ -1,4 +1,4 @@
-#include <ketupaview/core/keyboard_commands.h>
+#include "keyboard_commands.h"
 
 #include <QCoreApplication>
 

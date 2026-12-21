@@ -1,9 +1,9 @@
-#include <ketupaview/core/viewer_preferences.h>
+#include "viewer_preferences.h"
 
 #include "preference_value_names.h"
 
-#include <ketupaview/core/supported_languages.h>
-#include <ketupaview/core/system_memory.h>
+#include "supported_languages.h"
+#include "system_memory.h"
 
 #include <QCoreApplication>
 

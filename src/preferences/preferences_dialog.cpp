@@ -11,9 +11,9 @@
 #include "preferences_page_navigator.h"
 #include "video_preferences_page.h"
 #include "thumbnails_preferences_page.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
-#include <ketupaview/core/supported_languages.h>
+#include "core/supported_languages.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -68,12 +68,14 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     createDiagnosticsPage(preferences, logFilePath);
     createOsIntegrationPage(preferences);
 
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    QPushButton *restore = buttons->addButton(tr("Restore defaults"), QDialogButtonBox::ResetRole);
+    buttons_ = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    QPushButton *restore = buttons_->addButton(tr("Restore defaults"), QDialogButtonBox::ResetRole);
     connect(restore, &QPushButton::clicked, this, &PreferencesDialog::restoreDefaults);
-    connect(buttons, &QDialogButtonBox::accepted, this, &PreferencesDialog::acceptIfValid);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    layout->addWidget(buttons);
+    connect(buttons_, &QDialogButtonBox::accepted, this, &PreferencesDialog::acceptIfValid);
+    connect(buttons_, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    layout->addWidget(buttons_);
+    connect(osIntegrationPage_, &OsIntegrationPage::applyingChanged, buttons_,
+            &QWidget::setDisabled);
 
     // A dialog opens on its parent's screen; Wayland gives no position, but
     // the screen's free area is known.
@@ -109,6 +111,21 @@ void PreferencesDialog::createOsIntegrationPage(const ketupaview::ViewerPreferen
 {
     osIntegrationPage_ = new OsIntegrationPage(preferences, pages_);
     pages_->addPage(osIntegrationPage_, tr("OS Integration"));
+    // OS changes apply in the background. Meanwhile the dialog can neither be
+    // accepted again nor closed (reject()); then it closes or shows the error.
+    // Accepting validates again: other pages stayed editable meanwhile.
+    connect(osIntegrationPage_, &OsIntegrationPage::changesApplied, this,
+            &PreferencesDialog::acceptIfValid);
+    connect(osIntegrationPage_, &OsIntegrationPage::needsAttention, this,
+            [this] { pages_->setCurrentPage(osIntegrationPage_); });
+}
+
+void PreferencesDialog::reject()
+{
+    // Cancel, Escape, the close button: stay open to report a running apply.
+    if (osIntegrationPage_ == nullptr || !osIntegrationPage_->isApplying()) {
+        QDialog::reject();
+    }
 }
 
 void PreferencesDialog::createDiagnosticsPage(const ketupaview::ViewerPreferences &preferences,
@@ -509,8 +526,9 @@ void PreferencesDialog::acceptIfValid()
         pages_->setCurrentPage(keyboardPage_);
         return;
     }
-    if (osIntegrationPage_ != nullptr && !osIntegrationPage_->applyChanges()) {
-        pages_->setCurrentPage(osIntegrationPage_);
+    // Applied in the background: changesApplied() accepts afterwards.
+    if (osIntegrationPage_ != nullptr &&
+        (osIntegrationPage_->isApplying() || osIntegrationPage_->startApplyingChanges())) {
         return;
     }
     ketupaview::ViewerPreferences updated = result_;

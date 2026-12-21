@@ -1,6 +1,6 @@
 #include "document_portal_path.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #include <QDir>
 #include <QFile>

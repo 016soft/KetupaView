@@ -1,11 +1,11 @@
 #include "i18n/application_language_manager.h"
 #include "i18n/system_text.h"
-#include "main_window.h"
+#include "app/main_window.h"
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
-#include <ketupaview/core/supported_languages.h>
-#include <ketupaview/core/viewer_preferences.h>
-#include <ketupaview/version.h>
+#include "core/supported_languages.h"
+#include "core/viewer_preferences.h"
+#include "core/version.h"
 
 #include <QAction>
 #include <QApplication>

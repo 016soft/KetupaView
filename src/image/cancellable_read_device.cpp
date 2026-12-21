@@ -3,7 +3,7 @@
 #include "../performance/navigation_performance.h"
 #include "../performance/storage_read_meter.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 namespace ketupaview::ui {
 

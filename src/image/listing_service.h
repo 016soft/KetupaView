@@ -7,9 +7,9 @@
 #include "page_formats.h"
 #include "../performance/navigation_performance.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/collection_navigator.h>
+#include "archive/archive_backend.h"
+#include "core/cancellation.h"
+#include "core/collection_navigator.h"
 
 #include <QDeadlineTimer>
 #include <QObject>

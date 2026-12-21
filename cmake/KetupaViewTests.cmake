@@ -9,6 +9,7 @@ enable_testing()
 add_library(ketupaview_smoke STATIC
     tests/smoke/animation_playback_smoke_tests.cpp
     tests/smoke/archive_navigation_smoke_tests.cpp
+    tests/smoke/loading_state_smoke_tests.cpp
     tests/smoke/rar_archive_smoke_tests.cpp
     tests/smoke/preferences_smoke_tests.cpp
     tests/smoke/preferences_dialog_smoke_support.cpp
@@ -48,6 +49,7 @@ if(KETUPAVIEW_ENABLE_VIDEO)
 endif()
 add_test(NAME ketupaview_widgets_smoke COMMAND ketupaview_smoke_tests --smoke-test)
 add_test(NAME ketupaview_preferences_smoke COMMAND ketupaview_smoke_tests --preferences-smoke-test)
+add_test(NAME ketupaview_loading_state_smoke COMMAND ketupaview_smoke_tests --loading-state-smoke-test)
 add_test(NAME ketupaview_viewer_smoke COMMAND ketupaview --viewer-smoke-test)
 add_executable(ketupaview_startup_integration_tests tests/startup_integration_tests.cpp)
 target_link_libraries(ketupaview_startup_integration_tests PRIVATE Qt6::Gui)
@@ -106,6 +108,16 @@ target_include_directories(ketupaview_os_integration_tests PRIVATE src)
 set_target_properties(ketupaview_os_integration_tests PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview_os_integration_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_os_integration_tests COMMAND ketupaview_os_integration_tests)
+# The background runner with isolated options on both platforms (on Windows,
+# the registry redirect must reach the worker thread).
+add_executable(ketupaview_integration_task_runner_tests
+    tests/integration_task_runner_tests.cpp
+    resources/icons/ketupaview.qrc)
+target_include_directories(ketupaview_integration_task_runner_tests PRIVATE src)
+set_target_properties(ketupaview_integration_task_runner_tests PROPERTIES AUTORCC ON)
+target_link_libraries(ketupaview_integration_task_runner_tests PRIVATE ketupaview_core)
+add_test(NAME ketupaview_integration_task_runner_tests
+    COMMAND ketupaview_integration_task_runner_tests)
 add_executable(ketupaview_document_portal_path_tests tests/document_portal_path_tests.cpp)
 target_include_directories(ketupaview_document_portal_path_tests PRIVATE src)
 target_link_libraries(ketupaview_document_portal_path_tests PRIVATE ketupaview_ui)
@@ -226,11 +238,15 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(ketupaview_translation_catalog_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
     # AGENTS.md: files over 600 lines need a review; the script names the
-    # few kept larger and why.
+    # few kept larger, why, and their planned split; it also lists files
+    # near the limit.
     add_test(NAME ketupaview_file_size_tests
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-file-sizes.py"
             "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME ketupaview_file_size_check_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/file_size_check_tests.py")
 endif()
 add_executable(ketupaview_preferences_tests tests/preferences_tests.cpp)
 target_link_libraries(ketupaview_preferences_tests PRIVATE ketupaview_core)
@@ -271,7 +287,7 @@ add_executable(ketupaview_preferences_dialog_tests
     src/theme/theme_file.cpp
     src/theme/theme_keys.cpp
     src/theme/viewer_theme.cpp
-    src/ui/application_theme.cpp
+    src/theme/application_theme.cpp
 )
 target_include_directories(ketupaview_preferences_dialog_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::Widgets ketupaview_core)
@@ -282,6 +298,18 @@ target_link_libraries(ketupaview_preferences_fit_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_preferences_fit_tests COMMAND ketupaview_preferences_fit_tests)
 set_tests_properties(ketupaview_preferences_fit_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # OS Integration work runs off the GUI thread. Linux only: a fake
+    # update-desktop-database shell script slows the apply down, and every
+    # write goes to a temporary XDG data home.
+    add_executable(ketupaview_os_integration_page_tests tests/os_integration_page_tests.cpp)
+    target_include_directories(ketupaview_os_integration_page_tests PRIVATE src tests)
+    target_link_libraries(ketupaview_os_integration_page_tests PRIVATE ketupaview_ui)
+    add_test(NAME ketupaview_os_integration_page_tests
+        COMMAND ketupaview_os_integration_page_tests)
+    set_tests_properties(ketupaview_os_integration_page_tests PROPERTIES
+        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+endif()
 add_executable(ketupaview_preferences_theme_parity_tests
     tests/preferences_dialog_theme_parity_tests.cpp
     tests/preferences_dialog_theme_diagnostics.cpp
@@ -304,7 +332,7 @@ add_executable(ketupaview_preferences_theme_parity_tests
     src/theme/theme_file.cpp
     src/theme/theme_keys.cpp
     src/theme/viewer_theme.cpp
-    src/ui/application_theme.cpp
+    src/theme/application_theme.cpp
 )
 target_include_directories(ketupaview_preferences_theme_parity_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::Widgets ketupaview_core)
@@ -392,6 +420,20 @@ target_link_libraries(ketupaview_page_step_scheduler_tests PRIVATE ketupaview_ui
 add_test(NAME ketupaview_page_step_scheduler_tests COMMAND ketupaview_page_step_scheduler_tests)
 set_tests_properties(ketupaview_page_step_scheduler_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_viewer_command_dispatcher_tests tests/viewer_command_dispatcher_tests.cpp)
+target_include_directories(ketupaview_viewer_command_dispatcher_tests PRIVATE src)
+target_link_libraries(ketupaview_viewer_command_dispatcher_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_viewer_command_dispatcher_tests
+    COMMAND ketupaview_viewer_command_dispatcher_tests)
+set_tests_properties(ketupaview_viewer_command_dispatcher_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_navigation_trace_recorder_tests tests/navigation_trace_recorder_tests.cpp)
+target_include_directories(ketupaview_navigation_trace_recorder_tests PRIVATE src)
+target_link_libraries(ketupaview_navigation_trace_recorder_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_navigation_trace_recorder_tests
+    COMMAND ketupaview_navigation_trace_recorder_tests)
+set_tests_properties(ketupaview_navigation_trace_recorder_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
 target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)
 target_link_libraries(ketupaview_loading_indicator_tests PRIVATE ketupaview_ui)
@@ -404,9 +446,10 @@ target_link_libraries(ketupaview_title_bar_button_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_title_bar_button_tests COMMAND ketupaview_title_bar_button_tests)
 add_executable(ketupaview_image_canvas_tests
     tests/image_canvas_tests.cpp
-    src/ui/application_theme.cpp
+    src/theme/application_theme.cpp
     src/image/image_animation.cpp
     src/image/image_canvas.cpp
+    src/image/canvas_first_paint_trace.cpp
     src/image/canvas_mouse_controller.cpp
     src/image/canvas_mouse_mapping.cpp
     src/image/canvas_overlays.cpp
@@ -431,6 +474,18 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
         Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     target_link_libraries(ketupaview_archive_tests PRIVATE WebP::webp WebP::libwebpmux)
     target_compile_definitions(ketupaview_archive_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
+    add_executable(ketupaview_archive_member_read_tests
+        tests/archive_member_read_tests.cpp
+        tests/archive_test_fixtures.cpp)
+    target_include_directories(ketupaview_archive_member_read_tests PRIVATE src)
+    target_link_libraries(ketupaview_archive_member_read_tests PRIVATE
+        ketupaview_ui LibArchive::LibArchive libzip::zip WebP::webp WebP::libwebpmux)
+    target_compile_definitions(ketupaview_archive_member_read_tests PRIVATE
+        KETUPAVIEW_HAS_WEBP=1)
+    add_test(NAME ketupaview_archive_member_read_tests
+        COMMAND ketupaview_archive_member_read_tests)
+    set_tests_properties(ketupaview_archive_member_read_tests PROPERTIES
+        ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
     configure_file(tests/fixtures/test_read_format_rar.rar
         ${CMAKE_CURRENT_BINARY_DIR}/test_read_format_rar.rar COPYONLY)
     foreach(_rar_fixture rar3_images.rar rar5_images.rar rar5_solid_images.rar
@@ -538,6 +593,7 @@ endif()
 
 if(UNIX AND NOT APPLE)
     set_tests_properties(ketupaview_widgets_smoke ketupaview_preferences_smoke ketupaview_viewer_smoke
+        ketupaview_loading_state_smoke
         ketupaview_preferences_dialog_tests ketupaview_image_canvas_tests ketupaview_image_format_tests
         ketupaview_startup_integration_tests ketupaview_i18n_tests PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
@@ -556,6 +612,7 @@ if(UNIX AND NOT APPLE)
 endif()
 set_tests_properties(
     ketupaview_widgets_smoke ketupaview_preferences_smoke ketupaview_viewer_smoke
+    ketupaview_loading_state_smoke
     ketupaview_startup_integration_tests ketupaview_image_format_tests
     ketupaview_core_tests ketupaview_collection_navigation_tests
     ketupaview_os_integration_tests

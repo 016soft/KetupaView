@@ -2,7 +2,7 @@
 
 #include "theme/viewer_theme.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QFont>
 #include <QPainter>

@@ -1,5 +1,5 @@
-#include <ketupaview/core/system_memory.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/system_memory.h"
+#include "core/viewer_preferences.h"
 
 #include <QFile>
 #include <QTemporaryDir>

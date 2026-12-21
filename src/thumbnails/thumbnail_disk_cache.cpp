@@ -1,6 +1,6 @@
 #include "thumbnail_disk_cache.h"
 
-#include <ketupaview/core/collection_path.h>
+#include "core/collection_path.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>

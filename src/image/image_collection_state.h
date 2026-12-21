@@ -4,7 +4,7 @@
 #include "collection_position_store.h"
 #include "collection_position_writer.h"
 
-#include <ketupaview/core/image_sequence.h>
+#include "core/image_sequence.h"
 
 #include <QString>
 

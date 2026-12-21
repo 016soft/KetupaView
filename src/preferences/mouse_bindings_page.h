@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QList>
 #include <QWidget>

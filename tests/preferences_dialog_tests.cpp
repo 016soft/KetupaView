@@ -1,6 +1,7 @@
 #include "preferences/preferences_dialog.h"
+#include "os_integration_page_wait.h"
 #include "preferences/preferences_page_navigator.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -268,6 +269,8 @@ int main(int argc, char **argv)
                 "Preferences inherits the centralized Dark palette without a stylesheet");
     dialog.show();
     app.processEvents();
+    ok &= check(preferences_test::waitForOsIntegrationIdle(dialog),
+                "OS integration state is read in the background");
 
 #if defined(Q_OS_LINUX)
     // Check the four real Preferences forms, regardless of whether the test
@@ -731,6 +734,8 @@ int main(int argc, char **argv)
     }
 
     PreferencesDialog resetDialog(defaults);
+    ok &= check(preferences_test::waitForOsIntegrationIdle(resetDialog),
+                "OS integration state is read in the background for a new dialog");
     auto *resetLanguage = resetDialog.findChild<QComboBox *>(QStringLiteral("languageCombo"));
     auto *resetMenuDelay = resetDialog.findChild<QSpinBox *>(
         QStringLiteral("menuBarHideDelaySeconds"));

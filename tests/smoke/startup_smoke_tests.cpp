@@ -1,7 +1,7 @@
 #include "main_window_smoke_tests.h"
-#include "window/source_session.h"
+#include "navigation/source_session.h"
 #include "image/image_canvas.h"
-#include <ketupaview/archive/archive_format.h>
+#include "archive/archive_format.h"
 #include "image/image_loading_controller.h"
 #include "navigation/image_navigation_controller.h"
 #include "window/title_bar_button.h"

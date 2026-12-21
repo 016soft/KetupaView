@@ -1,7 +1,7 @@
 #pragma once
 
-#include <ketupaview/core/viewer_command.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_command.h"
+#include "core/viewer_preferences.h"
 
 #include <QMap>
 #include <QPoint>

@@ -4,7 +4,7 @@
 #include "archive_errors.h"
 #include "rar5_metadata_scanner.h"
 
-#include <ketupaview/archive/archive_format.h>
+#include "archive_format.h"
 
 #include <QCoreApplication>
 #include <QStringList>

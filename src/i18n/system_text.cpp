@@ -2,7 +2,7 @@
 
 #include "application_language_manager.h"
 
-#include <ketupaview/core/supported_languages.h>
+#include "core/supported_languages.h"
 
 #include <QHash>
 #include <QLocale>

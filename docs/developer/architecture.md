@@ -3,19 +3,22 @@
 For developers: the layers, design principles, threads and caches, and which
 files to open for a common task.
 
-KetupaView is a C++20 Qt 6 Widgets application. `src/main.cpp` starts the
+KetupaView is a C++20 Qt 6 Widgets application. `src/app/main.cpp` starts the
 application through `ApplicationBootstrap` (`src/app`: Qt style, image limits,
 settings root, log and language), reads the command line and creates
 `MainWindow`. `MainWindow` is the composition root: it wires the components
-together, owns the single command dispatcher and forwards Qt events. The
+together and forwards Qt events; viewer commands run in
+`ViewerCommandDispatcher` (`src/commands/viewer_command_dispatcher.*`), page and
+collection steps in `NavigationCommands` (`src/navigation`). The
 open → load → display flow and the current source's state live in
-`SourceSession` (`src/window/source_session.*`), which reaches the widgets
+`SourceSession` (`src/navigation/source_session.*`), which reaches the widgets
 and dialogs through callbacks. After the event loop ends, `main()` stops the
 background work with a deadline and, if a read is blocked in the operating
 system, exits without running the destructors that would wait for it.
 
 ```
- main.cpp ─► MainWindow  (composition root + command dispatcher)
+ main.cpp ─► MainWindow  (composition root)
+                │  ├─► ViewerCommandDispatcher ─► NavigationCommands
                 │  └─► SourceSession  (open, load, display, delete, close)
                 │
    ┌────────────┼──────────────────────┬─────────────────────────┐
@@ -30,16 +33,20 @@ system, exits without running the destructors that would wait for it.
 
 | Layer | Folder | Responsibility |
 | --- | --- | --- |
-| Core | `include/ketupaview/core`, `src/core` | Plain models with no widgets: page sequence, sibling navigator, view transform, slideshow order, `ViewerPreferences`, cancellation, natural sort, command table, cache budgets |
-| Archive | `include/ketupaview/archive`, `src/archive` | Safe listing and member reads (libzip for ZIP/CBZ, libarchive for 7z/RAR/CBR), password session, RAR5 policy pre-check. No GUI |
+| Core | `src/core` | Plain models with no widgets: page sequence, sibling navigator, view transform, slideshow order, `ViewerPreferences`, cancellation, natural sort, command table, cache budgets |
+| Archive | `src/archive` | Safe listing and member reads (libzip for ZIP/CBZ, libarchive for 7z/RAR/CBR), password session, RAR5 policy pre-check. No GUI |
 | Image | `src/image` | `ImageLoadingController` (image requests, decoded cache, prefetch, shutdown) with `ListingService` (folder and archive listings, revisions, sibling discovery, open targets) and the injectable `ImageLoadingFileOperations`; `PageFormats` (which suffixes are pages, images plus videos while video is on); decoder; caches; reading positions (`CollectionPositionStore`, written in the background by `CollectionPositionWriter`); `ImageCanvas` (display, transform, scaling) with `CanvasMouseController` (mouse actions, pan/window drags, click-to-pause) and `CanvasOverlays` (information and warning boxes) |
-| Theme | `src/theme` | Overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, the `theme.ini` key table (`theme_keys`), parsing and watching |
+| Theme | `src/theme` | `application_theme` (the Dark/Light application palette, the only appearance path); overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, the `theme.ini` key table (`theme_keys`), parsing and watching |
 | Video | `src/video` | Qt Multimedia playback: `VideoPlaybackController` (play/stop, transport, Space to pause, closing an idle player) the `VideoPlayer` interface and `video_module_loader` (loads the separate `ketupaview_video` module on the first video, with a readable message when a host library is missing), and `QtVideoPlayer` inside that module (`QMediaPlayer` + `QVideoSink`, archive members from memory or, above 256 MiB, from an extracted temporary file; frame orientation and statistics). Frames are drawn by `ImageCanvas::setVideoFrame()`, so view commands need no video path |
 | Thumbnails | `src/thumbnails` | The thumbnail overview: `ThumbnailOverview` (what `MainWindow` talks to), its window and model, `ThumbnailGenerator` (thumbnails on background threads, one pass over 7z/RAR archives) and `ThumbnailDiskCache` |
-| Navigation | `src/navigation` | Page and collection navigation state machines, collection catalog, slideshow timer. Talks to the UI only through callbacks |
-| Window / UI | `src/window`, `src/ui` | `SourceSession`, frameless chrome, menus, context menu, overlays, toasts, loading indicator, dialogs, settings store, theme |
+| Navigation | `src/navigation` | Page and collection navigation state machines, `NavigationCommands`, collection catalog, slideshow timer, `SourceSession` (the open source and what the empty view shows) and `PageStepScheduler`. Talks to the UI only through callbacks |
+| Commands | `src/commands` | `ViewerCommandDispatcher`, the menu actions, the context menu and the command trace |
+| Window | `src/window` | The main window's shell: frameless chrome and title bar, Windows Snap, status display, window title text, memory release when minimized |
+| Dialogs | `src/dialogs` | About, archive password, open file/folder, and the dialog helpers `MainWindow` uses |
+| Media controls | `src/media_controls` | The media control panel, its style, the video transport bar |
+| Overlays | `src/overlays` | Toast notifications and the loading indicator |
 | Preferences / i18n | `src/preferences`, `src/i18n` | Preference pages that edit a copy of `ViewerPreferences`; translation catalog installation |
-| Application | `src/app` | `ApplicationBootstrap`: the start-up shared by the application and the smoke-test executable |
+| Application | `src/app` | `main.cpp`, `MainWindow` (wires the components), `ApplicationBootstrap` (start-up shared with the smoke-test executable), the settings store, the package self-check (`startup_smoke_test.cpp`) |
 | Platform | `src/platform` | OS integration (XDG files and the Windows registry), show in folder, open as new instance |
 | Performance | `src/performance` | Instrumentation bus and the opt-in JSONL trace (`--perf-log`) |
 
@@ -47,7 +54,7 @@ system, exits without running the destructors that would wait for it.
 
 1. **One dispatcher.** Menus, shortcuts, the context menu, mouse bindings, the
    media panel and the slideshow all produce a `ViewerCommand` that ends in
-   `MainWindow::dispatchCommand`. Input bindings are just data in
+   `ViewerCommandDispatcher::dispatch`. Input bindings are just data in
    `ViewerPreferences`.
 2. **Nothing blocks the GUI thread.** Listings, revisions, sibling discovery,
    resolving a path to open, decoding and writing reading positions run on
@@ -120,17 +127,18 @@ cache in advanced mode in Image Processing preferences.
 
 | Task | Files |
 | --- | --- |
-| Open → decode → display | `src/window/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
+| Open → decode → display | `src/navigation/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
 | Reading positions | `src/image/collection_position_store.cpp`, `src/image/collection_position_writer.cpp`, `src/preferences/remembered_positions_controls.cpp` |
 | Thumbnail overview | `src/thumbnails/` (see [thumbnail overview internals](thumbnails.md)) |
 | Mouse input on the image | `src/image/canvas_mouse_controller.cpp`, `src/image/canvas_mouse_mapping.cpp` |
+| Viewer commands | `src/commands/viewer_command_dispatcher.cpp`, `src/navigation/navigation_commands.cpp` |
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |
-| Menus, chrome, preferences | `src/window/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` |
-| Video playback | `src/video/`, `src/window/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback)) |
-| Themes (look of the overlays) | `src/theme/`, `src/window/media_control_style.cpp` (see [theme code](themes.md)) |
-| Theme | `src/ui/` (follow the theme invariants in `AGENTS.md`) |
+| Menus, chrome, preferences | `src/commands/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` |
+| Video playback | `src/video/`, `src/media_controls/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback)) |
+| Themes (look of the overlays) | `src/theme/`, `src/media_controls/media_control_style.cpp` (see [theme code](themes.md)) |
+| Application appearance | `src/theme/application_theme.cpp` (follow the theme invariants in `AGENTS.md`) |
 | OS integration | `src/platform/os_integration/` (see [OS integration internals](os-integration.md)) |
 | Translations | `translations/` (see [translations](translations.md)) |
 | Tests | `tests/`, wired in `cmake/KetupaViewTests.cmake`; smoke scenarios in `tests/smoke/` (`MainWindowSmokeTests`, run by `ketupaview_smoke_tests`) |

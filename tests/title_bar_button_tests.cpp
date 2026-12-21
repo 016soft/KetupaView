@@ -1,4 +1,4 @@
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 #include "window/title_bar_button.h"
 
 #include <QApplication>

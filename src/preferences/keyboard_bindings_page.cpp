@@ -1,6 +1,6 @@
 #include "keyboard_bindings_page.h"
 
-#include <ketupaview/core/keyboard_commands.h>
+#include "core/keyboard_commands.h"
 
 #include <QCoreApplication>
 #include <QHeaderView>

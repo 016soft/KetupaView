@@ -2,7 +2,7 @@
 
 #include "thumbnails/thumbnail_cache_access.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QWidget>
 

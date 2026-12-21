@@ -15,7 +15,7 @@ separate; its rules are the Qt Widgets theme invariants in
 | `src/theme/theme_file.{h,cpp}` | Reading and parsing `theme.ini`, and the template generated from the key table |
 | `src/theme/theme_store.{h,cpp}` | Loads and watches the file for `MainWindow` |
 | `src/theme/notification_style.{h,cpp}` | Notification style sheets and placement |
-| `src/window/media_control_style.{h,cpp}` | Media control style sheets and icons |
+| `src/media_controls/media_control_style.{h,cpp}` | Media control style sheets and icons |
 | `src/preferences/theme_selector.{h,cpp}` | The theme row on the View page |
 
 `MainWindow::applyTheme()` hands each part its section: `MediaControlPanel`,

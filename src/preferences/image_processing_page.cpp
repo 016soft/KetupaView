@@ -1,6 +1,6 @@
 #include "image_processing_page.h"
 
-#include <ketupaview/core/image_cache_budget.h>
+#include "core/image_cache_budget.h"
 
 #include <QCheckBox>
 #include <QComboBox>

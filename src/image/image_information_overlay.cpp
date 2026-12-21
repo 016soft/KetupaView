@@ -1,6 +1,6 @@
 #include "image_information_overlay.h"
 
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QFontMetrics>
 #include <QStringList>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ketupaview/core/image_sequence.h>
+#include "core/image_sequence.h"
 
 #include <QString>
 

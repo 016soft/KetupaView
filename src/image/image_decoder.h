@@ -5,8 +5,8 @@
 #include "image_source_catalog.h"
 #include "page_formats.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/core/image_sequence.h>
+#include "archive/archive_backend.h"
+#include "core/image_sequence.h"
 
 #include <QByteArray>
 #include <QImage>
@@ -60,6 +60,10 @@ struct ImageDecodeResult final {
 [[nodiscard]] PageFormats pageFormatsFor(bool videoPages);
 [[nodiscard]] QString imageFormatName(QString format);
 [[nodiscard]] QString imageFormatFromSource(const ImageReference &source);
+// The lower-case suffix of the page's file or archive entry name.
+[[nodiscard]] QString imageSourceSuffix(const ImageReference &source);
+// The result of a decode stopped by cancellation.
+[[nodiscard]] ImageDecodeResult cancelledImageDecode();
 [[nodiscard]] QString imageSourceDisplayName(const ImageReference &source);
 [[nodiscard]] bool isGifSource(const ImageReference &source);
 [[nodiscard]] bool isAniSource(const ImageReference &source);
@@ -76,16 +80,7 @@ struct ImageDecodeResult final {
 [[nodiscard]] DecodedImageFacts decodedImageFacts(const ImageDecodeResult &result,
                                                   const ImageReference &source);
 
-// A video page: reads an archive member's bytes for the player (a file on disk
-// is only checked for readability) and returns a placeholder frame.
-// An archive member larger than `maxInMemoryBytes` is extracted to a
-// temporary file (ImageDecodeResult::videoFile), checking free space first;
-// the extraction stops when the decode is cancelled.
-[[nodiscard]] ImageDecodeResult loadVideoPage(
-    const ImageReference &source, std::int64_t maxArchiveBytes,
-    std::int64_t maxInMemoryBytes = ketupaview::archive::MaxInMemoryVideoEntryBytes);
-
-// Decode a still or animated image (never a video, see loadVideoPage) on the
+// Decode a still or animated image (never a video, see video_page_loading.h) on the
 // caller's worker thread. All readers and archive buffers are local to
 // the call so concurrent decodes do not share mutable Qt or codec state.
 // A still image may be decoded smaller for `display` (animations never are).

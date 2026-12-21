@@ -1,4 +1,4 @@
-#include <ketupaview/core/collection_path.h>
+#include "collection_path.h"
 
 #include <QDir>
 

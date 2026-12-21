@@ -3,9 +3,9 @@
 #include "image_decoder.h"
 #include "image_source_catalog.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/core/collection_navigator.h>
-#include <ketupaview/core/image_sequence.h>
+#include "archive/archive_backend.h"
+#include "core/collection_navigator.h"
+#include "core/image_sequence.h"
 
 #include <QString>
 #include <QStringList>

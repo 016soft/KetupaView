@@ -1,6 +1,6 @@
 #include "rar5_metadata_scanner.h"
 
-#include <ketupaview/archive/archive_backend.h>
+#include "archive_backend.h"
 
 #include <QByteArray>
 #include <QFile>

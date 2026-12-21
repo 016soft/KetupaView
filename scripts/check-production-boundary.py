@@ -33,7 +33,7 @@ ALLOWED_TEST_LIBRARIES = {
 
 # Production files that may include a header from tests/, and which headers.
 ALLOWED_TEST_INCLUDES = {
-    "src/main.cpp": {"main_window_smoke_tests.h"},
+    "src/app/main.cpp": {"main_window_smoke_tests.h"},
 }
 
 # KETUPAVIEW_TEST_* variables production code may read, with the reason.
