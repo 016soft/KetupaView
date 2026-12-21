@@ -18,23 +18,37 @@
 #include <QImage>
 #include <QTemporaryDir>
 
-#include <iostream>
+#include <QDebug>
+#include <QScopeGuard>
 
 namespace {
 
 using ketupaview::ui::LoadingActivityKind;
 using ketupaview::ui::SourceSession;
 
-bool check(bool condition, const char *message)
-{
-    std::cout << (condition ? "PASS: " : "FAIL: ") << message << '\n';
-    return condition;
-}
 
 } // namespace
 
-bool MainWindowSmokeTests::loadingStateSmokeTest()
+bool MainWindowSmokeTests::loadingStateSmokeTest(int *failedCheck)
 {
+    // The checks are numbered from 1; the first failure becomes the exit code
+    // (the smoke executable is a GUI program on Windows, where its console
+    // output does not reach CTest).
+    int checkNumber = 0;
+    int firstFailure = 0;
+    const auto check = [&](bool condition, const char *message) {
+        ++checkNumber;
+        if (!condition && firstFailure == 0) {
+            firstFailure = checkNumber;
+        }
+        qWarning().noquote() << (condition ? "PASS:" : "FAIL:") << checkNumber << message;
+        return condition;
+    };
+    const auto reportFailure = qScopeGuard([&] {
+        if (failedCheck != nullptr) {
+            *failedCheck = firstFailure;
+        }
+    });
     // The indicator fills in its (elided) texts only once it appears after
     // its delay (ketupaview_loading_indicator_tests); here: busy or idle.
     const auto shows = [this](LoadingActivityKind kind, const QString &detail) {
@@ -42,9 +56,9 @@ bool MainWindowSmokeTests::loadingStateSmokeTest()
         const bool matches = loading.kind == kind && loading.detail == detail &&
                              loadingIndicator_->busy() == (kind != LoadingActivityKind::None);
         if (!matches) {
-            std::cout << "  seen: kind " << static_cast<int>(loading.kind) << ", detail '"
-                      << loading.detail.toStdString() << "', indicator busy "
-                      << loadingIndicator_->busy() << '\n';
+            qWarning().noquote() << "  seen: kind" << static_cast<int>(loading.kind)
+                                 << "detail" << loading.detail << "indicator busy"
+                                 << loadingIndicator_->busy();
         }
         return matches;
     };

@@ -4,8 +4,7 @@
 
 #include <QCoreApplication>
 #include <QFutureWatcher>
-#include <QMutex>
-#include <QMutexLocker>
+#include <QThreadPool>
 
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -14,13 +13,21 @@
 namespace ketupaview::platform {
 namespace {
 
-// Serializes integration work across runners: the files and registry keys
-// are shared, and an apply left running by a closed dialog must finish
-// before a new dialog reads the state.
-QMutex &integrationOperationMutex()
+// Runs integration work one operation at a time, in the order it was
+// started, across all runners: the files and registry keys are shared, and an
+// apply left running by a closed dialog must finish before a new dialog reads
+// the state. (A mutex on the global pool did not keep that order: a later
+// read could take the lock first.) The application waits for it on exit, so
+// an apply is never cut off halfway.
+QThreadPool &integrationQueue()
 {
-    static QMutex mutex;
-    return mutex;
+    static QThreadPool *const pool = [] {
+        auto *queue = new QThreadPool;
+        queue->setMaxThreadCount(1);
+        qAddPostRoutine([] { integrationQueue().waitForDone(); });
+        return queue;
+    }();
+    return *pool;
 }
 
 } // namespace
@@ -64,9 +71,8 @@ bool IntegrationTaskRunner::start(bool applyRequests, QVector<IntegrationRequest
         connect(watcher_, &QFutureWatcher<Outcome>::finished, this,
                 &IntegrationTaskRunner::deliver);
     }
-    watcher_->setFuture(QtConcurrent::run(
+    watcher_->setFuture(QtConcurrent::run(&integrationQueue(),
         [options = options_, applyRequests, requests = std::move(requests)] {
-            const QMutexLocker locker(&integrationOperationMutex());
             const IntegrationManager manager(options);
             Outcome outcome;
             outcome.applied = applyRequests;

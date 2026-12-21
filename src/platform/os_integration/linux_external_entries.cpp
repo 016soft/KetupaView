@@ -1,5 +1,6 @@
 #include "linux_external_entries.h"
 
+#include "linux_desktop_entries.h"
 #include "linux_owned_files.h"
 
 #include <QDir>
@@ -10,8 +11,9 @@
 namespace ketupaview::platform::linux_detail {
 namespace {
 
-// Splits an Exec value into arguments: spaces separate them, double quotes
-// group them, and a backslash in quotes escapes the next character.
+// Splits an Exec value (already key-file unescaped) into arguments: spaces
+// separate them, double quotes group them, and a backslash in quotes escapes
+// the next character.
 QStringList desktopExecArguments(const QString &value)
 {
     QStringList arguments;
@@ -73,7 +75,8 @@ QStringList entryPrograms(const QString &path)
         for (const QString key : {QStringLiteral("Exec="), QStringLiteral("TryExec=")}) {
             if (line.startsWith(key)) {
                 const QString program =
-                    QFileInfo(desktopExecProgram(line.mid(key.size()))).canonicalFilePath();
+                    QFileInfo(desktopExecProgram(
+                        keyFileUnescape(QStringView(line).mid(key.size())))).canonicalFilePath();
                 if (!program.isEmpty()) {
                     programs.append(program);
                 }

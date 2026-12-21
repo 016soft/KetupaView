@@ -98,12 +98,18 @@ add_library(ketupaview_core
     src/platform/os_integration/integration_manager.cpp
     src/platform/os_integration/integration_catalog.cpp
     src/platform/os_integration/integration_task_runner.cpp
+    src/platform/os_integration/linux_context_menu_set.cpp
+    src/platform/os_integration/linux_context_scripts.cpp
     src/platform/os_integration/linux_desktop_entries.cpp
     src/platform/os_integration/linux_external_entries.cpp
+    src/platform/os_integration/linux_file_manager_actions.cpp
     src/platform/os_integration/linux_integration.cpp
     src/platform/os_integration/linux_managed_icons.cpp
     src/platform/os_integration/linux_owned_files.cpp
+    src/platform/os_integration/windows_context_menu.cpp
     src/platform/os_integration/windows_integration.cpp
+    src/platform/os_integration/windows_portable_association.cpp
+    src/platform/os_integration/windows_registration_owner.cpp
     src/platform/os_integration/windows_registry.cpp
     resources/os_integration.qrc
     src/core/cancellation.cpp
@@ -253,6 +259,8 @@ add_library(ketupaview_ui
     src/image/image_warning_overlay.cpp
     src/image/scaled_image_provider.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/general_preferences_page.cpp
+    src/preferences/view_preferences_page.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
     src/preferences/media_controls_preferences_page.cpp

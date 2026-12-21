@@ -48,6 +48,10 @@ struct IntegrationResult final {
 struct IntegrationOptions final {
     // Empty paths use the live platform locations. Tests inject temporary roots.
     QString dataHome;
+    // Caja reads its scripts from the config home. Left empty while dataHome
+    // is injected, it stays inside dataHome ("<dataHome>/.config-home"), so a
+    // test that only isolates the data home never reaches the live ~/.config.
+    QString configHome;
     QString executablePath;
     QString registryTestFile;
     bool forceFilesystemBackend = false;

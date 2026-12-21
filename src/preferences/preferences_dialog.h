@@ -8,26 +8,19 @@
 
 #include <QDialog>
 
-#include <vector>
-
-class QCheckBox;
 class QDialogButtonBox;
-class QFormLayout;
-class QComboBox;
-class QLabel;
-class QLineEdit;
-class QSpinBox;
 class DiagnosticsPreferencesPage;
+class GeneralPreferencesPage;
 class ImageProcessingPage;
 class KeyboardBindingsPage;
 class MediaControlsPreferencesPage;
 class MouseBindingsPage;
 class SlideshowPreferencesPage;
-class ThemeSelector;
 class OsIntegrationPage;
 class PreferencesPageNavigator;
 class VideoPreferencesPage;
 class ThumbnailsPreferencesPage;
+class ViewPreferencesPage;
 
 class PreferencesDialog final : public QDialog {
     Q_OBJECT
@@ -57,11 +50,6 @@ public slots:
     void reject() override;
 
 private:
-    void createUpdateCheckOption(QFormLayout *form, QWidget *page);
-    void createGeneralPage(const ketupaview::ViewerPreferences &preferences,
-                           RememberedPositionsAccess rememberedPositions);
-    void createViewPage(const ketupaview::ViewerPreferences &preferences,
-                        const QString &themeFile);
     void createMediaControlsPage(const ketupaview::ViewerPreferences &preferences);
     void createSlideshowPage(const ketupaview::ViewerPreferences &preferences);
     void createKeyboardPage();
@@ -79,42 +67,8 @@ private:
     ketupaview::ViewerPreferences result_;
     PreferencesPageNavigator *pages_ = nullptr;
     QDialogButtonBox *buttons_ = nullptr;
-    QCheckBox *rememberDirectory_ = nullptr;
-    QCheckBox *rememberCollectionPosition_ = nullptr;
-    RememberedPositionsControls *rememberedPositions_ = nullptr;
-    QCheckBox *alwaysOnTop_ = nullptr;
-    AutomaticUpdateChecksAccess updateChecks_;
-    QCheckBox *automaticUpdateChecks_ = nullptr;
-    QComboBox *language_ = nullptr;
-    QComboBox *escapeBehavior_ = nullptr;
-    QComboBox *folderPageBoundary_ = nullptr;
-    QComboBox *archivePageBoundary_ = nullptr;
-    QComboBox *collectionBoundary_ = nullptr;
-    QCheckBox *borderless_ = nullptr;
-    QCheckBox *showWindowBorder_ = nullptr;
-    QCheckBox *showBorderWhenUnfocused_ = nullptr;
-    QCheckBox *blendBorderIntoWindowWhenUnfocused_ = nullptr;
-    QSpinBox *windowBorderWidth_ = nullptr;
-    QSpinBox *chromeOpacityPercent_ = nullptr;
-    QSpinBox *imageOverlayOpacityPercent_ = nullptr;
-    QLineEdit *windowBorderColor_ = nullptr;
-    QComboBox *appearanceMode_ = nullptr;
-    ThemeSelector *theme_ = nullptr;
-    QCheckBox *keepMenuBarVisible_ = nullptr;
-    QSpinBox *menuBarHideDelaySeconds_ = nullptr;
-    QCheckBox *hideTitleBarWithMenuBar_ = nullptr;
-    QCheckBox *hideStatusBarWithMenuBar_ = nullptr;
-    QCheckBox *showCompactImageCounter_ = nullptr;
-    QComboBox *compactCounterPosition_ = nullptr;
-    QComboBox *imageInformationPosition_ = nullptr;
-    QCheckBox *showStatusBar_ = nullptr;
-    QCheckBox *showImageInfo_ = nullptr;
-    QCheckBox *showZoomInfo_ = nullptr;
-    QCheckBox *showTooltips_ = nullptr;
-    QCheckBox *moveWindowByDraggingImage_ = nullptr;
-    QCheckBox *enableImagePanningAfterZoom_ = nullptr;
-    QCheckBox *useCustomCanvasBackgroundColor_ = nullptr;
-    QLineEdit *backgroundColor_ = nullptr;
+    GeneralPreferencesPage *generalPage_ = nullptr;
+    ViewPreferencesPage *viewPage_ = nullptr;
     SlideshowPreferencesPage *slideshowPage_ = nullptr;
     OsIntegrationPage *osIntegrationPage_ = nullptr;
     KeyboardBindingsPage *keyboardPage_ = nullptr;

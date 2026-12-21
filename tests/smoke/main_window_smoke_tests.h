@@ -32,8 +32,9 @@ public:
                                            int *failureStep = nullptr);
     [[nodiscard]] bool archiveSizeLimitSmokeTest(const QString &archivePath,
                                                  int *failureStep = nullptr);
-    // What the loading indicator shows for each kind of wait.
-    [[nodiscard]] bool loadingStateSmokeTest();
+    // What the loading indicator shows for each kind of wait; `failedCheck`
+    // receives the number of the first failed check.
+    [[nodiscard]] bool loadingStateSmokeTest(int *failedCheck = nullptr);
     [[nodiscard]] bool dragDropSmokeTest(const QString &path,
                                          const QString &expectedEntryPath = {});
     // Opens `archivePath` (at least three image pages, all fitting in the

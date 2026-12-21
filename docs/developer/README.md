@@ -1,7 +1,8 @@
 # Developer guides
 
 For people who build, change, test, translate or release KetupaView.
-Contributors and coding agents also follow [AGENTS.md](../../AGENTS.md).
+New here? Start with [CONTRIBUTING.md](../../CONTRIBUTING.md); the full rules are
+in [AGENTS.md](../../AGENTS.md).
 
 ## Start here
 

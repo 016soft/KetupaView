@@ -18,13 +18,11 @@
 namespace ketupaview::platform::linux_detail {
 namespace {
 
-// Shown by file managers and desktops, so they follow the system language.
-constexpr const char *ViewWithKetupaView = QT_TRANSLATE_NOOP("OsIntegration", "View with KetupaView");
 constexpr const char *ApplicationComment =
     QT_TRANSLATE_NOOP("OsIntegration", "Image viewer with folder and archive navigation");
 
-// `key=English` followed by `key[language]=translation` for each translated
-// language; the desktop environment picks the one for its locale.
+} // namespace
+
 QString localizedDesktopKey(const QString &key, const char *sourceText)
 {
     QString lines = key + QLatin1Char('=') + QString::fromUtf8(sourceText) + QLatin1Char('\n');
@@ -35,38 +33,52 @@ QString localizedDesktopKey(const QString &key, const char *sourceText)
     return lines;
 }
 
-} // namespace
-
-QString featureDesktopName(IntegrationFeature feature)
+QString keyFileEscape(QString value)
 {
-    switch (feature) {
-    case IntegrationFeature::ImageAndCbzContextMenu: return QStringLiteral("ketupaview-images-cbz.desktop");
-    case IntegrationFeature::ZipAnd7zContextMenu: return QStringLiteral("ketupaview-zip-7z.desktop");
-    case IntegrationFeature::FolderContextMenu: return QStringLiteral("ketupaview-folders.desktop");
-    case IntegrationFeature::ImageAndCbzAssociation: break;
-    }
-    return {};
+    value.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+    value.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    value.replace(QLatin1Char('\t'), QStringLiteral("\\t"));
+    value.replace(QLatin1Char('\r'), QStringLiteral("\\r"));
+    return value;
 }
 
-QStringList groupMimes(IntegrationFeature feature, const IntegrationCatalog &catalog)
+QString keyFileUnescape(QStringView value)
 {
-    if (feature == IntegrationFeature::ImageAndCbzContextMenu) {
-        return catalog.imageMimes;
+    QString result;
+    result.reserve(value.size());
+    for (qsizetype index = 0; index < value.size(); ++index) {
+        const QChar character = value.at(index);
+        if (character != QLatin1Char('\\') || index + 1 >= value.size()) {
+            result.append(character);
+            continue;
+        }
+        const QChar next = value.at(++index);
+        switch (next.unicode()) {
+        case u'\\': result.append(QLatin1Char('\\')); break;
+        case u's': result.append(QLatin1Char(' ')); break;
+        case u'n': result.append(QLatin1Char('\n')); break;
+        case u't': result.append(QLatin1Char('\t')); break;
+        case u'r': result.append(QLatin1Char('\r')); break;
+        // Not a key-file escape: kept, so files written before the
+        // key-file escaping (a single "\$") still read back.
+        default: result.append(QLatin1Char('\\')).append(next); break;
+        }
     }
-    if (feature == IntegrationFeature::ZipAnd7zContextMenu) {
-        return catalog.archiveMimes;
-    }
-    return {QStringLiteral("inode/directory")};
+    return result;
 }
 
 QString desktopEscape(QString value)
 {
+    // The Exec quoting rules inside a double-quoted argument...
     value.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
     value.replace(QLatin1Char('"'), QStringLiteral("\\\""));
     value.replace(QLatin1Char('`'), QStringLiteral("\\`"));
     value.replace(QLatin1Char('$'), QStringLiteral("\\$"));
     value.replace(QLatin1Char('%'), QStringLiteral("%%"));
-    return value;
+    // ...then the string escapes of the key file, applied first by readers:
+    // GLib rejects a value with "\$" or "\"" outright (the spec writes a
+    // literal backslash in a quoted argument as four backslashes).
+    return keyFileEscape(value);
 }
 
 QString desktopQuote(const QString &value)
@@ -80,34 +92,10 @@ QString shellQuote(QString value)
     return QStringLiteral("'") + value + QStringLiteral("'");
 }
 
-QString nautilusScriptPath(const IntegrationOptions &options)
-{
-    const QString scriptsDirectory = options.dataHome + QStringLiteral("/nautilus/scripts");
-    const QString currentOwner = ownerIdentity(options);
-    const QDir directory(scriptsDirectory);
-    QString otherInstallation;
-    for (const QString &name : directory.entryList(QDir::Files | QDir::NoDotAndDotDot, QDir::Name)) {
-        const QString candidate = directory.filePath(name);
-        const QString owner = ownerFromHeader(candidate);
-        if (owner == currentOwner) {
-            return candidate;
-        }
-        if (!owner.isEmpty() && otherInstallation.isEmpty()) {
-            otherInstallation = candidate;
-        }
-    }
-    if (!otherInstallation.isEmpty()) {
-        return otherInstallation;
-    }
-    // Nautilus shows the script's file name, which has only one language.
-    const QString displayName =
-        ketupaview::i18n::translateForSystem("OsIntegration", ViewWithKetupaView);
-    return scriptsDirectory + QLatin1Char('/') + displayName;
-}
-
 namespace {
 
-// Reads a value written by desktopQuote() at the start of `text`.
+// Reads a double-quoted Exec argument (desktopQuote() after the key-file
+// unescaping) at the start of `text`; an unquoted one ends at a space.
 QString unquoteDesktopValue(QStringView text)
 {
     if (!text.startsWith(QLatin1Char('"'))) {
@@ -168,110 +156,17 @@ ContextMenuLauncher contextMenuLauncher(const QByteArray &body)
     for (const QByteArray &rawLine : body.split('\n')) {
         const QString line = QString::fromUtf8(rawLine);
         if (line.startsWith(QStringLiteral("Exec="))) {
-            launcher.path = unquoteDesktopValue(QStringView(line).mid(5));
+            const QString value = keyFileUnescape(QStringView(line).mid(5));
+            // A Nemo action runs its Exec through a shell-style parser, so
+            // it holds a single-quoted launcher (%% for a literal percent).
+            launcher.path = value.startsWith(QLatin1Char('\''))
+                ? unquoteShellValue(value).replace(QStringLiteral("%%"), QStringLiteral("%"))
+                : unquoteDesktopValue(value);
         } else if (line.startsWith(QStringLiteral("exec "))) {
             launcher.path = unquoteShellValue(QStringView(line).mid(5));
         }
     }
     return launcher;
-}
-
-QString serviceMenuBody(IntegrationFeature feature, const IntegrationOptions &options,
-                        const IntegrationCatalog &catalog)
-{
-    QStringList mimeTypes = groupMimes(feature, catalog);
-    // Host file managers cannot execute /app/bin paths. Use Flatpak's
-    // exported application ID and document-portal forwarding for selections.
-    const QString icon = options.flatpak
-        ? QString::fromLatin1(flatpakApplicationId) : contextMenuIconName(options);
-    const QString command = options.flatpak
-        ? QStringLiteral("flatpak run --file-forwarding ") +
-              QString::fromLatin1(flatpakApplicationId) +
-              QStringLiteral(" -- @@ %F @@")
-        : desktopQuote(launcherPath(options)) + QStringLiteral(" -- %F");
-    QString body = QStringLiteral("[Desktop Entry]\nType=Service\n") +
-                   QStringLiteral("X-KDE-ServiceTypes=KonqPopupMenu/Plugin\nMimeType=") +
-                   mimeTypes.join(QLatin1Char(';')) + QStringLiteral(";\n") +
-                   QStringLiteral("Actions=ViewWithKetupaView;\n\n") +
-                   QStringLiteral("[Desktop Action ViewWithKetupaView]\n") +
-                   localizedDesktopKey(QStringLiteral("Name"), ViewWithKetupaView) +
-                   QStringLiteral("Icon=") + icon + QStringLiteral("\nExec=") +
-                   command + QLatin1Char('\n');
-    Q_UNUSED(feature);
-    return body;
-}
-
-namespace {
-
-// The enabled groups are recorded in the script as one marker line, which
-// nautilusFeatureEnabled() reads back; the script itself no longer uses them.
-constexpr char NautilusGroupsMarker[] = "# KetupaView context-menu groups:";
-
-const char *nautilusGroupName(IntegrationFeature feature)
-{
-    switch (feature) {
-    case IntegrationFeature::ImageAndCbzContextMenu: return "images";
-    case IntegrationFeature::ZipAnd7zContextMenu: return "archives";
-    case IntegrationFeature::FolderContextMenu: return "folders";
-    case IntegrationFeature::ImageAndCbzAssociation: break;
-    }
-    return nullptr;
-}
-
-} // namespace
-
-QString nautilusScriptBody(const IntegrationOptions &options,
-                           const QSet<IntegrationFeature> &enabled)
-{
-    QString groups;
-    for (IntegrationFeature feature : {IntegrationFeature::ImageAndCbzContextMenu,
-                                       IntegrationFeature::ZipAnd7zContextMenu,
-                                       IntegrationFeature::FolderContextMenu}) {
-        if (enabled.contains(feature)) {
-            groups += QLatin1Char(' ') + QString::fromLatin1(nautilusGroupName(feature));
-        }
-    }
-    // Nautilus shows a script for every selection and cannot filter by type.
-    // The script therefore always starts KetupaView with --context-menu, and
-    // KetupaView explains when the selection's group is turned off instead of
-    // the script failing silently.
-    QString script = QStringLiteral("#!/bin/sh\nset -eu\n") +
-        QStringLiteral("# Generated by KetupaView. The ownership/hash header is added by the app.\n") +
-        QString::fromLatin1(NautilusGroupsMarker) + groups + QLatin1Char('\n') +
-        QStringLiteral("selected=\n") +
-        QStringLiteral("if [ -n \"${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}\" ]; then\n") +
-        QStringLiteral("    IFS= read -r selected <<EOF\n${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS}\nEOF\n") +
-        QStringLiteral("elif [ \"$#\" -gt 0 ]; then\n    selected=$1\n") +
-        QStringLiteral("else\n    echo ") +
-        shellQuote(ketupaview::i18n::translateForSystem(
-            "OsIntegration", QT_TRANSLATE_NOOP("OsIntegration", "KetupaView needs a local file or folder selection."))) +
-        QStringLiteral(" >&2\n    exit 2\nfi\n") +
-        QStringLiteral("[ -n \"$selected\" ] || exit 2\nexec ") +
-        (options.flatpak
-             ? QStringLiteral("flatpak run --file-forwarding ") +
-                   QString::fromLatin1(flatpakApplicationId) +
-                   QStringLiteral(" --context-menu -- @@ \"$selected\" @@\n")
-             : shellQuote(launcherPath(options)) +
-                   QStringLiteral(" --context-menu -- \"$selected\"\n"));
-    return script;
-}
-
-bool nautilusFeatureEnabled(const QString &path, IntegrationFeature feature)
-{
-    QFile file(path);
-    const char *group = nautilusGroupName(feature);
-    if (group == nullptr || !file.open(QIODevice::ReadOnly)) {
-        return false;
-    }
-    const QByteArray script = file.readAll();
-    for (const QByteArray &line : script.split('\n')) {
-        if (line.startsWith(NautilusGroupsMarker)) {
-            return line.mid(sizeof(NautilusGroupsMarker) - 1).simplified().split(' ')
-                .contains(QByteArray(group));
-        }
-    }
-    // Scripts written before the marker existed checked the group themselves.
-    return script.contains(QByteArray(group) + ") [ \"1\" = 1 ]");
 }
 
 QString appImageDesktopPath(const IntegrationOptions &options)
@@ -406,7 +301,7 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Integrati
     const QByteArray body = (QStringLiteral("[Desktop Entry]\nType=Application\nName=KetupaView\n") +
         localizedDesktopKey(QStringLiteral("Comment"), ApplicationComment) +
         QStringLiteral("Exec=") + desktopQuote(launcher) +
-        QStringLiteral(" %F\nIcon=") + iconName +
+        QStringLiteral(" -- %F\nIcon=") + iconName +
         // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
         // The desktop file uses a per-launcher hash, so Plasma cannot infer
         // this association from the desktop entry's filename alone.

@@ -5,6 +5,14 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+// Outside any namespace, as Q_INIT_RESOURCE requires. The catalog registers
+// the resource itself, so it does not depend on another caller (such as
+// IntegrationManager) having done so; registering twice is harmless.
+static void initializeCatalogResource()
+{
+    Q_INIT_RESOURCE(os_integration);
+}
+
 namespace ketupaview::platform {
 namespace {
 
@@ -21,6 +29,7 @@ QStringList strings(const QJsonArray &array)
 
 IntegrationCatalog readCatalog()
 {
+    initializeCatalogResource();
     QFile file(QStringLiteral(":/integration/file-types.json"));
     if (!file.open(QIODevice::ReadOnly)) {
         return {};

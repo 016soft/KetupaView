@@ -21,11 +21,12 @@ a stable code in `General/language` (`system`, `en`, `hu`, `ja`, `de`, or
 
 ## Updating existing translations
 
-Configure a normal Qt 6.12+ build with the Qt **LinguistTools/Qt Tools** and **Translations**
-components installed, then update the catalogs:
+Configure a normal Qt 6.11+ build with the Qt **LinguistTools/Qt Tools** and **Translations**
+components installed, then update the catalogs (use your own build directory; these
+are the IDE preset directories):
 
 ```sh
-cmake --build build/ide/linux-debug --target update_translations
+cmake --build build/ide/linux-system-debug --target update_translations
 ```
 
 ```powershell
@@ -37,7 +38,7 @@ messages, and save it. The English catalog is intentionally plural-only; Qt's up
 regenerates it from source plural messages. To compile catalogs without building the app:
 
 ```sh
-cmake --build build/ide/linux-debug --target release_translations
+cmake --build build/ide/linux-system-debug --target release_translations
 ```
 
 Normal application builds compile and embed all five catalogs. `.qm` files are generated
@@ -101,17 +102,19 @@ messages; it does not replace normal Qt extraction or review of unrelated text.
 
 ## Adding a language
 
-1. Confirm the Qt 6.12 Qt Translations component provides Qt base catalogs for the language.
+1. Confirm Qt ships base catalogs for the language: `qt_<code>.qm` in Qt's `translations`
+   directory (the Qt Translations component, part of the default Qt install).
 2. Add its lowercase language code to `I18N_TRANSLATED_LANGUAGES` in `CMakeLists.txt` and
    add a catalog at `translations/ketupaview_<code>.ts` using `update_translations`.
 3. Add the code to `ApplicationLanguageManager::normalizedLanguage()` and
-   `systemLanguage()`, and add its native self-name and stable code to the General language
-   selector in `PreferencesDialog`.
+   `systemLanguage()`, and add its native self-name and stable code to `SupportedLanguages`
+   in `src/core/supported_languages.h`; the language selector on the General page
+   (`GeneralPreferencesPage`) lists them from there.
 4. Translate every extracted application message, preserve all placeholders, and provide the
    number of plural forms Qt expects for that locale. Keep English's catalog plural-only.
 5. Extend `scripts/check-translations.py` with the locale's expected plural-form count, update
-   the language/resource and UI-switch tests, and add the Qt `qttranslations` component to the
-   GitHub Actions Qt archive list as needed.
+   the language/resource and UI-switch tests. The Windows, AppImage and Flatpak
+   builds already install Qt's translations; nothing changes in CI.
 6. Run `update_translations`, `python scripts/check-translations.py translations`,
    `release_translations`, the i18n/preferences tests, and the existing application tests.
    Review menus, Preferences, dialogs, and CJK/diacritic rendering in a native desktop session.

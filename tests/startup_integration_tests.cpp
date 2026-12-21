@@ -77,6 +77,14 @@ int main(int argc, char **argv)
         directory.path(), false);
     std::cout << (leadingDashPassed ? "PASS" : "FAIL")
               << ": -- permits a leading-dash source path\n";
+    // Desktop entries and file-manager menus pass "-- %F": everything after
+    // "--" is a path, even when it looks like an option.
+    const bool optionLookalikePassed = runCliProbe(
+        executable,
+        {QStringLiteral("--"), QStringLiteral("-leading.png"), QStringLiteral("--perf-scenario=x")},
+        directory.path(), false);
+    std::cout << (optionLookalikePassed ? "PASS" : "FAIL")
+              << ": arguments after -- are paths, not options\n";
     // Test scenarios are not part of the shipped executable; its two
     // diagnostics are documented in --help.
     QProcess scenario;
@@ -100,6 +108,7 @@ int main(int argc, char **argv)
     std::cout << (helpListsDiagnostics ? "PASS" : "FAIL")
               << ": --help lists the package diagnostics\n";
     return imagePassed && emptyPassed && firstOnlyPassed && leadingDashPassed &&
+                   optionLookalikePassed &&
                    scenarioRejected && helpListsDiagnostics
                ? 0
                : 1;

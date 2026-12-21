@@ -108,6 +108,33 @@ target_include_directories(ketupaview_os_integration_tests PRIVATE src)
 set_target_properties(ketupaview_os_integration_tests PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview_os_integration_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_os_integration_tests COMMAND ketupaview_os_integration_tests)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Nemo actions and Caja scripts in temporary XDG roots. With Python, the
+    # generated Exec lines are also read through GLib (skipped without
+    # PyGObject); the scripts run under /bin/sh.
+    add_executable(ketupaview_file_manager_actions_tests
+        tests/file_manager_actions_tests.cpp
+        resources/icons/ketupaview.qrc)
+    target_include_directories(ketupaview_file_manager_actions_tests PRIVATE src)
+    set_target_properties(ketupaview_file_manager_actions_tests PROPERTIES AUTORCC ON)
+    target_link_libraries(ketupaview_file_manager_actions_tests PRIVATE ketupaview_core)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    set(_ketupaview_key_file_checker "")
+    if(Python3_Interpreter_FOUND)
+        set(_ketupaview_key_file_checker "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/key_file_exec_check.py")
+    endif()
+    add_test(NAME ketupaview_file_manager_actions_tests
+        COMMAND ketupaview_file_manager_actions_tests ${_ketupaview_key_file_checker})
+endif()
+# The Windows registration components: owner identity everywhere; on
+# Windows the Explorer verbs and portable Open With registration against an
+# isolated registry file.
+add_executable(ketupaview_windows_registration_tests tests/windows_registration_tests.cpp)
+target_include_directories(ketupaview_windows_registration_tests PRIVATE src)
+target_link_libraries(ketupaview_windows_registration_tests PRIVATE ketupaview_core)
+add_test(NAME ketupaview_windows_registration_tests
+    COMMAND ketupaview_windows_registration_tests)
 # The background runner with isolated options on both platforms (on Windows,
 # the registry redirect must reach the worker thread).
 add_executable(ketupaview_integration_task_runner_tests
@@ -269,6 +296,8 @@ add_test(NAME ketupaview_i18n_tests COMMAND ketupaview_i18n_tests)
 add_executable(ketupaview_preferences_dialog_tests
     tests/preferences_dialog_tests.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/general_preferences_page.cpp
+    src/preferences/view_preferences_page.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
     src/preferences/media_controls_preferences_page.cpp
@@ -298,6 +327,12 @@ target_link_libraries(ketupaview_preferences_fit_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_preferences_fit_tests COMMAND ketupaview_preferences_fit_tests)
 set_tests_properties(ketupaview_preferences_fit_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_preferences_pages_tests tests/preferences_pages_tests.cpp)
+target_include_directories(ketupaview_preferences_pages_tests PRIVATE src)
+target_link_libraries(ketupaview_preferences_pages_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_preferences_pages_tests COMMAND ketupaview_preferences_pages_tests)
+set_tests_properties(ketupaview_preferences_pages_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # OS Integration work runs off the GUI thread. Linux only: a fake
     # update-desktop-database shell script slows the apply down, and every
@@ -314,6 +349,8 @@ add_executable(ketupaview_preferences_theme_parity_tests
     tests/preferences_dialog_theme_parity_tests.cpp
     tests/preferences_dialog_theme_diagnostics.cpp
     src/preferences/preferences_dialog.cpp
+    src/preferences/general_preferences_page.cpp
+    src/preferences/view_preferences_page.cpp
     src/preferences/image_processing_page.cpp
     src/preferences/keyboard_bindings_page.cpp
     src/preferences/media_controls_preferences_page.cpp
@@ -615,7 +652,7 @@ set_tests_properties(
     ketupaview_loading_state_smoke
     ketupaview_startup_integration_tests ketupaview_image_format_tests
     ketupaview_core_tests ketupaview_collection_navigation_tests
-    ketupaview_os_integration_tests
+    ketupaview_os_integration_tests ketupaview_windows_registration_tests
     ketupaview_image_loading_generation_tests
     ketupaview_navigation_trace_tests ketupaview_performance_diagnostics_tests
     ketupaview_preferences_tests ketupaview_preferences_dialog_tests ketupaview_i18n_tests

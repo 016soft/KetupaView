@@ -65,7 +65,7 @@ to its file and folder); see [updates](updates.md).
 
 The AppImage needs FUSE. If FUSE is unavailable, run it with
 `APPIMAGE_EXTRACT_AND_RUN=1`. It includes Wayland and X11 (XCB) support. To add
-a menu entry, *Open with* entries, or Dolphin/Nautilus context actions, turn
+a menu entry, *Open with* entries, or Dolphin/Nemo/Nautilus/Caja context actions, turn
 them on in **Preferences → OS Integration**. They are added for your user only
 and can be removed from the same page.
 

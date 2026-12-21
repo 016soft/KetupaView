@@ -6,7 +6,7 @@
 // returns to the right state, that overlapping requests are refused, and
 // that closing or destroying the dialog mid-operation is safe.
 //
-// Linux only: every path is a temporary XDG data home (the dialog reads
+// Linux only: every path is a temporary XDG data/config home (the dialog reads
 // XDG_DATA_HOME and APPIMAGE like the application does); the live desktop
 // integration directories are never touched.
 
@@ -289,6 +289,8 @@ int main(int argc, char **argv)
     qputenv("PATH", (helpers + QLatin1Char(':') + qEnvironmentVariable("PATH")).toUtf8());
     const QString dialogDataHome = root + QStringLiteral("/dialog-data");
     qputenv("XDG_DATA_HOME", dialogDataHome.toUtf8());
+    // Caja's script goes to the config home.
+    qputenv("XDG_CONFIG_HOME", (root + QStringLiteral("/dialog-config")).toUtf8());
     setHelper(0, 0);
     QApplication app(argc, argv);
 

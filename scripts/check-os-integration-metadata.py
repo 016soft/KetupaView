@@ -67,8 +67,11 @@ def main() -> int:
         desktop = desktop_path.read_text(encoding="utf-8")
         if desktop.count("[Desktop Entry]") != 1:
             raise ValueError(f"{desktop_path}: desktop entry must contain exactly one main group")
-        if "Exec=ketupaview %F" not in desktop:
-            raise ValueError(f"{desktop_path}: launcher must forward selections with %F")
+        exec_lines = [line for line in desktop.splitlines() if line.startswith("Exec=")]
+        # "--" keeps a selected file whose name starts with "-" a path; the
+        # generated per-user entries use the same "-- %F" form.
+        if exec_lines != ["Exec=ketupaview -- %F"]:
+            raise ValueError(f"{desktop_path}: launcher must forward selections with '-- %F'")
         # X11/XWayland WM_CLASS is "AppRun.ketupaview", "KetupaView".
         # Incorrect case breaks Plasma's window-to-desktop-entry icon match.
         classes = [line for line in desktop.splitlines()

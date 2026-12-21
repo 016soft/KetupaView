@@ -31,7 +31,8 @@ int main(int argc, char *argv[])
         return window.preferencesSmokeTest() ? 0 : 1;
     }
     if (scenario == QStringLiteral("--loading-state-smoke-test")) {
-        return window.loadingStateSmokeTest() ? 0 : 1;
+        int failedCheck = 0;
+        return window.loadingStateSmokeTest(&failedCheck) ? 0 : 10 + failedCheck;
     }
     if (scenario == QStringLiteral("--viewer-smoke-test")) {
         return window.viewerSmokeTest() ? 0 : 1;

@@ -1,6 +1,7 @@
 #include "linux_integration.h"
 
 #include "integration_catalog.h"
+#include "linux_context_menu_set.h"
 #include "linux_desktop_entries.h"
 #include "linux_external_entries.h"
 #include "linux_managed_icons.h"
@@ -31,60 +32,6 @@ QVector<IntegrationFeature> contextFeatures()
     return {IntegrationFeature::ImageAndCbzContextMenu,
             IntegrationFeature::ZipAnd7zContextMenu,
             IntegrationFeature::FolderContextMenu};
-}
-
-QString serviceMenuPath(const IntegrationOptions &options, IntegrationFeature feature)
-{
-    return options.dataHome + QStringLiteral("/kio/servicemenus/") + featureDesktopName(feature);
-}
-
-// The context-menu entries are one shared set (three Dolphin files and one
-// Nautilus script with fixed names), so only one installation can own them.
-// When another KetupaView installation wrote some of them, saving a
-// context-menu change here hands the whole set over to this installation,
-// keeping which entries are enabled. Edited files are never replaced.
-struct ContextMenuSet final {
-    QMap<IntegrationFeature, OwnedFileState> serviceMenus;
-    QString scriptPath;
-    OwnedFileState script;
-
-    [[nodiscard]] bool otherInstallationOwns(IntegrationFeature feature) const
-    {
-        return serviceMenus.value(feature).ownership == FileOwnership::OtherInstallation ||
-               (script.ownership == FileOwnership::OtherInstallation &&
-                nautilusFeatureEnabled(scriptPath, feature));
-    }
-    [[nodiscard]] bool hasOtherInstallation() const
-    {
-        if (script.ownership == FileOwnership::OtherInstallation) {
-            return true;
-        }
-        return std::any_of(serviceMenus.cbegin(), serviceMenus.cend(), [](const auto &menu) {
-            return menu.ownership == FileOwnership::OtherInstallation;
-        });
-    }
-    // Who the other installation is, from the first of its files.
-    [[nodiscard]] ContextMenuLauncher otherLauncher() const
-    {
-        for (const OwnedFileState &menu : serviceMenus) {
-            if (menu.ownership == FileOwnership::OtherInstallation) {
-                return contextMenuLauncher(menu.body);
-            }
-        }
-        return contextMenuLauncher(script.body);
-    }
-};
-
-ContextMenuSet inspectContextMenus(const IntegrationOptions &options)
-{
-    ContextMenuSet set;
-    const QString owner = ownerIdentity(options);
-    for (IntegrationFeature feature : contextFeatures()) {
-        set.serviceMenus.insert(feature, inspectOwnedFile(serviceMenuPath(options, feature), owner));
-    }
-    set.scriptPath = nautilusScriptPath(options);
-    set.script = inspectOwnedFile(set.scriptPath, owner);
-    return set;
 }
 
 // The status of a context-menu row that another installation owns.
@@ -124,8 +71,10 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
         // Keep user-selected default applications untouched.
         states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
             IntegrationStatus::PackageManaged, true, false,
+            // The export folders join the session's search path only at login
+            // (Flatpak's profile script), so a first Flatpak install needs one.
             QCoreApplication::translate("OsIntegration",
-                "Flatpak exports the Open With entry and icons. Change the default application in desktop settings.")));
+                "Flatpak exports the Open With entry and icons. If KetupaView is missing from the application menu or Open With right after Flatpak was installed, log out and back in once. Change the default application in desktop settings.")));
     } else if (options.snap) {
         states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
             IntegrationStatus::Unsupported, false, false,
@@ -172,7 +121,7 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
         }
     }
 
-    const ContextMenuSet contextMenus = inspectContextMenus(options);
+    const ContextMenuSet contextMenus = ContextMenuSet::inspect(options);
     for (IntegrationFeature feature : contextFeatures()) {
         if (options.snap) {
             states.append(stateFor(feature, IntegrationStatus::NeedsPermission, false, false,
@@ -180,32 +129,30 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
                     "Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.")));
             continue;
         }
-        const OwnedFileState &dolphin = contextMenus.serviceMenus.value(feature);
-        const OwnedFileState &script = contextMenus.script;
         const bool canModify = launcherAvailable;
         // Edited or unknown files block the row; they are never replaced.
-        if (dolphin.ownership == FileOwnership::Unverified ||
-            script.ownership == FileOwnership::Unverified) {
-            const QString error = dolphin.ownership == FileOwnership::Unverified ? dolphin.error
-                                                                                  : script.error;
-            states.append(stateFor(feature, IntegrationStatus::Conflict, false, false, error));
+        const QString conflict = contextMenus.conflict(feature);
+        if (!conflict.isEmpty()) {
+            states.append(stateFor(feature, IntegrationStatus::Conflict, false, false, conflict));
             continue;
         }
         if (contextMenus.otherInstallationOwns(feature)) {
             states.append(otherInstallationState(feature, contextMenus, canModify));
             continue;
         }
-        const bool dolphinExists = dolphin.ownership == FileOwnership::This;
-        const bool scriptFeature = script.ownership == FileOwnership::This &&
-                                   nautilusFeatureEnabled(contextMenus.scriptPath, feature);
-        const bool any = dolphinExists || scriptFeature;
-        const bool partial = any && !(dolphinExists && scriptFeature);
-        const QString explanation = partial ? QCoreApplication::translate("OsIntegration", "One file-manager registration is missing; use repair by toggling this option off and on.")
+        const bool any = contextMenus.anyPresent(feature);
+        // Also after an upgrade from a version that wrote fewer file managers.
+        const QStringList missing = contextMenus.missingFileManagers(feature);
+        const QString explanation = !missing.isEmpty()
+            ? QCoreApplication::translate("OsIntegration",
+                  "Missing menu entries: %1. Turn this option off and on to repair them.")
+                  .arg(missing.join(QStringLiteral(", ")))
             : options.flatpak
                 ? QCoreApplication::translate("OsIntegration",
-                    "Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.")
-                : QCoreApplication::translate("OsIntegration", "Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.");
-        states.append(stateFor(feature, partial ? IntegrationStatus::NeedsRepair
+                    "Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.")
+                : QCoreApplication::translate("OsIntegration",
+                    "Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.");
+        states.append(stateFor(feature, !missing.isEmpty() ? IntegrationStatus::NeedsRepair
             : any ? IntegrationStatus::Enabled
             : canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported,
             any, canModify, explanation));
@@ -245,7 +192,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     });
     // Read before any change. Entries of another installation that this save
     // takes over stay enabled unless this request switches them off.
-    const ContextMenuSet contextMenus = inspectContextMenus(options);
+    const ContextMenuSet contextMenus = ContextMenuSet::inspect(options);
     const bool handover = contextsChanged && contextMenus.hasOtherInstallation();
     if (handover) {
         for (IntegrationFeature feature : contextFeatures()) {
@@ -259,17 +206,13 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     }
     QVector<IntegrationResult> results;
     // Validate every shared XDG target before making any changes. In particular,
-    // do not install a Dolphin file from one copy and then discover that the
-    // common Nautilus script was edited by the user.
+    // do not install a Dolphin file from one copy and then discover that a
+    // common script was edited by the user.
     if (!options.snap && !launcherPath(options).isEmpty() && contextsChanged) {
         QString conflict;
-        if (contextMenus.script.ownership == FileOwnership::Unverified) {
-            conflict = contextMenus.script.error;
-        }
         for (const IntegrationRequest &request : requests) {
-            const OwnedFileState menu = contextMenus.serviceMenus.value(request.feature);
-            if (conflict.isEmpty() && menu.ownership == FileOwnership::Unverified) {
-                conflict = menu.error;
+            if (conflict.isEmpty() && request.feature != IntegrationFeature::ImageAndCbzAssociation) {
+                conflict = contextMenus.conflict(request.feature);
             }
         }
         if (!conflict.isEmpty()) {
@@ -281,11 +224,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
     }
     // Captured before any file changes: the context-menu icons are removed
     // last, after the entries that prove they are ours are already gone.
-    bool contextEntryOwned = contextMenus.script.ownership == FileOwnership::This;
-    for (IntegrationFeature feature : contextFeatures()) {
-        contextEntryOwned = contextEntryOwned ||
-            contextMenus.serviceMenus.value(feature).ownership == FileOwnership::This;
-    }
+    const bool contextEntryOwned = contextMenus.thisInstallationOwnsAny();
     bool desiredContextEnabled = false;
     for (IntegrationFeature feature : contextFeatures()) {
         desiredContextEnabled = desiredContextEnabled || desired.value(feature);
@@ -296,15 +235,6 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
         contextIconReady = ensureContextMenuIcon(options, contextEntryOwned, &contextIconError);
     }
     bool contextOperationsSucceeded = contextIconReady;
-    constexpr QFileDevice::Permissions executableFile =
-        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
-        QFileDevice::ReadGroup | QFileDevice::ExeGroup | QFileDevice::ReadOther |
-        QFileDevice::ExeOther;
-    const auto writeServiceMenu = [&](IntegrationFeature feature, QString *error) {
-        return writeOwned(serviceMenuPath(options, feature),
-                          serviceMenuBody(feature, options, catalog).toUtf8(), executableFile,
-                          ownerIdentity(options), error, handover);
-    };
     // The first context-menu request reports failures of the shared files.
     const auto reportContextFailure = [&](const QString &error) {
         contextOperationsSucceeded = false;
@@ -337,29 +267,26 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
         } else if (launcherPath(options).isEmpty()) {
             error = QCoreApplication::translate("OsIntegration", "The application launcher could not be located.");
         } else {
-            const QString path = serviceMenuPath(options, request.feature);
-            if (request.enabled) {
-                success = writeServiceMenu(request.feature, &error);
-            } else {
-                success = removeOwned(path, ownerIdentity(options), &error, handover);
-            }
+            success = request.enabled ? contextMenus.writeGroup(request.feature, handover, &error)
+                                      : contextMenus.removeGroup(request.feature, handover, &error);
         }
         if (request.feature != IntegrationFeature::ImageAndCbzAssociation && !success) {
             contextOperationsSucceeded = false;
         }
         results.append({request.feature, success, error});
     }
-    // Entries of the other installation that this save did not ask about
-    // move along, so the whole set opens this installation afterwards.
-    if (handover && contextIconReady && !options.snap && !launcherPath(options).isEmpty()) {
+    // Enabled groups that this save did not ask about are completed: the
+    // other installation's entries move along in a handover, so the whole set
+    // opens this installation afterwards, and entries of file managers that
+    // an older version did not write are added.
+    if (contextsChanged && contextIconReady && !options.snap &&
+        !launcherPath(options).isEmpty()) {
         for (IntegrationFeature feature : contextFeatures()) {
             const bool requested = std::any_of(requests.cbegin(), requests.cend(),
                 [feature](const auto &request) { return request.feature == feature; });
             QString error;
-            if (!requested &&
-                contextMenus.serviceMenus.value(feature).ownership ==
-                    FileOwnership::OtherInstallation &&
-                !writeServiceMenu(feature, &error)) {
+            if (!requested && desired.value(feature) &&
+                !contextMenus.completeGroup(feature, handover, &error)) {
                 reportContextFailure(error);
             }
         }
@@ -373,13 +300,8 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
                 enabled.insert(feature);
             }
         }
-        const QString path = contextMenus.scriptPath;
         QString error;
-        const bool success = enabled.isEmpty()
-            ? removeOwned(path, ownerIdentity(options), &error, handover)
-            : writeOwned(path, nautilusScriptBody(options, enabled).toUtf8(),
-                         executableFile, ownerIdentity(options), &error, handover);
-        if (!success) {
+        if (!contextMenus.writeScripts(enabled, handover, &error)) {
             reportContextFailure(error);
         }
     }

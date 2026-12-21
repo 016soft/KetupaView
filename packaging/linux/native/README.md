@@ -17,7 +17,7 @@ associations, and do not run `xdg-mime default` from package scripts.
 
 Package scripts may run `update-desktop-database` for the staged desktop-file
 directory when their distribution requires it. They must not overwrite a user's
-default choice. Optional Dolphin/Nautilus entries remain per-user and are
+default choice. Optional Dolphin/Nemo/Nautilus/Caja entries remain per-user and are
 managed from KetupaView Preferences; packages must not write those user files
 under `/usr` or remove them on uninstall. No PKGBUILD/AUR recipe is provided.
 

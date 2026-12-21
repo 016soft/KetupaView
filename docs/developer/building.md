@@ -168,7 +168,7 @@ generator.
 Smoke tests, the file-size check and the Python test scripts are described in
 [testing](testing.md).
 
-## Isolated Codex/agent builds
+## Isolated agent builds
 
 Agents must not configure or clean `build/ide/`. Reuse the shared CMake
 definitions while overriding the binary directory for each task:
