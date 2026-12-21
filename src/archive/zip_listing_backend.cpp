@@ -4,8 +4,8 @@
 
 #include <QCoreApplication>
 
-#include <ketupaview/archive/archive_format.h>
-#include <ketupaview/core/natural_order.h>
+#include "archive_format.h"
+#include "core/natural_order.h"
 #include "../performance/navigation_performance.h"
 
 #include <QDateTime>

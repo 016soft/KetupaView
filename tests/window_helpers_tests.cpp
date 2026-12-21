@@ -3,9 +3,9 @@
 // arguments and the user-visible text derived from viewer state.
 #include "platform/new_instance_launcher.h"
 #include "window/chrome_style_sheets.h"
-#include "window/open_source_dialogs.h"
-#include "window/viewer_command_trace.h"
-#include "window/viewer_settings_store.h"
+#include "dialogs/open_source_dialogs.h"
+#include "commands/viewer_command_trace.h"
+#include "app/viewer_settings_store.h"
 #include "window/viewer_text.h"
 
 #include <QCoreApplication>

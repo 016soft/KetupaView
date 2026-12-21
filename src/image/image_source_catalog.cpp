@@ -4,12 +4,12 @@
 #include "../performance/navigation_performance.h"
 #include "../platform/document_portal_path.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/archive/archive_format.h>
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/collection_path.h>
-#include <ketupaview/core/file_name_case.h>
-#include <ketupaview/core/natural_order.h>
+#include "archive/archive_backend.h"
+#include "archive/archive_format.h"
+#include "core/cancellation.h"
+#include "core/collection_path.h"
+#include "core/file_name_case.h"
+#include "core/natural_order.h"
 
 #include <QDateTime>
 #include <QCryptographicHash>

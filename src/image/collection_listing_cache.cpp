@@ -1,6 +1,6 @@
 #include "collection_listing_cache.h"
 
-#include <ketupaview/core/collection_path.h>
+#include "core/collection_path.h"
 
 #include <QDir>
 

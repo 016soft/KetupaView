@@ -4,7 +4,7 @@
 #include "update_dialogs.h"
 #include "../platform/installer_app_mutex.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #include <QCoreApplication>
 #include <QDateTime>

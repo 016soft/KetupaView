@@ -1,8 +1,8 @@
 #include "main_window_smoke_tests.h"
-#include "window/source_session.h"
+#include "navigation/source_session.h"
 #include "image/image_canvas.h"
 #include "navigation/image_navigation_controller.h"
-#include <ketupaview/archive/archive_backend.h>
+#include "archive/archive_backend.h"
 #include <QCoreApplication>
 #include <QAbstractButton>
 #include <QAction>
@@ -137,7 +137,7 @@ bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QS
             QFileInfo::exists(positionDataDirectory)) {
             return fail(28);
         }
-        rememberingWindow.navigate(true);
+        rememberingWindow.navigationCommands_->navigatePage(true);
         if (!rememberingWindow.waitForPendingLoads(5000) ||
             rememberingWindow.sourceSession_->currentEntryPath() != QStringLiteral("nested/page10.png")) {
             return fail(29);
@@ -202,7 +202,7 @@ bool MainWindowSmokeTests::archiveSmokeTest(const QString &archivePath, const QS
         QFileInfo(restoredWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("page1.png")) {
         return fail(38);
     }
-    restoredWindow.navigate(true);
+    restoredWindow.navigationCommands_->navigatePage(true);
     if (!restoredWindow.waitForPendingLoads(5000) ||
         QFileInfo(restoredWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("page2.png")) {
         return fail(39);

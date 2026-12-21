@@ -1,6 +1,6 @@
 // Fast page turning: steps in quick succession load only the page the user
 // stops on.
-#include "window/page_step_scheduler.h"
+#include "navigation/page_step_scheduler.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>

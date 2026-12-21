@@ -2,7 +2,7 @@
 
 #include "image/page_formats.h"
 
-#include <ketupaview/core/image_sequence.h>
+#include "core/image_sequence.h"
 
 #include <QAbstractListModel>
 #include <QCache>

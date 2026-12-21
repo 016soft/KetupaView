@@ -1,4 +1,4 @@
-#include <ketupaview/core/application_log.h>
+#include "application_log.h"
 
 #include <QCoreApplication>
 #include <QDateTime>

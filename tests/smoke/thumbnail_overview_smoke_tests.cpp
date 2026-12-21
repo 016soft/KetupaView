@@ -3,7 +3,7 @@
 #include "navigation/image_navigation_controller.h"
 #include "thumbnails/thumbnail_list_model.h"
 #include "thumbnails/thumbnail_overview_window.h"
-#include "window/source_session.h"
+#include "navigation/source_session.h"
 
 #include <QAction>
 #include <QApplication>

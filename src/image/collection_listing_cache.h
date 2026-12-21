@@ -2,7 +2,7 @@
 
 #include "image_source_catalog.h"
 
-#include <ketupaview/core/image_cache_budget.h>
+#include "core/image_cache_budget.h"
 
 #include <QCache>
 #include <QQueue>

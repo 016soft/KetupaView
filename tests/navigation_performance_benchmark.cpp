@@ -1,4 +1,5 @@
-#include "main_window.h"
+#include "app/main_window.h"
+#include "navigation/navigation_commands.h"
 
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
@@ -585,7 +586,7 @@ public:
         std::cerr << "BENCH switch " << scenario.toStdString() << ' ' << iteration
                   << " start" << std::endl;
         collector.clear();
-        window.navigateCollection(forward);
+        window.navigationCommands_->navigateCollection(forward);
         const auto eventsAtStart = collector.snapshot();
         ketupaview::ui::NavigationOperationId operationId = 0;
         for (auto it = eventsAtStart.crbegin(); it != eventsAtStart.crend(); ++it) {

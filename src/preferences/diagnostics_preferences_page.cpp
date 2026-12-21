@@ -3,7 +3,7 @@
 #include "wrapped_note.h"
 #include "../performance/performance_diagnostics.h"
 
-#include <ketupaview/core/logging_settings.h>
+#include "core/logging_settings.h"
 
 #include <QCheckBox>
 #include <QComboBox>

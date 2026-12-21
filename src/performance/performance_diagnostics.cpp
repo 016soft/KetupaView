@@ -1,12 +1,12 @@
 #include "performance_diagnostics.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include "navigation_trace_session.h"
 #include "performance_report.h"
 #include "process_memory.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #include <QDateTime>
 #include <QDir>

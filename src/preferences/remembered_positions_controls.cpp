@@ -1,6 +1,6 @@
 #include "remembered_positions_controls.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QCheckBox>
 #include <QMessageBox>

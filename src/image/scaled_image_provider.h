@@ -2,7 +2,7 @@
 
 #include "../performance/navigation_performance.h"
 
-#include <ketupaview/core/image_cache_budget.h>
+#include "core/image_cache_budget.h"
 
 #include <QCache>
 #include <QElapsedTimer>

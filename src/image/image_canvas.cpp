@@ -72,16 +72,7 @@ void ImageCanvas::setImage(QImage image,
     reducedImage_.reset(image_.size(), fullSize);
     scaledCacheIdentity_ = std::move(scaledCacheIdentity);
     setScaledCacheIdentityForPixels();
-    firstPaintOperationId_ = !image_.isNull() ? operationId : 0;
-    imageSetTimestampNs_ = firstPaintOperationId_ != 0 &&
-                                   ketupaview::ui::NavigationPerformance::enabled()
-                               ? ketupaview::ui::NavigationPerformance::nowNs()
-                               : 0;
-    if (operationId != 0) {
-        ketupaview::ui::NavigationPerformance::instant(
-            operationId, ketupaview::ui::NavigationPerfStage::CanvasImageSet,
-            image_.sizeInBytes(), !image_.isNull());
-    }
+    firstPaint_.imageSet(operationId, image_.sizeInBytes(), !image_.isNull());
     scaledImages_->setSource(image_);
     rotationDegrees_ = 0;
     flippedHorizontal_ = false;
@@ -475,9 +466,7 @@ QSize ImageCanvas::highQualityTargetSize() const
 void ImageCanvas::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event)
-    const qint64 paintStartedNs = ketupaview::ui::NavigationPerformance::enabled()
-                                      ? ketupaview::ui::NavigationPerformance::nowNs()
-                                      : 0;
+    const qint64 paintStartedNs = ketupaview::ui::CanvasFirstPaintTrace::paintStartedNs();
     QPainter painter(this);
     painter.fillRect(rect(), backgroundColor_);
     if (image_.isNull()) {
@@ -489,8 +478,8 @@ void ImageCanvas::paintEvent(QPaintEvent *event)
         requestSharperImageIfNeeded();
     }
     overlays_.paintWarning(painter, rect(), font());
-    if (!image_.isNull() && firstPaintOperationId_ != 0) {
-        recordFirstPaint(paintStartedNs);
+    if (!image_.isNull()) {
+        firstPaint_.painted(paintStartedNs, size(), image_.sizeInBytes());
     }
 }
 
@@ -504,7 +493,7 @@ void ImageCanvas::paintImage(QPainter &painter)
     const QSize targetSize = highQualityTargetSize();
     const bool highQualityDownscale = targetSize.isValid();
     const QImage &drawImage = highQualityDownscale
-                                  ? scaledImages_->imageFor(targetSize, firstPaintOperationId_)
+                                  ? scaledImages_->imageFor(targetSize, firstPaint_.pendingOperation())
                                   : image_;
     // Scale from the drawn image's pixels to logical widget pixels. For an
     // exact high-quality image this maps one image pixel to one device pixel.
@@ -526,22 +515,6 @@ void ImageCanvas::paintImage(QPainter &painter)
                   drawScale * (flippedVertical_ ? -1.0 : 1.0));
     painter.drawImage(QPointF(-drawImage.width() / 2.0, -drawImage.height() / 2.0), drawImage);
     painter.restore();
-}
-
-void ImageCanvas::recordFirstPaint(qint64 paintStartedNs)
-{
-    using ketupaview::ui::NavigationPerformance;
-    using ketupaview::ui::NavigationPerfStage;
-    NavigationPerformance::instant(firstPaintOperationId_,
-                                   NavigationPerfStage::CanvasViewportWidth, width());
-    NavigationPerformance::instant(firstPaintOperationId_,
-                                   NavigationPerfStage::CanvasViewportHeight, height());
-    NavigationPerformance::record(firstPaintOperationId_, NavigationPerfStage::CanvasPaint,
-                                  paintStartedNs, image_.sizeInBytes(), true);
-    NavigationPerformance::record(firstPaintOperationId_, NavigationPerfStage::FirstPaint,
-                                  imageSetTimestampNs_);
-    firstPaintOperationId_ = 0;
-    imageSetTimestampNs_ = 0;
 }
 
 void ImageCanvas::resizeEvent(QResizeEvent *event)

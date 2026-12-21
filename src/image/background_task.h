@@ -2,7 +2,7 @@
 
 #include "image_source_catalog.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QFutureWatcher>
 #include <QObject>

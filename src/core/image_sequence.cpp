@@ -1,4 +1,4 @@
-#include <ketupaview/core/image_sequence.h>
+#include "image_sequence.h"
 
 #include <QString>
 

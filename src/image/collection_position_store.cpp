@@ -1,6 +1,6 @@
 #include "collection_position_store.h"
 
-#include <ketupaview/core/collection_path.h>
+#include "core/collection_path.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>

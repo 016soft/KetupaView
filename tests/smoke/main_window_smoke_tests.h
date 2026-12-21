@@ -1,6 +1,8 @@
 #pragma once
 
-#include "main_window.h"
+#include "app/main_window.h"
+#include "navigation/navigation_commands.h"
+#include "commands/viewer_command_dispatcher.h"
 
 #include <QScopeGuard>
 #include <QString>
@@ -9,7 +11,7 @@
 
 // The smoke-test scenarios: they drive a real MainWindow through its private
 // state (MainWindow names this class a friend) and are not part of the
-// shipped application, except viewerSmokeTest (see src/main.cpp).
+// shipped application, except viewerSmokeTest (see src/app/main.cpp).
 class MainWindowSmokeTests final : public MainWindow {
 public:
     using MainWindow::MainWindow;
@@ -30,6 +32,8 @@ public:
                                            int *failureStep = nullptr);
     [[nodiscard]] bool archiveSizeLimitSmokeTest(const QString &archivePath,
                                                  int *failureStep = nullptr);
+    // What the loading indicator shows for each kind of wait.
+    [[nodiscard]] bool loadingStateSmokeTest();
     [[nodiscard]] bool dragDropSmokeTest(const QString &path,
                                          const QString &expectedEntryPath = {});
     // Opens `archivePath` (at least three image pages, all fitting in the
@@ -40,6 +44,16 @@ public:
                                                   const QString &screenshotPath = {});
 
 private:
+    // Page and collection steps and commands as the keyboard would send them.
+    void navigate(bool forward) { navigationCommands_->navigatePage(forward); }
+    void navigateCollection(bool forward) { navigationCommands_->navigateCollection(forward); }
+    void dispatchCommand(ketupaview::ViewerCommand command,
+                         std::optional<QPointF> pointerPosition = std::nullopt,
+                         const QString &input = QStringLiteral("unknown"))
+    {
+        commands_->dispatch(command, pointerPosition, input);
+    }
+
     // The scenarios step through pages programmatically and check that each
     // one loads, so pages turned quickly must not be skipped (that skipping
     // is covered by ketupaview_page_step_scheduler_tests). Restored when the

@@ -1,4 +1,4 @@
-#include <ketupaview/core/logging_settings.h>
+#include "logging_settings.h"
 
 #include <QDir>
 #include <QFileInfo>

@@ -8,8 +8,8 @@
 #include "navigation/image_navigation_controller.h"
 #include "video/video_formats.h"
 
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/collection_path.h>
+#include "core/cancellation.h"
+#include "core/collection_path.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>

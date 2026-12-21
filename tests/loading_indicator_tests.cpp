@@ -3,8 +3,8 @@
 #include "image/loading_activity.h"
 #include "navigation/image_page_sequence_controller.h"
 #include "video/video_formats.h"
-#include "window/loading_indicator.h"
-#include "window/toast_notification.h"
+#include "overlays/loading_indicator.h"
+#include "overlays/toast_notification.h"
 
 #include <QApplication>
 #include <QElapsedTimer>

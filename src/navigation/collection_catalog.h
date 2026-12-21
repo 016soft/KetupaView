@@ -3,8 +3,8 @@
 #include "../image/image_source_catalog.h"
 #include "../performance/navigation_performance.h"
 
-#include <ketupaview/core/collection_navigator.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/collection_navigator.h"
+#include "core/viewer_preferences.h"
 
 #include <QPointer>
 #include <QString>

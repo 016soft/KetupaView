@@ -3,7 +3,7 @@
 #include "image/image_loading_controller.h"
 #include "window/minimized_memory_release.h"
 
-#include <ketupaview/core/image_sequence.h>
+#include "core/image_sequence.h"
 
 #include <QApplication>
 #include <QWidget>

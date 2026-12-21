@@ -3,8 +3,8 @@
 #include "image/background_task.h"
 #include "image/image_decoder.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/archive/archive_format.h>
+#include "archive/archive_backend.h"
+#include "archive/archive_format.h"
 
 #include <QDeadlineTimer>
 #include <QHash>

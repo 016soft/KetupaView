@@ -1,5 +1,5 @@
 #include "main_window_smoke_tests.h"
-#include "window/source_session.h"
+#include "navigation/source_session.h"
 
 #include "image/image_canvas.h"
 #include "image/image_loading_controller.h"
@@ -205,7 +205,7 @@ bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QS
             return fail(22);
         }
         for (int index = 0; index < 3; ++index) {
-            rememberingWindow.navigate(true);
+            rememberingWindow.navigationCommands_->navigatePage(true);
             if (!rememberingWindow.waitForPendingLoads(10000)) {
                 return fail(23);
             }
@@ -239,7 +239,7 @@ bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QS
     }
     QElapsedTimer switchTimer;
     switchTimer.start();
-    collectionWindow.navigateCollection(true);
+    collectionWindow.navigationCommands_->navigateCollection(true);
     if (!collectionWindow.waitForPendingLoads(10000) ||
         QFileInfo(collectionWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("02-comic.cbr")) {
         return fail(31);
@@ -247,7 +247,7 @@ bool MainWindowSmokeTests::rarArchiveSmokeTest(const QString &rar3Path, const QS
     QTextStream(stdout) << "RAR_UI_PERF collection_rar_to_cbr_ns="
                         << switchTimer.nsecsElapsed() << Qt::endl;
     switchTimer.restart();
-    collectionWindow.navigateCollection(false);
+    collectionWindow.navigationCommands_->navigateCollection(false);
     if (!collectionWindow.waitForPendingLoads(10000) ||
         QFileInfo(collectionWindow.sourceSession_->currentPath()).fileName() != QStringLiteral("01-rar.rar")) {
         return fail(32);

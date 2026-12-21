@@ -4,12 +4,13 @@
 #include <QImage>
 #include <QWidget>
 
-#include <ketupaview/core/image_cache_budget.h>
-#include <ketupaview/core/view_transform.h>
-#include <ketupaview/core/viewer_preferences.h>
-#include <ketupaview/core/viewer_command.h>
+#include "core/image_cache_budget.h"
+#include "core/view_transform.h"
+#include "core/viewer_preferences.h"
+#include "core/viewer_command.h"
 #include "../performance/navigation_performance.h"
 #include "../theme/viewer_theme.h"
+#include "canvas_first_paint_trace.h"
 #include "canvas_mouse_controller.h"
 #include "canvas_overlays.h"
 #include "reduced_image_tracker.h"
@@ -152,8 +153,6 @@ private:
     // the current mode/zoom draws the source image directly.
     [[nodiscard]] QSize highQualityTargetSize() const;
     void paintImage(QPainter &painter);
-    // Records the navigation trace stages of the first paint of an image.
-    void recordFirstPaint(qint64 paintStartedNs);
     // Asks for a sharper image when the view needs more pixels than shown.
     void requestSharperImageIfNeeded();
     void queueSharperImageRequest(QSize requiredSize);
@@ -179,8 +178,7 @@ private:
     ketupaview::ImageScalingMode scalingMode_ = ketupaview::ImageScalingMode::HighQuality;
     QColor backgroundColor_;
     QString placeholderMessage_;
-    ketupaview::ui::NavigationOperationId firstPaintOperationId_ = 0;
-    qint64 imageSetTimestampNs_ = 0;
+    ketupaview::ui::CanvasFirstPaintTrace firstPaint_;
     ketupaview::ui::CanvasOverlays overlays_;
     ketupaview::ui::CanvasMouseController mouse_;
 };

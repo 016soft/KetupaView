@@ -1,8 +1,8 @@
 // Tests for the video row of the media controls: it appears only in video
 // mode, shows the player's reported state and sends the user's changes back.
 // Set KETUPAVIEW_TEST_SCREENSHOT_DIR to also save a picture of the panel.
-#include "window/media_control_panel.h"
-#include "window/video_transport_bar.h"
+#include "media_controls/media_control_panel.h"
+#include "media_controls/video_transport_bar.h"
 
 #include <QApplication>
 #include <QDir>

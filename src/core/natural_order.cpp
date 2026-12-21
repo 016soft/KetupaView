@@ -1,4 +1,4 @@
-#include <ketupaview/core/natural_order.h>
+#include "natural_order.h"
 
 namespace ketupaview {
 namespace {

@@ -4,7 +4,7 @@
 #include "../performance/navigation_performance.h"
 #include "../performance/trace_outcome.h"
 
-#include <ketupaview/core/image_sequence.h>
+#include "core/image_sequence.h"
 
 #include <QPointer>
 #include <QString>

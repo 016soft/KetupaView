@@ -1,5 +1,5 @@
 #include "main_window_smoke_tests.h"
-#include "window/source_session.h"
+#include "navigation/source_session.h"
 #include "image/image_canvas.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>

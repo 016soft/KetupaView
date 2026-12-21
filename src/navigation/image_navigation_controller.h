@@ -5,9 +5,9 @@
 #include "image/image_collection_state.h"
 #include "../performance/navigation_performance.h"
 
-#include <ketupaview/core/collection_navigator.h>
-#include <ketupaview/core/image_sequence.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/collection_navigator.h"
+#include "core/image_sequence.h"
+#include "core/viewer_preferences.h"
 
 #include <QObject>
 #include <QString>

@@ -12,8 +12,8 @@
 #include <QPointer>
 #include <QTimer>
 
-#include <ketupaview/archive/archive_format.h>
-#include <ketupaview/core/collection_path.h>
+#include "archive/archive_format.h"
+#include "core/collection_path.h"
 
 #include <algorithm>
 #include <utility>

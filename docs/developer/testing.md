@@ -30,12 +30,30 @@ ctest --test-dir <build-dir> -R '^ketupaview_rar_archive_tests$' --output-on-fai
 - The shipped `ketupaview` keeps only the two diagnostics that are run on
   finished packages, both listed in `--help`:
   `--startup-smoke-test <source> [--expect-empty]` and `--viewer-smoke-test`.
+- `ketupaview_production_boundary_tests` (`scripts/check-production-boundary.py`)
+  fails when the shipped targets compile or link other test code, include a
+  header from `tests/`, or read a new `KETUPAVIEW_TEST_*` variable. A new
+  package self-check goes on its allow-list with a reason.
 
 ## File-size check
 
 `ketupaview_file_size_tests` fails when a `src/**/*.cpp` file exceeds 600
-lines and is not on the allow-list in `scripts/check-file-sizes.py`, which
-states why the file stays whole.
+lines and is not on the allow-list in `scripts/check-file-sizes.py`. Each
+entry states why the file stays whole, its planned split and its maximum,
+which only goes down; an entry fails once its file is back under the limit.
+Files above 540 lines are listed as notices. `ketupaview_file_size_check_tests`
+(`tests/file_size_check_tests.py`) tests these rules.
+
+## Window, threading and command tests
+
+| Test | Checks |
+| --- | --- |
+| `ketupaview_preferences_fit_tests` | Preferences fits small screens in every language at 11 pt: minimum size, no scrolling on a large screen, no sideways scrolling on a 1366×768 laptop at 125 % |
+| `ketupaview_os_integration_page_tests` (Linux) | OS Integration work off the GUI thread: busy state, refused overlap, event-loop gaps during a slow helper, closing or destroying the dialog mid-apply |
+| `ketupaview_integration_task_runner_tests` | The background runner on Linux and Windows, including the Windows registry redirect on the worker thread |
+| `ketupaview_viewer_command_dispatcher_tests` | Viewer commands, zoom, fullscreen/Escape, navigation boundaries and their toasts, command traces |
+| `ketupaview_loading_state_smoke` | What `SourceSession` reports to the loading indicator: opening, a page request with its name, a starting video, video extraction, page-list and collection waits, and idle afterwards |
+| `ketupaview_navigation_trace_recorder_tests` | Trace records, stage durations, session start/end, first-paint recording |
 
 ## Python tests that run without a build
 

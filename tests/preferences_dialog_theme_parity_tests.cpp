@@ -1,7 +1,8 @@
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
+#include "os_integration_page_wait.h"
 #include "preferences_dialog_theme_diagnostics.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
@@ -438,6 +439,7 @@ int main(int argc, char **argv)
                                     controlsMatchPalette(darkDialog, darkColors);
     darkDialog.show();
     app.processEvents();
+    ok &= preferences_test::waitForOsIntegrationIdle(darkDialog);
     const DialogMetrics darkMetrics = measureDialog(darkDialog, app);
     preferences_test::printThemeDiagnostics(ketupaview::AppearanceMode::Dark, app, darkDialog);
     darkDialog.hide();
@@ -457,6 +459,7 @@ int main(int argc, char **argv)
         lightAppearance->currentData().toInt() == static_cast<int>(ketupaview::AppearanceMode::Light);
     lightDialog.show();
     app.processEvents();
+    ok &= preferences_test::waitForOsIntegrationIdle(lightDialog);
     const DialogMetrics lightMetrics = measureDialog(lightDialog, app);
     preferences_test::printThemeDiagnostics(ketupaview::AppearanceMode::Light, app, lightDialog);
     lightDialog.hide();
@@ -465,6 +468,7 @@ int main(int argc, char **argv)
     PreferencesDialog darkRoundTrip(samePreferences);
     darkRoundTrip.show();
     app.processEvents();
+    ok &= preferences_test::waitForOsIntegrationIdle(darkRoundTrip);
     const DialogMetrics darkRoundTripMetrics = measureDialog(darkRoundTrip, app);
     darkRoundTrip.hide();
 

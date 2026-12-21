@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ketupaview/core/slideshow_sequence.h>
+#include "core/slideshow_sequence.h"
 
 #include <QObject>
 #include <QTimer>

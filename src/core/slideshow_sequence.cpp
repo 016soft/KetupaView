@@ -1,4 +1,4 @@
-#include <ketupaview/core/slideshow_sequence.h>
+#include "slideshow_sequence.h"
 
 #include <algorithm>
 #include <numeric>

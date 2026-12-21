@@ -1,6 +1,6 @@
 #include "scaled_image_provider.h"
 
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/viewer_preferences.h"
 
 #include <QTimer>
 

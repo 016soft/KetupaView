@@ -1,7 +1,7 @@
 #pragma once
 
-#include <ketupaview/core/image_sequence.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/image_sequence.h"
+#include "core/viewer_preferences.h"
 
 #include "theme/viewer_theme.h"
 

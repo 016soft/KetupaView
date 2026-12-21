@@ -3,7 +3,7 @@
 #include "decoded_image_cache.h"
 #include "page_decode.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QObject>
 #include <QSize>

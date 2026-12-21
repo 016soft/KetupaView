@@ -2,7 +2,7 @@
 
 #include "image/image_canvas.h"
 #include "image/image_decoder.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QCoreApplication>
 #include <QDateTime>

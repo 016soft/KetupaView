@@ -3,8 +3,8 @@
 #include "thumbnail_disk_cache.h"
 #include "image/page_formats.h"
 
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/image_sequence.h>
+#include "core/cancellation.h"
+#include "core/image_sequence.h"
 
 #include <QImage>
 #include <QList>

@@ -4,9 +4,9 @@
 #include "image_decoder.h"
 #include "image_source_catalog.h"
 
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/image_sequence.h>
-#include <ketupaview/core/viewer_preferences.h>
+#include "core/cancellation.h"
+#include "core/image_sequence.h"
+#include "core/viewer_preferences.h"
 
 #include <QDeadlineTimer>
 #include <QHash>

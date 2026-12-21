@@ -4,6 +4,7 @@
 //   ketupaview_smoke_tests --smoke-test
 //   ketupaview_smoke_tests --preferences-smoke-test
 //   ketupaview_smoke_tests --viewer-smoke-test
+//   ketupaview_smoke_tests --loading-state-smoke-test
 //   ketupaview_smoke_tests --archive-smoke-test <archive> <empty-archive>
 //   ketupaview_smoke_tests --startup-smoke-test <source> [--expect-empty]
 
@@ -28,6 +29,9 @@ int main(int argc, char *argv[])
     }
     if (scenario == QStringLiteral("--preferences-smoke-test")) {
         return window.preferencesSmokeTest() ? 0 : 1;
+    }
+    if (scenario == QStringLiteral("--loading-state-smoke-test")) {
+        return window.loadingStateSmokeTest() ? 0 : 1;
     }
     if (scenario == QStringLiteral("--viewer-smoke-test")) {
         return window.viewerSmokeTest() ? 0 : 1;

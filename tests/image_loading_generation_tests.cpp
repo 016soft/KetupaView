@@ -1,6 +1,6 @@
 #include "image/image_loading_controller.h"
 
-#include <ketupaview/core/cancellation.h>
+#include "core/cancellation.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>

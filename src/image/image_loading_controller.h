@@ -12,11 +12,11 @@
 #include "sharper_image_loader.h"
 #include "../performance/navigation_performance.h"
 
-#include <ketupaview/archive/archive_backend.h>
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/collection_navigator.h>
-#include <ketupaview/core/image_cache_budget.h>
-#include <ketupaview/core/image_sequence.h>
+#include "archive/archive_backend.h"
+#include "core/cancellation.h"
+#include "core/collection_navigator.h"
+#include "core/image_cache_budget.h"
+#include "core/image_sequence.h"
 
 #include <QObject>
 #include <QStringList>

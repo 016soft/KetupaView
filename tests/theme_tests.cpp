@@ -3,14 +3,15 @@
 // EXIF box keeps their behavior.
 // Set KETUPAVIEW_TEST_SCREENSHOT_DIR to also save a picture of each theme.
 #include "image/image_information_overlay.h"
+#include "theme/application_theme.h"
 #include "theme/notification_style.h"
 #include "theme/theme_file.h"
 #include "theme/theme_store.h"
 #include "theme/viewer_theme.h"
-#include "window/loading_indicator.h"
-#include "window/media_control_panel.h"
-#include "window/media_control_style.h"
-#include "window/toast_notification.h"
+#include "overlays/loading_indicator.h"
+#include "media_controls/media_control_panel.h"
+#include "media_controls/media_control_style.h"
+#include "overlays/toast_notification.h"
 
 #include <QApplication>
 #include <QDir>
@@ -24,6 +25,7 @@
 #include <QSet>
 #include <QSlider>
 #include <QTemporaryDir>
+#include <QStyleHints>
 #include <QToolButton>
 
 #include <functional>
@@ -517,10 +519,33 @@ void saveScreenshots(const QString &directory)
 
 } // namespace
 
+// The one application appearance path sets the palette of the chosen mode
+// (and, on Windows, the matching Qt color-scheme hint first).
+bool applicationAppearance()
+{
+    bool ok = true;
+    for (const auto mode : {ketupaview::AppearanceMode::Light, ketupaview::AppearanceMode::Dark}) {
+        const ketupaview::ui::ThemeColors colors = ketupaview::ui::applyApplicationAppearance(mode);
+        const ketupaview::ui::ThemeColors expected = ketupaview::ui::themeColors(mode);
+        ok &= check(colors.surface == expected.surface &&
+                        QApplication::palette().color(QPalette::Window) == expected.surface &&
+                        QApplication::palette().color(QPalette::WindowText) == expected.text,
+                    "applyApplicationAppearance sets the palette of the chosen mode");
+#if defined(Q_OS_WIN)
+        ok &= check(QGuiApplication::styleHints()->colorScheme() ==
+                        (mode == ketupaview::AppearanceMode::Light ? Qt::ColorScheme::Light
+                                                                   : Qt::ColorScheme::Dark),
+                    "applyApplicationAppearance sets the Windows color-scheme hint");
+#endif
+    }
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     QApplication application(argc, argv);
     bool ok = builtIns();
+    ok &= applicationAppearance();
     ok &= parsing();
     ok &= templateFile();
     ok &= storeWatchesFile();

@@ -12,13 +12,16 @@
 
 namespace ketupaview::ui {
 
+class NavigationTraceRecorder;
+
 // Records navigation commands from beginCommand() to their outcome, with the
 // pipeline stages NavigationPerformance reports in between, and hands the
-// records to a sink. Only one session records at a time; a second one stays
-// inactive. Create and destroy sessions on the GUI thread.
+// records to a sink; NavigationTraceRecorder does the bookkeeping. Only one
+// session records at a time; a second one stays inactive. Create and destroy
+// sessions on the GUI thread.
+
 class NavigationTraceSession final : public QObject {
 public:
-    struct Core;
 
     // --perf-log: streams JSONL to a new file at `absolutePath`.
     NavigationTraceSession(const QString &absolutePath, const QString &scenario,
@@ -49,7 +52,7 @@ private:
     void start(std::shared_ptr<NavigationTraceSink> sink, const QString &scenario,
                const QString &mode);
 
-    std::shared_ptr<Core> core_;
+    std::shared_ptr<NavigationTraceRecorder> core_;
     quint64 observerSubscription_ = 0;
     qint64 lastEventLoopTickNs_ = 0;
     QTimer eventLoopTimer_;

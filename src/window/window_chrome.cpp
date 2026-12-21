@@ -2,7 +2,7 @@
 #include "chrome_style_sheets.h"
 #include "frameless_window_controller.h"
 #include "title_bar_button.h"
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QApplication>
 #include <QColor>

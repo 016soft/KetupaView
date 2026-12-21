@@ -3,9 +3,9 @@
 // logs, handler recursion, and the JPEG cancellation filter installed on top.
 #include "image/cancelled_decode_log_filter.h"
 
-#include <ketupaview/core/application_log.h>
-#include <ketupaview/core/cancellation.h>
-#include <ketupaview/core/log_categories.h>
+#include "core/application_log.h"
+#include "core/cancellation.h"
+#include "core/log_categories.h"
 
 #include <QCoreApplication>
 #include <QDir>

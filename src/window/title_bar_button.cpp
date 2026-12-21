@@ -1,6 +1,6 @@
 #include "title_bar_button.h"
 
-#include "ui/application_theme.h"
+#include "theme/application_theme.h"
 
 #include <QEnterEvent>
 #include <QPainter>

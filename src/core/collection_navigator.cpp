@@ -1,7 +1,7 @@
-#include <ketupaview/core/collection_navigator.h>
+#include "collection_navigator.h"
 
-#include <ketupaview/core/collection_path.h>
-#include <ketupaview/core/natural_order.h>
+#include "collection_path.h"
+#include "natural_order.h"
 
 #include <QString>
 

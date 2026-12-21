@@ -1,4 +1,5 @@
 #include "image_loading_operations.h"
+#include "video_page_loading.h"
 
 #include <QCoreApplication>
 #include <QThread>

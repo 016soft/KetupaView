@@ -1,6 +1,6 @@
 #include "qt_video_player.h"
 
-#include <ketupaview/core/log_categories.h>
+#include "core/log_categories.h"
 
 #include <QAudio>
 #include <QAudioOutput>

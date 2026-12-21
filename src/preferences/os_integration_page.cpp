@@ -11,9 +11,12 @@
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QSignalBlocker>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <utility>
 
 using ketupaview::FilePickerMode;
 using ketupaview::platform::IntegrationFeature;
@@ -32,11 +35,19 @@ std::size_t featureIndex(IntegrationFeature feature)
 } // namespace
 
 OsIntegrationPage::OsIntegrationPage(const ketupaview::ViewerPreferences &preferences,
-                                     QWidget *parent)
+                                     QWidget *parent,
+                                     ketupaview::platform::IntegrationOptions integrationOptions)
     : QWidget(parent)
+    , runner_(std::move(integrationOptions))
 {
     setObjectName(QStringLiteral("osIntegrationPage"));
     auto *layout = new QVBoxLayout(this);
+    // What runs in the background; hidden when idle.
+    activityStatus_ = new QLabel(this);
+    activityStatus_->setObjectName(QStringLiteral("osIntegrationActivity"));
+    makeWrappedNote(activityStatus_);
+    activityStatus_->hide();
+    layout->addWidget(activityStatus_);
     auto *form = new QGridLayout;
     form->setColumnStretch(1, 1);
 
@@ -92,9 +103,14 @@ OsIntegrationPage::OsIntegrationPage(const ketupaview::ViewerPreferences &prefer
     track(IntegrationFeature::ImageAndCbzContextMenu);
     track(IntegrationFeature::ZipAnd7zContextMenu);
     track(IntegrationFeature::FolderContextMenu);
-    refreshStates();
-    touched_.fill(false);
+    connect(&runner_, &ketupaview::platform::IntegrationTaskRunner::inspected, this,
+            &OsIntegrationPage::showStates);
+    connect(&runner_, &ketupaview::platform::IntegrationTaskRunner::applied, this,
+            &OsIntegrationPage::finishApplying);
     setPreferences(preferences);
+    // The page opens at once; the rows fill in when the state was read.
+    setBusy(tr("Checking the current integration state…"));
+    runner_.inspect();
 }
 
 void OsIntegrationPage::addFilePickerGroup(QLayout *layout)
@@ -165,26 +181,49 @@ void OsIntegrationPage::updateRow(IntegrationFeature feature, QCheckBox *checkBo
         statusLabel->setText(tr("Integration status is unavailable."));
         return;
     }
-    const bool wasBlocked = checkBox->property("osIntegrationInitialized").toBool();
-    if (!wasBlocked) {
+    const bool initialized = checkBox->property("osIntegrationInitialized").toBool();
+    if (!initialized) {
+        // The OS state, not a user change: keep it out of touched_.
+        const QSignalBlocker blocker(checkBox);
         checkBox->setChecked(found->enabled);
         checkBox->setProperty("osIntegrationInitialized", true);
     }
     checkBox->setEnabled(found->canModify);
-    statusLabel->setText(tr("%1 — %2").arg(manager_.statusName(found->status), found->explanation));
+    statusLabel->setText(tr("%1 — %2").arg(
+        ketupaview::platform::IntegrationManager::statusName(found->status),
+        found->explanation));
 }
 
-void OsIntegrationPage::refreshStates()
+void OsIntegrationPage::setBusy(const QString &activity)
 {
-    states_ = manager_.inspect();
+    for (QCheckBox *checkBox : {association_, imageAndCbz_, zipAnd7z_, folders_}) {
+        checkBox->setEnabled(false);
+    }
+    activityStatus_->setText(activity);
+    activityStatus_->show();
+}
+
+void OsIntegrationPage::showStates(const QVector<IntegrationState> &states)
+{
+    states_ = states;
     updateRow(IntegrationFeature::ImageAndCbzAssociation, association_, associationStatus_);
     updateRow(IntegrationFeature::ImageAndCbzContextMenu, imageAndCbz_, imageAndCbzStatus_);
     updateRow(IntegrationFeature::ZipAnd7zContextMenu, zipAnd7z_, zipAnd7zStatus_);
     updateRow(IntegrationFeature::FolderContextMenu, folders_, foldersStatus_);
+    activityStatus_->hide();
+    activityStatus_->clear();
 }
 
-bool OsIntegrationPage::applyChanges()
+bool OsIntegrationPage::hasPendingChanges() const
 {
+    return std::find(touched_.cbegin(), touched_.cend(), true) != touched_.cend();
+}
+
+bool OsIntegrationPage::startApplyingChanges()
+{
+    if (isBusy() || !hasPendingChanges()) {
+        return false;
+    }
     const std::array<QCheckBox *, 4> checkBoxes{association_, imageAndCbz_, zipAnd7z_, folders_};
     const std::array<IntegrationFeature, 4> features{
         IntegrationFeature::ImageAndCbzAssociation,
@@ -197,15 +236,31 @@ bool OsIntegrationPage::applyChanges()
             requests.append({features[index], checkBoxes[index]->isChecked()});
         }
     }
-    if (requests.isEmpty()) {
-        return true;
-    }
-    const QVector<IntegrationResult> results = manager_.apply(requests);
+    applying_ = true;
+    setBusy(tr("Applying the integration changes…"));
+    runner_.apply(std::move(requests));
+    emit applyingChanged(true);
+    // A quick apply finishes without anyone seeing this page.
+    QTimer::singleShot(400, this, [this] {
+        if (applying_) {
+            emit needsAttention();
+        }
+    });
+    return true;
+}
+
+void OsIntegrationPage::finishApplying(const QVector<IntegrationResult> &results,
+                                       const QVector<IntegrationState> &states,
+                                       const QString &desktopFileId)
+{
+    applying_ = false;
 #ifdef Q_OS_LINUX
     // Registering or removing the AppImage's "Open with" entry changes which
     // desktop entry represents this copy. Windows created from now on use it;
     // windows that are already open keep their app ID until the next start.
-    QGuiApplication::setDesktopFileName(manager_.desktopFileId());
+    QGuiApplication::setDesktopFileName(desktopFileId);
+#else
+    Q_UNUSED(desktopFileId)
 #endif
     QStringList failures;
     for (const IntegrationResult &result : results) {
@@ -217,13 +272,15 @@ bool OsIntegrationPage::applyChanges()
             failures.append(tr("%1: %2").arg(label, result.diagnostic));
         }
     }
-    refreshStates();
+    showStates(states);
+    emit applyingChanged(false);
     if (!failures.isEmpty()) {
         errorStatus_->setText(tr("Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.\n%1")
                                   .arg(failures.join(QLatin1Char('\n'))));
-        return false;
+        emit needsAttention();
+        return;
     }
     touched_.fill(false);
     errorStatus_->clear();
-    return true;
+    emit changesApplied();
 }
