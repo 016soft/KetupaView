@@ -1,5 +1,7 @@
 # Features
 
+For users: everything KetupaView can do, in short lists. Each area links to
+its detailed page.
 
 **Browsing**
 - Open files, folders and archives from the menu, by drag and drop, from the
@@ -85,9 +87,21 @@
   tooltips.
 - Image scaling quality (Fast / Smooth / High quality), automatic EXIF
   orientation, and cache sizes.
-- Interface languages: English, Magyar, Deutsch, Italiano, 日本語.
+- Interface languages: English, Magyar, Deutsch, Italiano, 日本語 (see
+  [interface language](#interface-language)).
 - Opt-in desktop integration: *Open with* and context-menu actions in Windows
   Explorer, Dolphin and Nautilus. KetupaView never changes your default apps.
+
+## Interface language
+
+Open **Preferences → General → Language** and choose **System default**, **English**,
+**Magyar**, **日本語**, **Deutsch**, or **Italiano**. System default follows the first supported
+language in the operating system's UI-language preference list, including regional variants,
+and uses English if none match.
+
+The application switches languages after **OK**, without a restart. **Cancel** discards the
+selection. **Restore defaults** selects System default in the dialog and applies it only if the
+dialog is accepted.
 
 See [formats and archives](formats-and-archives.md) for exact format
 coverage, video playback details and limits.

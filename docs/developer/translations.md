@@ -1,4 +1,7 @@
-# Internationalization
+# Translations
+
+For developers: how KetupaView's interface is translated, how to update the
+catalogs, what must stay untranslated, and how to add a language.
 
 KetupaView uses Qt Linguist with English source text, Qt `tr()`/`QCoreApplication::translate()`,
 `.ts` catalogs, and compiled `.qm` resources. The supported interface languages are
@@ -9,17 +12,12 @@ under `:/i18n/` and are not shipped as sidecar files.
 The translation wording has not had independent native-speaker review. Arrange
 that review before treating translated copy as final public-release text.
 
-## Using the language selector
+## Language setting
 
-Open **Preferences → General → Language** and choose **System default**, **English**,
-**Magyar**, **日本語**, **Deutsch**, or **Italiano**. System default follows the first supported
-language in the operating system's UI-language preference list, including regional variants,
-and uses English if none match. The preference is stored as a stable code in
-`General/language` (`system`, `en`, `hu`, `ja`, `de`, or `it`), never as the displayed name.
-
-The application switches languages after **OK**, without a restart. **Cancel** discards the
-selection. **Restore defaults** selects System default in the dialog and applies it only if the
-dialog is accepted.
+Users choose the language in **Preferences → General → Language**; see
+[interface language](../user/features.md#interface-language). It is stored as
+a stable code in `General/language` (`system`, `en`, `hu`, `ja`, `de`, or
+`it`), never as the displayed name.
 
 ## Updating existing translations
 
@@ -92,8 +90,9 @@ or its strings are dropped from the catalogs.
   looks the text up in the embedded catalogs; mark such source text with
   `QT_TRANSLATE_NOOP("OsIntegration", "...")` so `lupdate` extracts it. The
   installer's file type name is an Inno Setup `[CustomMessages]` entry, and
-  the static `packaging/linux/ketupaview.desktop(.in)` carries its
-  `Comment[<language>]=` lines directly; keep both in step with the catalogs.
+  the desktop entry template `packaging/linux/ketupaview.desktop.in` carries
+  its `Comment[<language>]=` lines directly; keep both in step with the
+  catalogs.
 
 For maintained OS-integration and archive UI/error wording, run
 `python scripts/apply-os-integration-translations.py` after `update_translations`

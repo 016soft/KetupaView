@@ -7,7 +7,8 @@
 
 namespace ketupaview::ui {
 
-// Navigation-trace vocabulary for viewer commands (see docs/benchmarking.md).
+// Navigation-trace vocabulary for viewer commands
+// (see docs/developer/benchmarking/navigation-trace.md).
 // Names and codes are part of the trace schema; keep them stable.
 
 // Trace command name; commands without a dedicated name are "viewer_action".

@@ -14,7 +14,7 @@ with the versioned file names the website expects:
 It needs the GitHub CLI (`gh`), logged in with access to both repositories.
 It never creates, moves or deletes a tag, never publishes the draft, and
 never changes a published release. Review the draft on GitHub and choose
-"Publish release" there. See docs/releasing.md.
+"Publish release" there. See docs/developer/releasing.md.
 """
 
 from __future__ import annotations
@@ -336,7 +336,7 @@ def main() -> int:
     created = find_release(APP_REPO, tag)
     print(f"\nDraft created: {created.get('html_url') if created else f'https://github.com/{APP_REPO}/releases'}")
     print("Next: test the downloads, edit the notes above the build-info marker, then choose 'Publish release'.")
-    print("The website updates itself after publishing (docs/releasing.md).")
+    print("The website updates itself after publishing (docs/developer/releasing.md).")
     return 0
 
 

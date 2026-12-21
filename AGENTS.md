@@ -36,7 +36,7 @@ When changes affect Windows-specific code, Windows Qt behavior/integration, or
 a task explicitly calls for Windows regression testing, use the
 [KetupaView Windows VM skill](.agents/skills/ketupaview-windows-vm/SKILL.md)
 **if the configured VM is available**. The skill gives the normal build/test
-commands and common fixes; the [full VM guide](docs/windows-vm-development.md)
+commands and common fixes; the [full VM guide](docs/developer/windows-vm/README.md)
 covers installation and deeper troubleshooting. Do not use the VM for unrelated
 Linux-only changes by default.
 
@@ -62,11 +62,11 @@ versions, environment variables, or packaging requirements change. Run commands
 from the project root and use the documented ignored build/release directories.
 
 For the current synthetic benchmark targets, fixture generators, and interactive
-trace workflow, see [`docs/benchmarking.md`](docs/benchmarking.md). Keep generated
+trace workflow, see [`docs/developer/benchmarking/`](docs/developer/benchmarking/README.md). Keep generated
 fixtures and results in ignored task-specific directories under `build/agents/`.
 
 For OS integration work, use the temporary-XDG and platform test procedures in
-[`docs/os-integration-test-matrix.md`](docs/os-integration-test-matrix.md).
+[`docs/developer/os-integration-test-matrix.md`](docs/developer/os-integration-test-matrix.md).
 Automated tests must not write the live user's registry, default-app choices,
 `/usr`, or desktop integration directories. Treat Windows Explorer selection,
 native Dolphin/Nautilus, Flatpak host paths, and Snap permissions as unverified

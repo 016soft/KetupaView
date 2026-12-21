@@ -62,14 +62,14 @@ flatpak run com.ketupaview.KetupaView
 ```
 
 Builds are not code-signed yet, so Windows SmartScreen may ask you to confirm
-the first launch. The [installation guide](docs/installation.md) covers the
+the first launch. The [installation guide](docs/user/installation.md) covers the
 details: installer options, FUSE, file-manager integration, updates and
 uninstalling.
 
 ## Features
 
 - **Browse** images, folders and archives with one key, with natural sorting,
-  remembered reading positions, a [thumbnail overview](docs/thumbnail-overview.md)
+  remembered reading positions, a [thumbnail overview](docs/user/thumbnail-overview.md)
   and a slideshow.
 - **View** with fit, zoom, rotate and flip, fullscreen, a frameless window and
   an EXIF overlay; animated GIF, WebP and ANI play.
@@ -77,19 +77,36 @@ uninstalling.
   PSD, XCF, KRA and more; ZIP and CBZ with passwords, 7z, RAR and CBR.
 - **Videos** (MP4, MKV, WebM and more) play in the same view; this can be
   turned off.
-- **Make it yours:** [themes](docs/themes.md), remappable keys and mouse
+- **Make it yours:** [themes](docs/user/themes.md), remappable keys and mouse
   buttons, five interface languages, and opt-in *Open with* and context menus
   that never change your default apps.
 
-See [all features](docs/features.md) and
-[formats and archives](docs/formats-and-archives.md) for the details.
+See [all features](docs/user/features.md) and
+[formats and archives](docs/user/formats-and-archives.md) for the details.
+
+## Documentation
+
+- **Using KetupaView:** the [user guides](docs/user/README.md) cover
+  installation, features, themes, *Open with* and updates.
+- **Building and developing:** the [developer guides](docs/developer/README.md)
+  cover building, testing, the architecture and releasing.
+
+## Build from source
+
+Main dependencies: a C++20 compiler, CMake 3.30+, Ninja, Qt 6.11+ (with Image
+Formats, Multimedia, Tools/LinguistTools and Translations), libarchive,
+libzip, libwebp, LibRaw, LittleCMS 2, OpenJPEG, libheif and libde265. CMake fetches and
+builds the pinned KDE KImageFormats itself. Windows uses MSVC and vcpkg; Linux
+can use the distribution's packages.
+
+- Linux: follow the [Linux quick start](docs/developer/linux-quick-start.md).
+- Windows and all details: read [building](docs/developer/building.md).
 
 ## Contributing
 
-Build instructions, the architecture and the release process are in the
-[documentation index](docs/README.md); start with the
-[development guide](docs/development.md). Contributors and coding agents also
-follow [AGENTS.md](AGENTS.md).
+Read the [developer guides](docs/developer/README.md), starting with
+[building](docs/developer/building.md) and [testing](docs/developer/testing.md).
+Contributors and coding agents also follow [AGENTS.md](AGENTS.md).
 
 ## License
 

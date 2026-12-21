@@ -1,5 +1,8 @@
 # Themes
 
+For users: the built-in overlay themes and every `theme.ini` key for making
+your own.
+
 A theme sets the look of everything KetupaView draws over the image:
 
 - the media controls (open, previous/next, zoom, rotate, the image slider and,
@@ -97,24 +100,5 @@ top positions. That space is kept even while the bars are hidden, so the
 controls do not jump. Set `controls.avoid-window-bars = no` to measure from
 the edge of the image area instead, for example to place the controls lower.
 
-## For developers
-
-| File | Role |
-| --- | --- |
-| `src/theme/viewer_theme.{h,cpp}` | Theme values per part and the built-in themes |
-| `src/theme/theme_keys.{h,cpp}` | The key table: every `theme.ini` key with its parser and formatter |
-| `src/theme/theme_file.{h,cpp}` | Reading and parsing `theme.ini`, and the template generated from the key table |
-| `src/theme/theme_store.{h,cpp}` | Loads and watches the file for `MainWindow` |
-| `src/theme/notification_style.{h,cpp}` | Notification style sheets and placement |
-| `src/window/media_control_style.{h,cpp}` | Media control style sheets and icons |
-| `src/preferences/theme_selector.{h,cpp}` | The theme row on the View page |
-
-`MainWindow::applyTheme()` hands each part its section: `MediaControlPanel`,
-`ToastNotification`, `LoadingIndicator`, and `WindowStatusDisplay` (counter,
-plus the EXIF box through `ImageCanvas`).
-
-A new themable property needs a field in its part of `ViewerTheme`, an entry
-in the key table (which also adds it to the template), and its use in the
-widget that draws it. `ketupaview_theme_tests` checks that the template
-round-trips the default theme; set `KETUPAVIEW_TEST_SCREENSHOT_DIR` to save a
-picture of each built-in theme.
+How themes are implemented, and how to add a themable property, is in the
+[developer page](../developer/themes.md).

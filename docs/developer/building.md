@@ -1,29 +1,29 @@
-# Development and build guide
+# Building KetupaView
+
+For developers: requirements, SDK setup, CMake presets, IDEs and isolated
+agent builds on Windows and Linux. Running the tests is in
+[testing](testing.md).
 
 KetupaView has one CMake project for development and releases. The checked-in
 presets use Ninja and stable, reusable IDE build directories. They contain no
 machine-specific SDK or dependency paths.
 
-## Recommended native Linux development (Arch)
+## Pick your path
 
-For a clean Arch + VS Code setup **without vcpkg**, follow the
-[Linux system-library quick start](linux-development.md). Use
-`linux-system-debug` instead of the prefix-based `linux-debug` preset.
-
-## Linux-hosted Windows VM development
-
-For native MSVC Windows builds and CTest initiated from an Arch Linux terminal,
-see [Windows VM development](windows-vm-development.md). This optional
-QEMU/KVM + libvirt + SSH workflow synchronizes uncommitted source edits into a
-Windows VM while keeping its build cache persistent. It does not modify CI.
+| You are on | Start with |
+| --- | --- |
+| Arch Linux, system libraries, VS Code (recommended on Linux) | [Linux quick start](linux-quick-start.md): `linux-system-debug`, no vcpkg |
+| Windows with MSVC | [Requirements](#requirements) and [Windows SDK environment](#windows) below |
+| Linux, building Windows natively in a VM | [Windows VM](windows-vm/README.md): QEMU/KVM + libvirt + SSH; syncs uncommitted edits into the VM, keeps its build cache, does not modify CI |
+| Linux, controlled prefix for a local AppImage | [Prefix mode](#linux) below and [packaging](../../packaging/README.md#local-appimage-from-a-dependency-prefix) |
 
 ## Requirements
 
 | Platform | Required tools and dependencies |
 | --- | --- |
 | Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), **Qt Multimedia** (video playback), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (Windows and the AppImages are released with 6.12, the Flatpak with 6.11) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-development.md). |
-| Linux controlled prefix | `linux-debug` / `linux-release` presets with a Qt SDK and a pinned vcpkg dependency prefix, for a local AppImage build; see [packaging](../packaging/README.md#local-appimage-from-a-dependency-prefix). |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (Windows and the AppImages are released with 6.12, the Flatpak with 6.11) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-quick-start.md). |
+| Linux controlled prefix | `linux-debug` / `linux-release` presets with a Qt SDK and a pinned vcpkg dependency prefix, for a local AppImage build; see [packaging](../../packaging/README.md#local-appimage-from-a-dependency-prefix). |
 | macOS | **Not supported yet.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but nothing has been built or tested; there is no macOS preset or package workflow. |
 
 ### Video playback (Qt Multimedia)
@@ -77,7 +77,7 @@ catalogs for Hungarian, Japanese, German, and Italian.
 ### Linux
 
 **Recommended for native Linux development:** Install the system packages and
-select `linux-system-debug`; see [linux-development.md](linux-development.md).
+select `linux-system-debug`; see the [Linux quick start](linux-quick-start.md).
 The system provider uses pkg-config and standard CMake discovery. Do not set
 `QT_ROOT`, `VCPKG_ROOT`, `LIBZIP_DIR` or the dependency-prefix variable unless
 you are intentionally selecting a controlled prefix build. For a nonstandard
@@ -86,7 +86,7 @@ Qt 6.12 SDK location, use an ignored `CMakeUserPresets.json` to set
 
 **Prefix mode:** `linux-debug` and `linux-release` need the following
 variables. The dependency prefix is prepared with the pinned vcpkg workflow
-described in [`../packaging/README.md`](../packaging/README.md).
+described in [`packaging/README.md`](../../packaging/README.md).
 
 ```sh
 export QT_ROOT='<Qt 6.12.x SDK directory>'
@@ -142,7 +142,7 @@ build directory for each such combination.
 - **VS Code:** Install CMake Tools, open the repository root and choose the
   configure preset before the build preset. On Linux choose
   **linux-system-debug** (not legacy `linux-debug`) and debug with CodeLLDB.
-  The [Linux quick start](linux-development.md#5-vs-code--code---oss-with-cmake-tools)
+  The [Linux quick start](linux-quick-start.md#5-vs-code--code---oss-with-cmake-tools)
   has optional `settings.json`/`launch.json` templates. On Windows choose
   `windows-debug` and debug with `cppvsdbg` and
   `${command:cmake.launchTargetPath}`. `.vscode/` is ignored, so keep
@@ -163,19 +163,10 @@ On Windows, use the selected `build/ide/windows-debug` or Release directory and
 add `--build-config Debug` or `Release` to CTest when using a multi-config
 generator.
 
-### Smoke tests and diagnostics
+### Tests
 
-The end-to-end window scenarios (`tests/smoke/`) run from a separate test
-executable, `ketupaview_smoke_tests` (`--smoke-test`,
-`--preferences-smoke-test`, `--viewer-smoke-test`, `--archive-smoke-test`,
-`--startup-smoke-test`); CTest calls it. The shipped `ketupaview` keeps only
-the two diagnostics that are run on finished packages, both listed in
-`--help`: `--startup-smoke-test <source> [--expect-empty]` and
-`--viewer-smoke-test`.
-
-`ketupaview_file_size_tests` fails when a `src/**/*.cpp` file exceeds 600
-lines and is not on the allow-list in `scripts/check-file-sizes.py`, which
-states why the file stays whole.
+Smoke tests, the file-size check and the Python test scripts are described in
+[testing](testing.md).
 
 ## Isolated Codex/agent builds
 
@@ -196,8 +187,8 @@ explicit and opt-in, never part of a routine agent build.
 ## OS integration changes
 
 For OS integration changes, follow the safe host mutation rules in
-[`os-integration.md`](os-integration.md#developer-notes) and
-[`os-integration-test-matrix.md`](os-integration-test-matrix.md). Automated
+[OS integration internals](os-integration.md#developer-notes) and the
+[test matrix](os-integration-test-matrix.md). Automated
 integration tests must use temporary XDG roots or a test-only filesystem/INI
 registry adapter; do not change the developer's default apps, real Windows
 registry, or live shell registrations.
@@ -209,7 +200,7 @@ use a dedicated Release build tree and a new package destination. Stop before
 building if the package destination already exists. Complete platform-specific
 checks, test the exact build tree, and then invoke the packaging script. Full
 commands and package acceptance details are in
-[`../packaging/README.md`](../packaging/README.md).
+[`packaging/README.md`](../../packaging/README.md).
 
 Example isolated Windows configure/build/test (PowerShell):
 

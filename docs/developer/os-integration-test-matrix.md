@@ -1,5 +1,9 @@
 # OS integration test matrix
 
+For developers: what is verified for *Open with* and context menus, and the
+safe commands and manual procedures to test them. Background is in
+[OS integration internals](os-integration.md).
+
 Status labels: **verified** means the exact check ran; **partial** means only
 static/unit coverage ran; **blocked** means the platform policy or identity gate
 prevents a truthful enabled feature; **unverified** means no target desktop/VM
@@ -18,7 +22,7 @@ test was available.
 | AppImage opt-in | Per-launcher desktop/11-size icon lifecycle, `StartupWMClass`, full-resolution PNG migration, legacy-entry upgrade, moved-image cleanup | `ketupaview_os_integration_tests`; packaged smoke | Existing WSLg/XCB checks passed previously; new 11-size tests need a CI run |
 | Plasma Wayland/XWayland taskbar | Provide a resolvable per-user icon at the common hicolor theme sizes alongside `StartupWMClass=KetupaView` | User-observed 256x256 workaround; 11-size icon payload and migration tests | Old 512-only entry showed a question mark; copying its PNG to 256x256 fixed it on Arch Plasma; multi-size packaging still needs live retest |
 | Flatpak | Host read-only browsing; opt-in host menus through `flatpak run --file-forwarding` and two narrow `xdg-data` grants | `ketupaview_os_integration_tests` (temporary roots); Flatpak runtime/host end-to-end | Backend covered by automated tests; Dolphin/Nautilus on a real host and uninstall leftovers unverified |
-| Snap | Strict confinement; home/removable and host menu capability | Snap build/runtime/store review | snapd client metadata only; no snapcraft command/installed snaps; `personal-files` requires store approval |
+| Snap (planned, no package yet) | Strict confinement; home/removable and host menu capability | Snap build/runtime/store review | Not built yet; snapd client metadata only; no snapcraft command/installed snaps; `personal-files` requires store approval |
 
 ## Phase 1 commands
 

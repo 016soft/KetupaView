@@ -17,9 +17,9 @@ asks before pushing the commit and the tag. The same commit adds the version's
 release notes in that entry before or after tagging. It never moves, replaces or deletes
 an existing tag.
 
-Version rules follow docs/releasing.md: stable MAJOR.MINOR.PATCH, no leading
-zeros, each part at most 65535 (the Windows version resource limit), and tags
-are the version with a "v" prefix.
+Version rules follow docs/developer/releasing.md: stable MAJOR.MINOR.PATCH, no
+leading zeros, each part at most 65535 (the Windows version resource limit),
+and tags are the version with a "v" prefix.
 """
 
 from __future__ import annotations

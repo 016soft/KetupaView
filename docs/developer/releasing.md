@@ -1,4 +1,8 @@
-# Versioning and preparing a release
+# Versioning and releasing
+
+For maintainers: the version number, tags, and turning a KetupaView-CI build
+into a published GitHub Release. Building packages locally is in
+[packaging](../../packaging/README.md).
 
 KetupaView uses one source version: the `VERSION` in the top-level
 `project(KetupaView VERSION ... LANGUAGES CXX)` declaration. Change that one
@@ -34,7 +38,7 @@ when the current branch is not `main`.
 ## AppStream release entry
 
 Software centres show the release history from
-[`packaging/linux/com.ketupaview.KetupaView.metainfo.xml`](../packaging/linux/com.ketupaview.KetupaView.metainfo.xml).
+[`packaging/linux/com.ketupaview.KetupaView.metainfo.xml`](../../packaging/linux/com.ketupaview.KetupaView.metainfo.xml).
 Every version needs a `<release version="X.Y.Z" date="YYYY-MM-DD">` entry,
 newest first; `ketupaview_packaging_contract_tests` fails when the CMake
 version has none. `new-version-tag.py` adds an empty entry dated today. To
@@ -143,7 +147,7 @@ tag and never publishes.
 Every package, including the Flatpak, is part of a release by default. The
 Flatpak is built on KDE's stable 6.11 runtime from
 `packaging/flatpak/com.ketupaview.KetupaView.json`; see
-[Linux Flatpak](../packaging/README.md#linux-flatpak).
+[Linux Flatpak](../../packaging/README.md#linux-flatpak).
 
 ### Release notes and the website
 
@@ -182,13 +186,13 @@ versions and their source tags keep their meaning; ship changed code or a
 corrected package under a new version.
 
 Publishing makes the release GitHub's `latest`, and installed copies offer
-it within a day ([automatic updates](auto-update.md)): the Windows installer
+it within a day ([self-update internals](self-update.md)): the Windows installer
 and the AppImages download their own file by the names above and check it
 against `SHA256SUMS.txt`. Releases are not code-signed.
 
-The draft does not replace the [acceptance checklist](../packaging/README.md#acceptance-checklist)
+The draft does not replace the [acceptance checklist](../../packaging/README.md#acceptance-checklist)
 (including the video tests) or the corresponding-source requirements in
-[`packaging/source-release/README.md`](../packaging/source-release/README.md).
+[`packaging/source-release/README.md`](../../packaging/source-release/README.md).
 The open items before a public release are listed in the
 [roadmap](roadmap.md#before-a-public-release).
 
