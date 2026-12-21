@@ -99,8 +99,8 @@ libzip, libwebp, LibRaw, LittleCMS 2, OpenJPEG, libheif and libde265. CMake fetc
 builds the pinned KDE KImageFormats itself. Windows uses MSVC and vcpkg; Linux
 can use the distribution's packages.
 
-- Linux: follow the [Linux quick start](docs/developer/linux-quick-start.md).
-- Windows and all details: read [building](docs/developer/building.md).
+Step-by-step commands for Linux and Windows are in
+[build from source](docs/build-from-source.md).
 
 ## Contributing
 

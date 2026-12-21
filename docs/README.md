@@ -1,7 +1,8 @@
 # KetupaView documentation
 
-Two sections: **user** guides for people who use KetupaView, and
-**developer** guides for building, testing, translating and releasing it.
+Three parts: **user** guides for people who use KetupaView, **build from
+source** for building it yourself, and **developer** guides for changing,
+testing, translating and releasing it.
 Start with the [project README](../README.md) for what KetupaView is and how
 to install it.
 
@@ -18,12 +19,17 @@ to install it.
 | [Updates](user/updates.md) | Which packages update themselves and how to turn it off |
 | [Logs and diagnostics](user/diagnostics.md) | The log file and the opt-in performance report for bug reports |
 
+## Building it yourself → [build-from-source.md](build-from-source.md)
+
+The dependencies and commands to build and run KetupaView on Linux and
+Windows, nothing else.
+
 ## Developing KetupaView → [developer/](developer/README.md)
 
 | Guide | What it covers |
 | --- | --- |
 | [Building](developer/building.md) | Requirements, SDK setup, presets, IDEs, isolated agent builds |
-| [Linux quick start](developer/linux-quick-start.md) | Arch system packages, `linux-system-debug`, VS Code/CodeLLDB |
+| [Linux development setup](developer/linux-development.md) | Debug build, own Qt SDK, VS Code/CodeLLDB |
 | [Testing](developer/testing.md) | Running tests, smoke tests, file-size check, where feature tests are listed |
 | [Architecture](developer/architecture.md) | Layers, design principles, threads, caches, where to start |
 | [Translations](developer/translations.md) | Updating catalogs and adding a language |

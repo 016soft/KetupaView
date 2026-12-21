@@ -1,8 +1,9 @@
 # Building KetupaView
 
 For developers: requirements, SDK setup, CMake presets, IDEs and isolated
-agent builds on Windows and Linux. Running the tests is in
-[testing](testing.md).
+agent builds on Windows and Linux. To build once and run it, the short
+[build from source](../build-from-source.md) is enough. Running the tests is
+in [testing](testing.md).
 
 KetupaView has one CMake project for development and releases. The checked-in
 presets use Ninja and stable, reusable IDE build directories. They contain no
@@ -12,7 +13,7 @@ machine-specific SDK or dependency paths.
 
 | You are on | Start with |
 | --- | --- |
-| Arch Linux, system libraries, VS Code (recommended on Linux) | [Linux quick start](linux-quick-start.md): `linux-system-debug`, no vcpkg |
+| Linux, system libraries, VS Code (recommended on Linux) | [Linux development setup](linux-development.md): `linux-system-debug`, no vcpkg |
 | Windows with MSVC | [Requirements](#requirements) and [Windows SDK environment](#windows) below |
 | Linux, building Windows natively in a VM | [Windows VM](windows-vm/README.md): QEMU/KVM + libvirt + SSH; syncs uncommitted edits into the VM, keeps its build cache, does not modify CI |
 | Linux, controlled prefix for a local AppImage | [Prefix mode](#linux) below and [packaging](../../packaging/README.md#local-appimage-from-a-dependency-prefix) |
@@ -22,7 +23,7 @@ machine-specific SDK or dependency paths.
 | Platform | Required tools and dependencies |
 | --- | --- |
 | Windows x64 (validated target) | Visual Studio C++ workload/MSVC x64, CMake 3.30+, Ninja, Git, Qt **6.12.x `msvc2022_64`** with **Qt Image Formats**, **Qt LinguistTools/Qt Tools**, and **Qt Translations** (`qtbase` catalogs), **Qt Multimedia** (video playback), and vcpkg. The checked-in vcpkg manifest restores libarchive, libzip, libwebp, LibRaw, OpenJPEG, libheif, libde265 and host pkgconf. |
-| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (Windows and the AppImages are released with 6.12, the Flatpak with 6.11) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux quick start](linux-quick-start.md). |
+| Linux x86_64 native development | GCC/Clang C++20, CMake 3.30+, Ninja, Git, pkg-config, Qt **6.11+** (Windows and the AppImages are released with 6.12, the Flatpak with 6.11) including Qt DBus, Qt Image Formats (TIFF), Qt Tools/LinguistTools and Qt Translations; system libarchive, libzip, WebP, LibRaw, OpenJPEG, libheif >=1.17, libde265 and lcms2 development packages; Qt Multimedia with its FFmpeg plugin for video playback. **No vcpkg required**. Follow [Linux development setup](linux-development.md). |
 | Linux controlled prefix | `linux-debug` / `linux-release` presets with a Qt SDK and a pinned vcpkg dependency prefix, for a local AppImage build; see [packaging](../../packaging/README.md#local-appimage-from-a-dependency-prefix). |
 | macOS | **Not supported yet.** CMake has platform-aware TIFF/plugin suffix and loader-path handling, but nothing has been built or tested; there is no macOS preset or package workflow. |
 
@@ -77,7 +78,7 @@ catalogs for Hungarian, Japanese, German, and Italian.
 ### Linux
 
 **Recommended for native Linux development:** Install the system packages and
-select `linux-system-debug`; see the [Linux quick start](linux-quick-start.md).
+select `linux-system-debug`; see [Linux development setup](linux-development.md).
 The system provider uses pkg-config and standard CMake discovery. Do not set
 `QT_ROOT`, `VCPKG_ROOT`, `LIBZIP_DIR` or the dependency-prefix variable unless
 you are intentionally selecting a controlled prefix build. For a nonstandard
@@ -142,7 +143,7 @@ build directory for each such combination.
 - **VS Code:** Install CMake Tools, open the repository root and choose the
   configure preset before the build preset. On Linux choose
   **linux-system-debug** (not legacy `linux-debug`) and debug with CodeLLDB.
-  The [Linux quick start](linux-quick-start.md#5-vs-code--code---oss-with-cmake-tools)
+  [Linux development setup](linux-development.md#vs-code--code---oss)
   has optional `settings.json`/`launch.json` templates. On Windows choose
   `windows-debug` and debug with `cppvsdbg` and
   `${command:cmake.launchTargetPath}`. `.vscode/` is ignored, so keep

@@ -5,8 +5,9 @@ with CMake.
 
 ## Build and test
 
-1. Build: Linux, follow the [Linux quick start](docs/developer/linux-quick-start.md);
-   Windows and all details, read [building](docs/developer/building.md).
+1. Build: install the dependencies as in [build from source](docs/build-from-source.md),
+   then use a Debug preset: [Linux development setup](docs/developer/linux-development.md);
+   Windows and all details, [building](docs/developer/building.md).
 2. Test: run `ctest` in your build directory; [testing](docs/developer/testing.md)
    lists the suites and where each feature's tests are.
 3. To find the code for a change, start at [architecture](docs/developer/architecture.md).

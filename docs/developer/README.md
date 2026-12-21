@@ -8,8 +8,9 @@ in [AGENTS.md](../../AGENTS.md).
 
 | Guide | Read it to |
 | --- | --- |
-| [Building](building.md) | Set up the toolchain and build on Windows or Linux |
-| [Linux quick start](linux-quick-start.md) | Build with system libraries on Arch and debug in VS Code |
+| [Build from source](../build-from-source.md) | Install the dependencies and build once (start here) |
+| [Linux development setup](linux-development.md) | Debug build, tests, own Qt SDK, VS Code debugging |
+| [Building](building.md) | All presets, Windows SDK setup, IDEs, prefix mode, agent builds |
 | [Testing](testing.md) | Run tests and find where each feature's tests are described |
 | [Architecture](architecture.md) | Understand the layers and find the files for a task |
 
