@@ -25,8 +25,8 @@ struct Version final {
 };
 
 // "MAJOR.MINOR.PATCH" or "vMAJOR.MINOR.PATCH" without leading zeroes, the
-// contract of docs/releasing.md. Anything else (prerelease suffixes too) is
-// rejected rather than guessed.
+// contract of docs/developer/releasing.md. Anything else (prerelease suffixes
+// too) is rejected rather than guessed.
 [[nodiscard]] std::optional<Version> parseVersion(const QString &text);
 
 // The packages that can replace themselves. The ids are the package keys of

@@ -1,4 +1,8 @@
-# Linux development quick start (system libraries)
+# Linux quick start (system libraries)
+
+For developers on Linux: build, test and debug KetupaView with your
+distribution's libraries and VS Code, without vcpkg. The full build reference
+is [building](building.md).
 
 This guide builds KetupaView with your distribution's native libraries. It does
 **not** use vcpkg or change the controlled Windows/AppImage build paths. The

@@ -1,5 +1,8 @@
 # Installing KetupaView
 
+For users: every download, how to install and run it, and how updates and
+uninstalling work.
+
 All official downloads are published on
 [GitHub Releases](https://github.com/016soft/KetupaView/releases) and linked
 from the [download page](https://ketupaview.com/en/download/).
@@ -21,7 +24,7 @@ from the [download page](https://ketupaview.com/en/download/).
    default app unless you choose it.
 4. Later versions install themselves: KetupaView checks once a day (or
    **Help → Check for updates**) and asks before updating. See
-   [automatic updates](auto-update.md).
+   [updates](updates.md).
 
 To uninstall, use **Settings → Apps**. The installer asks you to close any
 running KetupaView windows first.
@@ -44,6 +47,7 @@ running KetupaView windows first.
 | AppImage, Legacy (`KetupaView-<version>-Linux-x86_64-Legacy.AppImage`) | Available | glibc 2.27+; tested on Ubuntu 18.04+, Debian 10+, Fedora 28+, Rocky Linux 8+ and openSUSE Leap 15.3+ |
 | Flatpak (`KetupaView-<version>-Linux-x86_64.flatpak`) | Available | Sandboxed; uses KDE's stable 6.11 runtime from Flathub |
 | Build from source | Available | Distro packagers and developers |
+| Snap | Planned, not available yet | See the [roadmap](../developer/roadmap.md#distribution-channels) |
 
 **AppImage**
 
@@ -57,7 +61,7 @@ AppImage, anything lower means the Legacy AppImage. The Legacy build also runs
 on current distributions.
 
 The AppImage updates itself in place when you allow it (it needs write access
-to its file and folder); see [automatic updates](auto-update.md).
+to its file and folder); see [updates](updates.md).
 
 The AppImage needs FUSE. If FUSE is unavailable, run it with
 `APPIMAGE_EXTRACT_AND_RUN=1`. It includes Wayland and X11 (XCB) support. To add
@@ -93,12 +97,12 @@ The bundle does not update itself: install a newer release the same way.
 After opening a file from the file manager, next/previous navigation needs
 xdg-desktop-portal 1.19 or newer on the host. With an older portal,
 **Open file** uses Qt's built-in dialog so that navigation still works; see
-[OS integration](os-integration.md#flatpak-and-snap).
+[OS integration](os-integration.md#flatpak).
 
-**From source**: see the [development guide](development.md).
+**From source**: see the [build guide](../developer/building.md).
 `cmake --install` installs the executable, a desktop entry and icons for
 distribution packages. See the
-[native package notes](../packaging/linux/native/README.md).
+[native package notes](../../packaging/linux/native/README.md).
 
 ## macOS
 

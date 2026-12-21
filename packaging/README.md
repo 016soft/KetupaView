@@ -2,7 +2,7 @@
 
 KetupaView ships an unsigned Windows portable ZIP and Inno Setup installer,
 two Linux AppImages (main and Legacy) and a Flatpak bundle. Release packages
-are built by KetupaView-CI; [`../docs/releasing.md`](../docs/releasing.md)
+are built by KetupaView-CI; [`../docs/developer/releasing.md`](../docs/developer/releasing.md)
 describes versioning, tags and turning a CI run into a draft release. This
 page covers what the packagers do and how to build a package locally.
 
@@ -259,7 +259,7 @@ candidates without setting default-app ownership; ZIP, 7z and RAR are not
 advertised. Preferences creates optional Dolphin and Nautilus integrations
 only below the current user's XDG data directory; it never writes `/usr` or
 changes `xdg-mime` defaults. See
-[`docs/os-integration.md`](../docs/os-integration.md) and, for native
+[`docs/developer/os-integration.md`](../docs/developer/os-integration.md) and, for native
 packages, [`linux/native/README.md`](linux/native/README.md).
 
 The AppImage launcher defaults `QT_QPA_PLATFORMTHEME` to Qt's XDG desktop
@@ -442,7 +442,7 @@ Flatpak changes its launchable to `com.ketupaview.KetupaView.desktop`. Check it
 with `appstreamcli validate --no-net` (CTest runs this when `appstreamcli` is
 installed); without `--no-net` it also checks that every URL is reachable,
 which Flathub requires. Each version needs a `<release>` entry (see
-[releasing](../docs/releasing.md#appstream-release-entry)). The screenshots in
+[releasing](../docs/developer/releasing.md#appstream-release-entry)). The screenshots in
 [`docs/screenshots/`](../docs/screenshots/) are placeholders.
 
 KetupaView-CI builds from the same manifest and adds its decoding test
@@ -457,14 +457,14 @@ only that new output file, and refuses to overwrite it. Users must choose a
 local destination; KetupaView does not classify mounts. The stdlib-only analyzer
 is `tools/summarize_navigation_trace.py`; the manual CLI, privacy, scenario, and
 interpretation instructions are in
-[`docs/benchmarking.md`](../docs/benchmarking.md#interactive-navigation-trace).
+[`docs/developer/benchmarking/navigation-trace.md`](../docs/developer/benchmarking/navigation-trace.md).
 
 Also drag a local image, folder, and archive onto both the window and image area.
 
 1. Launch the packaged application.
 2. Open JPEG and PNG files.
 3. Open ZIP, CBZ, 7z, RAR3, RAR5 and CBR archives; include an actual bundled RAR5
-   solid archive. See `docs/formats-and-archives.md` for coverage and limitations.
+   solid archive. See `docs/user/formats-and-archives.md` for coverage and limitations.
 4. Navigate archive pages in both directions.
 5. Use Mouse Back/Forward to change collections (`Ctrl+Left`/`Ctrl+Right` is
    the keyboard fallback).
@@ -477,7 +477,7 @@ Also drag a local image, folder, and archive onto both the window and image area
     private). The Windows ZIP must contain `tls/qschannelbackend.dll` (and no
     other TLS plugin); each AppImage `usr/plugins/tls/libqopensslbackend.so`
     and `usr/share/ketupaview/self-update.json` naming its own package. Run
-    the update checks of [automatic updates](../docs/auto-update.md) from an
+    the update checks of [self-update internals](../docs/developer/self-update.md#release-candidate-checks) from an
     older installed version.
 
 Every package plays video through Qt Multimedia (see

@@ -1,5 +1,8 @@
 # Thumbnail overview
 
+For users: the thumbnail window, how thumbnails are made, and the disk cache
+with its preferences.
+
 **Navigate → Thumbnails…** (default shortcut **T**, also in the context menu)
 opens a separate window with a grid of thumbnails of the current folder's or
 archive's pages. It never includes the previous or next folder or archive.
@@ -14,18 +17,16 @@ archive's pages. It never includes the previous or next folder or archive.
 
 ## How thumbnails are made
 
-Thumbnails are made on background threads at low priority, so turning pages
-in the main window stays responsive. Each is at most 256 pixels on its longest
-edge. Every page is looked up in the disk cache first.
-
-| Source | How a missing thumbnail is made |
-| --- | --- |
-| Folder | Read the file and decode it at reduced size (for JPEG, the decoder builds the smaller image directly). The thumbnails on screen come first, then about one screen ahead and half a screen behind. |
-| ZIP / CBZ | The same, page by page: the ZIP central directory gives direct access to each member, so the archive is not unpacked. |
-| 7z / RAR / CBR | The first missing page starts **one pass** over the archive from start to end, which makes every missing thumbnail in archive order (`ketupaview::archive::readImageEntries`). In a solid archive, reaching a member means decompressing everything before it, so asking for each member separately would cost about the square of the page count. One pass decompresses the archive once, keeps one member in memory at a time, and writes nothing to disk except the thumbnails. |
-
-The disk cache is what makes the second opening fast, especially for solid
-archives: then nothing is decompressed at all.
+- Thumbnails are made in the background at low priority, so turning pages in
+  the main window stays responsive. Each is at most 256 pixels on its longest
+  edge.
+- Folders and ZIP/CBZ archives are read page by page, starting with the
+  thumbnails on screen.
+- A 7z, RAR or CBR archive is read in **one pass** from start to end, which
+  makes every missing thumbnail in archive order. The archive is not unpacked
+  to disk; only the thumbnails are written.
+- The disk cache is what makes the second opening fast, especially for solid
+  archives: then nothing is decompressed at all.
 
 ## Disk cache
 
@@ -54,15 +55,5 @@ file, one small file per page (JPEG, or PNG when the page has transparency).
   windows can share the cache; files are written atomically. If one window
   clears the cache on close, another open window makes its thumbnails again.
 
-## Code
-
-| Part | File |
-| --- | --- |
-| Main-window facing controller (window, generator, cache settings, clearing on shutdown) | `src/thumbnails/thumbnail_overview.cpp` |
-| Scheduling, decoding, archive pass, pruning | `src/thumbnails/thumbnail_generator.cpp` |
-| Disk cache | `src/thumbnails/thumbnail_disk_cache.cpp` |
-| Rows, in-memory thumbnails (96 MiB), placeholders | `src/thumbnails/thumbnail_list_model.cpp` |
-| Window, visible rows, click and keys | `src/thumbnails/thumbnail_overview_window.cpp` |
-| One-pass member reading | `src/archive/libarchive_member_pass.cpp` |
-| Preferences page | `src/preferences/thumbnails_preferences_page.cpp` |
-| Tests | `tests/thumbnail_tests.cpp`, `tests/smoke/thumbnail_overview_smoke_tests.cpp` |
+Scheduling, the archive pass and the code are described in the
+[developer page](../developer/thumbnails.md).

@@ -1,5 +1,8 @@
 # Architecture
 
+For developers: the layers, design principles, threads and caches, and which
+files to open for a common task.
+
 KetupaView is a C++20 Qt 6 Widgets application. `src/main.cpp` starts the
 application through `ApplicationBootstrap` (`src/app`: Qt style, image limits,
 settings root, log and language), reads the command line and creates
@@ -63,27 +66,27 @@ system, exits without running the destructors that would wait for it.
    `ImagePrefetcher` keeps a window of pages around the current one (more in
    the reading direction, bounded by a share of the decoded cache); moving
    within it keeps its jobs, leaving it cancels them.
-9. **Decode for the view, sharpen on demand.** Still images may be decoded at
+5. **Decode for the view, sharpen on demand.** Still images may be decoded at
    the window's size (`DisplayDecodeTarget`, `ReducedImageRead`); the cache
    and `ImageCanvas` keep the full size, and the canvas asks
    `SharperImageLoader` for more pixels when zoomed in or copied
    (`ReducedImageTracker`).
-10. **Fast page turning loads only where it stops.** `PageStepScheduler`
+6. **Fast page turning loads only where it stops.** `PageStepScheduler`
    (in `SourceSession`) holds back the loads of page steps that come in
    quick succession, unless the page is decoded already, and loads the last one when
    the steps pause.
-5. **Caches are validated against revisions** (size + mtime, plus a content
+7. **Caches are validated against revisions** (size + mtime, plus a content
    fingerprint for folders), so a changed file never shows stale pixels.
    Cached listings also record the page formats they were made with.
-6. **Archives are untrusted input.** Paths are sanitised, counts and sizes are
+8. **Archives are untrusted input.** Paths are sanitised, counts and sizes are
    capped, and no external decompressors are used.
-7. **One source of truth per rule.** Archive extensions (`ArchiveFormat`),
+9. **One source of truth per rule.** Archive extensions (`ArchiveFormat`),
    image extensions (`imageFileExtensions`), video extensions
    (`videoFileExtensions`), command IDs, languages and OS-integration file
    types are each defined once. Whether videos are pages is not a global: it
    travels as `PageFormats` from the video preference to every listing and
    decode.
-8. **Callbacks instead of back-pointers.** Lower layers receive
+10. **Callbacks instead of back-pointers.** Lower layers receive
    `std::function` callbacks and never include window headers. Pure logic
    (mouse mapping, view transform, slideshow order, settings diffing) is
    testable without a GUI.
@@ -119,16 +122,16 @@ cache in advanced mode in Image Processing preferences.
 | --- | --- |
 | Open → decode → display | `src/window/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
 | Reading positions | `src/image/collection_position_store.cpp`, `src/image/collection_position_writer.cpp`, `src/preferences/remembered_positions_controls.cpp` |
-| Thumbnail overview | `src/thumbnails/` (see [thumbnail overview](thumbnail-overview.md)) |
+| Thumbnail overview | `src/thumbnails/` (see [thumbnail overview internals](thumbnails.md)) |
 | Mouse input on the image | `src/image/canvas_mouse_controller.cpp`, `src/image/canvas_mouse_mapping.cpp` |
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |
 | Menus, chrome, preferences | `src/window/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` |
-| Video playback | `src/video/`, `src/window/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback-optional)) |
-| Themes (look of the overlays) | `src/theme/`, `src/window/media_control_style.cpp` (see [themes](themes.md)) |
+| Video playback | `src/video/`, `src/window/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback)) |
+| Themes (look of the overlays) | `src/theme/`, `src/window/media_control_style.cpp` (see [theme code](themes.md)) |
 | Theme | `src/ui/` (follow the theme invariants in `AGENTS.md`) |
-| OS integration | `src/platform/os_integration/` (see [OS integration](os-integration.md)) |
-| Translations | `translations/` (see [internationalization](internationalization.md)) |
+| OS integration | `src/platform/os_integration/` (see [OS integration internals](os-integration.md)) |
+| Translations | `translations/` (see [translations](translations.md)) |
 | Tests | `tests/`, wired in `cmake/KetupaViewTests.cmake`; smoke scenarios in `tests/smoke/` (`MainWindowSmokeTests`, run by `ketupaview_smoke_tests`) |
 | Build layout | `CMakeLists.txt` (libraries and executables), `cmake/KetupaViewTests.cmake`, `cmake/KetupaViewInstall.cmake` (Linux install rules) |

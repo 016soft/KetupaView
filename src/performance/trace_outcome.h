@@ -5,8 +5,9 @@
 namespace ketupaview::ui {
 
 // How a traced navigation operation ended. The names are written to the
-// trace file (see docs/benchmarking.md) and must stay stable; the enum makes
-// a typo a compile error instead of a new, uncounted outcome category.
+// trace file (see docs/developer/benchmarking/navigation-trace.md) and must
+// stay stable; the enum makes a typo a compile error instead of a new,
+// uncounted outcome category.
 enum class TraceOutcome {
     Success,
     Error,

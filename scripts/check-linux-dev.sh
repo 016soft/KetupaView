@@ -55,7 +55,7 @@ else
 fi
 printf '\nNative Linux packages are checked without modifying your machine.\n'
 if ((failures)); then
-    printf 'Missing checks: %d. Read docs/linux-development.md for installation commands.\n' "$failures" >&2
+    printf 'Missing checks: %d. Read docs/developer/linux-quick-start.md for installation commands.\n' "$failures" >&2
     exit 1
 fi
 echo 'Prerequisites detected. Run: cmake --preset linux-system-debug'

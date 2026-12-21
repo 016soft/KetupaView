@@ -5,7 +5,7 @@ description: Use for native Windows MSVC builds, CTest, and interactive app laun
 
 # KetupaView Windows VM
 
-Run commands from the **repository root on the Linux host**, not inside the VM. For full setup and advanced troubleshooting, read [docs/windows-vm-development.md](../../../docs/windows-vm-development.md).
+Run commands from the **repository root on the Linux host**, not inside the VM. For full setup and advanced troubleshooting, read [docs/developer/windows-vm/](../../../docs/developer/windows-vm/README.md).
 
 ## Run
 

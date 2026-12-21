@@ -122,7 +122,7 @@ target_link_libraries(ketupaview_update_transfer_tests PRIVATE ketupaview_ui Qt6
 add_test(NAME ketupaview_update_transfer_tests COMMAND ketupaview_update_transfer_tests)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # The full flow with the AppImage package (the Windows one runs a real
-    # installer and is checked by hand, see docs/auto-update.md).
+    # installer and is checked by hand, see docs/developer/self-update.md).
     add_executable(ketupaview_update_controller_tests tests/update_controller_tests.cpp)
     target_include_directories(ketupaview_update_controller_tests PRIVATE src)
     target_link_libraries(ketupaview_update_controller_tests PRIVATE ketupaview_ui Qt6::Network)
@@ -165,6 +165,24 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_notices_tests.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/third-party/generate-notices.py")
+    # Only the listed package self-checks may bring test code into the
+    # shipped application (scripts/check-production-boundary.py).
+    set(_ketupaview_production_targets "")
+    foreach(_target ketupaview ketupaview_core ketupaview_archive ketupaview_ui
+                    ketupaview_video ketupaview_viewer_smoke)
+        if(TARGET ${_target})
+            string(APPEND _ketupaview_production_targets
+                "${_target}|SOURCES|$<TARGET_PROPERTY:${_target},SOURCES>\n"
+                "${_target}|LINK_LIBRARIES|$<TARGET_PROPERTY:${_target},LINK_LIBRARIES>\n")
+        endif()
+    endforeach()
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/production-targets.txt"
+        CONTENT "${_ketupaview_production_targets}")
+    add_test(NAME ketupaview_production_boundary_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-production-boundary.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+            "${CMAKE_CURRENT_BINARY_DIR}/production-targets.txt")
     # Flatpak manifest, main AppImage container and Windows ZIP rules.
     add_test(NAME ketupaview_packaging_contract_tests
         COMMAND "${Python3_EXECUTABLE}"

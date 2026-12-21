@@ -17,7 +17,7 @@ The packages must really be version --version (the AppImage is run with
 (scripts/publish-release.py PACKAGES) and a SHA256SUMS.txt. It listens on
 127.0.0.1 only; KetupaView accepts plain http only from a loopback address.
 --bad-checksum publishes a wrong SHA256SUMS.txt to test the refusal.
-See docs/auto-update.md.
+See docs/developer/self-update.md.
 """
 
 from __future__ import annotations

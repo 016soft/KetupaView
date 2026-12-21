@@ -1,4 +1,8 @@
-# Automatic updates
+# Self-update internals
+
+For developers: how the Windows installer and the AppImages find, download,
+verify and apply a release, and how to test it. The user view is in
+[updates](../user/updates.md).
 
 The Windows installer and the release AppImages update themselves from the
 newest published release of `016soft/KetupaView`. Other packages check too,
@@ -10,14 +14,10 @@ but only point at the [download page](https://ketupaview.com/en/download/).
 | AppImage, Legacy AppImage | Daily (optional) and the menu | Replaces its own file, restarts KetupaView |
 | Portable ZIP, Flatpak, native builds | The menu only | No: opens the download page |
 
-Nothing is downloaded or installed until the user chooses **Install and
-restart**. The offer shows the release notes (the part above
-`<!-- build-info -->`), and **Skip this version** silences the automatic check
-for that version. The automatic check runs 20 seconds after a start, at most
-once a day. Turn it off in **Preferences → General → Check for updates
-automatically**, or with the same checkbox in the update dialogs
-(`updates/checkAutomatically` in the settings file). The option appears only
-in packages that update themselves; the others never check on their own.
+When it checks, **Skip this version** and the preference
+(`updates/checkAutomatically`) are described for users in
+[updates](../user/updates.md). The offer shows the part of the release notes
+above `<!-- build-info -->`.
 
 The code is in `src/update/`; `UpdateController` is the entry point.
 
@@ -27,7 +27,7 @@ The code is in `src/update/`; `UpdateController` is the entry point.
   GitHub's newest published release, never a draft or prerelease. Its tag
   must be `vMAJOR.MINOR.PATCH` and newer than the running version.
 - The package is the release file with the name
-  [`publish-release.py`](../scripts/publish-release.py) gives it
+  [`publish-release.py`](../../scripts/publish-release.py) gives it
   (`KetupaView-<version>-Windows-x64-Setup.exe`,
   `KetupaView-<version>-Linux-x86_64.AppImage`,
   `KetupaView-<version>-Linux-x86_64-Legacy.AppImage`). Rename them in both
@@ -141,7 +141,9 @@ The served files must really be version `--version`. For Windows run the
 feed on the Windows machine (it listens on 127.0.0.1 only). `--bad-checksum`
 publishes a wrong `SHA256SUMS.txt` to see the refusal.
 
-Manual checks for a release candidate:
+## Release-candidate checks
+
+Manual checks:
 
 - Windows per-user and all-users installations: update, restart, Start menu
   and desktop shortcuts and *Open with* entries kept; the portable ZIP only
@@ -150,6 +152,8 @@ Manual checks for a release candidate:
   restarts and reports the update as not completed; **Run installer** works.
 - AppImage in a writable and a read-only folder; Legacy AppImage updates to
   the Legacy file.
+
+## Tests
 
 Automated tests: `ketupaview_update_release_tests` (release JSON, versions,
 names, checksums, markers, installer arguments),
