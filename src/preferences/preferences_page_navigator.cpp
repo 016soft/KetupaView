@@ -1,10 +1,14 @@
 #include "preferences_page_navigator.h"
 
 #include <QEvent>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QListWidget>
+#include <QScrollArea>
 #include <QStackedWidget>
 #include <QStyle>
+
+#include <algorithm>
 
 PreferencesPageNavigator::PreferencesPageNavigator(QWidget *parent)
     : QWidget(parent)
@@ -40,7 +44,23 @@ bool PreferencesPageNavigator::eventFilter(QObject *watched, QEvent *event)
 
 int PreferencesPageNavigator::addPage(QWidget *page, const QString &title)
 {
-    const int index = stack_->addWidget(page);
+    // widgetResizable lets the page use the full width and grow to its
+    // height-for-width; the scroll bars appear only when the window is
+    // smaller than the page. The viewport paints nothing, so the page shows
+    // the dialog's own palette.
+    // In a narrow window a field moves below its label instead of making the
+    // page wider than the window; wide windows keep label and field side by
+    // side. Long translations (German, Italian) need this most.
+    for (QFormLayout *form : page->findChildren<QFormLayout *>()) {
+        form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    }
+    auto *area = new QScrollArea(stack_);
+    area->setObjectName(QStringLiteral("preferencesPageScrollArea"));
+    area->setFrameShape(QFrame::NoFrame);
+    area->setWidgetResizable(true);
+    area->viewport()->setAutoFillBackground(false);
+    area->setWidget(page);
+    const int index = stack_->addWidget(area);
     list_->addItem(title);
     if (list_->currentRow() < 0) {
         list_->setCurrentRow(0);
@@ -61,12 +81,18 @@ int PreferencesPageNavigator::currentIndex() const
 
 int PreferencesPageNavigator::indexOf(const QWidget *page) const
 {
-    return stack_->indexOf(page);
+    for (int index = 0; index < count(); ++index) {
+        if (this->page(index) == page) {
+            return index;
+        }
+    }
+    return -1;
 }
 
 QWidget *PreferencesPageNavigator::page(int index) const
 {
-    return stack_->widget(index);
+    const auto *area = qobject_cast<QScrollArea *>(stack_->widget(index));
+    return area != nullptr ? area->widget() : nullptr;
 }
 
 QString PreferencesPageNavigator::pageTitle(int index) const
@@ -105,4 +131,28 @@ void PreferencesPageNavigator::fitListToTitles()
     const int margin = 2 * list_->frameWidth() +
                        2 * list_->style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, list_);
     list_->setFixedWidth(contentWidth + margin + list_->fontMetrics().averageCharWidth() * 2);
+}
+
+QSize PreferencesPageNavigator::unscrolledSizeHint() const
+{
+    int pageWidth = 0;
+    for (int index = 0; index < count(); ++index) {
+        const QWidget *page = this->page(index);
+        pageWidth = std::max(pageWidth, page->sizeHint().expandedTo(page->minimumSizeHint()).width());
+    }
+    // Wrapped notes are as tall as they need to be at that width.
+    int pageHeight = 0;
+    for (int index = 0; index < count(); ++index) {
+        const QWidget *page = this->page(index);
+        const int height = page->hasHeightForWidth() ? page->heightForWidth(pageWidth)
+                                                     : page->sizeHint().height();
+        pageHeight = std::max({pageHeight, height, page->minimumSizeHint().height()});
+    }
+    // Room for a vertical scroll bar too: shown once, for example while the
+    // window was smaller, it would take that width from the page, wrap a
+    // row, and so keep itself needed.
+    const int scrollBar = style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this);
+    const int spacing = std::max(0, layout()->spacing());
+    return {list_->width() + spacing + pageWidth + scrollBar,
+            std::max(pageHeight, list_->sizeHint().height())};
 }

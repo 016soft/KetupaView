@@ -9,6 +9,7 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QGuiApplication>
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -200,6 +201,12 @@ bool OsIntegrationPage::applyChanges()
         return true;
     }
     const QVector<IntegrationResult> results = manager_.apply(requests);
+#ifdef Q_OS_LINUX
+    // Registering or removing the AppImage's "Open with" entry changes which
+    // desktop entry represents this copy. Windows created from now on use it;
+    // windows that are already open keep their app ID until the next start.
+    QGuiApplication::setDesktopFileName(manager_.desktopFileId());
+#endif
     QStringList failures;
     for (const IntegrationResult &result : results) {
         if (!result.success) {

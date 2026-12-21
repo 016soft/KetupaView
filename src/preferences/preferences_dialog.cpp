@@ -22,8 +22,11 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QScreen>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace {
 
@@ -48,7 +51,6 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
 {
     setObjectName(QStringLiteral("ketupaviewPreferencesDialog"));
     setWindowTitle(tr("Preferences"));
-    resize(880, 560);
     auto *layout = new QVBoxLayout(this);
     pages_ = new PreferencesPageNavigator(this);
     layout->addWidget(pages_);
@@ -72,6 +74,35 @@ PreferencesDialog::PreferencesDialog(const ketupaview::ViewerPreferences &prefer
     connect(buttons, &QDialogButtonBox::accepted, this, &PreferencesDialog::acceptIfValid);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
+
+    // A dialog opens on its parent's screen; Wayland gives no position, but
+    // the screen's free area is known.
+    const QScreen *screen = parent != nullptr ? parent->screen() : this->screen();
+    if (screen != nullptr) {
+        fitToAvailableArea(screen->availableGeometry().size());
+    }
+}
+
+void PreferencesDialog::fitToAvailableArea(const QSize &availableArea)
+{
+    // The size used before pages could scroll; it stays the smallest
+    // opening size wherever it fits.
+    constexpr QSize DefaultSize(880, 560);
+    // Room for the window frame and title bar, which a Wayland client cannot
+    // measure before the window is shown, and for the desktop around it.
+    const QSize limit = availableArea * 0.9;
+    // Measure with the style applied: some styles (Windows 11) change
+    // control sizes when they polish them, which otherwise happens at show.
+    ensurePolished();
+    layout()->activate();
+    const QMargins margins = layout()->contentsMargins();
+    const QSize buttons =
+        findChild<QDialogButtonBox *>(QString(), Qt::FindDirectChildrenOnly)->sizeHint();
+    const QSize pages = pages_->unscrolledSizeHint();
+    const QSize natural(margins.left() + std::max(pages.width(), buttons.width()) + margins.right(),
+                        margins.top() + pages.height() + layout()->spacing() + buttons.height() +
+                            margins.bottom());
+    resize(natural.expandedTo(DefaultSize).boundedTo(limit).expandedTo(minimumSizeHint()));
 }
 
 void PreferencesDialog::createOsIntegrationPage(const ketupaview::ViewerPreferences &preferences)

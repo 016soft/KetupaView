@@ -2,6 +2,7 @@
 
 #include "integration_catalog.h"
 #include "linux_desktop_entries.h"
+#include "linux_external_entries.h"
 #include "linux_managed_icons.h"
 #include "linux_owned_files.h"
 
@@ -141,17 +142,34 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
         const bool owned = exists && isOwnedAndUnmodified(path, ownerIdentity(options), &error);
         const bool canModify = launcherAvailable && !sandboxed;
         const QVector<QString> staleAppImageEntries = staleAppImageDesktopEntries(options);
-        states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
-            exists && !owned ? IntegrationStatus::Conflict :
-            exists ? IntegrationStatus::Enabled :
-            !staleAppImageEntries.isEmpty() ? IntegrationStatus::NeedsRepair :
-            canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported,
-            exists && owned, canModify,
-            exists && !owned ? error : !launcherAvailable
+        const QVector<QString> externalEntries = externalAppImageDesktopEntries(options);
+        const QString externalName = externalEntries.isEmpty()
+            ? QString() : QFileInfo(externalEntries.front()).fileName();
+        if (!exists && !externalEntries.isEmpty()) {
+            // An AppImage manager already added this copy to the menu; a
+            // second entry would show KetupaView twice.
+            states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
+                IntegrationStatus::OtherTool, true, false,
+                QCoreApplication::translate("OsIntegration",
+                    "Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.")
+                    .arg(externalName)));
+        } else {
+            const QString explanation = exists && !owned ? error : !launcherAvailable
                 ? QCoreApplication::translate("OsIntegration", "The application launcher could not be located.")
+                : exists && !externalEntries.isEmpty()
+                    ? QCoreApplication::translate("OsIntegration",
+                          "Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.")
+                          .arg(externalName)
                 : !staleAppImageEntries.isEmpty()
                     ? QCoreApplication::translate("OsIntegration", "A moved AppImage registration was found; enabling this entry will replace only its stale owned files.")
-                : QCoreApplication::translate("OsIntegration", "Registers an Open With candidate only; it never sets the default app.")));
+                : QCoreApplication::translate("OsIntegration", "Registers an Open With candidate only; it never sets the default app.");
+            states.append(stateFor(IntegrationFeature::ImageAndCbzAssociation,
+                exists && !owned ? IntegrationStatus::Conflict :
+                exists ? IntegrationStatus::Enabled :
+                !staleAppImageEntries.isEmpty() ? IntegrationStatus::NeedsRepair :
+                canModify ? IntegrationStatus::Available : IntegrationStatus::Unsupported,
+                exists && owned, canModify, explanation));
+        }
     }
 
     const ContextMenuSet contextMenus = inspectContextMenus(options);
@@ -193,6 +211,25 @@ QVector<IntegrationState> inspectLinuxIntegrations(const IntegrationOptions &opt
             any, canModify, explanation));
     }
     return states;
+}
+
+QString linuxDesktopFileId(const IntegrationOptions &options)
+{
+    if (options.flatpak) {
+        return QString::fromLatin1(flatpakApplicationId);
+    }
+    if (options.appImage && !launcherPath(options).isEmpty()) {
+        const QString path = appImageDesktopPath(options);
+        if (existsOwnedAndUnmodified(path, ownerIdentity(options))) {
+            return QFileInfo(path).completeBaseName();
+        }
+        // The entry of an AppImage manager, so the compositor shows its icon.
+        const QVector<QString> externalEntries = externalAppImageDesktopEntries(options);
+        if (!externalEntries.isEmpty()) {
+            return QFileInfo(externalEntries.front()).completeBaseName();
+        }
+    }
+    return QStringLiteral("ketupaview");
 }
 
 QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &options,
@@ -286,6 +323,10 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
                 error = QCoreApplication::translate("OsIntegration", "File-handler metadata is managed by the package or sandbox policy.");
             } else if (launcherPath(options).isEmpty()) {
                 error = QCoreApplication::translate("OsIntegration", "The application launcher could not be located.");
+            } else if (request.enabled && !QFileInfo::exists(appImageDesktopPath(options)) &&
+                       !externalAppImageDesktopEntries(options).isEmpty()) {
+                error = QCoreApplication::translate("OsIntegration",
+                    "Another tool already added this AppImage to the applications menu.");
             } else {
                 success = writeAppImageAssociation(options, catalog, request.enabled, &error);
             }
@@ -336,7 +377,7 @@ QVector<IntegrationResult> applyLinuxIntegrations(const IntegrationOptions &opti
         QString error;
         const bool success = enabled.isEmpty()
             ? removeOwned(path, ownerIdentity(options), &error, handover)
-            : writeOwned(path, nautilusScriptBody(options, catalog, enabled).toUtf8(),
+            : writeOwned(path, nautilusScriptBody(options, enabled).toUtf8(),
                          executableFile, ownerIdentity(options), &error, handover);
         if (!success) {
             reportContextFailure(error);

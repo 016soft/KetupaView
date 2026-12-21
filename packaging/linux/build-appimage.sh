@@ -144,6 +144,7 @@ mkdir -p "${appdir}/usr/bin" \
          "${appdir}/usr/share/ketupaview" \
          "${appdir}/usr/share/applications" \
          "${appdir}/usr/share/icons/hicolor" \
+         "${appdir}/usr/share/metainfo" \
          "${appdir}/usr/share/doc/ketupaview/licenses"
 cp "$app_executable" "${appdir}/usr/bin/ketupaview"
 cp "${build_dir}/ketupaview-version.json" "${appdir}/usr/share/ketupaview/"
@@ -153,8 +154,18 @@ if [[ "$update_package" != none ]]; then
     printf '{"schema_version": 1, "package": "%s"}\n' "$update_package" \
         > "${appdir}/usr/share/ketupaview/self-update.json"
 fi
-cp "${source_dir}/packaging/linux/ketupaview.desktop" "${appdir}/usr/share/applications/"
+# The desktop entry CMake generates from ketupaview.desktop.in and the shared
+# file-type list (packaging/integration/file-types.json).
+generated_desktop="${build_dir}/generated/ketupaview.desktop"
+[[ -s "$generated_desktop" ]] || { echo "Generated desktop entry not found: $generated_desktop" >&2; exit 1; }
+cp "$generated_desktop" "${appdir}/usr/share/applications/"
 cp -R "${source_dir}/packaging/linux/hicolor/." "${appdir}/usr/share/icons/hicolor/"
+# AppStream metadata under its component ID, like a native install. appimagetool
+# only looks for ketupaview.appdata.xml (the desktop file's name); under that
+# name it would validate the file online and fail the build on any unreachable
+# URL, so the build does not depend on the network.
+cp "${source_dir}/packaging/linux/com.ketupaview.KetupaView.metainfo.xml" \
+    "${appdir}/usr/share/metainfo/"
 cp "${source_dir}/README.md" "${appdir}/usr/share/doc/ketupaview/"
 cp "${source_dir}/LICENSE" "${appdir}/usr/share/doc/ketupaview/"
 cp "${source_dir}/NOTICE" "${appdir}/usr/share/doc/ketupaview/"

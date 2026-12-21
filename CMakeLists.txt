@@ -98,6 +98,7 @@ add_library(ketupaview_core
     src/platform/os_integration/integration_manager.cpp
     src/platform/os_integration/integration_catalog.cpp
     src/platform/os_integration/linux_desktop_entries.cpp
+    src/platform/os_integration/linux_external_entries.cpp
     src/platform/os_integration/linux_integration.cpp
     src/platform/os_integration/linux_managed_icons.cpp
     src/platform/os_integration/linux_owned_files.cpp
@@ -405,7 +406,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewInstall.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewTests.cmake")
 
 qt_add_translations(
-    TARGETS ketupaview ketupaview_i18n_tests
+    TARGETS ketupaview ketupaview_i18n_tests ketupaview_preferences_fit_tests
     SOURCE_TARGETS ketupaview ketupaview_core ketupaview_archive ketupaview_ui
     # Scanned whatever this build compiles, so lupdate -no-obsolete never drops
     # strings of the optional video module or of the other archive backend,

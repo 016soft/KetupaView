@@ -1,0 +1,10 @@
+# Tools bootstrap-prereqs.ps1 installs into the persistent Windows venv.
+# pip runs again only when this file changes (its SHA-256 is the marker).
+# Not hash-locked yet: pip's --require-hashes cannot check the git
+# requirement below, and the transitive dependencies are not pinned.
+cmake==3.31.10
+ninja==1.13.2
+# This immutable upstream commit merges PR #1000: Windows Qt 6.11+ package
+# metadata moved to architecture-specific repository folders. aqtinstall
+# 3.3.0 on PyPI still uses the old repository layout.
+aqtinstall @ git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b

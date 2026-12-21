@@ -1,6 +1,7 @@
 #include "platform/os_integration/integration_catalog.h"
 #include "platform/os_integration/integration_manager.h"
 #include "platform/os_integration/linux_desktop_entries.h"
+#include "platform/os_integration/linux_external_entries.h"
 #include "platform/os_integration/windows_registry.h"
 
 #include <QCoreApplication>
@@ -92,6 +93,14 @@ bool iconSizesHoldBytes(const QString &dataHome, const QString &iconName, const 
         QFile icon(themedIconPath(dataHome, iconName, size));
         return icon.open(QIODevice::ReadOnly) && icon.readAll() == bytes;
     });
+}
+
+// Read and closed at once: on Windows an open handle blocks the atomic
+// replace of a file that a later step rewrites.
+QByteArray readClosed(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
 bool check(bool condition, const char *message)
@@ -298,52 +307,63 @@ int main(int argc, char **argv)
         const QByteArray body = script.readAll();
         script.close();
         ok &= check(body.contains("exec '") && body.contains("'\\''") &&
-                    body.contains("-- \"$selected\"") &&
-                    body.contains("zip|7z|rar) group=archives") &&
-                    body.contains("cbr) group=images"),
-                    "Nautilus script safely quotes paths and refuses disabled groups");
+                    body.contains("' --context-menu -- \"$selected\"\n") &&
+                    body.contains("\n# KetupaView context-menu groups: images folders\n") &&
+                    !body.contains("exit 3"),
+                    "Nautilus script quotes paths, records its groups and leaves the check to the app");
     } else {
         ok &= check(false, "Nautilus script was generated");
     }
     ok &= check(validateShellFile(nautilus), "generated Nautilus script passes the host shell syntax check");
 
-    QFile priorNautilus(nautilus);
+    // A script written before the groups marker checked the group itself;
+    // its state must still read correctly, and re-enabling upgrades it.
     bool priorScriptWritten = false;
-    if (priorNautilus.open(QIODevice::ReadOnly)) {
-        const QByteArray owned = priorNautilus.readAll();
-        priorNautilus.close();
+    {
+        const QByteArray owned = readClosed(nautilus);
         const qsizetype newline = owned.indexOf('\n');
-        if (newline < 0) {
-            return 1;
-        }
-        const QByteArray oldOwner = owned.left(newline);
-        QByteArray oldBody = owned.mid(newline + 1);
-        oldBody.replace("zip|7z|rar", "zip|7z");
-        oldBody.replace("|cbr) group=images", ") group=images");
-        const qsizetype ownerStart = oldOwner.indexOf(" owner=");
-        if (ownerStart >= 0 && priorNautilus.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            const QByteArray owner = oldOwner.mid(ownerStart + 7);
-            const QByteArray versionOneMarker =
+        const qsizetype ownerStart = owned.left(newline).indexOf(" owner=");
+        const QByteArray launcherLine = owned.mid(owned.indexOf("\nexec ") + 1);
+        if (newline >= 0 && ownerStart >= 0 && launcherLine.startsWith("exec '")) {
+            const QByteArray owner = owned.left(newline).mid(ownerStart + 7);
+            QByteArray oldBody =
+                "#!/bin/sh\nset -eu\nselected=$1\ngroup=images\ncase \"$group\" in\n"
+                "    images) [ \"1\" = 1 ] || exit 3 ;;\n"
+                "    archives) [ \"0\" = 1 ] || exit 3 ;;\n"
+                "    folders) [ \"1\" = 1 ] || exit 3 ;;\n"
+                "    *) exit 3 ;;\nesac\n";
+            oldBody += launcherLine.left(launcherLine.indexOf(" --context-menu")) +
+                       " -- \"$selected\"\n";
+            const QByteArray marker =
                 "# KetupaView-OS-Integration v1 sha256=" +
                 QCryptographicHash::hash(oldBody, QCryptographicHash::Sha256).toHex() +
                 " owner=" + owner + '\n';
-            priorScriptWritten = priorNautilus.write(versionOneMarker + oldBody) ==
-                                 versionOneMarker.size() + oldBody.size();
-            priorNautilus.close();
+            QFile prior(nautilus);
+            priorScriptWritten = prior.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
+                prior.write(marker + oldBody) == marker.size() + oldBody.size();
         }
     }
+    ok &= check(priorScriptWritten &&
+                state(manager, IntegrationFeature::ImageAndCbzContextMenu).enabled &&
+                !state(manager, IntegrationFeature::ZipAnd7zContextMenu).enabled &&
+                state(manager, IntegrationFeature::FolderContextMenu).enabled,
+                "groups are read back from a script written before the groups marker");
     const bool repairedPriorScript = priorScriptWritten &&
         allSucceeded(apply(manager, {{IntegrationFeature::ImageAndCbzContextMenu, true}}));
-    QFile upgradedNautilus(nautilus);
-    QByteArray upgradedScriptContents;
-    if (upgradedNautilus.open(QIODevice::ReadOnly)) {
-        upgradedScriptContents = upgradedNautilus.readAll();
-        upgradedNautilus.close();
-    }
-    const bool currentScriptHasNewTypes = upgradedScriptContents.contains("zip|7z|rar") &&
-                                           upgradedScriptContents.contains("cbr) group=images");
-    ok &= check(repairedPriorScript && currentScriptHasNewTypes,
-                "owned pre-RAR/CBR Nautilus script upgrades atomically when its group is re-enabled");
+    const QByteArray upgradedScriptContents = readClosed(nautilus);
+    ok &= check(repairedPriorScript &&
+                upgradedScriptContents.contains("# KetupaView context-menu groups: images folders\n") &&
+                upgradedScriptContents.contains(" --context-menu -- \"$selected\"") &&
+                !upgradedScriptContents.contains("exit 3"),
+                "an owned script without the groups marker upgrades when a group is re-enabled");
+
+    // Nautilus offers the script for everything; the app explains turned-off groups.
+    const QString zipSelection = temporary.filePath(QStringLiteral("pages.ZIP"));
+    ok &= check(!manager.contextMenuNotice(zipSelection).isEmpty() &&
+                manager.contextMenuNotice(temporary.path()).isEmpty() &&
+                manager.contextMenuNotice(temporary.filePath(QStringLiteral("a.jpg"))).isEmpty() &&
+                manager.contextMenuNotice(temporary.filePath(QStringLiteral("notes.txt"))).isEmpty(),
+                "a selection from a turned-off group gets a notice; enabled groups open directly");
 
     ok &= check(allSucceeded(apply(manager, {
                     {IntegrationFeature::ZipAnd7zContextMenu, true}})),
@@ -385,12 +405,6 @@ int main(int argc, char **argv)
                 "another installation's entries are shown as used by it, naming its launcher");
     const auto takeover = apply(otherManager, {
         {IntegrationFeature::ImageAndCbzContextMenu, true}});
-    // Read and closed at once: on Windows an open handle blocks the atomic
-    // replace of the hand-back below.
-    const auto readClosed = [](const QString &path) {
-        QFile file(path);
-        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
-    };
     const QByteArray takenOverFoldersBody = readClosed(dolphinFolders);
     const QByteArray takenOverScriptBody = readClosed(nautilus);
     ok &= check(allSucceeded(takeover) &&
@@ -449,10 +463,22 @@ int main(int argc, char **argv)
                         awkward &&
                     contextMenuLauncher(("exec " + shellQuote(awkward) + " -- \"$selected\"\n")
                                             .toUtf8()).path == awkward &&
+                    contextMenuLauncher(("exec " + shellQuote(awkward) +
+                                         " --context-menu -- \"$selected\"\n").toUtf8()).path == awkward &&
                     contextMenuLauncher("exec flatpak run --file-forwarding com.ketupaview.KetupaView -- @@ \"$selected\" @@\n")
+                        .flatpak &&
+                    contextMenuLauncher("exec flatpak run --file-forwarding com.ketupaview.KetupaView --context-menu -- @@ \"$selected\" @@\n")
                         .flatpak,
                 "the launcher is read back from Dolphin and Nautilus command lines");
 
+    ok &= check(manager.desktopFileId() == QStringLiteral("ketupaview"),
+                "an unregistered AppImage reports its embedded ketupaview desktop entry");
+    {
+        IntegrationOptions nativeOptions = options;
+        nativeOptions.appImage = false;
+        ok &= check(IntegrationManager(nativeOptions).desktopFileId() == QStringLiteral("ketupaview"),
+                    "a native installation reports ketupaview.desktop");
+    }
     const auto associationOn = apply(manager, {
         {IntegrationFeature::ImageAndCbzAssociation, true}});
     ok &= check(allSucceeded(associationOn), "optional image/CBZ Open With entry registers");
@@ -477,6 +503,9 @@ int main(int argc, char **argv)
                 !registeredContents.contains("inode/directory");
         }
     }
+    ok &= check(!registeredDesktopPath.isEmpty() &&
+                    manager.desktopFileId() == QFileInfo(registeredDesktopPath).completeBaseName(),
+                "a registered AppImage reports its own Open With entry as the Wayland app ID");
     ok &= check(noArchiveAssociation,
                 "Open With registration advertises images, CBZ and CBR only and never changes defaults");
     ok &= check(registeredContents.count("StartupWMClass=KetupaView\n") == 1 &&
@@ -559,6 +588,69 @@ int main(int argc, char **argv)
                                              QDir::Files).isEmpty() &&
                 noIconSizesRemain(dataHome, registeredIconName),
                 "removal deletes the owned Open With entry and all 11 icon sizes");
+    ok &= check(manager.desktopFileId() == QStringLiteral("ketupaview"),
+                "removing the Open With entry returns the app ID to ketupaview");
+
+    // AppImage managers (Gear Lever, AppImageLauncher, appimaged) copy the
+    // embedded entry under their own name; it is found by what it runs.
+    {
+        using ketupaview::platform::linux_detail::desktopExecProgram;
+        ok &= check(desktopExecProgram(QStringLiteral("env APPIMAGELAUNCHER_DISABLE=1 \"/a b/K \\\"V\\\".AppImage\" %F")) ==
+                            QStringLiteral("/a b/K \"V\".AppImage") &&
+                        desktopExecProgram(QStringLiteral("/opt/x.AppImage --no-sandbox %U")) ==
+                            QStringLiteral("/opt/x.AppImage") &&
+                        desktopExecProgram(QStringLiteral("\"/opt/50%% off.AppImage\" %F")) ==
+                            QStringLiteral("/opt/50% off.AppImage") &&
+                        desktopExecProgram(QString()).isEmpty(),
+                    "the program of an Exec line is found after env and its assignments");
+        const QString toolEntry = applications + QStringLiteral("/gearlever_ketupaview_ab12cd.desktop");
+        const QString hiddenEntry = applications + QStringLiteral("/appimagekit_hidden-KetupaView.desktop");
+        const QString otherProgramEntry = applications + QStringLiteral("/other.desktop");
+        const auto writeEntry = [](const QString &path, const QByteArray &body) {
+            QFile file(path);
+            return file.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
+                   file.write(body) == body.size();
+        };
+        const QByteArray execLine = ("Exec=env DESKTOPINTEGRATION=1 " + desktopQuote(executable) + " %F\n").toUtf8();
+        const bool entriesWritten =
+            writeEntry(hiddenEntry, "[Desktop Entry]\nType=Application\nName=KetupaView\n" + execLine + "Hidden=true\n") &&
+            writeEntry(otherProgramEntry, "[Desktop Entry]\nType=Application\nName=Other\nExec=/usr/bin/true %F\n") &&
+            writeEntry(toolEntry, "[Desktop Entry]\nType=Application\nName=KetupaView\n" + execLine +
+                                      "Icon=gearlever_ketupaview_ab12cd\n[Desktop Action New]\nExec=/usr/bin/true\n");
+        const IntegrationState toolState = state(manager, IntegrationFeature::ImageAndCbzAssociation);
+        ok &= check(entriesWritten && toolState.status == IntegrationStatus::OtherTool &&
+                        toolState.enabled && !toolState.canModify &&
+                        toolState.explanation.contains(QStringLiteral("gearlever_ketupaview_ab12cd.desktop")),
+                    "an AppImage manager's entry for this AppImage is reported instead of offering a second one");
+        ok &= check(manager.desktopFileId() == QStringLiteral("gearlever_ketupaview_ab12cd"),
+                    "the Wayland app ID follows the AppImage manager's entry");
+        ok &= check(!allSucceeded(apply(manager, {{IntegrationFeature::ImageAndCbzAssociation, true}})) &&
+                        QDir(applications).entryList({QStringLiteral("ketupaview-user-*.desktop")},
+                                                     QDir::Files).isEmpty(),
+                    "KetupaView does not add a second menu entry next to the manager's");
+        IntegrationOptions otherCopyOptions = options;
+        otherCopyOptions.executablePath = QCoreApplication::applicationFilePath();
+        ok &= check(state(IntegrationManager(otherCopyOptions), IntegrationFeature::ImageAndCbzAssociation)
+                            .status != IntegrationStatus::OtherTool,
+                    "an entry for a different AppImage path is not this copy's");
+        // An entry of ours that predates the manager's stays removable.
+        ok &= check(QFile::remove(toolEntry) &&
+                        allSucceeded(apply(manager, {{IntegrationFeature::ImageAndCbzAssociation, true}})) &&
+                        writeEntry(toolEntry, "[Desktop Entry]\nType=Application\nName=KetupaView\n" + execLine),
+                    "own entry registered before the manager's entry appears");
+        const IntegrationState bothState = state(manager, IntegrationFeature::ImageAndCbzAssociation);
+        ok &= check(bothState.status == IntegrationStatus::Enabled && bothState.canModify &&
+                        bothState.explanation.contains(QStringLiteral("gearlever_ketupaview_ab12cd.desktop")) &&
+                        manager.desktopFileId().startsWith(QStringLiteral("ketupaview-user-")),
+                    "with both entries, KetupaView's own stays enabled, can be turned off and names the other");
+        ok &= check(allSucceeded(apply(manager, {{IntegrationFeature::ImageAndCbzAssociation, false}})) &&
+                        QFile::remove(toolEntry) && QFile::remove(hiddenEntry) &&
+                        QFile::remove(otherProgramEntry) &&
+                        state(manager, IntegrationFeature::ImageAndCbzAssociation).status ==
+                            IntegrationStatus::Available &&
+                        manager.desktopFileId() == QStringLiteral("ketupaview"),
+                    "without the manager's entry the opt-in is offered again");
+    }
 
     // A second AppImage that still exists is a live registration, not a stale
     // one: enabling this copy must leave the other copy's entry in place.
@@ -906,6 +998,8 @@ int main(int argc, char **argv)
         flatpakOptions.forceFilesystemBackend = true;
         flatpakOptions.flatpak = true;
         IntegrationManager flatpakManager(flatpakOptions);
+        ok &= check(flatpakManager.desktopFileId() == QStringLiteral("com.ketupaview.KetupaView"),
+                    "the Flatpak reports its application ID as the Wayland app ID");
         const IntegrationState association = state(
             flatpakManager, IntegrationFeature::ImageAndCbzAssociation);
         ok &= check(association.status == IntegrationStatus::PackageManaged &&

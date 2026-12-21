@@ -25,10 +25,22 @@ version (a CMake version already ahead of the tags is offered as is). At the
 prompt, Enter accepts the suggestion; `major`, `minor`, `patch` or an exact
 `X.Y.Z` choose another. The version must follow the contract below and be
 newer than every existing tag. After confirmation it sets the CMake version,
-commits it as `Set version to X.Y.Z` (skipped when CMake already has it),
+adds a `<release>` entry for it to the AppStream metainfo when it has none,
+commits both as `Set version to X.Y.Z` (skipped when nothing changed),
 creates the annotated tag `vX.Y.Z` on that commit, and asks before pushing the
 branch and the tag. It never moves or replaces an existing tag, and it warns
 when the current branch is not `main`.
+
+## AppStream release entry
+
+Software centres show the release history from
+[`packaging/linux/com.ketupaview.KetupaView.metainfo.xml`](../packaging/linux/com.ketupaview.KetupaView.metainfo.xml).
+Every version needs a `<release version="X.Y.Z" date="YYYY-MM-DD">` entry,
+newest first; `ketupaview_packaging_contract_tests` fails when the CMake
+version has none. `new-version-tag.py` adds an empty entry dated today. To
+ship release notes in software centres, add the entry with a short
+`<description>` in a commit before running the script (it keeps an existing
+entry), or fill it in afterwards for the next build.
 
 ## Version contract
 
@@ -129,8 +141,9 @@ tag and never publishes.
 | `--keep-downloads DIR` | Keep the downloaded and renamed files in `DIR` |
 
 Every package, including the Flatpak, is part of a release by default. The
-Flatpak is built on KDE's stable 6.11 runtime; see the CI repository's
-`docs/flatpak-local-test.md`.
+Flatpak is built on KDE's stable 6.11 runtime from
+`packaging/flatpak/com.ketupaview.KetupaView.json`; see
+[Linux Flatpak](../packaging/README.md#linux-flatpak).
 
 ### Release notes and the website
 

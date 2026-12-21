@@ -165,6 +165,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_notices_tests.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/third-party/generate-notices.py")
+    # Flatpak manifest, main AppImage container and Windows ZIP rules.
+    add_test(NAME ketupaview_packaging_contract_tests
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging_contract_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ketupaview_version_metadata_tests
         COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_metadata_tests.py"
@@ -177,13 +182,19 @@ if(Python3_Interpreter_FOUND)
                 "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check-os-integration-metadata.py"
                 "${CMAKE_CURRENT_SOURCE_DIR}/packaging/integration/file-types.json"
                 "${KETUPAVIEW_GENERATED_DESKTOP}"
-                --appimage-desktop "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/ketupaview.desktop"
                 --installer "${CMAKE_CURRENT_SOURCE_DIR}/packaging/windows/inno/ketupaview.iss")
         find_program(KETUPAVIEW_DESKTOP_FILE_VALIDATE desktop-file-validate)
         if(KETUPAVIEW_DESKTOP_FILE_VALIDATE)
             add_test(NAME ketupaview_desktop_file_validate
                 COMMAND "${KETUPAVIEW_DESKTOP_FILE_VALIDATE}"
                     "${KETUPAVIEW_GENERATED_DESKTOP}")
+        endif()
+        # Offline: the screenshot and project URLs are checked by Flathub.
+        find_program(KETUPAVIEW_APPSTREAMCLI appstreamcli)
+        if(KETUPAVIEW_APPSTREAMCLI)
+            add_test(NAME ketupaview_appstream_validate
+                COMMAND "${KETUPAVIEW_APPSTREAMCLI}" validate --no-net
+                    "${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/com.ketupaview.KetupaView.metainfo.xml")
         endif()
     endif()
     add_test(NAME ketupaview_navigation_trace_summarizer_tests
@@ -247,6 +258,12 @@ add_executable(ketupaview_preferences_dialog_tests
 target_include_directories(ketupaview_preferences_dialog_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::Widgets ketupaview_core)
 add_test(NAME ketupaview_preferences_dialog_tests COMMAND ketupaview_preferences_dialog_tests)
+add_executable(ketupaview_preferences_fit_tests tests/preferences_dialog_fit_tests.cpp)
+target_include_directories(ketupaview_preferences_fit_tests PRIVATE src)
+target_link_libraries(ketupaview_preferences_fit_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_preferences_fit_tests COMMAND ketupaview_preferences_fit_tests)
+set_tests_properties(ketupaview_preferences_fit_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_preferences_theme_parity_tests
     tests/preferences_dialog_theme_parity_tests.cpp
     tests/preferences_dialog_theme_diagnostics.cpp

@@ -335,12 +335,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/main.cpp" line="67"/>
+        <location filename="../src/main.cpp" line="69"/>
         <source>%1 requires a value.</source>
         <translation>%1 には値が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="95"/>
+        <location filename="../src/main.cpp" line="97"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -355,94 +355,94 @@
   Qt のキャンバス描画を計測します。ネイティブコンポジターの表示は計測しません。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="105"/>
+        <location filename="../src/main.cpp" line="107"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView のパフォーマンス記録</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="116"/>
+        <location filename="../src/main.cpp" line="118"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView を起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="124"/>
+        <location filename="../src/main.cpp" line="126"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log には空でない絶対パスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="129"/>
-        <location filename="../src/main.cpp" line="305"/>
+        <location filename="../src/main.cpp" line="131"/>
+        <location filename="../src/main.cpp" line="339"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="193"/>
+        <location filename="../src/main.cpp" line="221"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="198"/>
+        <location filename="../src/main.cpp" line="226"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="204"/>
+        <location filename="../src/main.cpp" line="232"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="208"/>
+        <location filename="../src/main.cpp" line="236"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="223"/>
+        <location filename="../src/main.cpp" line="251"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>診断: ソースを開いて表示されることを確認し、表示された場合はコード 0 で終了します（空のフォルダーには --expect-empty を追加します）。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="228"/>
+        <location filename="../src/main.cpp" line="256"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>診断: 組み込みのビューアー自己テストを実行し、成功した場合はコード 0 で終了します。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="233"/>
+        <location filename="../src/main.cpp" line="266"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="250"/>
-        <location filename="../src/main.cpp" line="300"/>
+        <location filename="../src/main.cpp" line="283"/>
+        <location filename="../src/main.cpp" line="334"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="212"/>
+        <location filename="../src/main.cpp" line="240"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="217"/>
+        <location filename="../src/main.cpp" line="245"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="261"/>
+        <location filename="../src/main.cpp" line="295"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="267"/>
+        <location filename="../src/main.cpp" line="301"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="276"/>
+        <location filename="../src/main.cpp" line="310"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="285"/>
+        <location filename="../src/main.cpp" line="319"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>
@@ -1508,44 +1508,64 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>OsIntegration</name>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="111"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="137"/>
+        <source>Opening folders from the file manager menu is turned off.</source>
+        <translation>ファイルマネージャーのメニューからフォルダーを開く機能はオフになっています。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="140"/>
+        <source>Opening ZIP, 7z and RAR archives from the file manager menu is turned off.</source>
+        <translation>ファイルマネージャーのメニューからZIP、7z、RARアーカイブを開く機能はオフになっています。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="143"/>
+        <source>Opening images, CBZ and CBR files from the file manager menu is turned off.</source>
+        <translation>ファイルマネージャーのメニューから画像、CBZ、CBRファイルを開く機能はオフになっています。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="151"/>
         <source>Available</source>
         <translation>利用可能</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="112"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="152"/>
         <source>Enabled</source>
         <translation>有効</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="153"/>
         <source>Managed by package</source>
         <translation>パッケージ管理</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="114"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="154"/>
         <source>Permission required</source>
         <translation>アクセス許可が必要</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="115"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="155"/>
         <source>Repair needed</source>
         <translation>修復が必要</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="116"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="156"/>
         <source>Unsupported</source>
         <translation>非対応</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="117"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="157"/>
         <source>Registration conflict</source>
         <translation>登録の競合</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/integration_manager.cpp" line="118"/>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="158"/>
         <source>Used by another installation</source>
         <translation>別のインストールで使用中</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/integration_manager.cpp" line="159"/>
+        <source>Added by another tool</source>
+        <translation>別のツールで追加済み</translation>
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
@@ -1588,17 +1608,12 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>フォルダーとアーカイブを移動できる画像ビューアー</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="226"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="247"/>
         <source>KetupaView needs a local file or folder selection.</source>
         <translation>KetupaViewを使うにはローカルのファイルまたはフォルダーを選択してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="243"/>
-        <source>This selection type is not enabled.</source>
-        <translation>この選択タイプは有効になっていません。</translation>
-    </message>
-    <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="294"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="300"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>ユーザーのデスクトップエントリーキャッシュを更新できませんでした。「アプリで開く」にKetupaViewが表示されない場合は、デスクトップセッションを再起動してください。</translation>
     </message>
@@ -1620,17 +1635,17 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>別のアイコンがこの統合名を使用しています。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="131"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="132"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snapパッケージのメタデータは含まれていません。このビルドではSnapのハンドラーをサポートしません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="161"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="179"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>Snapの厳格な隔離ではホストメニューへの書き込みは許可されません。personal-filesアクセスにはストアの承認が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="136"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="137"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Open Withのデスクトップエントリーはパッケージが管理します。KetupaViewは既定のアプリを変更しません。</translation>
     </message>
@@ -1645,69 +1660,84 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>コンテキストメニューアイコンのアクセス許可を設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="97"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="98"/>
         <source>the KetupaView Flatpak</source>
         <translation>KetupaView の Flatpak</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="100"/>
         <source>another KetupaView installation</source>
         <translation>別の KetupaView インストール</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="103"/>
         <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>このメニュー項目は %1 を開きますが、それはもう存在しません。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="105"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="106"/>
         <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>このメニュー項目は %1 を開きます。ここで有効にすると、KetupaView のすべてのコンテキストメニュー項目がこのインストールに移ります。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="126"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="127"/>
         <source>Flatpak exports the Open With entry and icons. Change the default application in desktop settings.</source>
         <translation>Flatpak が「このアプリケーションで開く」の項目とアイコンをエクスポートします。既定のアプリケーションはデスクトップの設定で変更してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="288"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="297"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <source>Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.</source>
+        <translation>別のツールがこのAppImageをすでにアプリケーションメニューに追加しているため（%1）、KetupaViewは2つ目の項目を追加しません。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="158"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="325"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="338"/>
         <source>The application launcher could not be located.</source>
         <translation>アプリケーションランチャーが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="160"/>
+        <source>Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.</source>
+        <translation>別のツールもこのAppImageをアプリケーションメニューに追加しています（%1）。項目を1つだけにするには、これをオフにしてください。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="164"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>移動前のAppImage登録が見つかりました。この項目を有効にすると、古い所有ファイルのみを置き換えます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="154"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="165"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Open Withの候補として登録するだけで、既定のアプリには設定しません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="185"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="203"/>
         <source>One file-manager registration is missing; use repair by toggling this option off and on.</source>
         <translation>ファイルマネージャーの登録が一部欠けています。このオプションを一度オフにしてからオンにし、修復してください。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="187"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="205"/>
         <source>Optional host Dolphin/Nautilus actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>ホスト側の Dolphin／Nautilus に追加する任意のアクションです。ファイル転送を使って Flatpak を起動します。この Flatpak を削除しても、これらのファイルは自動的には削除されません。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="189"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="207"/>
         <source>Adds per-user Dolphin and Nautilus menu actions; Nautilus actions appear under Scripts.</source>
         <translation>ユーザーごとのDolphinおよびNautilusメニュー項目を追加します。Nautilusでは「スクリプト」内に表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="286"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="323"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>ファイルハンドラーのメタデータはパッケージまたはサンドボックスポリシーが管理します。</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="295"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="328"/>
+        <source>Another tool already added this AppImage to the applications menu.</source>
+        <translation>別のツールがこのAppImageをすでにアプリケーションメニューに追加しています。</translation>
+    </message>
+    <message>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="336"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>このサンドボックスパッケージではホストファイルマネージャーとの統合を利用できません。</translation>
     </message>
@@ -1833,112 +1863,122 @@ Increase the archive image limit in Preferences to open it.</source>
         <source>Uses a per-user legacy Explorer verb. Windows 11 shows it under Show more options; multi-selection behavior still needs VM verification.</source>
         <translation>ユーザーごとの従来型Explorerコマンドを使用します。Windows 11では「その他のオプションを表示」にあります。複数選択の動作はVMでの確認が必要です。</translation>
     </message>
+    <message>
+        <location filename="../src/main.cpp" line="153"/>
+        <source>The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration.</source>
+        <translation>ファイルマネージャーは、どの選択に対しても「KetupaViewで表示」を表示します。このグループは［設定］→［OS統合］でオンにできます。</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="156"/>
+        <source>Open anyway</source>
+        <translation>このまま開く</translation>
+    </message>
 </context>
 <context>
     <name>OsIntegrationPage</name>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="207"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="214"/>
         <source>File associations</source>
         <translation>ファイルの関連付け</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="65"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="67"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="69"/>
         <source>Context menu</source>
         <translation>コンテキストメニュー</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="68"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="69"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="216"/>
         <source>Folders</source>
         <translation>フォルダー</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="62"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="63"/>
         <source>Make KetupaView available for images, CBZ and CBR</source>
         <translation>画像、CBZ、CBRでKetupaViewを使用可能にする</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="64"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="208"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="65"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
         <source>Images, CBZ and CBR</source>
         <translation>画像、CBZ、CBR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="66"/>
-        <location filename="../src/preferences/os_integration_page.cpp" line="209"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="67"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="216"/>
         <source>ZIP, 7z and RAR</source>
         <translation>ZIP、7z、RAR</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="73"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="74"/>
         <source>File associations make KetupaView an available Open With choice; they do not change the default app. ZIP, 7z and RAR are context-menu-only.</source>
         <translation>ファイルの関連付けによりKetupaViewが「アプリで開く」の候補になりますが、既定のアプリは変更しません。ZIP、7z、RARはコンテキストメニューのみです。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="102"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="103"/>
         <source>File picker</source>
         <translation>ファイル選択</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="107"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
         <source>Automatic</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="108"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
         <source>System file picker</source>
         <translation>システムのファイル選択</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="109"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
         <source>Built-in file picker</source>
         <translation>内蔵のファイル選択</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="110"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="111"/>
         <source>Open file and Open folder use</source>
         <translation>「ファイルを開く」と「フォルダーを開く」で使用</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="112"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="113"/>
         <source>The system file picker matches your desktop. In a Flatpak on a system with an older desktop portal (before xdg-desktop-portal 1.19, for example Ubuntu 22.04 and 24.04), it does not tell KetupaView where the chosen file is: the file opens on its own, without the previous or next image, archive or folder. The built-in file picker always opens the real location, but looks different from your desktop.</source>
         <translation>システムのファイル選択はデスクトップに合った外観で表示されます。古いデスクトップポータル（xdg-desktop-portal 1.19 より前。例: Ubuntu 22.04 と 24.04）のシステムで Flatpak として実行している場合、選んだファイルの場所が KetupaView に伝わりません。そのためファイルは単独で開かれ、前後の画像、アーカイブ、フォルダーには移動できません。内蔵のファイル選択は常に実際の場所を開きますが、デスクトップとは見た目が異なります。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="123"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="124"/>
         <source>Automatic uses the system file picker: KetupaView is not running in a Flatpak.</source>
         <translation>自動ではシステムのファイル選択を使用します。KetupaView が Flatpak で実行されていないためです。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="126"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="127"/>
         <source>Automatic uses the system file picker: this system&apos;s desktop portal reports file locations.</source>
         <translation>自動ではシステムのファイル選択を使用します。このシステムのデスクトップポータルがファイルの場所を通知できるためです。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="129"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="130"/>
         <source>Automatic uses the built-in file picker: this system&apos;s desktop portal cannot report file locations.</source>
         <translation>自動では内蔵のファイル選択を使用します。このシステムのデスクトップポータルがファイルの場所を通知できないためです。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="164"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="165"/>
         <source>Integration status is unavailable.</source>
         <translation>統合状態を取得できません。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="173"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="174"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="210"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="217"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/preferences/os_integration_page.cpp" line="215"/>
+        <location filename="../src/preferences/os_integration_page.cpp" line="222"/>
         <source>Some integration changes were not applied. Current OS state was re-read; partial changes may already be active.
 %1</source>
         <translation>一部の統合設定を適用できませんでした。OSの現在の状態を再確認しました。一部の変更は既に有効な場合があります。
@@ -3462,12 +3502,12 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>ketupaview::ui::ThumbnailOverviewWindow</name>
     <message>
-        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="98"/>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="113"/>
         <source>Thumbnails</source>
         <translation>サムネイル</translation>
     </message>
     <message>
-        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="99"/>
+        <location filename="../src/thumbnails/thumbnail_overview_window.cpp" line="114"/>
         <source>Thumbnails – %1</source>
         <translation>サムネイル – %1</translation>
     </message>

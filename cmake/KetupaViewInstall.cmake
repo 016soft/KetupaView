@@ -38,4 +38,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
     install(DIRECTORY packaging/linux/hicolor/
         DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor")
+    # AppStream metadata for software centres (GNOME Software, KDE Discover).
+    install(FILES packaging/linux/com.ketupaview.KetupaView.metainfo.xml
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/metainfo")
 endif()

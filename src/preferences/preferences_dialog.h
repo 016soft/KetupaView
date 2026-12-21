@@ -47,6 +47,11 @@ public:
 
     [[nodiscard]] ketupaview::ViewerPreferences preferences() const;
 
+    // Sizes the dialog to show every page without scrolling when that fits
+    // within 90 % of `availableArea` (a screen's free area), and to that limit
+    // otherwise. The constructor applies it for the screen the dialog opens on.
+    void fitToAvailableArea(const QSize &availableArea);
+
 private:
     void createUpdateCheckOption(QFormLayout *form, QWidget *page);
     void createGeneralPage(const ketupaview::ViewerPreferences &preferences,

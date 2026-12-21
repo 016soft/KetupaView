@@ -4,7 +4,20 @@ KetupaView ships an unsigned Windows portable ZIP and Inno Setup installer,
 two Linux AppImages (main and Legacy) and a Flatpak bundle. Release packages
 are built by KetupaView-CI; [`../docs/releasing.md`](../docs/releasing.md)
 describes versioning, tags and turning a CI run into a draft release. This
-page covers what the packagers do and how to build a package locally. Local
+page covers what the packagers do and how to build a package locally.
+
+Everything needed to build the Windows packages, the main AppImage and the
+Flatpak is in this repository; CI only adds orchestration, extra tests on
+clean systems and publishing:
+
+| Package | Local build |
+| --- | --- |
+| Windows portable ZIP and installer | [Windows x64 Release](#windows-x64-release-with-image-plugins) |
+| Main AppImage (Ubuntu 24.04, glibc 2.39+) | `packaging/linux/ubuntu24.04/build.sh` (Docker), see [below](#main-appimage-distribution-libraries) |
+| Flatpak | `packaging/flatpak/build-flatpak.sh`, see [Linux Flatpak](#linux-flatpak) |
+
+The Legacy AppImage (Ubuntu 18.04, conda-forge) is built only by
+KetupaView-CI. Local
 packages live under the ignored project `release/` directory. Run local
 commands from the project root. Build trees live under the ignored project `build/` directory; local
 packages use these platform folders:
@@ -40,12 +53,19 @@ headless Weston compositor alongside existing XCB tests.
 
 ## Windows x64 Release with image plugins
 
-Verified prerequisites:
+Verified prerequisites (the versions release builds use):
 
-- Visual Studio x64 MSVC toolchain and Ninja
-- Qt 6.12.x `msvc2022_64` with the Qt Image Formats module; set `QT_MSVC_ROOT`
-  to its installation directory
-- CMake 3.30 or newer (the verified host has CMake 4.4.4)
+- Visual Studio 2022 Build Tools with the x64 MSVC v143 toolchain and a
+  Windows 10/11 SDK
+- Qt 6.12.0 `win64_msvc2022_64` with the Qt Image Formats and Qt Multimedia
+  modules; set `QT_MSVC_ROOT` to its `msvc2022_64` directory. With
+  aqtinstall: `aqt install-qt windows desktop 6.12.0 win64_msvc2022_64 -m
+  qtimageformats qtmultimedia`
+- CMake 3.30 or newer, Ninja and aqtinstall; release builds pin CMake
+  3.31.10, Ninja 1.13.2 and aqtinstall in
+  [`windows/requirements-tools.txt`](windows/requirements-tools.txt)
+  (`py -3 -m pip install -r packaging/windows/requirements-tools.txt`)
+- Inno Setup 6.7.4 for the installer
 - vcpkg checkout; set `VCPKG_ROOT` to its installation directory
 - `vcpkg.json` pins baseline
   `3cd21e48a75f67acfef289da52893ce79144aaa1`; manifest restore provides
@@ -99,6 +119,15 @@ destination must not exist:
   -QtRoot $env:QT_MSVC_ROOT `
   -VcpkgInstalled (Join-Path $build 'vcpkg_installed/x64-windows') `
   -Configuration Release
+```
+
+Then create the portable ZIP. `new-portable-zip.ps1` writes every entry below
+one top folder named after the package directory (release packages name it
+`KetupaView-Windows-x64-Portable`), with `/` separators, and checks the
+result; the ZIP must not exist yet:
+
+```powershell
+& .\packaging\windows\new-portable-zip.ps1 -PackageDirectory $output -ZipFile "$output.zip"
 ```
 
 The CMake target embeds the supplied multi-resolution Windows ICO and version
@@ -210,11 +239,13 @@ VMs as part of release acceptance.
 
 ## Linux x86_64 AppImage
 
-There are two AppImages, both built by KetupaView-CI:
+There are two AppImages, both built for releases by KetupaView-CI. The main
+one can be built from this repository alone (see
+[below](#main-appimage-distribution-libraries)):
 
 | Package | Built on | Libraries | Runs on |
 | --- | --- | --- | --- |
-| `KetupaView-x86_64.AppImage` (main) | Ubuntu 24.04 | Ubuntu's own packages and the official Qt 6.12 SDK with its LGPL FFmpeg, packaged by `build-appimage.sh` (see [below](#main-appimage-distribution-libraries)) | glibc 2.39+ |
+| `KetupaView-x86_64.AppImage` (main) | Ubuntu 24.04 | Ubuntu's own packages and the official Qt 6.12 SDK with its LGPL FFmpeg, built in [`linux/ubuntu24.04/`](linux/ubuntu24.04/) and packaged by `build-appimage.sh` (see [below](#main-appimage-distribution-libraries)) | glibc 2.39+ |
 | `KetupaView-x86_64-Legacy.AppImage` | Ubuntu 18.04 | conda-forge Qt 6.12 and LGPL FFmpeg, vcpkg image libraries, packaged by the CI repository's `docker/ubuntu18.04-conda` scripts | glibc 2.27+ |
 
 Both bundle KetupaView, Qt with its Wayland and XCB platform plugins, Qt
@@ -239,8 +270,9 @@ dialog. A user-specified `QT_QPA_PLATFORMTHEME` is preserved.
 The x86_64 AppImage packaging tools are pinned in one authoritative file,
 [`linux/appimage-tools.lock`](linux/appimage-tools.lock). Each entry contains
 the SHA-256 digest, the exact local filename and an upstream **versioned**
-release URL. CI downloads exactly these URLs, verifies each binary, and
-publishes the four tools only after every checksum matches. Local packaging
+release URL. [`linux/download-appimage-tools.sh`](linux/download-appimage-tools.sh)
+`<dir>` downloads exactly these URLs, verifies each binary, and keeps a tool
+only after its checksum matches; files that already match are reused. Local packaging
 uses the same lockfile for verification. No workflow downloads mutable
 `continuous` or `latest` packaging-tool releases.
 
@@ -345,8 +377,28 @@ as new as the one it was built on. `packaging/linux/system-libraries.sh`
   version) and ships each such package's `copyright` file. Without `dpkg`
   the libraries are not mapped to packages.
 
-The CI repository builds this variant on Ubuntu 24.04
-(`docker/ubuntu24.04-system`). Qt's SDK FFmpeg decodes AV1 only in hardware;
+This is how the main AppImage is built, in the Ubuntu 24.04 container defined
+in [`linux/ubuntu24.04/`](linux/ubuntu24.04/):
+
+| File | Role |
+| --- | --- |
+| `Dockerfile` | The build environment: Ubuntu 24.04 apt packages, CMake 3.31.10 from PyPI and the official Qt 6.12.0 SDK with `qtimageformats` and `qtmultimedia` (installed with aqtinstall) |
+| `check-qt-sdk.sh` | Checks the SDK and the Ubuntu packages while the image is built |
+| `build-appimage-in-container.sh` | Runs in the container: configures `linux-system-release`, builds, runs CTest, calls `build-appimage.sh` and refuses encoders or a GPL FFmpeg |
+| `build.sh` | Runs on the host: downloads the pinned tools, builds the image and runs the container |
+
+With Docker on a Linux x86_64 host:
+
+```bash
+packaging/linux/ubuntu24.04/build.sh            # or: --output DIR --jobs N
+```
+
+It writes `KetupaView-x86_64.AppImage`, `SHA256SUMS`, the bundled library and
+package lists and `ketupaview-version.json` to `release/linux-ubuntu24.04_<id>`;
+the build tree is `build/release/linux-ubuntu24.04_<id>`. Neither may exist.
+The tools are cached in `APPIMAGE_TOOLS_DIR` (default
+`~/.cache/ketupaview/appimage-tools`). KetupaView-CI runs the same container
+and then tests the AppImage on clean distributions. Qt's SDK FFmpeg decodes AV1 only in hardware;
 set `KETUPAVIEW_TEST_AV1_MAY_NEED_HARDWARE=1` for
 `ketupaview_qt_video_player_tests` on a machine without an AV1-capable GPU.
 The libraries this bundles (for example PulseAudio's client library through
@@ -355,17 +407,47 @@ layout still needs the review listed in [THIRD_PARTY.md](../THIRD_PARTY.md).
 
 ## Linux Flatpak
 
-The Flatpak (`com.ketupaview.KetupaView`) is built by KetupaView-CI with
-`flatpak-builder` against KDE's stable `org.kde.Platform//6.11` runtime; the
-manifest and `build-local.sh` live in the CI repository
-(`flatpak/`, documented in its `docs/flatpak-local-test.md`). The runtime
-provides Qt 6.11 and FFmpeg; the manifest builds the image libraries and
-KImageFormats. The build uses `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON`,
-passes the commit in `KETUPAVIEW_SOURCE_COMMIT` (there is no `.git` in the
-build) and names the runtime's codec extension in
-`-DKETUPAVIEW_FLATPAK_CODEC_EXTENSION=<id>//<branch>` for the in-app hint.
-The bundle is exported with Flathub as its runtime repository, so installing
-it adds Flathub, the runtime and its codec extension.
+The Flatpak (`com.ketupaview.KetupaView`) is built with `flatpak-builder`
+against KDE's stable `org.kde.Platform//6.11` runtime from the manifest
+[`flatpak/com.ketupaview.KetupaView.json`](flatpak/com.ketupaview.KetupaView.json).
+The runtime provides Qt 6.11 and FFmpeg; the manifest builds the image
+libraries (pinned Git commits) and KImageFormats, then KetupaView from this
+checkout with `-DKETUPAVIEW_USE_RUNTIME_IMAGEFORMATS=ON`, runs a CTest subset
+and installs the desktop entry, icons and AppStream metainfo under the
+application ID.
+
+With Flatpak 1.16+ and `flatpak-builder`:
+
+```bash
+packaging/flatpak/build-flatpak.sh              # or: --output DIR
+flatpak install --user release/flatpak_<id>/KetupaView-x86_64.flatpak
+```
+
+The script installs the KDE runtime and SDK for the current user from Flathub
+when missing. Two values the manifest cannot know are added to a generated copy
+of it: the commit in `KETUPAVIEW_SOURCE_COMMIT` (the build sees no `.git`; only
+a clean tree records one) and the runtime's codec extension in
+`KETUPAVIEW_FLATPAK_CODEC_EXTENSION` for the in-app hint. The bundle is
+exported with Flathub as its runtime repository, so installing it adds Flathub,
+the runtime and its codec extension. Builder state stays in
+`build/flatpak/<id>`; the bundle goes to `release/flatpak_<id>`.
+
+### AppStream metainfo
+
+[`linux/com.ketupaview.KetupaView.metainfo.xml`](linux/com.ketupaview.KetupaView.metainfo.xml)
+is what GNOME Software, KDE Discover and Flathub show: the description,
+screenshots, links and release history. CMake installs it to
+`share/metainfo/`, the AppImage carries it under the same name, and the
+Flatpak changes its launchable to `com.ketupaview.KetupaView.desktop`. Check it
+with `appstreamcli validate --no-net` (CTest runs this when `appstreamcli` is
+installed); without `--no-net` it also checks that every URL is reachable,
+which Flathub requires. Each version needs a `<release>` entry (see
+[releasing](../docs/releasing.md#appstream-release-entry)). The screenshots in
+[`docs/screenshots/`](../docs/screenshots/) are placeholders.
+
+KetupaView-CI builds from the same manifest and adds its decoding test
+programs and fixtures to the package it tests; a bundle built by CI therefore
+still carries them.
 
 ## Acceptance checklist
 
