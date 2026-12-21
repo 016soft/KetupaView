@@ -27,6 +27,11 @@ The project rules are in [AGENTS.md](AGENTS.md). The ones that matter most:
   ([test matrix](docs/developer/os-integration-test-matrix.md)).
 - Dark and Light differ only in colours: same widgets, sizes and style
   ([theme rules](AGENTS.md#qt-widgets-theme-invariants)).
+- Indentation and line endings follow [`.editorconfig`](.editorconfig):
+  4 spaces for code, 2 for JSON, YAML, XML and Markdown, LF everywhere.
+- Release notes go in the AppStream metainfo; `CHANGELOG.md` is generated from
+  it ([releasing](docs/developer/releasing.md#appstream-release-entry)).
+- Report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## Optional tooling
 

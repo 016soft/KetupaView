@@ -1,5 +1,6 @@
 #include "linux_desktop_entries.h"
 
+#include "key_file_writer.h"
 #include "linux_managed_icons.h"
 #include "linux_owned_files.h"
 
@@ -23,23 +24,10 @@ constexpr const char *ApplicationComment =
 
 } // namespace
 
-QString localizedDesktopKey(const QString &key, const char *sourceText)
+void setTranslated(KeyFileWriter &file, QStringView key, const char *sourceText)
 {
-    QString lines = key + QLatin1Char('=') + QString::fromUtf8(sourceText) + QLatin1Char('\n');
-    for (const auto &translation : ketupaview::i18n::translationsOf("OsIntegration", sourceText)) {
-        lines += key + QLatin1Char('[') + translation.language + QStringLiteral("]=") +
-                 translation.text + QLatin1Char('\n');
-    }
-    return lines;
-}
-
-QString keyFileEscape(QString value)
-{
-    value.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
-    value.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
-    value.replace(QLatin1Char('\t'), QStringLiteral("\\t"));
-    value.replace(QLatin1Char('\r'), QStringLiteral("\\r"));
-    return value;
+    file.setLocalized(key, QString::fromUtf8(sourceText),
+                      ketupaview::i18n::translationsOf("OsIntegration", sourceText));
 }
 
 QString keyFileUnescape(QStringView value)
@@ -67,23 +55,18 @@ QString keyFileUnescape(QStringView value)
     return result;
 }
 
-QString desktopEscape(QString value)
+QString desktopExecQuote(QString value)
 {
-    // The Exec quoting rules inside a double-quoted argument...
+    // The Exec quoting rules inside a double-quoted argument. The key-file
+    // escapes come on top when the line is written (KeyFileWriter), and
+    // readers undo them first: GLib rejects a value with "\$" or "\"" outright,
+    // so the spec writes a literal backslash in a quoted argument as four.
     value.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
     value.replace(QLatin1Char('"'), QStringLiteral("\\\""));
     value.replace(QLatin1Char('`'), QStringLiteral("\\`"));
     value.replace(QLatin1Char('$'), QStringLiteral("\\$"));
     value.replace(QLatin1Char('%'), QStringLiteral("%%"));
-    // ...then the string escapes of the key file, applied first by readers:
-    // GLib rejects a value with "\$" or "\"" outright (the spec writes a
-    // literal backslash in a quoted argument as four backslashes).
-    return keyFileEscape(value);
-}
-
-QString desktopQuote(const QString &value)
-{
-    return QStringLiteral("\"") + desktopEscape(value) + QStringLiteral("\"");
+    return QStringLiteral("\"") + value + QStringLiteral("\"");
 }
 
 QString shellQuote(QString value)
@@ -94,7 +77,7 @@ QString shellQuote(QString value)
 
 namespace {
 
-// Reads a double-quoted Exec argument (desktopQuote() after the key-file
+// Reads a double-quoted Exec argument (desktopExecQuote() after the key-file
 // unescaping) at the start of `text`; an unquoted one ends at a space.
 QString unquoteDesktopValue(QStringView text)
 {
@@ -257,6 +240,29 @@ bool removeStaleAppImageDesktopEntries(const IntegrationOptions &options, QStrin
     return true;
 }
 
+QString appImageDesktopBody(const IntegrationOptions &options, const IntegrationCatalog &catalog)
+{
+    const QString launcher = launcherPath(options);
+    KeyFileWriter file;
+    file.group(u"Desktop Entry");
+    file.set(u"Type", u"Application");
+    file.set(u"Name", u"KetupaView");
+    setTranslated(file, u"Comment", ApplicationComment);
+    file.set(u"Exec", desktopExecQuote(launcher) + QStringLiteral(" -- %F"));
+    file.set(u"Icon", appImageIconName(options));
+    // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
+    // The desktop file uses a per-launcher hash, so Plasma cannot infer this
+    // association from the desktop entry's filename alone.
+    file.set(u"StartupWMClass", u"KetupaView");
+    file.set(u"X-KetupaView-Launcher",
+             QString::fromLatin1(launcher.toUtf8().toBase64(QByteArray::Base64UrlEncoding |
+                                                            QByteArray::OmitTrailingEquals)));
+    file.set(u"Terminal", u"false");
+    file.setList(u"Categories", {QStringLiteral("Graphics"), QStringLiteral("Viewer")});
+    file.setList(u"MimeType", catalog.associationMimes);
+    return file.text();
+}
+
 bool writeAppImageAssociation(const IntegrationOptions &options, const IntegrationCatalog &catalog,
                               bool enabled, QString *error)
 {
@@ -296,20 +302,7 @@ bool writeAppImageAssociation(const IntegrationOptions &options, const Integrati
         }
         return false;
     }
-    const QString launcher = launcherPath(options);
-    QStringList mimeTypes = catalog.associationMimes;
-    const QByteArray body = (QStringLiteral("[Desktop Entry]\nType=Application\nName=KetupaView\n") +
-        localizedDesktopKey(QStringLiteral("Comment"), ApplicationComment) +
-        QStringLiteral("Exec=") + desktopQuote(launcher) +
-        QStringLiteral(" -- %F\nIcon=") + iconName +
-        // Match Qt/XCB WM_CLASS ("AppRun.ketupaview", "KetupaView") on Plasma.
-        // The desktop file uses a per-launcher hash, so Plasma cannot infer
-        // this association from the desktop entry's filename alone.
-        QStringLiteral("\nStartupWMClass=KetupaView\nX-KetupaView-Launcher=") +
-        QString::fromLatin1(launcher.toUtf8().toBase64(QByteArray::Base64UrlEncoding |
-                                                       QByteArray::OmitTrailingEquals)) +
-        QStringLiteral("\nTerminal=false\nCategories=Graphics;Viewer;\nMimeType=") +
-        mimeTypes.join(QLatin1Char(';')) + QStringLiteral(";\n")).toUtf8();
+    const QByteArray body = appImageDesktopBody(options, catalog).toUtf8();
     const bool written = writeOwned(desktopPath, body, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
                                     QFileDevice::ReadGroup | QFileDevice::ReadOther,
                                     ownerIdentity(options), error);

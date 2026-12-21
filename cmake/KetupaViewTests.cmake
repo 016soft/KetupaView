@@ -51,17 +51,17 @@ add_test(NAME ketupaview_widgets_smoke COMMAND ketupaview_smoke_tests --smoke-te
 add_test(NAME ketupaview_preferences_smoke COMMAND ketupaview_smoke_tests --preferences-smoke-test)
 add_test(NAME ketupaview_loading_state_smoke COMMAND ketupaview_smoke_tests --loading-state-smoke-test)
 add_test(NAME ketupaview_viewer_smoke COMMAND ketupaview --viewer-smoke-test)
-add_executable(ketupaview_startup_integration_tests tests/startup_integration_tests.cpp)
+add_executable(ketupaview_startup_integration_tests tests/core/startup_integration_tests.cpp)
 target_link_libraries(ketupaview_startup_integration_tests PRIVATE Qt6::Gui)
 add_test(NAME ketupaview_startup_integration_tests
     COMMAND ketupaview_startup_integration_tests $<TARGET_FILE:ketupaview>)
-add_executable(ketupaview_logging_integration_tests tests/logging_integration_tests.cpp)
+add_executable(ketupaview_logging_integration_tests tests/core/logging_integration_tests.cpp)
 target_link_libraries(ketupaview_logging_integration_tests PRIVATE Qt6::Gui)
 add_test(NAME ketupaview_logging_integration_tests
     COMMAND ketupaview_logging_integration_tests $<TARGET_FILE:ketupaview>
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/video_clip.mp4"
         $<BOOL:${KETUPAVIEW_ENABLE_VIDEO}>)
-add_executable(ketupaview_image_format_tests tests/image_format_tests.cpp)
+add_executable(ketupaview_image_format_tests tests/image/image_format_tests.cpp)
 target_include_directories(ketupaview_image_format_tests PRIVATE src)
 target_link_libraries(ketupaview_image_format_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_image_format_tests COMMAND ketupaview_image_format_tests)
@@ -98,11 +98,11 @@ if(CMAKE_CONFIGURATION_TYPES)
         VERBATIM
     )
 endif()
-add_executable(ketupaview_core_tests tests/core_tests.cpp)
+add_executable(ketupaview_core_tests tests/core/core_tests.cpp)
 target_link_libraries(ketupaview_core_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_core_tests COMMAND ketupaview_core_tests)
 add_executable(ketupaview_os_integration_tests
-    tests/os_integration_tests.cpp
+    tests/platform/os_integration_tests.cpp
     resources/icons/ketupaview.qrc)
 target_include_directories(ketupaview_os_integration_tests PRIVATE src)
 set_target_properties(ketupaview_os_integration_tests PROPERTIES AUTORCC ON)
@@ -113,7 +113,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # generated Exec lines are also read through GLib (skipped without
     # PyGObject); the scripts run under /bin/sh.
     add_executable(ketupaview_file_manager_actions_tests
-        tests/file_manager_actions_tests.cpp
+        tests/platform/file_manager_actions_tests.cpp
         resources/icons/ketupaview.qrc)
     target_include_directories(ketupaview_file_manager_actions_tests PRIVATE src)
     set_target_properties(ketupaview_file_manager_actions_tests PROPERTIES AUTORCC ON)
@@ -122,15 +122,39 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_ketupaview_key_file_checker "")
     if(Python3_Interpreter_FOUND)
         set(_ketupaview_key_file_checker "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/key_file_exec_check.py")
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/key_file_exec_check.py")
     endif()
     add_test(NAME ketupaview_file_manager_actions_tests
         COMMAND ketupaview_file_manager_actions_tests ${_ketupaview_key_file_checker})
+    # Full-text snapshots of the Dolphin, Nemo and AppImage key files.
+    add_executable(ketupaview_linux_key_files_tests
+        tests/platform/linux_key_files_tests.cpp
+        resources/icons/ketupaview.qrc)
+    target_include_directories(ketupaview_linux_key_files_tests PRIVATE src)
+    set_target_properties(ketupaview_linux_key_files_tests PROPERTIES AUTORCC ON)
+    target_link_libraries(ketupaview_linux_key_files_tests PRIVATE ketupaview_core)
+    add_test(NAME ketupaview_linux_key_files_tests
+        COMMAND ketupaview_linux_key_files_tests ${_ketupaview_key_file_checker})
+    # KeyFileWriter: exact output, misuse, and a round trip through GLib
+    # (Python checker, skipped without PyGObject) and KConfig (kreadconfig6,
+    # skipped when not installed).
+    add_executable(ketupaview_key_file_writer_tests tests/platform/key_file_writer_tests.cpp)
+    target_include_directories(ketupaview_key_file_writer_tests PRIVATE src)
+    target_link_libraries(ketupaview_key_file_writer_tests PRIVATE ketupaview_core)
+    set(_ketupaview_round_trip_checker "")
+    if(Python3_Interpreter_FOUND)
+        set(_ketupaview_round_trip_checker "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/platform/key_file_roundtrip_check.py")
+    endif()
+    add_test(NAME ketupaview_key_file_writer_tests
+        COMMAND ketupaview_key_file_writer_tests ${_ketupaview_round_trip_checker})
+    # Embeds the catalogs, for the translated Name[lang]= lines.
+    list(APPEND KETUPAVIEW_TRANSLATED_TEST_TARGETS ketupaview_linux_key_files_tests)
 endif()
 # The Windows registration components: owner identity everywhere; on
 # Windows the Explorer verbs and portable Open With registration against an
 # isolated registry file.
-add_executable(ketupaview_windows_registration_tests tests/windows_registration_tests.cpp)
+add_executable(ketupaview_windows_registration_tests tests/platform/windows_registration_tests.cpp)
 target_include_directories(ketupaview_windows_registration_tests PRIVATE src)
 target_link_libraries(ketupaview_windows_registration_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_windows_registration_tests
@@ -138,63 +162,69 @@ add_test(NAME ketupaview_windows_registration_tests
 # The background runner with isolated options on both platforms (on Windows,
 # the registry redirect must reach the worker thread).
 add_executable(ketupaview_integration_task_runner_tests
-    tests/integration_task_runner_tests.cpp
+    tests/platform/integration_task_runner_tests.cpp
     resources/icons/ketupaview.qrc)
 target_include_directories(ketupaview_integration_task_runner_tests PRIVATE src)
 set_target_properties(ketupaview_integration_task_runner_tests PROPERTIES AUTORCC ON)
 target_link_libraries(ketupaview_integration_task_runner_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_integration_task_runner_tests
     COMMAND ketupaview_integration_task_runner_tests)
-add_executable(ketupaview_document_portal_path_tests tests/document_portal_path_tests.cpp)
+add_executable(ketupaview_document_portal_path_tests tests/platform/document_portal_path_tests.cpp)
 target_include_directories(ketupaview_document_portal_path_tests PRIVATE src)
 target_link_libraries(ketupaview_document_portal_path_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_document_portal_path_tests COMMAND ketupaview_document_portal_path_tests)
 # The self-updater: release logic without network, then transfers against
 # local loopback servers (127.0.0.1 and 127.0.0.2) and the AppImage swap.
-add_executable(ketupaview_update_release_tests tests/update_release_tests.cpp)
+add_executable(ketupaview_update_release_tests tests/update/update_release_tests.cpp)
 target_include_directories(ketupaview_update_release_tests PRIVATE src)
 target_link_libraries(ketupaview_update_release_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_update_release_tests COMMAND ketupaview_update_release_tests)
-add_executable(ketupaview_update_transfer_tests tests/update_transfer_tests.cpp)
+add_executable(ketupaview_update_transfer_tests tests/update/update_transfer_tests.cpp)
 target_include_directories(ketupaview_update_transfer_tests PRIVATE src)
 target_link_libraries(ketupaview_update_transfer_tests PRIVATE ketupaview_ui Qt6::Network)
 add_test(NAME ketupaview_update_transfer_tests COMMAND ketupaview_update_transfer_tests)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # The full flow with the AppImage package (the Windows one runs a real
     # installer and is checked by hand, see docs/developer/self-update.md).
-    add_executable(ketupaview_update_controller_tests tests/update_controller_tests.cpp)
+    add_executable(ketupaview_update_controller_tests tests/update/update_controller_tests.cpp)
     target_include_directories(ketupaview_update_controller_tests PRIVATE src)
     target_link_libraries(ketupaview_update_controller_tests PRIVATE ketupaview_ui Qt6::Network)
     add_test(NAME ketupaview_update_controller_tests COMMAND ketupaview_update_controller_tests)
     set_tests_properties(ketupaview_update_controller_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 endif()
-add_executable(ketupaview_collection_navigation_tests tests/collection_navigation_tests.cpp)
+add_executable(ketupaview_collection_navigation_tests tests/navigation/collection_navigation_tests.cpp)
 target_include_directories(ketupaview_collection_navigation_tests PRIVATE src)
 target_link_libraries(ketupaview_collection_navigation_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_collection_navigation_tests COMMAND ketupaview_collection_navigation_tests)
 add_executable(ketupaview_image_loading_generation_tests
-    tests/image_loading_generation_tests.cpp)
+    tests/image/image_loading_generation_tests.cpp)
 target_include_directories(ketupaview_image_loading_generation_tests PRIVATE src)
 target_link_libraries(ketupaview_image_loading_generation_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_image_loading_generation_tests
     COMMAND ketupaview_image_loading_generation_tests)
-add_executable(ketupaview_navigation_trace_tests tests/navigation_trace_tests.cpp)
+add_executable(ketupaview_foreground_image_loader_tests
+    tests/image/foreground_image_loader_tests.cpp)
+target_include_directories(ketupaview_foreground_image_loader_tests PRIVATE src)
+target_link_libraries(ketupaview_foreground_image_loader_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_foreground_image_loader_tests
+    COMMAND ketupaview_foreground_image_loader_tests)
+add_executable(ketupaview_navigation_trace_tests tests/performance/navigation_trace_tests.cpp)
 target_include_directories(ketupaview_navigation_trace_tests PRIVATE src)
 target_link_libraries(ketupaview_navigation_trace_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_navigation_trace_tests COMMAND ketupaview_navigation_trace_tests)
 add_executable(ketupaview_performance_diagnostics_tests
-    tests/performance_diagnostics_tests.cpp)
+    tests/performance/performance_diagnostics_tests.cpp)
 target_include_directories(ketupaview_performance_diagnostics_tests PRIVATE src)
 target_link_libraries(ketupaview_performance_diagnostics_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_performance_diagnostics_tests
     COMMAND ketupaview_performance_diagnostics_tests)
-add_executable(ketupaview_process_heap_tests tests/process_heap_tests.cpp)
+add_executable(ketupaview_process_heap_tests tests/performance/process_heap_tests.cpp)
 target_include_directories(ketupaview_process_heap_tests PRIVATE src)
 target_link_libraries(ketupaview_process_heap_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_process_heap_tests COMMAND ketupaview_process_heap_tests)
 add_executable(ketupaview_navigation_trace_overhead_benchmark
-    tests/navigation_trace_overhead_benchmark.cpp)
+    tests/benchmarks/navigation_trace_overhead_benchmark.cpp)
 target_include_directories(ketupaview_navigation_trace_overhead_benchmark PRIVATE src)
 target_link_libraries(ketupaview_navigation_trace_overhead_benchmark PRIVATE ketupaview_ui)
 find_package(Python3 COMPONENTS Interpreter QUIET)
@@ -202,7 +232,7 @@ if(Python3_Interpreter_FOUND)
     # THIRD-PARTY-NOTICES.txt generator used by the Windows packager.
     add_test(NAME ketupaview_third_party_notices_tests
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/third_party_notices_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python/third_party_notices_tests.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/packaging/third-party/generate-notices.py")
     # Only the listed package self-checks may bring test code into the
     # shipped application (scripts/check-production-boundary.py).
@@ -225,11 +255,11 @@ if(Python3_Interpreter_FOUND)
     # Flatpak manifest, main AppImage container and Windows ZIP rules.
     add_test(NAME ketupaview_packaging_contract_tests
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/packaging_contract_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python/packaging_contract_tests.py"
             "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ketupaview_version_metadata_tests
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/version_metadata_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python/version_metadata_tests.py"
             --cmake "${CMAKE_COMMAND}"
             --module "${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake"
             --work-dir "${CMAKE_CURRENT_BINARY_DIR}/version-metadata-tests")
@@ -256,7 +286,7 @@ if(Python3_Interpreter_FOUND)
     endif()
     add_test(NAME ketupaview_navigation_trace_summarizer_tests
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/navigation_trace_summarizer_tests.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python/navigation_trace_summarizer_tests.py"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/summarize_navigation_trace.py")
     add_test(NAME ketupaview_translation_catalog_tests
         COMMAND "${Python3_EXECUTABLE}"
@@ -273,18 +303,18 @@ if(Python3_Interpreter_FOUND)
             "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ketupaview_file_size_check_tests
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/file_size_check_tests.py")
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/python/file_size_check_tests.py")
 endif()
-add_executable(ketupaview_preferences_tests tests/preferences_tests.cpp)
+add_executable(ketupaview_preferences_tests tests/core/preferences_tests.cpp)
 target_link_libraries(ketupaview_preferences_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_preferences_tests COMMAND ketupaview_preferences_tests)
-add_executable(ketupaview_logging_tests tests/logging_tests.cpp
+add_executable(ketupaview_logging_tests tests/core/logging_tests.cpp
     src/image/cancelled_decode_log_filter.cpp)
 target_include_directories(ketupaview_logging_tests PRIVATE src)
 target_link_libraries(ketupaview_logging_tests PRIVATE ketupaview_core)
 add_test(NAME ketupaview_logging_tests COMMAND ketupaview_logging_tests)
 add_executable(ketupaview_i18n_tests
-    tests/i18n_tests.cpp
+    tests/core/i18n_tests.cpp
     resources/icons/ketupaview.qrc)
 target_include_directories(ketupaview_i18n_tests PRIVATE src)
 set_target_properties(ketupaview_i18n_tests PROPERTIES AUTORCC ON)
@@ -294,7 +324,7 @@ target_compile_definitions(ketupaview_i18n_tests PRIVATE
 target_link_libraries(ketupaview_i18n_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_i18n_tests COMMAND ketupaview_i18n_tests)
 add_executable(ketupaview_preferences_dialog_tests
-    tests/preferences_dialog_tests.cpp
+    tests/preferences/preferences_dialog_tests.cpp
     src/preferences/preferences_dialog.cpp
     src/preferences/general_preferences_page.cpp
     src/preferences/view_preferences_page.cpp
@@ -321,13 +351,13 @@ add_executable(ketupaview_preferences_dialog_tests
 target_include_directories(ketupaview_preferences_dialog_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_dialog_tests PRIVATE Qt6::Widgets ketupaview_core)
 add_test(NAME ketupaview_preferences_dialog_tests COMMAND ketupaview_preferences_dialog_tests)
-add_executable(ketupaview_preferences_fit_tests tests/preferences_dialog_fit_tests.cpp)
+add_executable(ketupaview_preferences_fit_tests tests/preferences/preferences_dialog_fit_tests.cpp)
 target_include_directories(ketupaview_preferences_fit_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_fit_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_preferences_fit_tests COMMAND ketupaview_preferences_fit_tests)
 set_tests_properties(ketupaview_preferences_fit_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_preferences_pages_tests tests/preferences_pages_tests.cpp)
+add_executable(ketupaview_preferences_pages_tests tests/preferences/preferences_pages_tests.cpp)
 target_include_directories(ketupaview_preferences_pages_tests PRIVATE src)
 target_link_libraries(ketupaview_preferences_pages_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_preferences_pages_tests COMMAND ketupaview_preferences_pages_tests)
@@ -337,7 +367,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # OS Integration work runs off the GUI thread. Linux only: a fake
     # update-desktop-database shell script slows the apply down, and every
     # write goes to a temporary XDG data home.
-    add_executable(ketupaview_os_integration_page_tests tests/os_integration_page_tests.cpp)
+    add_executable(ketupaview_os_integration_page_tests tests/preferences/os_integration_page_tests.cpp)
     target_include_directories(ketupaview_os_integration_page_tests PRIVATE src tests)
     target_link_libraries(ketupaview_os_integration_page_tests PRIVATE ketupaview_ui)
     add_test(NAME ketupaview_os_integration_page_tests
@@ -346,8 +376,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 endif()
 add_executable(ketupaview_preferences_theme_parity_tests
-    tests/preferences_dialog_theme_parity_tests.cpp
-    tests/preferences_dialog_theme_diagnostics.cpp
+    tests/preferences/preferences_dialog_theme_parity_tests.cpp
+    tests/preferences/preferences_dialog_theme_diagnostics.cpp
     src/preferences/preferences_dialog.cpp
     src/preferences/general_preferences_page.cpp
     src/preferences/view_preferences_page.cpp
@@ -386,23 +416,23 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(ketupaview_preferences_theme_parity_tests PRIVATE Qt6::DBus)
 endif()
 
-add_executable(ketupaview_theme_tests tests/theme_tests.cpp)
+add_executable(ketupaview_theme_tests tests/ui/theme_tests.cpp)
 target_include_directories(ketupaview_theme_tests PRIVATE src)
 target_link_libraries(ketupaview_theme_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_theme_tests COMMAND ketupaview_theme_tests)
 set_tests_properties(ketupaview_theme_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_window_helpers_tests tests/window_helpers_tests.cpp)
+add_executable(ketupaview_window_helpers_tests tests/ui/window_helpers_tests.cpp)
 target_include_directories(ketupaview_window_helpers_tests PRIVATE src)
 target_link_libraries(ketupaview_window_helpers_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_window_helpers_tests COMMAND ketupaview_window_helpers_tests)
 set_tests_properties(ketupaview_window_helpers_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_flatpak_codec_hint_tests tests/flatpak_codec_hint_tests.cpp)
+add_executable(ketupaview_flatpak_codec_hint_tests tests/video/flatpak_codec_hint_tests.cpp)
 target_include_directories(ketupaview_flatpak_codec_hint_tests PRIVATE src)
 target_link_libraries(ketupaview_flatpak_codec_hint_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_flatpak_codec_hint_tests COMMAND ketupaview_flatpak_codec_hint_tests)
-add_executable(ketupaview_video_transport_tests tests/video_transport_tests.cpp)
+add_executable(ketupaview_video_transport_tests tests/video/video_transport_tests.cpp)
 target_include_directories(ketupaview_video_transport_tests PRIVATE src)
 target_link_libraries(ketupaview_video_transport_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_video_transport_tests COMMAND ketupaview_video_transport_tests)
@@ -412,7 +442,7 @@ if(KETUPAVIEW_ENABLE_VIDEO)
     # Real decoding of every video fixture through Qt Multimedia.
     # QtVideoPlayer is compiled in directly; the controller test loads the
     # real video module from the build directory.
-    add_executable(ketupaview_qt_video_player_tests tests/qt_video_player_tests.cpp
+    add_executable(ketupaview_qt_video_player_tests tests/video/qt_video_player_tests.cpp
         src/video/qt_video_player.cpp)
     target_include_directories(ketupaview_qt_video_player_tests PRIVATE src)
     target_link_libraries(ketupaview_qt_video_player_tests PRIVATE ketupaview_ui Qt6::Multimedia)
@@ -421,7 +451,7 @@ if(KETUPAVIEW_ENABLE_VIDEO)
             KETUPAVIEW_QT611_FLATPAK_DECODER_WORKAROUND=1)
     endif()
     add_dependencies(ketupaview_qt_video_player_tests ketupaview_video)
-    add_executable(ketupaview_video_module_loader_tests tests/video_module_loader_tests.cpp)
+    add_executable(ketupaview_video_module_loader_tests tests/video/video_module_loader_tests.cpp)
     target_include_directories(ketupaview_video_module_loader_tests PRIVATE src)
     target_link_libraries(ketupaview_video_module_loader_tests PRIVATE ketupaview_ui)
     add_dependencies(ketupaview_video_module_loader_tests ketupaview_video)
@@ -433,56 +463,62 @@ if(KETUPAVIEW_ENABLE_VIDEO)
     set_tests_properties(ketupaview_qt_video_player_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 endif()
-add_executable(ketupaview_fast_navigation_tests tests/fast_navigation_tests.cpp)
+add_executable(ketupaview_fast_navigation_tests tests/navigation/fast_navigation_tests.cpp)
 target_include_directories(ketupaview_fast_navigation_tests PRIVATE src)
 target_link_libraries(ketupaview_fast_navigation_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_fast_navigation_tests COMMAND ketupaview_fast_navigation_tests)
 set_tests_properties(ketupaview_fast_navigation_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_reduced_decoding_tests tests/reduced_decoding_tests.cpp)
+add_executable(ketupaview_reduced_decoding_tests tests/image/reduced_decoding_tests.cpp)
 target_include_directories(ketupaview_reduced_decoding_tests PRIVATE src)
 target_link_libraries(ketupaview_reduced_decoding_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_reduced_decoding_tests COMMAND ketupaview_reduced_decoding_tests)
 set_tests_properties(ketupaview_reduced_decoding_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_memory_release_tests tests/memory_release_tests.cpp)
+add_executable(ketupaview_memory_release_tests tests/image/memory_release_tests.cpp)
 target_include_directories(ketupaview_memory_release_tests PRIVATE src)
 target_link_libraries(ketupaview_memory_release_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_memory_release_tests COMMAND ketupaview_memory_release_tests)
 set_tests_properties(ketupaview_memory_release_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_page_step_scheduler_tests tests/page_step_scheduler_tests.cpp)
+add_executable(ketupaview_page_step_scheduler_tests tests/navigation/page_step_scheduler_tests.cpp)
 target_include_directories(ketupaview_page_step_scheduler_tests PRIVATE src)
 target_link_libraries(ketupaview_page_step_scheduler_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_page_step_scheduler_tests COMMAND ketupaview_page_step_scheduler_tests)
 set_tests_properties(ketupaview_page_step_scheduler_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_viewer_command_dispatcher_tests tests/viewer_command_dispatcher_tests.cpp)
+add_executable(ketupaview_viewer_command_dispatcher_tests tests/ui/viewer_command_dispatcher_tests.cpp)
 target_include_directories(ketupaview_viewer_command_dispatcher_tests PRIVATE src)
 target_link_libraries(ketupaview_viewer_command_dispatcher_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_viewer_command_dispatcher_tests
     COMMAND ketupaview_viewer_command_dispatcher_tests)
 set_tests_properties(ketupaview_viewer_command_dispatcher_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_navigation_trace_recorder_tests tests/navigation_trace_recorder_tests.cpp)
+add_executable(ketupaview_navigation_trace_recorder_tests tests/performance/navigation_trace_recorder_tests.cpp)
 target_include_directories(ketupaview_navigation_trace_recorder_tests PRIVATE src)
 target_link_libraries(ketupaview_navigation_trace_recorder_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_navigation_trace_recorder_tests
     COMMAND ketupaview_navigation_trace_recorder_tests)
 set_tests_properties(ketupaview_navigation_trace_recorder_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_loading_indicator_tests tests/loading_indicator_tests.cpp)
+add_executable(ketupaview_loading_indicator_tests tests/ui/loading_indicator_tests.cpp)
 target_include_directories(ketupaview_loading_indicator_tests PRIVATE src)
 target_link_libraries(ketupaview_loading_indicator_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_loading_indicator_tests COMMAND ketupaview_loading_indicator_tests)
 set_tests_properties(ketupaview_loading_indicator_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-add_executable(ketupaview_title_bar_button_tests tests/title_bar_button_tests.cpp)
+add_executable(ketupaview_title_bar_button_tests tests/ui/title_bar_button_tests.cpp)
 target_include_directories(ketupaview_title_bar_button_tests PRIVATE src)
 target_link_libraries(ketupaview_title_bar_button_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_title_bar_button_tests COMMAND ketupaview_title_bar_button_tests)
+add_executable(ketupaview_menu_bar_auto_hide_tests tests/ui/menu_bar_auto_hide_tests.cpp)
+target_include_directories(ketupaview_menu_bar_auto_hide_tests PRIVATE src)
+target_link_libraries(ketupaview_menu_bar_auto_hide_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_menu_bar_auto_hide_tests COMMAND ketupaview_menu_bar_auto_hide_tests)
+set_tests_properties(ketupaview_menu_bar_auto_hide_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_image_canvas_tests
-    tests/image_canvas_tests.cpp
+    tests/image/image_canvas_tests.cpp
     src/theme/application_theme.cpp
     src/image/image_animation.cpp
     src/image/image_canvas.cpp
@@ -504,16 +540,16 @@ set_tests_properties(ketupaview_image_canvas_hidpi_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT};QT_SCALE_FACTOR=2")
 if(KETUPAVIEW_ARCHIVES_FOUND)
     add_executable(ketupaview_archive_tests
-        tests/archive_tests.cpp
-        tests/archive_test_fixtures.cpp)
+        tests/archive/archive_tests.cpp
+        tests/archive/archive_test_fixtures.cpp)
     target_include_directories(ketupaview_archive_tests PRIVATE src)
     target_link_libraries(ketupaview_archive_tests PRIVATE
         Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     target_link_libraries(ketupaview_archive_tests PRIVATE WebP::webp WebP::libwebpmux)
     target_compile_definitions(ketupaview_archive_tests PRIVATE KETUPAVIEW_HAS_WEBP=1)
     add_executable(ketupaview_archive_member_read_tests
-        tests/archive_member_read_tests.cpp
-        tests/archive_test_fixtures.cpp)
+        tests/archive/archive_member_read_tests.cpp
+        tests/archive/archive_test_fixtures.cpp)
     target_include_directories(ketupaview_archive_member_read_tests PRIVATE src)
     target_link_libraries(ketupaview_archive_member_read_tests PRIVATE
         ketupaview_ui LibArchive::LibArchive libzip::zip WebP::webp WebP::libwebpmux)
@@ -539,9 +575,9 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
         ${CMAKE_CURRENT_BINARY_DIR}/animated.gif COPYONLY)
     add_test(NAME ketupaview_archive_tests COMMAND ketupaview_archive_tests)
     add_executable(ketupaview_thumbnail_tests
-        tests/thumbnail_tests.cpp
-        tests/archive_test_fixtures.cpp)
-    target_include_directories(ketupaview_thumbnail_tests PRIVATE src)
+        tests/image/thumbnail_tests.cpp
+        tests/archive/archive_test_fixtures.cpp)
+    target_include_directories(ketupaview_thumbnail_tests PRIVATE src tests/archive)
     target_link_libraries(ketupaview_thumbnail_tests PRIVATE
         Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     target_link_libraries(ketupaview_thumbnail_tests PRIVATE WebP::webp WebP::libwebpmux)
@@ -549,29 +585,29 @@ if(KETUPAVIEW_ARCHIVES_FOUND)
     add_test(NAME ketupaview_thumbnail_tests COMMAND ketupaview_thumbnail_tests)
     set_tests_properties(ketupaview_thumbnail_tests PROPERTIES
         ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
-    add_executable(ketupaview_rar_archive_tests tests/rar_archive_tests.cpp)
+    add_executable(ketupaview_rar_archive_tests tests/archive/rar_archive_tests.cpp)
     target_include_directories(ketupaview_rar_archive_tests PRIVATE src)
     target_link_libraries(ketupaview_rar_archive_tests PRIVATE
         Qt6::Widgets ketupaview_ui ketupaview_smoke LibArchive::LibArchive libzip::zip)
     add_test(NAME ketupaview_rar_archive_tests COMMAND ketupaview_rar_archive_tests)
     add_executable(ketupaview_navigation_performance_benchmark
-        tests/navigation_performance_benchmark.cpp)
+        tests/benchmarks/navigation_performance_benchmark.cpp)
     target_include_directories(ketupaview_navigation_performance_benchmark PRIVATE src)
     target_link_libraries(ketupaview_navigation_performance_benchmark
         PRIVATE ketupaview_ui LibArchive::LibArchive)
     if(KETUPAVIEW_BUILD_ARCHIVE_BENCHMARKS)
         add_executable(ketupaview_archive_listing_benchmark
-            tests/archive_listing_benchmark.cpp)
+            tests/benchmarks/archive_listing_benchmark.cpp)
         target_include_directories(ketupaview_archive_listing_benchmark PRIVATE src)
         target_link_libraries(ketupaview_archive_listing_benchmark
             PRIVATE ketupaview_archive LibArchive::LibArchive)
         add_executable(ketupaview_archive_member_read_benchmark
-            tests/archive_member_read_benchmark.cpp)
+            tests/benchmarks/archive_member_read_benchmark.cpp)
         target_include_directories(ketupaview_archive_member_read_benchmark PRIVATE src)
         target_link_libraries(ketupaview_archive_member_read_benchmark
             PRIVATE Qt6::Widgets ketupaview_archive ketupaview_core libzip::zip)
         add_executable(ketupaview_archive_member_reuse_benchmark
-            tests/archive_member_reuse_benchmark.cpp)
+            tests/benchmarks/archive_member_reuse_benchmark.cpp)
         target_include_directories(ketupaview_archive_member_reuse_benchmark PRIVATE src)
         target_link_libraries(ketupaview_archive_member_reuse_benchmark
             PRIVATE Qt6::Core ketupaview_archive libzip::zip)

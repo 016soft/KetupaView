@@ -33,4 +33,4 @@ and clearing are described once, in the user page's
 | Window, visible rows, click and keys | `src/thumbnails/thumbnail_overview_window.cpp` |
 | One-pass member reading | `src/archive/libarchive_member_pass.cpp` |
 | Preferences page | `src/preferences/thumbnails_preferences_page.cpp` |
-| Tests | `tests/thumbnail_tests.cpp`, `tests/smoke/thumbnail_overview_smoke_tests.cpp` |
+| Tests | `tests/image/thumbnail_tests.cpp`, `tests/smoke/thumbnail_overview_smoke_tests.cpp` |

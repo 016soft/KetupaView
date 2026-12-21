@@ -98,6 +98,7 @@ add_library(ketupaview_core
     src/platform/os_integration/integration_manager.cpp
     src/platform/os_integration/integration_catalog.cpp
     src/platform/os_integration/integration_task_runner.cpp
+    src/platform/os_integration/key_file_writer.cpp
     src/platform/os_integration/linux_context_menu_set.cpp
     src/platform/os_integration/linux_context_scripts.cpp
     src/platform/os_integration/linux_desktop_entries.cpp
@@ -181,6 +182,7 @@ add_library(ketupaview_ui
     src/window/frameless_window_controller.cpp
     src/window/title_bar_button.cpp
     src/window/chrome_style_sheets.cpp
+    src/window/menu_bar_auto_hide.cpp
     src/window/window_chrome.cpp
     src/commands/viewer_actions.cpp
     src/commands/viewer_context_menu.cpp
@@ -200,6 +202,7 @@ add_library(ketupaview_ui
     src/overlays/loading_indicator_clock.cpp
     src/image/background_task.cpp
     src/image/decoded_image_cache.cpp
+    src/image/foreground_image_loader.cpp
     src/image/image_loading_controller.cpp
     src/image/image_loading_operations.cpp
     src/image/listing_service.cpp
@@ -424,6 +427,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewTests.cmake")
 
 qt_add_translations(
     TARGETS ketupaview ketupaview_i18n_tests ketupaview_preferences_fit_tests
+        ${KETUPAVIEW_TRANSLATED_TEST_TARGETS}
     SOURCE_TARGETS ketupaview ketupaview_core ketupaview_archive ketupaview_ui
     # Scanned whatever this build compiles, so lupdate -no-obsolete never drops
     # strings of the optional video module or of the other archive backend,

@@ -87,10 +87,9 @@ QByteArray runScript(const QString &script, const QString &launcher, const QStri
     environment.insert(variable, selectedPath + QStringLiteral("\n/second/selection\n"));
     process.setProcessEnvironment(environment);
     process.setWorkingDirectory(QFileInfo(selectedPath).absolutePath());
-    // The ownership header comes before "#!/bin/sh", so execve() refuses the
-    // file (ENOEXEC) and GLib's g_spawn, which both file managers use, runs
-    // it with /bin/sh instead; so does this test.
-    process.start(QStringLiteral("/bin/sh"), {script, QFileInfo(selectedPath).fileName()});
+    // Started directly, as execve() does: "#!/bin/sh" must be the first line,
+    // with the ownership header after it.
+    process.start(script, {QFileInfo(selectedPath).fileName()});
     if (!process.waitForStarted(3000) || !process.waitForFinished(10000) ||
         process.exitCode() != 0) {
         QTextStream(stderr) << process.readAllStandardError() << Qt::endl;
@@ -99,7 +98,7 @@ QByteArray runScript(const QString &script, const QString &launcher, const QStri
     return readAll(launcher + QStringLiteral(".args"));
 }
 
-// GLib's reading of Exec (tests/key_file_exec_check.py); skipped without
+// GLib's reading of Exec (tests/platform/key_file_exec_check.py); skipped without
 // Python or PyGObject.
 bool glibReadsExec(const QStringList &checker, const QString &file, const QString &group,
                    const QString &program, const QString &selected)

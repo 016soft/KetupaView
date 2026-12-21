@@ -35,13 +35,13 @@ system, exits without running the destructors that would wait for it.
 | --- | --- | --- |
 | Core | `src/core` | Plain models with no widgets: page sequence, sibling navigator, view transform, slideshow order, `ViewerPreferences`, cancellation, natural sort, command table, cache budgets |
 | Archive | `src/archive` | Safe listing and member reads (libzip for ZIP/CBZ, libarchive for 7z/RAR/CBR), password session, RAR5 policy pre-check. No GUI |
-| Image | `src/image` | `ImageLoadingController` (image requests, decoded cache, prefetch, shutdown) with `ListingService` (folder and archive listings, revisions, sibling discovery, open targets) and the injectable `ImageLoadingFileOperations`; `PageFormats` (which suffixes are pages, images plus videos while video is on); decoder; caches; reading positions (`CollectionPositionStore`, written in the background by `CollectionPositionWriter`); `ImageCanvas` (display, transform, scaling) with `CanvasMouseController` (mouse actions, pan/window drags, click-to-pause) and `CanvasOverlays` (information and warning boxes) |
+| Image | `src/image` | `ImageLoadingController` (decoded cache, prefetch, shutdown; wires the loaders) with `ForegroundImageLoader` (the requested page: generations, the bounded decode queue, adopted prefetches, cache-hit verification, the image wait) and `ListingService` (folder and archive listings, revisions, sibling discovery, open targets) and the injectable `ImageLoadingFileOperations`; `PageFormats` (which suffixes are pages, images plus videos while video is on); decoder; caches; reading positions (`CollectionPositionStore`, written in the background by `CollectionPositionWriter`); `ImageCanvas` (display, transform, scaling) with `CanvasMouseController` (mouse actions, pan/window drags, click-to-pause) and `CanvasOverlays` (information and warning boxes) |
 | Theme | `src/theme` | `application_theme` (the Dark/Light application palette, the only appearance path); overlay themes: `ViewerTheme` (media controls, notifications, EXIF box, page counter), the built-ins, the `theme.ini` key table (`theme_keys`), parsing and watching |
 | Video | `src/video` | Qt Multimedia playback: `VideoPlaybackController` (play/stop, transport, Space to pause, closing an idle player) the `VideoPlayer` interface and `video_module_loader` (loads the separate `ketupaview_video` module on the first video, with a readable message when a host library is missing), and `QtVideoPlayer` inside that module (`QMediaPlayer` + `QVideoSink`, archive members from memory or, above 256 MiB, from an extracted temporary file; frame orientation and statistics). Frames are drawn by `ImageCanvas::setVideoFrame()`, so view commands need no video path |
 | Thumbnails | `src/thumbnails` | The thumbnail overview: `ThumbnailOverview` (what `MainWindow` talks to), its window and model, `ThumbnailGenerator` (thumbnails on background threads, one pass over 7z/RAR archives) and `ThumbnailDiskCache` |
 | Navigation | `src/navigation` | Page and collection navigation state machines, `NavigationCommands`, collection catalog, slideshow timer, `SourceSession` (the open source and what the empty view shows) and `PageStepScheduler`. Talks to the UI only through callbacks |
 | Commands | `src/commands` | `ViewerCommandDispatcher`, the menu actions, the context menu and the command trace |
-| Window | `src/window` | The main window's shell: frameless chrome and title bar, Windows Snap, status display, window title text, memory release when minimized |
+| Window | `src/window` | The main window's shell: frameless chrome and title bar, menu bar auto-hide (`MenuBarAutoHide`), Windows Snap, status display, window title text, memory release when minimized |
 | Dialogs | `src/dialogs` | About, archive password, open file/folder, and the dialog helpers `MainWindow` uses |
 | Media controls | `src/media_controls` | The media control panel, its style, the video transport bar |
 | Overlays | `src/overlays` | Toast notifications and the loading indicator |
@@ -127,7 +127,7 @@ cache in advanced mode in Image Processing preferences.
 
 | Task | Files |
 | --- | --- |
-| Open → decode → display | `src/navigation/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
+| Open → decode → display | `src/navigation/source_session.cpp`, `src/image/image_loading_controller.cpp`, `src/image/foreground_image_loader.cpp`, `src/image/listing_service.cpp`, `src/image/image_decoder.cpp`, `src/image/image_canvas.cpp` |
 | Reading positions | `src/image/collection_position_store.cpp`, `src/image/collection_position_writer.cpp`, `src/preferences/remembered_positions_controls.cpp` |
 | Thumbnail overview | `src/thumbnails/` (see [thumbnail overview internals](thumbnails.md)) |
 | Mouse input on the image | `src/image/canvas_mouse_controller.cpp`, `src/image/canvas_mouse_mapping.cpp` |
@@ -135,7 +135,7 @@ cache in advanced mode in Image Processing preferences.
 | Page navigation | `src/navigation/image_page_sequence_controller.cpp`, `src/image/image_collection_state.cpp` |
 | Collection navigation | `src/navigation/image_navigation_controller.cpp`, `src/navigation/collection_catalog.cpp`, `src/image/image_source_catalog.cpp` |
 | Archives | `src/archive/` (see [formats and archives](formats-and-archives.md)) |
-| Menus, chrome, preferences | `src/commands/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/preferences/preferences_dialog.cpp` (pages, OK/Cancel, sizing); one `*_page.cpp` per Preferences page, such as `general_preferences_page.cpp` and `view_preferences_page.cpp` |
+| Menus, chrome, preferences | `src/commands/viewer_actions.cpp`, `src/window/window_chrome.cpp`, `src/window/menu_bar_auto_hide.cpp` (when the auto-hidden menu bar appears and hides), `src/preferences/preferences_dialog.cpp` (pages, OK/Cancel, sizing); one `*_page.cpp` per Preferences page, such as `general_preferences_page.cpp` and `view_preferences_page.cpp` |
 | Windows Open with and context menus | `src/platform/os_integration/windows_integration.cpp` (inspect/apply), `windows_context_menu.cpp`, `windows_portable_association.cpp`, `windows_registration_owner.cpp`, `windows_registry.cpp` (see [OS integration internals](os-integration.md)) |
 | Video playback | `src/video/`, `src/media_controls/video_transport_bar.cpp`, `src/preferences/video_preferences_page.cpp` (see [formats and archives](formats-and-archives.md#video-playback)) |
 | Themes (look of the overlays) | `src/theme/`, `src/media_controls/media_control_style.cpp` (see [theme code](themes.md)) |

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decoded_image_cache.h"
+#include "foreground_image_loader.h"
 #include "image_decoder.h"
 #include "image_prefetcher.h"
 #include "image_source_catalog.h"
@@ -22,19 +23,15 @@
 #include <QStringList>
 #include <QThreadPool>
 
-#include <atomic>
 #include <functional>
 #include <memory>
-#include <optional>
-#include <vector>
 
 namespace ketupaview::ui {
 
 
 class ImageLoadingController final : public QObject {
 public:
-    using ImageReadyCallback =
-        std::function<void(const ImageReference &, ImageDecodeResult, bool, bool)>;
+    using ImageReadyCallback = ForegroundImageLoader::Callback;
     using ArchiveReadyCallback = ListingService::ArchiveReadyCallback;
     using CollectionsReadyCallback = ListingService::CollectionsReadyCallback;
     using FolderReadyCallback = ListingService::FolderReadyCallback;
@@ -136,65 +133,14 @@ public:
     [[nodiscard]] int cacheCostKiB() const noexcept;
 
 private:
-    struct PendingImageRequest final {
-        ImageReference source;
-        bool resetSequence = false;
-        bool autoOrientation = false;
-        ImageReadyCallback callback;
-        NavigationOperationId operationId = 0;
-        quint64 generation = 0;
-        QString cacheKey;
-        // The cached revision being verified (verifyCachedImage only).
-        CollectionRevision revision;
-        bool video = false;
-        std::int64_t maxArchiveImageEntryBytes = ketupaview::archive::MaxImageEntryBytes;
-        DisplayDecodeTarget display;
-    };
-
-    // Queues or starts a foreground decode (the newest queued one wins).
-    void submitImageRequest(PendingImageRequest request);
-    void startImageRequest(PendingImageRequest request);
-    // Reports the queued request as no longer current. Returns false when its
-    // callback started a newer request, which makes `generation` stale too.
-    [[nodiscard]] bool supersedeQueuedRequest(quint64 generation);
-    void deliverAdoptedPrefetch(const QString &cacheKey, ImageDecodeResult result);
-    [[nodiscard]] quint64 beginImageLoad();
-    void updateImageActivity();
-    // Takes the current revision of a page just shown from the cache on a
-    // worker. If it differs from the cached one, the entry is dropped and,
-    // unless another page was requested since, the page is loaded again.
-    void verifyCachedImage(PendingImageRequest request);
-    // The source with the revision fields the decoder and the display cache
-    // identity use; unchanged when the revision is invalid.
-    [[nodiscard]] static ImageReference withSourceRevision(ImageReference source,
-                                                           const CollectionRevision &revision);
-
     [[nodiscard]] PageDecodeOperations pageDecodeOperations() const;
 
-    quint64 imageGeneration_ = 0;
     DisplayDecodeTarget displayDecodeTarget_;
     bool collectionNavigationBusy_ = false;
     std::int64_t maxArchiveImageEntryBytes_ = ketupaview::archive::MaxImageEntryBytes;
-    int activeImageRequestCount_ = 0;
-    std::optional<PendingImageRequest> pendingImageRequest_;
-    // Requests waiting for a running prefetch of the same page (see
-    // ImagePrefetcher::adopt) instead of decoding it a second time.
-    std::vector<PendingImageRequest> adoptedImageRequests_;
-    // Cancellation of each running foreground decode, by request generation.
-    // A newer generation cancels them all, so decodes the user has moved
-    // past stop early instead of keeping the decode threads busy.
-    std::vector<std::pair<quint64, ketupaview::CancellationFlag>> runningDecodeCancellations_;
     LoadingActivity loadingActivity_;
-    // Generation of the newest foreground request not yet delivered (0: none).
-    // A newer generation, from a newer request or a cancel, makes it stale.
-    quint64 awaitedImageGeneration_ = 0;
-    // The awaited request reads a video member from an archive.
-    bool awaitedArchiveVideo_ = false;
     ImageLoadingFileOperations operations_;
-    std::shared_ptr<std::atomic<quint64>> imageGenerationToken_{
-        std::make_shared<std::atomic<quint64>>(0)};
     ketupaview::CancellationFlag cancellation_ = ketupaview::makeCancellationFlag();
-    CountedBackgroundTasks tasks_{this, cancellation_};
     // The general pool: cache verification here, revisions, discovery and
     // open targets in listings_.
     QThreadPool threadPool_;
@@ -205,6 +151,8 @@ private:
     DecodedImageCache cache_;
     ImagePrefetcher prefetcher_;
     SharperImageLoader sharperImages_{this, imageThreadPool_, cache_, cancellation_};
+    // Declared last: it uses every member above and is destroyed first.
+    ForegroundImageLoader foreground_;
 };
 
 } // namespace ketupaview::ui

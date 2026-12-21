@@ -125,7 +125,7 @@ python .\tests\navigation_trace_summarizer_tests.py .\tools\summarize_navigation
 ```
 
 ```sh
-python3 tests/navigation_trace_summarizer_tests.py tools/summarize_navigation_trace.py
+python3 tests/python/navigation_trace_summarizer_tests.py tools/summarize_navigation_trace.py
 ```
 
 When the project is configured with Python available, the same test is registered

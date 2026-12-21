@@ -107,9 +107,10 @@ are remote only.
   group is off, explains it in a dialog with *Open anyway* and *Cancel*. The
   script records its groups in a `# KetupaView context-menu groups:` line
   that Preferences reads back; older scripts still read correctly and are
-  rewritten at the next save. The ownership header is the first line, before
-  `#!/bin/sh`; both file managers start scripts through GLib, which runs a
-  file without a leading shebang with `/bin/sh`.
+  rewritten at the next save. `#!/bin/sh` is the first line and the ownership
+  header the second, so the script also runs when started directly. Scripts
+  written before, with the header first, are still recognised; they get the
+  new layout when they are next rewritten.
 - **State and repair:** a group is enabled when any of its four entries
   exists and *Repair needed* (naming the missing file managers) when only
   some do, as after an upgrade from a version without Nemo and Caja. Any
@@ -186,7 +187,9 @@ instead of asking for broad access.
   - Linux: `linux_context_menu_set.cpp` (the context-menu set across the four
     file managers), `linux_file_manager_actions.cpp` (Dolphin, Nemo),
     `linux_context_scripts.cpp` (Nautilus, Caja), `linux_desktop_entries.cpp`
-    (escaping, AppImage entry), `linux_external_entries.cpp`,
+    (Exec quoting, AppImage entry), `key_file_writer.cpp` (writes every
+    Dolphin, Nemo and desktop-entry file, with the key-file escapes),
+    `linux_external_entries.cpp`,
     `linux_managed_icons.cpp` and `linux_owned_files.cpp`.
 - Automated tests use temporary XDG roots and an INI-backed registry adapter.
   They must never write the live registry, default apps or desktop
@@ -196,9 +199,20 @@ instead of asking for broad access.
 - KDE Service Menus use `Type=Service`, which `desktop-file-validate` rejects.
   Tests check their structure directly. The validator is used only on
   Application entries.
+- **Writing key files:** build Dolphin, Nemo and desktop-entry files with
+  `KeyFileWriter` (`group`, `set`, `setList`, `setLocalized`), never by
+  joining strings. It escapes every value as GLib writes it, plus outer
+  spaces as `\s` because KConfig trims them, and refuses invalid keys, groups
+  and locales. Command-line quoting is a separate step before `set(u"Exec",
+  ...)`: `desktopExecQuote()` for desktop entries, `shellQuote()` for Nemo.
 - Validation entry points: `scripts/check-os-integration-metadata.py`
   (catalog, generated desktop entry and Inno list parity),
   `ketupaview_os_integration_tests`, `ketupaview_file_manager_actions_tests`,
+  `ketupaview_linux_key_files_tests` (full-text snapshots of the Dolphin, Nemo
+  and AppImage files, and `desktop-file-validate` on the AppImage entry),
+  `ketupaview_key_file_writer_tests` (escapes, refused misuse, and a round
+  trip through GLib and KDE's `kreadconfig6`, each skipped when not
+  installed),
   `ketupaview_windows_registration_tests`
   (Windows ownership refusals against the INI registry adapter),
   `ketupaview_startup_integration_tests`,

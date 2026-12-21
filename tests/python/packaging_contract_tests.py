@@ -14,7 +14,7 @@ import sys
 import unittest
 from xml.etree import ElementTree
 
-ROOT = Path(sys.argv.pop(1) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1])
+ROOT = Path(sys.argv.pop(1) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2])
 APP_ID = "com.ketupaview.KetupaView"
 ICON = "/app/share/icons/hicolor/{}/apps/com.ketupaview.KetupaView.png"
 
@@ -250,6 +250,47 @@ class AppStreamMetainfoTests(unittest.TestCase):
                 self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
                 width, height = struct.unpack(">II", header[16:24])
                 self.assertEqual((image.get("width"), image.get("height")), (str(width), str(height)))
+
+
+def load_changelog_generator():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "generate_changelog", ROOT / "scripts/generate-changelog.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ChangelogTests(unittest.TestCase):
+    """CHANGELOG.md is generated from the metainfo release notes."""
+
+    def test_changelog_matches_the_metainfo(self):
+        generator = load_changelog_generator()
+        expected = generator.changelog(read(AppStreamMetainfoTests.PATH))
+        self.assertEqual(read("CHANGELOG.md"), expected,
+                         "CHANGELOG.md is out of date: run python3 scripts/generate-changelog.py")
+
+    def test_release_notes_become_markdown(self):
+        generator = load_changelog_generator()
+        text = generator.changelog(
+            '<component><releases>'
+            '<release version="1.1.0" date="2027-01-02"/>'
+            '<release version="1.0.0" date="2027-01-01"><description>'
+            '<p>Faster <em>and</em> safer, see\n   <code>--help</code>.</p>'
+            '<ul><li>One</li><li>Two</li></ul><ol><li>A</li><li>B</li></ol>'
+            '</description></release></releases></component>')
+        sections = text.split("\n## ")
+        self.assertTrue(sections[0].startswith("# Changelog\n"))
+        self.assertEqual(sections[1], "1.1.0 (2027-01-02)\n\nNo release notes yet.\n")
+        self.assertEqual(sections[2],
+                         "1.0.0 (2027-01-01)\n\nFaster *and* safer, see `--help`.\n\n"
+                         "- One\n- Two\n\n1. A\n2. B\n")
+
+    def test_a_release_needs_a_version(self):
+        generator = load_changelog_generator()
+        with self.assertRaises(ValueError):
+            generator.changelog('<component><releases><release date="2027-01-01"/>'
+                                '</releases></component>')
 
 
 if __name__ == "__main__":

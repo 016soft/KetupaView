@@ -39,7 +39,7 @@ When Qt bundles code for a target KetupaView does not ship, add the target to
 Run the tests with:
 
 ```sh
-python3 tests/third_party_notices_tests.py packaging/third-party/generate-notices.py
+python3 tests/python/third_party_notices_tests.py packaging/third-party/generate-notices.py
 ```
 
 The policy behind this (what must be shipped, LGPL source pointers, what never

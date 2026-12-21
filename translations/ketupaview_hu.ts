@@ -822,38 +822,38 @@
         <translation>Az archívumjelszó megadását megszakították</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="115"/>
-        <location filename="../src/window/window_chrome.cpp" line="334"/>
+        <location filename="../src/window/window_chrome.cpp" line="90"/>
+        <location filename="../src/window/window_chrome.cpp" line="293"/>
         <source>Enter fullscreen</source>
         <translation>Teljes képernyő</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="122"/>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="97"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Maximize</source>
         <translation>Teljes méret</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="129"/>
-        <location filename="../src/window/window_chrome.cpp" line="273"/>
+        <location filename="../src/window/window_chrome.cpp" line="104"/>
+        <location filename="../src/window/window_chrome.cpp" line="234"/>
         <source>Minimize</source>
         <translation>Kis méret</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="133"/>
-        <location filename="../src/window/window_chrome.cpp" line="274"/>
+        <location filename="../src/window/window_chrome.cpp" line="108"/>
+        <location filename="../src/window/window_chrome.cpp" line="235"/>
         <location filename="../src/commands/viewer_actions.cpp" line="208"/>
         <location filename="../src/commands/viewer_context_menu.cpp" line="127"/>
         <source>Close</source>
         <translation>Bezárás</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="331"/>
+        <location filename="../src/window/window_chrome.cpp" line="290"/>
         <source>Restore</source>
         <translation>Visszaállítás</translation>
     </message>
     <message>
-        <location filename="../src/window/window_chrome.cpp" line="333"/>
+        <location filename="../src/window/window_chrome.cpp" line="292"/>
         <location filename="../src/commands/viewer_actions.cpp" line="304"/>
         <source>Leave fullscreen</source>
         <translation>Kilépés a teljes képernyőből</translation>
@@ -1693,42 +1693,42 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Egy másik eszköz hozzáadta</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="67"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="101"/>
         <source>A file with that name is not owned by KetupaView.</source>
         <translation>Az ilyen nevű fájl nem a KetupaView tulajdona.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="74"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="108"/>
         <source>The KetupaView integration ownership marker is invalid.</source>
         <translation>A KetupaView-integráció tulajdonosi jelölője érvénytelen.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="80"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="115"/>
         <source>A KetupaView integration file was edited; it was left unchanged.</source>
         <translation>A KetupaView integrációs fájlt módosították; változatlanul maradt.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="100"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="135"/>
         <source>This integration file belongs to a different KetupaView installation.</source>
         <translation>Ez az integrációs fájl egy másik KetupaView-telepítéshez tartozik.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="155"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="190"/>
         <source>Cannot create the user integration directory.</source>
         <translation>Nem hozható létre a felhasználói integrációs mappa.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="166"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="201"/>
         <source>Cannot set integration file permissions.</source>
         <translation>Nem állíthatók be az integrációs fájl engedélyei.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="185"/>
+        <location filename="../src/platform/os_integration/linux_owned_files.cpp" line="220"/>
         <source>Cannot remove the owned integration file.</source>
         <translation>Nem távolítható el a saját integrációs fájl.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="22"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="23"/>
         <source>Image viewer with folder and archive navigation</source>
         <translation>Képnézegető mappa- és archívumnavigációval</translation>
     </message>
@@ -1738,7 +1738,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>A KetupaView használatához helyi fájlt vagy mappát kell kijelölni.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="195"/>
+        <location filename="../src/platform/os_integration/linux_desktop_entries.cpp" line="178"/>
         <source>The user desktop-entry cache could not be refreshed; restart the desktop session if Open With does not show KetupaView.</source>
         <translation>Nem sikerült frissíteni a felhasználói asztali bejegyzések gyorsítótárát; ha a Megnyitás ezzel menüben nem jelenik meg a KetupaView, indítsa újra az asztali munkamenetet.</translation>
     </message>
@@ -1760,17 +1760,17 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Másik ikon használja ezt az integrációs nevet.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="81"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
         <source>Snap package metadata is not shipped; this build does not claim a confined Snap handler.</source>
         <translation>Snap-csomagmetaadat nem része ennek a buildnek; ez a build nem állítja, hogy támogatott a Snap-kezelő.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="188"/>
         <source>Strict Snap confinement does not grant host menu writes; personal-files access needs store approval.</source>
         <translation>A szigorú Snap-elkülönítés nem engedélyezi a gazdamenük írását; a personal-files hozzáféréshez áruházi jóváhagyás kell.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="86"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="156"/>
         <source>The package owns the Open With desktop entry; KetupaView does not change the default app.</source>
         <translation>Az Open With asztali bejegyzést a csomag kezeli; a KetupaView nem módosítja az alapértelmezett alkalmazást.</translation>
     </message>
@@ -1785,84 +1785,84 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Nem állíthatók be a helyi menü ikonjának engedélyei.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="45"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="46"/>
         <source>the KetupaView Flatpak</source>
         <translation>a KetupaView Flatpak</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="47"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="48"/>
         <source>another KetupaView installation</source>
         <translation>egy másik KetupaView-telepítés</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="50"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="51"/>
         <source>This menu entry opens %1, which no longer exists. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Ez a menübejegyzés ezt nyitja meg: %1, de az már nem létezik. Ha itt engedélyezi, az összes KetupaView helyimenü-bejegyzés ehhez a telepítéshez kerül át.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="53"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="54"/>
         <source>This menu entry opens %1. Enabling it here moves all KetupaView context-menu entries to this installation.</source>
         <translation>Ez a menübejegyzés ezt nyitja meg: %1. Ha itt engedélyezi, az összes KetupaView helyimenü-bejegyzés ehhez a telepítéshez kerül át.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="76"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="146"/>
         <source>Flatpak exports the Open With entry and icons. If KetupaView is missing from the application menu or Open With right after Flatpak was installed, log out and back in once. Change the default application in desktop settings.</source>
         <translation>A Flatpak exportálja a „Megnyitás ezzel” bejegyzést és az ikonokat. Ha a KetupaView a Flatpak telepítése után nem jelenik meg az alkalmazásmenüben vagy a „Megnyitás ezzel” listában, jelentkezzen ki, majd be egyszer. Az alapértelmezett alkalmazást az asztali környezet beállításaiban módosíthatja.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="102"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="172"/>
         <source>Another tool already added this AppImage to the applications menu (%1), so KetupaView does not add a second entry.</source>
         <translation>Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe (%1), ezért a KetupaView nem ad hozzá második bejegyzést.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="107"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="255"/>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="268"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="91"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="304"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="317"/>
         <source>The application launcher could not be located.</source>
         <translation>Az alkalmazásindító nem található.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="109"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="94"/>
         <source>Another tool also added this AppImage to the applications menu (%1). Turn this off to keep only one entry.</source>
         <translation>Egy másik eszköz is felvette ezt az AppImage-et az alkalmazásmenübe (%1). Kapcsolja ki ezt, hogy csak egy bejegyzés maradjon.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="113"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="99"/>
         <source>A moved AppImage registration was found; enabling this entry will replace only its stale owned files.</source>
         <translation>A rendszer áthelyezett AppImage-regisztrációt talált; a bejegyzés engedélyezése csak az elavult, saját fájlokat cseréli le.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="114"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="101"/>
         <source>Registers an Open With candidate only; it never sets the default app.</source>
         <translation>Csak Open With lehetőségként regisztrálja; nem állítja be alapértelmezettnek.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="147"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="120"/>
         <source>Missing menu entries: %1. Turn this option off and on to repair them.</source>
         <translation>Hiányzó menübejegyzések: %1. A javításhoz kapcsolja ki, majd be ezt a beállítást.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="151"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="125"/>
         <source>Optional host Dolphin, Nemo, Nautilus and Caja actions; they launch the Flatpak via file forwarding. Removing this Flatpak does not automatically remove these files.</source>
         <translation>Választható Dolphin-, Nemo-, Nautilus- és Caja-műveletek a gazdarendszeren; a Flatpakot fájltovábbítással indítják. A Flatpak eltávolítása nem törli automatikusan ezeket a fájlokat.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="153"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="128"/>
         <source>Adds per-user Dolphin, Nemo, Nautilus and Caja menu actions; Nautilus and Caja list them under Scripts.</source>
         <translation>Felhasználónkénti Dolphin-, Nemo-, Nautilus- és Caja-műveleteket ad hozzá; a Nautilus és a Caja a Parancsfájlok alatt jeleníti meg őket.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="253"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="302"/>
         <source>File-handler metadata is managed by the package or sandbox policy.</source>
         <translation>A fájltársítási metaadatokat a csomag vagy a sandbox szabályzata kezeli.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="258"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="307"/>
         <source>Another tool already added this AppImage to the applications menu.</source>
         <translation>Egy másik eszköz már felvette ezt az AppImage-et az alkalmazásmenübe.</translation>
     </message>
     <message>
-        <location filename="../src/platform/os_integration/linux_integration.cpp" line="266"/>
+        <location filename="../src/platform/os_integration/linux_integration.cpp" line="315"/>
         <source>Host file-manager integration is not available for this sandbox package.</source>
         <translation>A gazdagép fájlkezelő-integrációja nem érhető el ehhez a sandboxcsomaghoz.</translation>
     </message>
@@ -1883,7 +1883,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
     </message>
     <message>
         <location filename="../src/platform/os_integration/linux_context_scripts.cpp" line="15"/>
-        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="13"/>
+        <location filename="../src/platform/os_integration/linux_file_manager_actions.cpp" line="14"/>
         <location filename="../src/platform/os_integration/windows_context_menu.cpp" line="166"/>
         <source>View with KetupaView</source>
         <translation>Megtekintés a KetupaView alkalmazással</translation>

@@ -3,3 +3,6 @@ contact_links:
   - name: Download and install help
     url: https://ketupaview.com/
     about: Latest version, supported formats and install instructions.
+  - name: Report a security problem
+    url: https://github.com/016soft/KetupaView/security/advisories/new
+    about: Report security problems privately, not in a public issue (SECURITY.md).

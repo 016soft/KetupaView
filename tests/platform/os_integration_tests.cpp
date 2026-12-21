@@ -1,5 +1,6 @@
 #include "platform/os_integration/integration_catalog.h"
 #include "platform/os_integration/integration_manager.h"
+#include "platform/os_integration/key_file_writer.h"
 #include "platform/os_integration/linux_desktop_entries.h"
 #include "platform/os_integration/linux_external_entries.h"
 #include "platform/os_integration/windows_registry.h"
@@ -22,6 +23,14 @@
 using namespace ketupaview::platform;
 
 namespace {
+
+// A launcher as a Desktop Entry Exec line holds it: quoted, then key-file
+// escaped, as KeyFileWriter writes it.
+QString execLineArgument(const QString &path)
+{
+    using namespace ketupaview::platform::linux_detail;
+    return KeyFileWriter::escapeValue(desktopExecQuote(path));
+}
 
 constexpr std::array<int, 11> iconSizes = {16, 22, 24, 32, 48, 64, 96, 128, 256, 512, 1024};
 
@@ -321,11 +330,16 @@ int main(int argc, char **argv)
     bool priorScriptWritten = false;
     {
         const QByteArray owned = readClosed(nautilus);
-        const qsizetype newline = owned.indexOf('\n');
-        const qsizetype ownerStart = owned.left(newline).indexOf(" owner=");
+        // The script keeps "#!/bin/sh" first; the ownership header is line 2.
+        const qsizetype headerStart = owned.indexOf('\n') + 1;
+        const qsizetype newline = owned.indexOf('\n', headerStart);
+        const QByteArray header = owned.mid(headerStart, newline - headerStart);
+        const qsizetype ownerStart = header.indexOf(" owner=");
         const QByteArray launcherLine = owned.mid(owned.indexOf("\nexec ") + 1);
+        ok &= check(owned.startsWith("#!/bin/sh\n# KetupaView-OS-Integration v1 sha256="),
+                    "a script keeps #!/bin/sh first, with the ownership header after it");
         if (newline >= 0 && ownerStart >= 0 && launcherLine.startsWith("exec '")) {
-            const QByteArray owner = owned.left(newline).mid(ownerStart + 7);
+            const QByteArray owner = header.mid(ownerStart + 7);
             QByteArray oldBody =
                 "#!/bin/sh\nset -eu\nselected=$1\ngroup=images\ncase \"$group\" in\n"
                 "    images) [ \"1\" = 1 ] || exit 3 ;;\n"
@@ -456,10 +470,9 @@ int main(int argc, char **argv)
 
     // Both command formats name the launcher, including awkward paths.
     using ketupaview::platform::linux_detail::contextMenuLauncher;
-    using ketupaview::platform::linux_detail::desktopQuote;
     using ketupaview::platform::linux_detail::shellQuote;
     const QString awkward = QStringLiteral("/tmp/Ketupa View & ' $ \\ \" 50%.AppImage");
-    ok &= check(contextMenuLauncher(("Exec=" + desktopQuote(awkward) + " -- %F\n").toUtf8()).path ==
+    ok &= check(contextMenuLauncher(("Exec=" + execLineArgument(awkward) + " -- %F\n").toUtf8()).path ==
                         awkward &&
                     contextMenuLauncher(("exec " + shellQuote(awkward) + " -- \"$selected\"\n")
                                             .toUtf8()).path == awkward &&
@@ -611,7 +624,7 @@ int main(int argc, char **argv)
             return file.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
                    file.write(body) == body.size();
         };
-        const QByteArray execLine = ("Exec=env DESKTOPINTEGRATION=1 " + desktopQuote(executable) + " %F\n").toUtf8();
+        const QByteArray execLine = ("Exec=env DESKTOPINTEGRATION=1 " + execLineArgument(executable) + " %F\n").toUtf8();
         const bool entriesWritten =
             writeEntry(hiddenEntry, "[Desktop Entry]\nType=Application\nName=KetupaView\n" + execLine + "Hidden=true\n") &&
             writeEntry(otherProgramEntry, "[Desktop Entry]\nType=Application\nName=Other\nExec=/usr/bin/true %F\n") &&
@@ -1082,11 +1095,14 @@ int main(int argc, char **argv)
     // Desktop-entry helpers used by the Linux backend.
     {
         using namespace ketupaview::platform::linux_detail;
-        ok &= check(desktopQuote(QStringLiteral("/a b/100%")) ==
+        ok &= check(desktopExecQuote(QStringLiteral("/a$b\\c\"d`e")) ==
+                        QStringLiteral("\"/a\\$b\\\\c\\\"d\\`e\""),
+                    "desktop Exec arguments are quoted without the key-file escapes");
+        ok &= check(execLineArgument(QStringLiteral("/a b/100%")) ==
                         QStringLiteral("\"/a b/100%%\""),
                     "desktop Exec arguments are quoted and percent-escaped");
         // Quoting escapes, then the key-file escapes (GLib rejects "\$").
-        ok &= check(desktopQuote(QStringLiteral("/a$b\\c\"d`e")) ==
+        ok &= check(execLineArgument(QStringLiteral("/a$b\\c\"d`e")) ==
                         QStringLiteral("\"/a\\\\$b\\\\\\\\c\\\\\"d\\\\`e\""),
                     "desktop Exec arguments are escaped for the Desktop Entry key file");
         ok &= check(contextMenuLauncher("Exec=\"/old \\$path\" -- %F\n").path ==
