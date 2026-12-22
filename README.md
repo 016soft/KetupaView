@@ -26,6 +26,8 @@ Qt 6 and runs natively on Windows and Linux.
 
 ## Demo
 
+https://github.com/user-attachments/assets/525f9824-52f9-4979-9732-3b0163de076d
+
 ## Download and install
 
 Download the file for your system from the
