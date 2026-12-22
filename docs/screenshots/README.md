@@ -18,3 +18,6 @@ When you replace or add one:
 - show only KetupaView's own window and content you may publish; no personal
   files, paths or other applications;
 - keep the files small: they stay in the Git history after they are replaced.
+
+`readme-light-dark.webp` is a real screenshot used only at the top of the
+project [README](../../README.md); the metainfo does not link it.
