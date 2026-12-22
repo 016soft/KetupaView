@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
 
-project(KetupaView VERSION 0.1.0 LANGUAGES CXX)
+project(KetupaView VERSION 0.1.1 LANGUAGES CXX)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/KetupaViewVersion.cmake")
 set(KETUPAVIEW_VERSION_METADATA "${CMAKE_CURRENT_BINARY_DIR}/ketupaview-version.json")
