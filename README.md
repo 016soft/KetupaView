@@ -24,6 +24,8 @@ unpacking the archive first.
 Video clips found along the way play in place. It is written in C++20 with
 Qt 6 and runs natively on Windows and Linux.
 
+## Demo
+
 ## Download and install
 
 Download the file for your system from the
