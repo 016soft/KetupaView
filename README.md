@@ -17,6 +17,10 @@
   <a href="https://github.com/016soft/KetupaView/issues">Report a bug</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/readme-light-dark.webp" alt="Two KetupaView windows, one in the light and one in the dark appearance, each showing a photo" width="900">
+</p>
+
 KetupaView opens an image, a folder or a ZIP/CBZ/7z/RAR/CBR archive and lets
 you page through it with one key; another key jumps to the neighbouring folder
 or archive. Pages are read straight from archives into memory, without
