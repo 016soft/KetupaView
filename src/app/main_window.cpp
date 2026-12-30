@@ -445,7 +445,6 @@ void MainWindow::changeEvent(QEvent *event)
         mediaControlPanel_->retranslate();
         toastNotification_->hide();
         updateLoadingIndicator();
-        updateCanvasToolTip();
         statusBar()->clearMessage();
         sourceSession_->retranslate();
         updateWindowTitle();
@@ -572,7 +571,6 @@ void MainWindow::applyPreferences()
          preferences_.prefetchMemoryPercent, preferences_.keepOnlyNearbyPages});
     navigationController_->setListingCacheMaximumCostKiB(cacheBudgets.collectionListingsKiB);
     canvas_->applyPreferences(preferences_, colors.surface);
-    updateCanvasToolTip();
 
     viewerActions_->applyPreferences(preferences_);
     videoPlayback_->applyPreferences(preferences_);
@@ -610,11 +608,6 @@ void MainWindow::applyTheme()
     loadingIndicator_->setTheme(theme.notifications);
     statusDisplay_->setTheme(theme);
     updateCompactImageCounter();
-}
-
-void MainWindow::updateCanvasToolTip()
-{
-    canvas_->setToolTip(ketupaview::ui::canvasToolTip(preferences_));
 }
 
 void MainWindow::updateImageErrorMessage()

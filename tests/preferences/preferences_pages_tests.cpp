@@ -82,7 +82,6 @@ ViewerPreferences nonDefaultView()
     preferences.showStatusBar = !preferences.showStatusBar;
     preferences.showImageInformation = !preferences.showImageInformation;
     preferences.showZoomInformation = !preferences.showZoomInformation;
-    preferences.showTooltips = !preferences.showTooltips;
     preferences.moveWindowByDraggingImage = true;
     preferences.enableImagePanningAfterZoom = !preferences.enableImagePanningAfterZoom;
     preferences.useCustomCanvasBackgroundColor = true;
@@ -108,7 +107,7 @@ bool sameView(const ViewerPreferences &a, const ViewerPreferences &b)
            a.compactCounterPosition == b.compactCounterPosition &&
            a.imageInformationPosition == b.imageInformationPosition &&
            a.showStatusBar == b.showStatusBar && a.showImageInformation == b.showImageInformation &&
-           a.showZoomInformation == b.showZoomInformation && a.showTooltips == b.showTooltips &&
+           a.showZoomInformation == b.showZoomInformation &&
            a.moveWindowByDraggingImage == b.moveWindowByDraggingImage &&
            a.enableImagePanningAfterZoom == b.enableImagePanningAfterZoom &&
            a.useCustomCanvasBackgroundColor == b.useCustomCanvasBackgroundColor &&

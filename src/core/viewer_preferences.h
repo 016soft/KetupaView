@@ -189,7 +189,6 @@ struct ViewerPreferences final {
     bool showStatusBar = true;
     bool showImageInformation = true;
     bool showZoomInformation = true;
-    bool showTooltips = false;
     bool moveWindowByDraggingImage = true;
     bool enableImagePanningAfterZoom = true;
     bool autoOrientation = true;

@@ -812,7 +812,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="102"/>
+        <location filename="../src/window/viewer_text.cpp" line="85"/>
         <source>Loading image…</source>
         <translation>Bild wird geladen…</translation>
     </message>
@@ -1108,7 +1108,7 @@
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="141"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="175"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="210"/>
-        <location filename="../src/window/viewer_text.cpp" line="106"/>
+        <location filename="../src/window/viewer_text.cpp" line="89"/>
         <source>Loading image list…</source>
         <translation>Bildliste wird geladen…</translation>
     </message>
@@ -1141,7 +1141,7 @@
         <location filename="../src/navigation/image_navigation_controller.cpp" line="418"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="430"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="475"/>
-        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <location filename="../src/window/viewer_text.cpp" line="91"/>
         <source>Opening collection…</source>
         <translation>Sammlung wird geöffnet…</translation>
     </message>
@@ -1264,7 +1264,7 @@
         <translation>Wird geladen…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="44"/>
+        <location filename="../src/window/viewer_text.cpp" line="27"/>
         <location filename="../src/navigation/source_session.cpp" line="302"/>
         <location filename="../src/navigation/source_session.cpp" line="404"/>
         <source>Could not open image: %1</source>
@@ -1337,32 +1337,17 @@
         <translation>Bildordner öffnen</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="35"/>
-        <source>Use the mouse wheel to zoom; drag to move the window or pan the image after zooming</source>
-        <translation>Mit dem Mausrad zoomen; durch Ziehen das Fenster bewegen oder nach dem Zoomen das Bild verschieben</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="38"/>
-        <source>Use the mouse wheel to zoom; drag to move the window</source>
-        <translation>Mit dem Mausrad zoomen; durch Ziehen das Fenster bewegen</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <location filename="../src/window/viewer_text.cpp" line="87"/>
         <source>Extracting video…</source>
         <translation>Video wird entpackt…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="110"/>
+        <location filename="../src/window/viewer_text.cpp" line="93"/>
         <source>Loading video…</source>
         <translation>Video wird geladen…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="31"/>
-        <source>Use the mouse wheel to zoom; drag to pan</source>
-        <translation>Mit dem Mausrad zoomen; durch Ziehen das Bild verschieben</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="47"/>
+        <location filename="../src/window/viewer_text.cpp" line="30"/>
         <source>
 Increase the archive image limit in Preferences to open it.</source>
         <translation>
@@ -1374,12 +1359,12 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>%1 wird geladen…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="63"/>
+        <location filename="../src/window/viewer_text.cpp" line="46"/>
         <source>Opened archive: %1</source>
         <translation>Archiv geöffnet: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="64"/>
+        <location filename="../src/window/viewer_text.cpp" line="47"/>
         <source>Opened folder: %1</source>
         <translation>Ordner geöffnet: %1</translation>
     </message>
@@ -1440,7 +1425,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>In neuer Instanz öffnen</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="517"/>
+        <location filename="../src/app/main_window.cpp" line="516"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Eine neue KetupaView-Instanz konnte nicht geöffnet werden.</translation>
     </message>
@@ -3074,159 +3059,154 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Position der Informationsüberlagerung</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="77"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="76"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>Farbe der Bildfläche (Name oder #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="88"/>
         <source>Borderless main window</source>
         <translation>Hauptfenster ohne Rahmen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="90"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
         <source>Show a colored border around the main window</source>
         <translation>Farbigen Rahmen um das Hauptfenster anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="92"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="91"/>
         <source>Keep the border visible when unfocused</source>
         <translation>Rahmen auch ohne Fokus anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="95"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="94"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>Rahmen ohne Fokus in den Fensterhintergrund einblenden</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="98"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="97"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>Der Platz für den Rahmen bleibt reserviert; ohne Fokus erhält er die Fensterfarbe.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="102"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="101"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="109"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="108"/>
         <source>Keep menu bar visible</source>
         <translation>Menüleiste dauerhaft anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="111"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="110"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>Wenn deaktiviert, den Mauszeiger in den oberen Titel- oder Menüleistenbereich bewegen, um die Menüleiste einzublenden.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="114"/>
         <source>Immediately</source>
         <translation>Sofort</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="118"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="117"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>So viele Sekunden nach dem Wegbewegen des Mauszeigers warten, bevor die Menüleiste ausgeblendet wird.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="125"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="124"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Legt die Deckkraft des Hintergrunds von Titel-, Menü- und Statusleiste fest. 100% ist vollständig deckend, 0% vollständig transparent.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="130"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="129"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Legt die Deckkraft des kompakten Bildzählers und des EXIF-Informationsfelds fest. 100% ist vollständig deckend, 0% vollständig transparent.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="133"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="132"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>Titelleiste ausblenden, wenn die Menüleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="135"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>Bei aktivierter automatischer Ausblendung der Menüleiste auch die Titelleiste ausblenden und beide im oberen Fensterbereich wieder einblenden.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="137"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>Statusleiste ausblenden, wenn die Menüleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="140"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="139"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>Die untere Statusleiste ausblenden, wenn die Menüleiste automatisch ausgeblendet wird.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="142"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="141"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>Kompakten Bildzähler anzeigen, wenn die Statusleiste ausgeblendet ist</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="145"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="144"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>Nur das aktuelle Bild und die Gesamtzahl anzeigen, zum Beispiel 1/2.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="149"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="148"/>
         <source>Bottom left</source>
         <translation>Unten links</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="151"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="150"/>
         <source>Bottom right</source>
         <translation>Unten rechts</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="153"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="160"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="152"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="159"/>
         <source>Top left</source>
         <translation>Oben links</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="155"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="162"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="154"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="161"/>
         <source>Top right</source>
         <translation>Oben rechts</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="163"/>
         <source>Show bottom image information</source>
         <translation>Bildinformationen unten anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
         <source>Show filename and image information</source>
         <translation>Dateiname und Bildinformationen anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="166"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
         <source>Show zoom information</source>
         <translation>Zoominformationen anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="167"/>
-        <source>Show tooltips</source>
-        <translation>Kurzinfos anzeigen</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="173"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="171"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>Fenster durch Ziehen bewegen, statt das Bild zu verschieben</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="176"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="174"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>Bildverschiebung nach dem Zoomen aktivieren</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="179"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="177"/>
         <source>Use a custom image canvas background color</source>
         <translation>Benutzerdefinierte Hintergrundfarbe für die Bildfläche verwenden</translation>
     </message>

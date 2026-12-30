@@ -83,8 +83,7 @@ its detailed page.
 - Dark and Light appearance, with an optional custom canvas background colour.
 - Remappable keyboard shortcuts with conflict checking, and configurable mouse
   buttons, wheel and clicks.
-- Window border, chrome opacity, overlay positions, auto-hide delays and
-  tooltips.
+- Window border, chrome opacity, overlay positions and auto-hide delays.
 - Image scaling quality (Fast / Smooth / High quality), automatic EXIF
   orientation, and cache sizes.
 - Interface languages: English, Magyar, Deutsch, Italiano, 日本語 (see

@@ -812,7 +812,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="102"/>
+        <location filename="../src/window/viewer_text.cpp" line="85"/>
         <source>Loading image…</source>
         <translation>Kép betöltése…</translation>
     </message>
@@ -1107,7 +1107,7 @@
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="141"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="175"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="210"/>
-        <location filename="../src/window/viewer_text.cpp" line="106"/>
+        <location filename="../src/window/viewer_text.cpp" line="89"/>
         <source>Loading image list…</source>
         <translation>Képlista betöltése…</translation>
     </message>
@@ -1140,7 +1140,7 @@
         <location filename="../src/navigation/image_navigation_controller.cpp" line="418"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="430"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="475"/>
-        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <location filename="../src/window/viewer_text.cpp" line="91"/>
         <source>Opening collection…</source>
         <translation>Gyűjtemény megnyitása…</translation>
     </message>
@@ -1263,7 +1263,7 @@
         <translation>Betöltés…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="44"/>
+        <location filename="../src/window/viewer_text.cpp" line="27"/>
         <location filename="../src/navigation/source_session.cpp" line="302"/>
         <location filename="../src/navigation/source_session.cpp" line="404"/>
         <source>Could not open image: %1</source>
@@ -1336,32 +1336,17 @@
         <translation>Képmappa megnyitása</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="35"/>
-        <source>Use the mouse wheel to zoom; drag to move the window or pan the image after zooming</source>
-        <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot vagy nagyítás után a képet.</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="38"/>
-        <source>Use the mouse wheel to zoom; drag to move the window</source>
-        <translation>Az egérgörgővel nagyíthat; húzással mozgathatja az ablakot.</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <location filename="../src/window/viewer_text.cpp" line="87"/>
         <source>Extracting video…</source>
         <translation>Videó kibontása…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="110"/>
+        <location filename="../src/window/viewer_text.cpp" line="93"/>
         <source>Loading video…</source>
         <translation>Videó betöltése…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="31"/>
-        <source>Use the mouse wheel to zoom; drag to pan</source>
-        <translation>Az egérgörgővel nagyíthat; húzással pásztázhatja a képet.</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="47"/>
+        <location filename="../src/window/viewer_text.cpp" line="30"/>
         <source>
 Increase the archive image limit in Preferences to open it.</source>
         <translation>
@@ -1373,12 +1358,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Betöltés: %1…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="63"/>
+        <location filename="../src/window/viewer_text.cpp" line="46"/>
         <source>Opened archive: %1</source>
         <translation>Archívum megnyitva: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="64"/>
+        <location filename="../src/window/viewer_text.cpp" line="47"/>
         <source>Opened folder: %1</source>
         <translation>Mappa megnyitva: %1</translation>
     </message>
@@ -1439,7 +1424,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="517"/>
+        <location filename="../src/app/main_window.cpp" line="516"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>
@@ -3071,159 +3056,154 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Információs réteg pozíciója</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="77"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="76"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>Képfelület színe (név vagy #RRGGBB)</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="88"/>
         <source>Borderless main window</source>
         <translation>Szegély nélküli főablak</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="90"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
         <source>Show a colored border around the main window</source>
         <translation>Színes keret megjelenítése a főablak körül</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="92"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="91"/>
         <source>Keep the border visible when unfocused</source>
         <translation>Keret megjelenítése fókuszvesztéskor is</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="95"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="94"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>Keret beleolvasztása az ablak hátterébe fókuszvesztéskor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="98"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="97"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>A keret helye megmarad, de fókuszvesztéskor felveszi az ablak színét.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="102"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="101"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="109"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="108"/>
         <source>Keep menu bar visible</source>
         <translation>Menüsor folyamatos megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="111"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="110"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>Ha nincs bejelölve, vigye a mutatót az ablak felső cím- vagy menüsorának területére a menüsor megjelenítéséhez.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="114"/>
         <source>Immediately</source>
         <translation>Azonnal</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="118"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="117"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>A mutató eltávolítása után ennyi másodpercet várjon a menüsor elrejtésével.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="125"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="124"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Beállítja a címsor, a menüsor és az állapotsor hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="130"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="129"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>Beállítja a kompakt képszámláló és az EXIF-adatokat tartalmazó doboz hátterének átlátszatlanságát. A 100% teljesen átlátszatlan, a 0% teljesen átlátszó.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="133"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="132"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>Címsor elrejtése a menüsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="135"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>A menüsor automatikus elrejtésekor a címsort is elrejti; mindkettő megjeleníthető, ha a mutatót az ablak felső részére viszi.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="137"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>Állapotsor elrejtése a menüsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="140"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="139"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>Az alsó állapotsor elrejtése a menüsor automatikus elrejtésekor.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="142"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="141"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>Kompakt képszámláló megjelenítése az állapotsor elrejtésekor</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="145"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="144"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>Csak az aktuális kép sorszámának és a képek számának megjelenítése, például: 1/2.</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="149"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="148"/>
         <source>Bottom left</source>
         <translation>Bal alsó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="151"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="150"/>
         <source>Bottom right</source>
         <translation>Jobb alsó</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="153"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="160"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="152"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="159"/>
         <source>Top left</source>
         <translation>Bal felső</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="155"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="162"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="154"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="161"/>
         <source>Top right</source>
         <translation>Jobb felső</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="163"/>
         <source>Show bottom image information</source>
         <translation>Alsó képadatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
         <source>Show filename and image information</source>
         <translation>Fájlnév és képadatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="166"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
         <source>Show zoom information</source>
         <translation>Nagyítási adatok megjelenítése</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="167"/>
-        <source>Show tooltips</source>
-        <translation>Eszköztippek megjelenítése</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="173"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="171"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>Húzással az ablak mozgatása a kép pásztázása helyett</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="176"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="174"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>Kép pásztázásának engedélyezése nagyítás után</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="179"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="177"/>
         <source>Use a custom image canvas background color</source>
         <translation>Egyéni képfelület-háttérszín használata</translation>
     </message>
