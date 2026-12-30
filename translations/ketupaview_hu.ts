@@ -333,6 +333,49 @@
     </message>
 </context>
 <context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="21"/>
+        <source>Archive password</source>
+        <translation>Archívum jelszava</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="27"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>Az előző jelszó nem nyitotta meg ezt az archívumot. Próbáljon meg egy másikat.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="28"/>
+        <source>Enter the password for %1.</source>
+        <translation>Adja meg a(z) %1 jelszavát.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="34"/>
+        <source>Password</source>
+        <translation>Jelszó</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="36"/>
+        <source>Password:</source>
+        <translation>Jelszó:</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="39"/>
+        <source>Show password</source>
+        <translation>Jelszó megjelenítése</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="45"/>
+        <source>Remember password until the application closes</source>
+        <translation>Jelszó megjegyzése az alkalmazás bezárásáig</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="50"/>
+        <source>Try this password for following archives</source>
+        <translation>Jelszó kipróbálása a következő archívumoknál is</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/app/main.cpp" line="69"/>

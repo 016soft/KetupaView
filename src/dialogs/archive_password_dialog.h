@@ -11,44 +11,43 @@
 #include <QVBoxLayout>
 
 class ArchivePasswordDialog final : public QDialog {
+    Q_DECLARE_TR_FUNCTIONS(ArchivePasswordDialog)
+
 public:
     explicit ArchivePasswordDialog(const QString &archiveName, bool previousAttemptFailed,
                                    QWidget *parent = nullptr)
         : QDialog(parent)
     {
-        const auto translate = [](const char *text) {
-            return QCoreApplication::translate("ArchivePasswordDialog", text);
-        };
-        setWindowTitle(translate("Archive password"));
+        setWindowTitle(tr("Archive password"));
         setMinimumWidth(380);
 
         auto *layout = new QVBoxLayout(this);
         auto *message = new QLabel(
             previousAttemptFailed
-                ? translate("The previous password did not unlock this archive. Try another one.")
-                : translate("Enter the password for %1.").arg(archiveName), this);
+                ? tr("The previous password did not unlock this archive. Try another one.")
+                : tr("Enter the password for %1.").arg(archiveName), this);
         message->setWordWrap(true);
         layout->addWidget(message);
 
         passwordEdit_ = new QLineEdit(this);
         passwordEdit_->setEchoMode(QLineEdit::Password);
-        passwordEdit_->setPlaceholderText(translate("Password"));
+        passwordEdit_->setPlaceholderText(tr("Password"));
         auto *form = new QFormLayout;
-        form->addRow(translate("Password:"), passwordEdit_);
+        form->addRow(tr("Password:"), passwordEdit_);
         layout->addLayout(form);
 
-        auto *showPassword = new QCheckBox(translate("Show password"), this);
+        auto *showPassword = new QCheckBox(tr("Show password"), this);
         layout->addWidget(showPassword);
         connect(showPassword, &QCheckBox::toggled, this, [this](bool visible) {
             passwordEdit_->setEchoMode(visible ? QLineEdit::Normal : QLineEdit::Password);
         });
 
-        remember_ = new QCheckBox(translate("Remember password until the application closes"), this);
+        remember_ = new QCheckBox(tr("Remember password until the application closes"), this);
         remember_->setChecked(true);
         layout->addWidget(remember_);
 
         tryOtherArchives_ = new QCheckBox(
-            translate("Try this password for following archives"), this);
+            tr("Try this password for following archives"), this);
         tryOtherArchives_->setChecked(true);
         layout->addWidget(tryOtherArchives_);
         connect(remember_, &QCheckBox::toggled, tryOtherArchives_, &QWidget::setEnabled);

@@ -333,6 +333,49 @@
     </message>
 </context>
 <context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="21"/>
+        <source>Archive password</source>
+        <translation>Archivpasswort</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="27"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>Das vorherige Passwort hat dieses Archiv nicht entsperrt. Versuchen Sie ein anderes.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="28"/>
+        <source>Enter the password for %1.</source>
+        <translation>Geben Sie das Passwort für %1 ein.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="34"/>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="36"/>
+        <source>Password:</source>
+        <translation>Passwort:</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="39"/>
+        <source>Show password</source>
+        <translation>Passwort anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="45"/>
+        <source>Remember password until the application closes</source>
+        <translation>Passwort bis zum Beenden der Anwendung merken</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="50"/>
+        <source>Try this password for following archives</source>
+        <translation>Dieses Passwort auch bei folgenden Archiven versuchen</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/app/main.cpp" line="69"/>

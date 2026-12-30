@@ -333,6 +333,49 @@
     </message>
 </context>
 <context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="21"/>
+        <source>Archive password</source>
+        <translation>アーカイブのパスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="27"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>前のパスワードではこのアーカイブを開けませんでした。別のパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="28"/>
+        <source>Enter the password for %1.</source>
+        <translation>%1 のパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="34"/>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="36"/>
+        <source>Password:</source>
+        <translation>パスワード:</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="39"/>
+        <source>Show password</source>
+        <translation>パスワードを表示</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="45"/>
+        <source>Remember password until the application closes</source>
+        <translation>アプリケーションを閉じるまでパスワードを記憶</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="50"/>
+        <source>Try this password for following archives</source>
+        <translation>以降のアーカイブでもこのパスワードを試す</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/app/main.cpp" line="69"/>

@@ -333,6 +333,49 @@
     </message>
 </context>
 <context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="21"/>
+        <source>Archive password</source>
+        <translation>Password dell&apos;archivio</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="27"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>La password precedente non ha sbloccato questo archivio. Provane un&apos;altra.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="28"/>
+        <source>Enter the password for %1.</source>
+        <translation>Inserisci la password per %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="34"/>
+        <source>Password</source>
+        <translation>Password</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="36"/>
+        <source>Password:</source>
+        <translation>Password:</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="39"/>
+        <source>Show password</source>
+        <translation>Mostra password</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="45"/>
+        <source>Remember password until the application closes</source>
+        <translation>Ricorda la password fino alla chiusura dell&apos;applicazione</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="50"/>
+        <source>Try this password for following archives</source>
+        <translation>Prova questa password anche per gli archivi successivi</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/app/main.cpp" line="69"/>
