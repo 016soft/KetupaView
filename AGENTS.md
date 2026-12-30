@@ -20,7 +20,10 @@ code, theme, test and translation rules apply to everyone.
   Never configure, clean, or reuse an IDE's active build directory for an agent
   task. Use different directories for incompatible generators, configurations,
   compilers, or benchmark baselines.
-- Preserve existing build trees, benchmark fixtures/results, and release
+- Delete your own `build/agents/<task-name>/` tree when its change is merged or
+  abandoned, unless its benchmark data is still needed; see
+  [isolated agent builds](docs/developer/building.md#isolated-agent-builds).
+- Preserve all other build trees, benchmark fixtures/results, and release
   artifacts. Do not clean or overwrite them unless the user explicitly requests
   it and the target is confirmed safe to remove.
 - Release packaging is a separate, explicit operation for a user-requested

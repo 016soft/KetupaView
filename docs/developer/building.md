@@ -182,8 +182,19 @@ ctest --test-dir build/agents/<task-name>/linux-system-debug --output-on-failure
 
 Windows follows the same pattern with `windows-debug`. Use different task paths
 for candidate/baseline builds and keep benchmark results/fixtures inside their
-own ignored task tree. Preserve comparison data and old build trees; cleanup is
-explicit and opt-in, never part of a routine agent build.
+own ignored task tree.
+
+A task's build tree takes several gigabytes, so remove it when the task is
+finished:
+
+- Delete only your own `build/agents/<task-name>/` (and its logs), once the
+  change is merged or abandoned and nothing runs from it. Remove a temporary
+  Git worktree with `git worktree remove`, after checking that its work is
+  merged or no longer needed.
+- Keep a tree while its benchmark baseline or results are still needed. Copy
+  results worth keeping out of `build/agents/` first, then delete the tree.
+- Never delete another task's tree, `build/ide/`, `build/release/` or
+  `release/` unless the user asks for it.
 
 ## OS integration changes
 
