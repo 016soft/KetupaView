@@ -404,7 +404,6 @@ int main(int argc, char **argv)
         dialog.findChild<QSpinBox *>(QStringLiteral("scaledImageCacheMiB"));
     auto *listingCacheBudget =
         dialog.findChild<QSpinBox *>(QStringLiteral("collectionListingCacheMiB"));
-    auto *showTooltips = dialog.findChild<QCheckBox *>(QStringLiteral("showTooltips"));
     auto *keepMenuBarVisible =
         dialog.findChild<QCheckBox *>(QStringLiteral("keepMenuBarVisible"));
     auto *menuBarDelay =
@@ -445,7 +444,7 @@ int main(int argc, char **argv)
                     showNavigationControls && navigationHideDelay &&
                     mediaControlOpacity && enableNotifications && notificationOpacity && scalingMode &&
                     archiveImageLimit && overallCacheBudget && advancedCacheControls &&
-                    decodedCacheBudget && scaledCacheBudget && listingCacheBudget && showTooltips &&
+                    decodedCacheBudget && scaledCacheBudget && listingCacheBudget &&
                     keepMenuBarVisible && menuBarDelay && hideTitleBarWithMenuBar && hideStatusBarWithMenuBar &&
                     showCompactImageCounter && compactCounterPosition &&
                     imageInformationPosition && appearanceMode && languageCombo &&
@@ -500,8 +499,6 @@ int main(int argc, char **argv)
                         static_cast<int>(ketupaview::ImageScalingMode::HighQuality) &&
                     moveWindow->isChecked() && defaults.enableImagePanningAfterZoom &&
                     panAfterZoom->isChecked() && panAfterZoom->isEnabled() &&
-                    !defaults.showTooltips &&
-                    !showTooltips->isChecked() &&
                     defaults.hideTitleBarWithMenuBar && hideTitleBarWithMenuBar->isChecked() &&
                     defaults.hideStatusBarWithMenuBar && hideStatusBarWithMenuBar->isChecked() &&
                     defaults.showCompactImageCounter && showCompactImageCounter->isChecked() &&

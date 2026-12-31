@@ -127,4 +127,4 @@ of the [GPLv3](LICENSE). Third-party components
 and their licences are listed in [NOTICE](NOTICE) and
 [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Copyright © 2026 [SzabKel](https://github.com/SzabKel).
+Copyright © 2026 [016soft](https://github.com/016soft).

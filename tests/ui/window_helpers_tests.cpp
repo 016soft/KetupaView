@@ -182,18 +182,12 @@ bool newInstanceArguments()
 
 bool viewerText()
 {
-    auto preferences = ketupaview::ViewerPreferences::defaults();
-    preferences.showTooltips = true;
-    preferences.moveWindowByDraggingImage = false;
     bool ok = check(ketupaview::ui::viewerWindowTitle(QStringLiteral("/b/v.cbz"),
                                                       QStringLiteral("x/01.png"), true) ==
                             QStringLiteral("01.png — v.cbz — KetupaView") &&
                         ketupaview::ui::viewerWindowTitle(QStringLiteral("/a.png"), {}, false) ==
                             QStringLiteral("KetupaView"),
                     "window titles name the member and archive only when information is shown");
-    ok &= check(ketupaview::ui::canvasToolTip(preferences) ==
-                    QStringLiteral("Use the mouse wheel to zoom; drag to pan"),
-                "canvas tooltip follows the drag behavior");
     ok &= check(ketupaview::ui::imageOpenFailureMessage(QStringLiteral("boom"), true)
                     .contains(QStringLiteral("Increase the archive image limit")),
                 "size-limit failures explain how to raise the limit");

@@ -93,7 +93,7 @@ int main()
                         QStringLiteral("unknownAction"),
                     "unknown command IDs display as themselves");
     }
-    ok &= check(!defaults.showTooltips && defaults.moveWindowByDraggingImage &&
+    ok &= check(defaults.moveWindowByDraggingImage &&
                     defaults.language == QStringLiteral("system") &&
                     defaults.enableImagePanningAfterZoom &&
                     !defaults.rememberCollectionPosition && !defaults.showWindowBorder &&
@@ -190,7 +190,7 @@ int main()
     {
         QSettings freshSettings(settingsPath, QSettings::IniFormat);
         const auto fresh = ketupaview::ViewerPreferences::load(freshSettings, LargeMachineMiB);
-        ok &= check(!fresh.showTooltips && fresh.moveWindowByDraggingImage &&
+        ok &= check(fresh.moveWindowByDraggingImage &&
                         fresh.enableImagePanningAfterZoom &&
                         !fresh.rememberCollectionPosition && !fresh.showWindowBorder &&
                         !fresh.slideshowRepeat && !fresh.slideshowRandom &&

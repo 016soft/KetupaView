@@ -3,7 +3,6 @@
 #include "../image/loading_activity.h"
 
 #include "core/image_sequence.h"
-#include "core/viewer_preferences.h"
 
 #include <QString>
 
@@ -19,9 +18,6 @@ namespace ketupaview::ui {
 [[nodiscard]] QString viewerWindowTitle(const QString &currentPath,
                                         const QString &currentEntryPath,
                                         bool showImageInformation);
-
-// Canvas tooltip describing the configured mouse behavior ("" when disabled).
-[[nodiscard]] QString canvasToolTip(const ViewerPreferences &preferences);
 
 // Warning shown over the canvas when an image cannot be opened.
 [[nodiscard]] QString imageOpenFailureMessage(const QString &error, bool sizeLimitExceeded);

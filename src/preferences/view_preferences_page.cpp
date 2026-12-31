@@ -70,7 +70,6 @@ ViewPreferencesPage::ViewPreferencesPage(const ketupaview::ViewerPreferences &pr
     form->addRow(showStatusBar_);
     form->addRow(showImageInfo_);
     form->addRow(showZoomInfo_);
-    form->addRow(showTooltips_);
     form->addRow(moveWindowByDraggingImage_);
     form->addRow(enableImagePanningAfterZoom_);
     form->addRow(useCustomCanvasBackgroundColor_);
@@ -164,7 +163,6 @@ void ViewPreferencesPage::createBarAndOverlayControls()
     showStatusBar_ = new QCheckBox(tr("Show bottom image information"), this);
     showImageInfo_ = new QCheckBox(tr("Show filename and image information"), this);
     showZoomInfo_ = new QCheckBox(tr("Show zoom information"), this);
-    showTooltips_ = createCheckBox(tr("Show tooltips"), "showTooltips", this);
 }
 
 void ViewPreferencesPage::createImageControls()
@@ -219,7 +217,6 @@ void ViewPreferencesPage::setPreferences(const ketupaview::ViewerPreferences &pr
     showStatusBar_->setChecked(preferences.showStatusBar);
     showImageInfo_->setChecked(preferences.showImageInformation);
     showZoomInfo_->setChecked(preferences.showZoomInformation);
-    showTooltips_->setChecked(preferences.showTooltips);
     moveWindowByDraggingImage_->setChecked(preferences.moveWindowByDraggingImage);
     enableImagePanningAfterZoom_->setChecked(preferences.enableImagePanningAfterZoom);
     useCustomCanvasBackgroundColor_->setChecked(preferences.useCustomCanvasBackgroundColor);
@@ -253,7 +250,6 @@ void ViewPreferencesPage::applyTo(ketupaview::ViewerPreferences &preferences) co
     preferences.showStatusBar = showStatusBar_->isChecked();
     preferences.showImageInformation = showImageInfo_->isChecked();
     preferences.showZoomInformation = showZoomInfo_->isChecked();
-    preferences.showTooltips = showTooltips_->isChecked();
     preferences.moveWindowByDraggingImage = moveWindowByDraggingImage_->isChecked();
     preferences.enableImagePanningAfterZoom = enableImagePanningAfterZoom_->isChecked();
     preferences.useCustomCanvasBackgroundColor = useCustomCanvasBackgroundColor_->isChecked();

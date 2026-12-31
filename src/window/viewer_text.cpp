@@ -22,23 +22,6 @@ QString viewerWindowTitle(const QString &currentPath, const QString &currentEntr
         .arg(QFileInfo(currentPath).fileName());
 }
 
-QString canvasToolTip(const ViewerPreferences &preferences)
-{
-    if (!preferences.showTooltips) {
-        return {};
-    }
-    if (!preferences.moveWindowByDraggingImage) {
-        return QCoreApplication::translate("MainWindow",
-                                           "Use the mouse wheel to zoom; drag to pan");
-    }
-    return preferences.enableImagePanningAfterZoom
-        ? QCoreApplication::translate(
-              "MainWindow",
-              "Use the mouse wheel to zoom; drag to move the window or pan the image after zooming")
-        : QCoreApplication::translate("MainWindow",
-                                      "Use the mouse wheel to zoom; drag to move the window");
-}
-
 QString imageOpenFailureMessage(const QString &error, bool sizeLimitExceeded)
 {
     QString warning = QCoreApplication::translate("MainWindow", "Could not open image: %1")

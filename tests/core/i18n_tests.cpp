@@ -1,6 +1,7 @@
 #include "i18n/application_language_manager.h"
 #include "i18n/system_text.h"
 #include "app/main_window.h"
+#include "dialogs/archive_password_dialog.h"
 #include "preferences/preferences_dialog.h"
 #include "preferences/preferences_page_navigator.h"
 #include "core/supported_languages.h"
@@ -9,6 +10,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -101,6 +103,37 @@ bool reopenPreferencesAndCancel(MainWindow &window, const QString &expectedTitle
     return localized;
 }
 
+// Every text of the archive password dialog, first attempt and retry.
+QStringList passwordDialogTexts()
+{
+    QStringList texts;
+    for (const bool retry : {false, true}) {
+        const ArchivePasswordDialog dialog(QStringLiteral("example.zip"), retry);
+        texts.append(dialog.windowTitle());
+        for (const auto *label : dialog.findChildren<QLabel *>()) {
+            texts.append(label->text());
+        }
+        for (const auto *checkBox : dialog.findChildren<QCheckBox *>()) {
+            texts.append(checkBox->text());
+        }
+    }
+    return texts;
+}
+
+// "Password:" alone is the same word in Italian, so only phrases are compared.
+bool everyPhraseDiffers(const QStringList &texts, const QStringList &english)
+{
+    if (texts.size() != english.size()) {
+        return false;
+    }
+    for (qsizetype index = 0; index < texts.size(); ++index) {
+        if (english.at(index).contains(QLatin1Char(' ')) && texts.at(index) == english.at(index)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -132,6 +165,7 @@ int main(int argc, char **argv)
         QStringLiteral("Verzió: %1"), QStringLiteral("バージョン: %1"),
         QStringLiteral("Version: %1"), QStringLiteral("Versione: %1")};
 
+    const QStringList englishPasswordDialog = passwordDialogTexts();
     {
         ketupaview::i18n::ApplicationLanguageManager manager(&application);
         for (std::size_t index = 0; index < languages.size(); ++index) {
@@ -180,6 +214,8 @@ int main(int argc, char **argv)
                                 QStringLiteral("the password is missing or wrong"),
                         "video module, archive header and archive failure strings are in the "
                         "catalog");
+            ok &= check(everyPhraseDiffers(passwordDialogTexts(), englishPasswordDialog),
+                        "the archive password dialog is translated");
             ok &= check(ketupaview::i18n::translateFor(language, "OsIntegration",
                                                        "KetupaView image viewer") ==
                             QCoreApplication::translate("OsIntegration",

@@ -55,7 +55,6 @@ private:
     QCheckBox *showStatusBar_ = nullptr;
     QCheckBox *showImageInfo_ = nullptr;
     QCheckBox *showZoomInfo_ = nullptr;
-    QCheckBox *showTooltips_ = nullptr;
     QCheckBox *moveWindowByDraggingImage_ = nullptr;
     QCheckBox *enableImagePanningAfterZoom_ = nullptr;
     QCheckBox *useCustomCanvasBackgroundColor_ = nullptr;

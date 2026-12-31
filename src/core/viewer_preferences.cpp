@@ -183,7 +183,6 @@ ViewerPreferences ViewerPreferences::load(QSettings &settings, std::int64_t phys
         settings.value(QStringLiteral("view/showImageInformation"), true).toBool();
     preferences.showZoomInformation =
         settings.value(QStringLiteral("view/showZoomInformation"), true).toBool();
-    preferences.showTooltips = settings.value(QStringLiteral("view/showTooltips"), false).toBool();
     preferences.moveWindowByDraggingImage =
         settings.value(QStringLiteral("view/moveWindowByDraggingImage"), true).toBool();
     preferences.enableImagePanningAfterZoom =
@@ -440,7 +439,6 @@ QVariantMap ViewerPreferences::settingsValues() const
     values.insert(QStringLiteral("view/showStatusBar"), showStatusBar);
     values.insert(QStringLiteral("view/showImageInformation"), showImageInformation);
     values.insert(QStringLiteral("view/showZoomInformation"), showZoomInformation);
-    values.insert(QStringLiteral("view/showTooltips"), showTooltips);
     values.insert(QStringLiteral("view/moveWindowByDraggingImage"),
                       moveWindowByDraggingImage);
     values.insert(QStringLiteral("view/enableImagePanningAfterZoom"),
@@ -511,6 +509,8 @@ void ViewerPreferences::save(QSettings &settings) const
     }
     // Legacy key, migrated to folderPageBoundary by load().
     settings.remove(generalSettingsKey(u"pageBoundary"));
+    // Former option for a hint over the image.
+    settings.remove(QStringLiteral("view/showTooltips"));
     // Options of the former libmpv player; Qt Multimedia has no equivalent.
     for (const char *key : {"video/mpvConfigDirectory", "video/hideMediaControls",
                             "video/decoderThreads"}) {

@@ -333,6 +333,49 @@
     </message>
 </context>
 <context>
+    <name>ArchivePasswordDialog</name>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="21"/>
+        <source>Archive password</source>
+        <translation>アーカイブのパスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="27"/>
+        <source>The previous password did not unlock this archive. Try another one.</source>
+        <translation>前のパスワードではこのアーカイブを開けませんでした。別のパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="28"/>
+        <source>Enter the password for %1.</source>
+        <translation>%1 のパスワードを入力してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="34"/>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="36"/>
+        <source>Password:</source>
+        <translation>パスワード:</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="39"/>
+        <source>Show password</source>
+        <translation>パスワードを表示</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="45"/>
+        <source>Remember password until the application closes</source>
+        <translation>アプリケーションを閉じるまでパスワードを記憶</translation>
+    </message>
+    <message>
+        <location filename="../src/dialogs/archive_password_dialog.h" line="50"/>
+        <source>Try this password for following archives</source>
+        <translation>以降のアーカイブでもこのパスワードを試す</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/app/main.cpp" line="69"/>
@@ -812,7 +855,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="102"/>
+        <location filename="../src/window/viewer_text.cpp" line="85"/>
         <source>Loading image…</source>
         <translation>画像を読み込み中…</translation>
     </message>
@@ -1107,7 +1150,7 @@
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="141"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="175"/>
         <location filename="../src/navigation/image_page_sequence_controller.cpp" line="210"/>
-        <location filename="../src/window/viewer_text.cpp" line="106"/>
+        <location filename="../src/window/viewer_text.cpp" line="89"/>
         <source>Loading image list…</source>
         <translation>画像一覧を読み込み中…</translation>
     </message>
@@ -1140,7 +1183,7 @@
         <location filename="../src/navigation/image_navigation_controller.cpp" line="418"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="430"/>
         <location filename="../src/navigation/image_navigation_controller.cpp" line="475"/>
-        <location filename="../src/window/viewer_text.cpp" line="108"/>
+        <location filename="../src/window/viewer_text.cpp" line="91"/>
         <source>Opening collection…</source>
         <translation>コレクションを開いています…</translation>
     </message>
@@ -1263,7 +1306,7 @@
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="44"/>
+        <location filename="../src/window/viewer_text.cpp" line="27"/>
         <location filename="../src/navigation/source_session.cpp" line="302"/>
         <location filename="../src/navigation/source_session.cpp" line="404"/>
         <source>Could not open image: %1</source>
@@ -1336,32 +1379,17 @@
         <translation>画像フォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="35"/>
-        <source>Use the mouse wheel to zoom; drag to move the window or pan the image after zooming</source>
-        <translation>マウスホイールでズームし、ドラッグでウィンドウを移動します。ズーム後は画像をパンできます。</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="38"/>
-        <source>Use the mouse wheel to zoom; drag to move the window</source>
-        <translation>マウスホイールでズームし、ドラッグでウィンドウを移動します。</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="104"/>
+        <location filename="../src/window/viewer_text.cpp" line="87"/>
         <source>Extracting video…</source>
         <translation>動画を展開しています…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="110"/>
+        <location filename="../src/window/viewer_text.cpp" line="93"/>
         <source>Loading video…</source>
         <translation>動画を読み込んでいます…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="31"/>
-        <source>Use the mouse wheel to zoom; drag to pan</source>
-        <translation>マウスホイールでズームし、ドラッグで画像をパンします。</translation>
-    </message>
-    <message>
-        <location filename="../src/window/viewer_text.cpp" line="47"/>
+        <location filename="../src/window/viewer_text.cpp" line="30"/>
         <source>
 Increase the archive image limit in Preferences to open it.</source>
         <translation>
@@ -1373,12 +1401,12 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>%1 を読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="63"/>
+        <location filename="../src/window/viewer_text.cpp" line="46"/>
         <source>Opened archive: %1</source>
         <translation>アーカイブを開きました: %1</translation>
     </message>
     <message>
-        <location filename="../src/window/viewer_text.cpp" line="64"/>
+        <location filename="../src/window/viewer_text.cpp" line="47"/>
         <source>Opened folder: %1</source>
         <translation>フォルダーを開きました: %1</translation>
     </message>
@@ -1439,7 +1467,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>新しいインスタンスで開く</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="517"/>
+        <location filename="../src/app/main_window.cpp" line="516"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>新しい KetupaView インスタンスを開けませんでした。</translation>
     </message>
@@ -3071,159 +3099,154 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>情報オーバーレイの位置</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="77"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="76"/>
         <source>Image canvas color (name or #RRGGBB)</source>
         <translation>画像キャンバスの色（名前または #RRGGBB）</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="88"/>
         <source>Borderless main window</source>
         <translation>メインウィンドウの枠線を非表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="90"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="89"/>
         <source>Show a colored border around the main window</source>
         <translation>メインウィンドウの周囲に色付きの枠線を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="92"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="91"/>
         <source>Keep the border visible when unfocused</source>
         <translation>フォーカスがないときも枠線を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="95"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="94"/>
         <source>Blend the border into the window background when unfocused</source>
         <translation>フォーカスがないとき枠線をウィンドウの背景になじませる</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="98"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="97"/>
         <source>Keeps the border&apos;s space reserved but matches the window color while unfocused.</source>
         <translation>枠線の領域を保ちつつ、フォーカスがないときはウィンドウの色に合わせます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="102"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="101"/>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="109"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="108"/>
         <source>Keep menu bar visible</source>
         <translation>メニューバーを常に表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="111"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="110"/>
         <source>When unchecked, move the pointer into the top title/menu area to show the menu bar.</source>
         <translation>オフの場合、ウィンドウ上部のタイトルバーまたはメニューバーの位置にポインターを移動すると、メニューバーが表示されます。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="114"/>
         <source>Immediately</source>
         <translation>すぐに</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="116"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="115"/>
         <source> s</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="118"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="117"/>
         <source>Wait this many seconds after moving away before hiding the menu bar.</source>
         <translation>ポインターを離してからメニューバーを隠すまでの待機時間を秒単位で設定します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="125"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="124"/>
         <source>Sets the background opacity of the title, menu, and status bars. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>タイトル、メニュー、ステータスバーの背景の不透明度を設定します。100% は完全に不透明、0% は完全に透明です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="130"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="129"/>
         <source>Sets the background opacity of the compact image counter and EXIF information box. 100% is fully opaque; 0% is fully transparent.</source>
         <translation>コンパクトな画像カウンターと EXIF 情報ボックスの背景の不透明度を設定します。100% は完全に不透明、0% は完全に透明です。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="133"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="132"/>
         <source>Hide title bar when menu bar is hidden</source>
         <translation>メニューバーを隠すときにタイトルバーも隠す</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="135"/>
         <source>When menu-bar auto-hide is enabled, hide the title bar too and reveal both near the top of the window.</source>
         <translation>メニューバーの自動非表示が有効な場合はタイトルバーも隠し、ウィンドウ上部にポインターを移動すると両方を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="137"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="136"/>
         <source>Hide status bar when menu bar is hidden</source>
         <translation>メニューバーを隠すときにステータスバーも隠す</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="140"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="139"/>
         <source>Hide the bottom status bar while the menu bar is auto-hidden.</source>
         <translation>メニューバーの自動非表示中に下部のステータスバーを隠します。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="142"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="141"/>
         <source>Show compact image counter when status bar is hidden</source>
         <translation>ステータスバーを隠すときにコンパクトな画像カウンターを表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="145"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="144"/>
         <source>Show only the current image and image count, for example 1/2.</source>
         <translation>現在の画像番号と総数のみを表示します（例: 1/2）。</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="149"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="148"/>
         <source>Bottom left</source>
         <translation>左下</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="151"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="150"/>
         <source>Bottom right</source>
         <translation>右下</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="153"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="160"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="152"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="159"/>
         <source>Top left</source>
         <translation>左上</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="155"/>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="162"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="154"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="161"/>
         <source>Top right</source>
         <translation>右上</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="163"/>
         <source>Show bottom image information</source>
         <translation>下部に画像情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="164"/>
         <source>Show filename and image information</source>
         <translation>ファイル名と画像情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="166"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="165"/>
         <source>Show zoom information</source>
         <translation>ズーム情報を表示</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="167"/>
-        <source>Show tooltips</source>
-        <translation>ツールチップを表示</translation>
-    </message>
-    <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="173"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="171"/>
         <source>Drag to move window instead of panning the image</source>
         <translation>画像をパンせずにドラッグでウィンドウを移動</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="176"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="174"/>
         <source>Enable image panning when image zoom is used</source>
         <translation>画像をズームしたときのパンを有効にする</translation>
     </message>
     <message>
-        <location filename="../src/preferences/view_preferences_page.cpp" line="179"/>
+        <location filename="../src/preferences/view_preferences_page.cpp" line="177"/>
         <source>Use a custom image canvas background color</source>
         <translation>画像キャンバスにカスタム背景色を使用</translation>
     </message>

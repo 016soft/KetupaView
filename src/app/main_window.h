@@ -113,7 +113,6 @@ private:
     void updateWindowTitle();
     void updateStatus();
     void updateTraceRunContext();
-    void updateCanvasToolTip();
     void updateImageErrorMessage();
     void updateLoadingIndicator();
     [[nodiscard]] QStringList supportedNameFilters() const;
