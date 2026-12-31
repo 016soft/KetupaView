@@ -316,6 +316,27 @@ bool MainWindowSmokeTests::viewerSmokeTest()
         navigationController_->sequence().currentIndex() != 0 || mediaScrubber->value() != 0) {
         return fail(68);
     }
+    // A high-resolution wheel reports one notch as several events: still one page.
+    const auto wheelHalfNotch = [&](int delta) {
+        QWheelEvent half(QPointF(canvasWheelPosition),
+                         QPointF(mediaScrubber->mapToGlobal(wheelPosition)), QPoint(),
+                         QPoint(0, delta), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase,
+                         false);
+        QCoreApplication::sendEvent(canvas_, &half);
+    };
+    wheelHalfNotch(-60);
+    const bool halfNotchStayed = navigationController_->sequence().currentIndex() == 0;
+    wheelHalfNotch(-60);
+    if (!halfNotchStayed || !waitForPendingLoads(5000) ||
+        navigationController_->sequence().currentIndex() != 1) {
+        return fail(88);
+    }
+    wheelHalfNotch(60);
+    wheelHalfNotch(60);
+    if (!waitForPendingLoads(5000) ||
+        navigationController_->sequence().currentIndex() != 0) {
+        return fail(89);
+    }
     auto *toast = findChild<QWidget *>(QStringLiteral("toastNotification"));
     auto *toastMessage = findChild<QLabel *>(QStringLiteral("toastNotificationMessage"));
     if (toast == nullptr || toastMessage == nullptr || !preferences_.enableNotifications ||

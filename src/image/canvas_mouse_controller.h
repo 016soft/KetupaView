@@ -33,6 +33,11 @@ namespace ketupaview::ui {
 // Clicks that reach the canvas from a child control (the media control
 // panel's background, labels or margins) are never video clicks.
 //
+// The wheel runs its action once per full notch. High-resolution wheels and
+// touchpads report a notch as several small events, which are added up;
+// quick notches reported as one event run the action once for each. A pause
+// or a change of direction drops an unfinished notch.
+//
 // Each event handler returns true when it consumed the event; the canvas
 // then accepts it, otherwise it passes the event to QWidget.
 class CanvasMouseController final {
@@ -50,6 +55,9 @@ public:
         // Pans the image by a widget-pixel delta and repaints.
         std::function<void(QPointF)> panBy;
     };
+
+    // A longer gap between wheel events drops an unfinished notch.
+    static constexpr quint64 WheelPauseMilliseconds = 400;
 
     CanvasMouseController(QWidget &canvas, Host host);
 
@@ -92,6 +100,10 @@ private:
     bool moveWindowByDraggingImage_ = false;
     bool enableImagePanningAfterZoom_ = true;
     bool pauseVideoOnClick_ = true;
+
+    // Wheel travel since the last full notch, in QWheelEvent angle units.
+    int wheelDistance_ = 0;
+    quint64 lastWheelTimestamp_ = 0;
 
     // The drag in progress, if any.
     bool dragging_ = false;

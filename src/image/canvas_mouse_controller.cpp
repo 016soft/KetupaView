@@ -9,6 +9,7 @@
 #include <QWidget>
 #include <QWindow>
 
+#include <cstdlib>
 #include <utility>
 
 namespace ketupaview::ui {
@@ -186,12 +187,34 @@ bool CanvasMouseController::release(const QMouseEvent &event)
 
 bool CanvasMouseController::wheel(const QWheelEvent &event)
 {
-    if (!host_.hasImage() || event.angleDelta().y() == 0) {
+    const int delta = event.angleDelta().y();
+    if (!host_.hasImage() || delta == 0) {
         return false;
     }
-    return performAction(event.angleDelta().y() > 0 ? ketupaview::MouseInput::WheelUp
-                                                    : ketupaview::MouseInput::WheelDown,
-                         event.position());
+    const ketupaview::MouseInput input = delta > 0 ? ketupaview::MouseInput::WheelUp
+                                                   : ketupaview::MouseInput::WheelDown;
+    if (actionFor(input) == ketupaview::MouseAction::None) {
+        wheelDistance_ = 0;
+        return false;
+    }
+    // The event's own time, so events that waited for a busy GUI thread keep
+    // their real spacing. A clock that wrapped around also counts as a pause.
+    const bool paused = event.timestamp() - lastWheelTimestamp_ > WheelPauseMilliseconds;
+    lastWheelTimestamp_ = event.timestamp();
+    const bool reversed = (delta > 0) != (wheelDistance_ > 0);
+    if (paused || reversed) {
+        wheelDistance_ = 0;
+    }
+    wheelDistance_ += delta;
+    const int notches = wheelDistance_ / QWheelEvent::DefaultDeltasPerStep;
+    wheelDistance_ %= QWheelEvent::DefaultDeltasPerStep;
+    for (int notch = 0; notch < std::abs(notches); ++notch) {
+        if (!performAction(input, event.position())) {
+            return false;
+        }
+    }
+    // Part of a notch is consumed too: it counts towards the next step.
+    return true;
 }
 
 ketupaview::MouseAction CanvasMouseController::actionFor(ketupaview::MouseInput input) const
