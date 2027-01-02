@@ -517,6 +517,12 @@ target_link_libraries(ketupaview_menu_bar_auto_hide_tests PRIVATE ketupaview_ui)
 add_test(NAME ketupaview_menu_bar_auto_hide_tests COMMAND ketupaview_menu_bar_auto_hide_tests)
 set_tests_properties(ketupaview_menu_bar_auto_hide_tests PROPERTIES
     ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
+add_executable(ketupaview_canvas_wheel_tests tests/image/canvas_wheel_tests.cpp)
+target_include_directories(ketupaview_canvas_wheel_tests PRIVATE src)
+target_link_libraries(ketupaview_canvas_wheel_tests PRIVATE ketupaview_ui)
+add_test(NAME ketupaview_canvas_wheel_tests COMMAND ketupaview_canvas_wheel_tests)
+set_tests_properties(ketupaview_canvas_wheel_tests PROPERTIES
+    ENVIRONMENT "${KETUPAVIEW_TEST_ENVIRONMENT}")
 add_executable(ketupaview_image_canvas_tests
     tests/image/image_canvas_tests.cpp
     src/theme/application_theme.cpp
