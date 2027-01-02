@@ -19,9 +19,9 @@ guide it belongs in and remove it from this page.
 Keep the application identity and user settings unchanged across releases and
 channels.
 
-- **Flatpak updates:** the bundle does not update itself. Publishing to a
+- **Flatpak updates:** the app shows terminal commands. Publishing to a
   signed Flatpak repository (or Flathub) would let `flatpak update` and the
-  software centre update it; the app never replaces its own files there.
+  software centre update it; `--share=network` could then be removed.
 - **Snap:** strict confinement would allow home and removable media only, and
   host context menus would need a store-approved `personal-files` plug.
   Decide between the Snap Store and a side-loaded file, and how installed

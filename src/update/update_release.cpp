@@ -65,6 +65,8 @@ QString packageKindId(PackageKind kind)
         return QStringLiteral("linux-appimage");
     case PackageKind::LinuxAppImageLegacy:
         return QStringLiteral("linux-appimage-legacy");
+    case PackageKind::LinuxFlatpak:
+        return QStringLiteral("linux-flatpak");
     }
     return {};
 }
@@ -72,7 +74,7 @@ QString packageKindId(PackageKind kind)
 std::optional<PackageKind> packageKindFromId(const QString &id)
 {
     for (const PackageKind kind : {PackageKind::WindowsInstaller, PackageKind::LinuxAppImage,
-                                   PackageKind::LinuxAppImageLegacy}) {
+                                   PackageKind::LinuxAppImageLegacy, PackageKind::LinuxFlatpak}) {
         if (packageKindId(kind) == id) {
             return kind;
         }
@@ -90,6 +92,8 @@ QString releaseAssetName(PackageKind kind, const Version &version)
         return QStringLiteral("KetupaView-%1-Linux-x86_64.AppImage").arg(versionText);
     case PackageKind::LinuxAppImageLegacy:
         return QStringLiteral("KetupaView-%1-Linux-x86_64-Legacy.AppImage").arg(versionText);
+    case PackageKind::LinuxFlatpak:
+        return QStringLiteral("KetupaView-%1-Linux-x86_64.flatpak").arg(versionText);
     }
     return {};
 }

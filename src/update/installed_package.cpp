@@ -1,5 +1,8 @@
 #include "installed_package.h"
 
+#include "../platform/document_portal_path.h"
+#include "../platform/os_integration/linux_owned_files.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -47,7 +50,7 @@ std::optional<InstalledPackage> detectAppImage()
         return std::nullopt;
     }
     const std::optional<PackageKind> kind =
-        readAppImageMarker(QCoreApplication::applicationDirPath());
+        readAppImageMarker(QCoreApplication::applicationFilePath());
     if (!kind) {
         return std::nullopt;
     }
@@ -57,8 +60,12 @@ std::optional<InstalledPackage> detectAppImage()
 
 } // namespace
 
-std::optional<PackageKind> readAppImageMarker(const QString &executableDirectory)
+std::optional<PackageKind> readAppImageMarker(const QString &executableFilePath)
 {
+    const QString executableDirectory = QFileInfo(executableFilePath).canonicalPath();
+    if (executableDirectory.isEmpty()) {
+        return std::nullopt;
+    }
     QFile marker(QDir(executableDirectory).filePath(QLatin1String(AppImageMarkerRelativePath)));
     if (!marker.open(QIODevice::ReadOnly) || marker.size() > 4096) {
         return std::nullopt;
@@ -69,10 +76,37 @@ std::optional<PackageKind> readAppImageMarker(const QString &executableDirectory
     }
     const std::optional<PackageKind> kind =
         packageKindFromId(object.value(QStringLiteral("package")).toString());
-    if (kind == PackageKind::WindowsInstaller) {
+    if (kind != PackageKind::LinuxAppImage && kind != PackageKind::LinuxAppImageLegacy) {
         return std::nullopt;
     }
     return kind;
+}
+
+std::optional<InstalledPackage> readFlatpakInfo(const QString &infoFilePath)
+{
+    QFile info(infoFilePath);
+    if (!info.open(QIODevice::ReadOnly)) {
+        return std::nullopt;
+    }
+    // Read line by line: QSettings would split values at commas.
+    QString group;
+    QString name;
+    QString appPath;
+    for (const QString &rawLine : QString::fromUtf8(info.readAll()).split(QLatin1Char('\n'))) {
+        const QString line = rawLine.trimmed();
+        if (line.startsWith(QLatin1Char('['))) {
+            group = line;
+        } else if (group == QStringLiteral("[Application]") && line.startsWith(QStringLiteral("name="))) {
+            name = line.mid(5);
+        } else if (group == QStringLiteral("[Instance]") && line.startsWith(QStringLiteral("app-path="))) {
+            appPath = line.mid(9);
+        }
+    }
+    if (name != QLatin1String(platform::linux_detail::flatpakApplicationId) || appPath.isEmpty()) {
+        return std::nullopt;
+    }
+    return InstalledPackage{PackageKind::LinuxFlatpak, appPath,
+                            appPath.startsWith(QStringLiteral("/var/lib/flatpak/"))};
 }
 
 bool sameWindowsDirectory(const QString &left, const QString &right)
@@ -94,6 +128,9 @@ std::optional<InstalledPackage> detectInstalledPackage()
 #if defined(Q_OS_WIN)
     return detectWindowsInstallation();
 #elif defined(Q_OS_LINUX)
+    if (platform::runningInFlatpak()) {
+        return readFlatpakInfo(QStringLiteral("/.flatpak-info"));
+    }
     return detectAppImage();
 #else
     return std::nullopt;

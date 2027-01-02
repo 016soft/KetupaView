@@ -590,6 +590,34 @@
     </message>
 </context>
 <context>
+    <name>FlatpakUpdateDialog</name>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="44"/>
+        <source>To update the Flatpak, run these commands in a terminal. Then close KetupaView and start it again.</source>
+        <translation>A Flatpak frissítéséhez futtasd ezeket a parancsokat egy terminálban. Ezután zárd be a KetupaView-t, és indítsd el újra.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="55"/>
+        <source>Update commands</source>
+        <translation>Frissítési parancsok</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="69"/>
+        <source>Release notes</source>
+        <translation>Kiadási megjegyzések</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="95"/>
+        <source>Copy commands</source>
+        <translation>Parancsok másolása</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="98"/>
+        <source>Copied</source>
+        <translation>Másolva</translation>
+    </message>
+</context>
+<context>
     <name>GeneralPreferencesPage</name>
     <message>
         <location filename="../src/preferences/general_preferences_page.cpp" line="37"/>
@@ -2743,47 +2771,47 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <location filename="../src/update/update_controller.cpp" line="72"/>
         <source>Already checking for updates</source>
         <translation>A frissítések keresése már folyamatban van</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <location filename="../src/update/update_controller.cpp" line="103"/>
         <source>KetupaView was updated to %1</source>
         <translation>A KetupaView frissült erre a verzióra: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <location filename="../src/update/update_controller.cpp" line="144"/>
         <source>Could not check for updates</source>
         <translation>Nem sikerült frissítéseket keresni</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <location filename="../src/update/update_controller.cpp" line="204"/>
         <source>Preparing the update…</source>
         <translation>A frissítés előkészítése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <location filename="../src/update/update_controller.cpp" line="235"/>
         <source>Downloading KetupaView %1…</source>
         <translation>A KetupaView %1 letöltése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <location filename="../src/update/update_controller.cpp" line="278"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>Zárd be a többi KetupaView ablakot, majd próbáld újra.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <location filename="../src/update/update_controller.cpp" line="295"/>
         <source>Checking the new version…</source>
         <translation>Az új verzió ellenőrzése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <location filename="../src/update/update_controller.cpp" line="327"/>
         <source>Update failed</source>
         <translation>A frissítés sikertelen</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <location filename="../src/update/update_controller.cpp" line="335"/>
         <source>Updating KetupaView</source>
         <translation>A KetupaView frissítése</translation>
     </message>
@@ -2791,16 +2819,19 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateDialogs</name>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="75"/>
         <location filename="../src/update/update_dialogs.cpp" line="16"/>
         <source>Check for updates automatically</source>
         <translation>Frissítések automatikus keresése</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="35"/>
         <location filename="../src/update/update_dialogs.cpp" line="31"/>
         <source>Update available</source>
         <translation>Frissítés érhető el</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="39"/>
         <location filename="../src/update/update_dialogs.cpp" line="32"/>
         <source>KetupaView %1 is available. You have version %2.</source>
         <translation>Elérhető a KetupaView %1. A jelenlegi verziód: %2.</translation>
@@ -2826,6 +2857,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Telepítés és újraindítás</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="101"/>
         <location filename="../src/update/update_dialogs.cpp" line="60"/>
         <location filename="../src/update/update_dialogs.cpp" line="124"/>
         <location filename="../src/update/update_dialogs.cpp" line="159"/>
@@ -2833,11 +2865,13 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Letöltési oldal megnyitása</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="105"/>
         <location filename="../src/update/update_dialogs.cpp" line="63"/>
         <source>Skip this version</source>
         <translation>Ezt a verziót kihagyom</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="108"/>
         <location filename="../src/update/update_dialogs.cpp" line="65"/>
         <source>Later</source>
         <translation>Később</translation>
@@ -2897,27 +2931,27 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="102"/>
+        <location filename="../src/update/update_release.cpp" line="106"/>
         <source>The release information is not valid JSON.</source>
         <translation>A kiadási információ nem érvényes JSON.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="108"/>
+        <location filename="../src/update/update_release.cpp" line="112"/>
         <source>The newest release is not a published release.</source>
         <translation>A legújabb kiadás nincs közzétéve.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="115"/>
+        <location filename="../src/update/update_release.cpp" line="119"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>A legújabb kiadás verziócímkéje váratlan: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="189"/>
+        <location filename="../src/update/update_release.cpp" line="193"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>A kiadás két különböző ellenőrzőösszeget ad meg ehhez: %1.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="194"/>
+        <location filename="../src/update/update_release.cpp" line="198"/>
         <source>The release has no checksum for %1.</source>
         <translation>A kiadásban nincs ellenőrzőösszeg ehhez: %1.</translation>
     </message>

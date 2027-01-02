@@ -590,6 +590,34 @@
     </message>
 </context>
 <context>
+    <name>FlatpakUpdateDialog</name>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="44"/>
+        <source>To update the Flatpak, run these commands in a terminal. Then close KetupaView and start it again.</source>
+        <translation>Per aggiornare il Flatpak, esegui questi comandi in un terminale. Poi chiudi KetupaView e avvialo di nuovo.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="55"/>
+        <source>Update commands</source>
+        <translation>Comandi di aggiornamento</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="69"/>
+        <source>Release notes</source>
+        <translation>Note di rilascio</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="95"/>
+        <source>Copy commands</source>
+        <translation>Copia comandi</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="98"/>
+        <source>Copied</source>
+        <translation>Copiato</translation>
+    </message>
+</context>
+<context>
     <name>GeneralPreferencesPage</name>
     <message>
         <location filename="../src/preferences/general_preferences_page.cpp" line="37"/>
@@ -2746,47 +2774,47 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <location filename="../src/update/update_controller.cpp" line="72"/>
         <source>Already checking for updates</source>
         <translation>Controllo degli aggiornamenti già in corso</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <location filename="../src/update/update_controller.cpp" line="103"/>
         <source>KetupaView was updated to %1</source>
         <translation>KetupaView è stato aggiornato alla versione %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <location filename="../src/update/update_controller.cpp" line="144"/>
         <source>Could not check for updates</source>
         <translation>Impossibile controllare gli aggiornamenti</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <location filename="../src/update/update_controller.cpp" line="204"/>
         <source>Preparing the update…</source>
         <translation>Preparazione dell&apos;aggiornamento…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <location filename="../src/update/update_controller.cpp" line="235"/>
         <source>Downloading KetupaView %1…</source>
         <translation>Download di KetupaView %1…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <location filename="../src/update/update_controller.cpp" line="278"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>Chiudi le altre finestre di KetupaView, poi riprova.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <location filename="../src/update/update_controller.cpp" line="295"/>
         <source>Checking the new version…</source>
         <translation>Verifica della nuova versione…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <location filename="../src/update/update_controller.cpp" line="327"/>
         <source>Update failed</source>
         <translation>Aggiornamento non riuscito</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <location filename="../src/update/update_controller.cpp" line="335"/>
         <source>Updating KetupaView</source>
         <translation>Aggiornamento di KetupaView</translation>
     </message>
@@ -2794,16 +2822,19 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>UpdateDialogs</name>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="75"/>
         <location filename="../src/update/update_dialogs.cpp" line="16"/>
         <source>Check for updates automatically</source>
         <translation>Controlla automaticamente gli aggiornamenti</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="35"/>
         <location filename="../src/update/update_dialogs.cpp" line="31"/>
         <source>Update available</source>
         <translation>Aggiornamento disponibile</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="39"/>
         <location filename="../src/update/update_dialogs.cpp" line="32"/>
         <source>KetupaView %1 is available. You have version %2.</source>
         <translation>È disponibile KetupaView %1. Hai la versione %2.</translation>
@@ -2829,6 +2860,7 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Installa e riavvia</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="101"/>
         <location filename="../src/update/update_dialogs.cpp" line="60"/>
         <location filename="../src/update/update_dialogs.cpp" line="124"/>
         <location filename="../src/update/update_dialogs.cpp" line="159"/>
@@ -2836,11 +2868,13 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
         <translation>Apri la pagina di download</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="105"/>
         <location filename="../src/update/update_dialogs.cpp" line="63"/>
         <source>Skip this version</source>
         <translation>Salta questa versione</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="108"/>
         <location filename="../src/update/update_dialogs.cpp" line="65"/>
         <source>Later</source>
         <translation>Più tardi</translation>
@@ -2900,27 +2934,27 @@ Aumenta il limite delle immagini negli archivi nelle Preferenze per aprirla.</tr
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="102"/>
+        <location filename="../src/update/update_release.cpp" line="106"/>
         <source>The release information is not valid JSON.</source>
         <translation>Le informazioni sulla release non sono JSON valido.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="108"/>
+        <location filename="../src/update/update_release.cpp" line="112"/>
         <source>The newest release is not a published release.</source>
         <translation>La release più recente non è pubblicata.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="115"/>
+        <location filename="../src/update/update_release.cpp" line="119"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>La release più recente ha un tag di versione inatteso: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="189"/>
+        <location filename="../src/update/update_release.cpp" line="193"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>La release riporta due checksum diversi per %1.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="194"/>
+        <location filename="../src/update/update_release.cpp" line="198"/>
         <source>The release has no checksum for %1.</source>
         <translation>La release non contiene un checksum per %1.</translation>
     </message>

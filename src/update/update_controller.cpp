@@ -1,5 +1,6 @@
 #include "update_controller.h"
 
+#include "flatpak_update_dialog.h"
 #include "package_installer.h"
 #include "update_dialogs.h"
 #include "../platform/installer_app_mutex.h"
@@ -168,7 +169,11 @@ void UpdateController::offer(const UpdateOffer &offer, bool canInstall)
     options.canInstall = canInstall && package_.has_value();
     options.needsAdministrator = package_ && package_->allUsers;
     options.showAutomaticChecks = package_.has_value();
-    const OfferChoice choice = askAboutUpdate(window_, offer, options, &automaticChecks);
+    const bool showCommands = canInstall && package_ && !package_->replacesItself();
+    const OfferChoice choice =
+        showCommands
+            ? askAboutFlatpakUpdate(window_, offer, package_->allUsers, &automaticChecks)
+            : askAboutUpdate(window_, offer, options, &automaticChecks);
     if (package_) {
         settings_.setAutomaticChecks(automaticChecks);
     }

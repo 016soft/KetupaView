@@ -11,10 +11,13 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QClipboard>
 #include <QCryptographicHash>
+#include <QDialog>
 #include <QDir>
 #include <QFile>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QWidget>
 
@@ -124,6 +127,9 @@ struct Fixture {
         const QString listed = goodChecksum ? sha : QString(64, QLatin1Char('0'));
         server.routes.insert("/latest", {200, releaseJson(server.base(), newPackage), {}});
         server.routes.insert("/package", {200, newPackage, {}});
+        server.routes.insert(
+            "/flatpak", {200, releaseJson(server.base(), newPackage).replace(
+                                  "x86_64.AppImage", "x86_64.flatpak"), {}});
         server.routes.insert(
             "/sums", {200, (listed + QStringLiteral("  KetupaView-9.0.0-Linux-x86_64.AppImage\n")).toUtf8(), {}});
         qputenv("KETUPAVIEW_UPDATE_FEED_URL", (server.base() + QStringLiteral("/latest")).toUtf8());
@@ -240,6 +246,56 @@ bool testBadChecksum(QWidget &window)
     return ok;
 }
 
+// The Flatpak only shows commands: copying keeps the dialog open, nothing is
+// downloaded, and unticking the box turns the daily check off.
+bool testFlatpakCommands(QWidget &window)
+{
+    bool ok = true;
+    Fixture fixture(true);
+    qputenv("KETUPAVIEW_UPDATE_FEED_URL", (fixture.server.base() + QStringLiteral("/flatpak")).toUtf8());
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    bool closed = false;
+    UpdateController::Callbacks callbacks;
+    callbacks.showToast = [](const QString &) {};
+    callbacks.closeApplication = [&closed] { closed = true; };
+    UpdateController controller(&window, fixture.settings,
+                                InstalledPackage{PackageKind::LinuxFlatpak, QStringLiteral("/x"), true},
+                                std::move(callbacks));
+    ok &= check(controller.automaticChecksAccess().available() &&
+                    controller.automaticChecksAccess().enabled(),
+                "the Flatpak has the daily check, on by default");
+    QString shown;
+    QString copied;
+    bool openAfterCopy = false;
+    controller.checkInteractively();
+    waitFor([&](auto done) {
+        auto *poll = new QTimer(&controller);
+        QObject::connect(poll, &QTimer::timeout, poll, [&, done, poll] {
+            auto *dialog = window.findChild<QDialog *>(QStringLiteral("flatpakUpdateDialog"));
+            if (dialog == nullptr || !dialog->isVisible()) {
+                return;
+            }
+            poll->stop();
+            shown = dialog->findChild<QPlainTextEdit *>(QStringLiteral("flatpakUpdateCommands"))->toPlainText();
+            dialog->findChild<QAbstractButton *>(QStringLiteral("updateCopyCommandsButton"))->click();
+            copied = QGuiApplication::clipboard()->text();
+            openAfterCopy = dialog->isVisible();
+            dialog->findChild<QAbstractButton *>(QStringLiteral("updateAutomaticChecks"))->setChecked(false);
+            dialog->findChild<QAbstractButton *>(QStringLiteral("updateSkipButton"))->click();
+            QTimer::singleShot(0, done);
+        });
+        poll->start(50);
+    });
+    ok &= check(shown.contains(QStringLiteral("v9.0.0")) && shown.contains(QStringLiteral("--system")),
+                "the Flatpak dialog shows the commands for this version and installation");
+    ok &= check(copied == shown && openAfterCopy, "Copy commands copies them and keeps the dialog open");
+    ok &= check(!closed, "the Flatpak is not closed");
+    const UpdateSettings settings(fixture.settings);
+    ok &= check(!settings.automaticChecks() && settings.skippedVersion() == QStringLiteral("9.0.0"),
+                "the check box and Skip this version are remembered");
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -250,5 +306,6 @@ int main(int argc, char **argv)
     ok &= testInstallAndReport(window);
     ok &= testFailedUpdateReport(window);
     ok &= testBadChecksum(window);
+    ok &= testFlatpakCommands(window);
     return ok ? 0 : 1;
 }

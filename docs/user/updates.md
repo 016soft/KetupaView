@@ -10,7 +10,8 @@ off, and what happens when an update fails. How it works inside is in
 | --- | --- | --- |
 | Windows installer | Daily (optional) and **Help → Check for updates** | Runs the new installer silently, restarts KetupaView |
 | AppImage, Legacy AppImage | Daily (optional) and the menu | Replaces its own file, restarts KetupaView |
-| Portable ZIP, Flatpak, native builds | The menu only | No: opens the [download page](https://ketupaview.com/en/download/) |
+| Flatpak | Daily (optional) and the menu | No: shows the commands to run in a terminal |
+| Portable ZIP, native builds | The menu only | No: opens the [download page](https://ketupaview.com/en/download/) |
 
 Updates come from the newest published release of `016soft/KetupaView`.
 
@@ -24,8 +25,8 @@ Updates come from the newest published release of `016soft/KetupaView`.
 - Turn it off in **Preferences → General → Check for updates
   automatically**, or with the same checkbox in the update dialogs
   (`updates/checkAutomatically` in the settings file).
-- The option appears only in packages that update themselves; the others
-  never check on their own.
+- The option appears only in the packages with a daily check in the table
+  above; the others never check on their own.
 - The download is checked against the release's SHA-256 checksums. This proves
   the file is the one in the release, not who published it: releases are not
   signed yet.
@@ -58,5 +59,15 @@ Updates come from the newest published release of `016soft/KetupaView`.
 
 ## Flatpak
 
-The Flatpak bundle does not update itself: install a newer release the same
-way you installed it (see [installation](installation.md#linux)).
+A Flatpak cannot replace itself. When a newer version exists, KetupaView shows
+the commands that install it:
+
+1. Choose **Copy commands** and run them in a terminal. They download the new
+   bundle to your home folder, install it over the current version and delete
+   the download.
+2. Close KetupaView and start it again.
+
+Flatpak asks you to confirm the installation. The Flatpak has network
+permission only for this check. To take the permission away, run
+`flatpak override --user --unshare=network com.ketupaview.KetupaView`; the
+update check then reports an error when you start it from the menu.

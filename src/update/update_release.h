@@ -29,12 +29,14 @@ struct Version final {
 // too) is rejected rather than guessed.
 [[nodiscard]] std::optional<Version> parseVersion(const QString &text);
 
-// The packages that can replace themselves. The ids are the package keys of
+// The packages that look for their own new version. All but the Flatpak can
+// replace themselves (InstalledPackage::replacesItself). The ids are the package keys of
 // scripts/publish-release.py and the "package" of the AppImage marker file.
 enum class PackageKind {
     WindowsInstaller,
     LinuxAppImage,
     LinuxAppImageLegacy,
+    LinuxFlatpak,
 };
 
 [[nodiscard]] QString packageKindId(PackageKind kind);

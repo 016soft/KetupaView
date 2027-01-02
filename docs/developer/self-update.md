@@ -5,14 +5,16 @@ verify and apply a release, and how to test it. The user view is in
 [updates](../user/updates.md).
 
 The Windows installer and the release AppImages update themselves from the
-newest published release of `016soft/KetupaView`. Other packages check too,
-but only point at the [download page](https://ketupaview.com/en/download/).
+newest published release of `016soft/KetupaView`. The Flatpak shows the
+commands that update it. Other packages check too, but only point at the
+[download page](https://ketupaview.com/en/download/).
 
 | Package | Checks | Installs |
 | --- | --- | --- |
 | Windows installer | Daily (optional) and **Help → Check for updates** | Runs the new installer silently, restarts KetupaView |
 | AppImage, Legacy AppImage | Daily (optional) and the menu | Replaces its own file, restarts KetupaView |
-| Portable ZIP, Flatpak, native builds | The menu only | No: opens the download page |
+| Flatpak | Daily (optional) and the menu | No: shows the commands to run in a terminal |
+| Portable ZIP, native builds | The menu only | No: opens the download page |
 
 When it checks, **Skip this version** and the preference
 (`updates/checkAutomatically`) are described for users in
@@ -30,7 +32,8 @@ The code is in `src/update/`; `UpdateController` is the entry point.
   [`publish-release.py`](../../scripts/publish-release.py) gives it
   (`KetupaView-<version>-Windows-x64-Setup.exe`,
   `KetupaView-<version>-Linux-x86_64.AppImage`,
-  `KetupaView-<version>-Linux-x86_64-Legacy.AppImage`). Rename them in both
+  `KetupaView-<version>-Linux-x86_64-Legacy.AppImage`,
+  `KetupaView-<version>-Linux-x86_64.flatpak`). Rename them in both
   places together. A release without the file for this package is reported as
   newer but cannot be installed (download page instead).
 - The download must match `SHA256SUMS.txt` of the release and GitHub's own
@@ -54,9 +57,14 @@ it: releases are not signed yet ([roadmap](roadmap.md#code-signing)).
   `{"schema_version": 1, "package": "linux-appimage"}` or
   `"linux-appimage-legacy"`. `packaging/linux/build-appimage.sh` writes it
   (`--update-package`, default `linux-appimage`, `none` to leave it out); the
-  CI repository's Legacy packager writes the Legacy one. Without the file an
+  CI repository's Legacy packager writes the Legacy one. The file is looked up
+  from the real executable, because AppRun starts the `AppRun.wrapped` link and
+  Qt reports that link as the application path. Without the file an
   AppImage never replaces itself, and a Legacy AppImage only ever updates to
   the Legacy file.
+- **Flatpak:** `FLATPAK_ID` is set and `/.flatpak-info` names
+  `com.ketupaview.KetupaView`. An `app-path` below `/var/lib/flatpak/` means
+  the system installation, so the commands use `--system`; otherwise `--user`.
 
 ## Applying the update, and what happens when it fails
 
@@ -99,16 +107,27 @@ is started. The path does not change, so desktop entries keep working, even
 if the file name names the old version. A folder or file the user cannot
 write (for example `/opt`) is reported with the download page instead.
 
+**Flatpak.** The sandbox cannot run `flatpak install` on the host, and the
+bundle has no repository for `flatpak update`, so `flatpak_update_dialog.cpp`
+shows a command that downloads the bundle with `curl`, installs it over the
+current version and deletes the download. `flatpak install` refuses a bundle
+URL, hence the separate download. The command is built only from the version
+number, never from text in the release feed, because users paste it into a
+shell. KetupaView does not check the SHA-256 here; the download relies on
+HTTPS. The manifest's `--share=network` exists only for the check.
+
 The AppImages load `libssl.so.3` from the host for HTTPS (Qt's OpenSSL TLS
 plugin is bundled, OpenSSL is not). On a host without OpenSSL 3, such as
 Ubuntu 18.04 or 20.04 with the Legacy AppImage, the check reports that secure
 connections are unavailable. Windows uses its own TLS (Schannel).
 
-## Testing before the repository is public
+## Testing an update
 
-GitHub answers 404 to anonymous requests for a private repository's releases,
-which KetupaView reports as "No published release was found". Two
-environment variables help; neither is stored anywhere:
+The repository is public, so a build with an older version number than the
+newest release updates to it without any setup. Two environment variables
+cover the other cases, such as a private fork (GitHub answers 404 to anonymous
+requests, reported as "No published release was found"); neither is stored
+anywhere:
 
 | Variable | Effect |
 | --- | --- |
@@ -150,6 +169,8 @@ Manual checks:
   opens the download page.
 - Windows failure path: cancel the installer's progress window; KetupaView
   restarts and reports the update as not completed; **Run installer** works.
+- Flatpak, user and system installation: the check finds the release, the
+  copied commands install it, and the restarted KetupaView is the new version.
 - AppImage in a writable and a read-only folder; Legacy AppImage updates to
   the Legacy file.
 

@@ -590,6 +590,34 @@
     </message>
 </context>
 <context>
+    <name>FlatpakUpdateDialog</name>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="44"/>
+        <source>To update the Flatpak, run these commands in a terminal. Then close KetupaView and start it again.</source>
+        <translation>Flatpak を更新するには、ターミナルで次のコマンドを実行してください。その後、KetupaView を終了して再度起動してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="55"/>
+        <source>Update commands</source>
+        <translation>更新コマンド</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="69"/>
+        <source>Release notes</source>
+        <translation>リリースノート</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="95"/>
+        <source>Copy commands</source>
+        <translation>コマンドをコピー</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="98"/>
+        <source>Copied</source>
+        <translation>コピーしました</translation>
+    </message>
+</context>
+<context>
     <name>GeneralPreferencesPage</name>
     <message>
         <location filename="../src/preferences/general_preferences_page.cpp" line="37"/>
@@ -2743,47 +2771,47 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <location filename="../src/update/update_controller.cpp" line="72"/>
         <source>Already checking for updates</source>
         <translation>すでに更新を確認しています</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <location filename="../src/update/update_controller.cpp" line="103"/>
         <source>KetupaView was updated to %1</source>
         <translation>KetupaView を %1 に更新しました</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <location filename="../src/update/update_controller.cpp" line="144"/>
         <source>Could not check for updates</source>
         <translation>更新を確認できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <location filename="../src/update/update_controller.cpp" line="204"/>
         <source>Preparing the update…</source>
         <translation>更新を準備しています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <location filename="../src/update/update_controller.cpp" line="235"/>
         <source>Downloading KetupaView %1…</source>
         <translation>KetupaView %1 をダウンロードしています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <location filename="../src/update/update_controller.cpp" line="278"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>ほかの KetupaView ウィンドウを閉じてから、もう一度お試しください。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <location filename="../src/update/update_controller.cpp" line="295"/>
         <source>Checking the new version…</source>
         <translation>新しいバージョンを確認しています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <location filename="../src/update/update_controller.cpp" line="327"/>
         <source>Update failed</source>
         <translation>更新に失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <location filename="../src/update/update_controller.cpp" line="335"/>
         <source>Updating KetupaView</source>
         <translation>KetupaView を更新しています</translation>
     </message>
@@ -2791,16 +2819,19 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateDialogs</name>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="75"/>
         <location filename="../src/update/update_dialogs.cpp" line="16"/>
         <source>Check for updates automatically</source>
         <translation>更新を自動的に確認する</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="35"/>
         <location filename="../src/update/update_dialogs.cpp" line="31"/>
         <source>Update available</source>
         <translation>更新があります</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="39"/>
         <location filename="../src/update/update_dialogs.cpp" line="32"/>
         <source>KetupaView %1 is available. You have version %2.</source>
         <translation>KetupaView %1 が利用可能です。現在のバージョンは %2 です。</translation>
@@ -2826,6 +2857,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>インストールして再起動</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="101"/>
         <location filename="../src/update/update_dialogs.cpp" line="60"/>
         <location filename="../src/update/update_dialogs.cpp" line="124"/>
         <location filename="../src/update/update_dialogs.cpp" line="159"/>
@@ -2833,11 +2865,13 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>ダウンロードページを開く</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="105"/>
         <location filename="../src/update/update_dialogs.cpp" line="63"/>
         <source>Skip this version</source>
         <translation>このバージョンをスキップ</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="108"/>
         <location filename="../src/update/update_dialogs.cpp" line="65"/>
         <source>Later</source>
         <translation>後で</translation>
@@ -2897,27 +2931,27 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="102"/>
+        <location filename="../src/update/update_release.cpp" line="106"/>
         <source>The release information is not valid JSON.</source>
         <translation>リリース情報が有効な JSON ではありません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="108"/>
+        <location filename="../src/update/update_release.cpp" line="112"/>
         <source>The newest release is not a published release.</source>
         <translation>最新のリリースは公開されていません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="115"/>
+        <location filename="../src/update/update_release.cpp" line="119"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>最新のリリースに予期しないバージョンタグがあります: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="189"/>
+        <location filename="../src/update/update_release.cpp" line="193"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>リリースに %1 の異なるチェックサムが 2 つ記載されています。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="194"/>
+        <location filename="../src/update/update_release.cpp" line="198"/>
         <source>The release has no checksum for %1.</source>
         <translation>リリースに %1 のチェックサムがありません。</translation>
     </message>
