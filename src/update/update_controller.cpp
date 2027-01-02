@@ -1,5 +1,6 @@
 #include "update_controller.h"
 
+#include "flatpak_update_dialog.h"
 #include "package_installer.h"
 #include "update_dialogs.h"
 #include "../platform/installer_app_mutex.h"
@@ -46,8 +47,15 @@ UpdateController::UpdateController(QWidget *window, QString settingsFilePath,
 {
 }
 
-void UpdateController::startAfterLaunch()
+void UpdateController::startAfterLaunch(std::optional<Version> forcedVersion)
 {
+    if (forcedVersion) {
+        QTimer::singleShot(0, this, [this, version = *forcedVersion] {
+            reportPreviousUpdate();
+            forceUpdate(version);
+        });
+        return;
+    }
     QTimer::singleShot(0, this, [this] { reportPreviousUpdate(); });
     if (!package_ || !settings_.automaticChecks()) {
         return;
@@ -161,6 +169,46 @@ void UpdateController::handleRelease(Mode mode, std::optional<ReleaseInfo> relea
     offer(*evaluation.offer, evaluation.comparison == ReleaseComparison::Newer);
 }
 
+void UpdateController::forceUpdate(const Version &version)
+{
+    if (!package_) {
+        fail(QCoreApplication::translate("UpdateController", "This copy of KetupaView cannot update itself."));
+        return;
+    }
+    qCInfo(lcKetupaApp) << "Forced update to version" << version.toString();
+    busy_ = true;
+    cancelRequested_ = false;
+    showProgress(QCoreApplication::translate("UpdateController", "Preparing the update…"));
+    client_->fetchRelease(version, [this, version](std::optional<ReleaseInfo> release,
+                                                   FeedError error, const QString &message) {
+        if (cancelRequested_ || error == FeedError::Cancelled) {
+            closeProgress();
+            return;
+        }
+        if (error == FeedError::NotFound || (release && release->version != version)) {
+            fail(QCoreApplication::translate("UpdateController", "KetupaView %1 is not available for download.")
+                     .arg(version.toString()));
+            return;
+        }
+        if (!release) {
+            fail(message);
+            return;
+        }
+        const std::optional<UpdateOffer> found = packageOffer(*release, package_->kind);
+        if (!found) {
+            fail(QCoreApplication::translate("UpdateController", "The release of KetupaView %1 has no file for this package.")
+                     .arg(version.toString()));
+            return;
+        }
+        if (package_->replacesItself()) {
+            install(*found);
+            return;
+        }
+        closeProgress();
+        offer(*found, true);
+    });
+}
+
 void UpdateController::offer(const UpdateOffer &offer, bool canInstall)
 {
     bool automaticChecks = settings_.automaticChecks();
@@ -168,7 +216,11 @@ void UpdateController::offer(const UpdateOffer &offer, bool canInstall)
     options.canInstall = canInstall && package_.has_value();
     options.needsAdministrator = package_ && package_->allUsers;
     options.showAutomaticChecks = package_.has_value();
-    const OfferChoice choice = askAboutUpdate(window_, offer, options, &automaticChecks);
+    const bool showCommands = canInstall && package_ && !package_->replacesItself();
+    const OfferChoice choice =
+        showCommands
+            ? askAboutFlatpakUpdate(window_, offer, package_->allUsers, &automaticChecks)
+            : askAboutUpdate(window_, offer, options, &automaticChecks);
     if (package_) {
         settings_.setAutomaticChecks(automaticChecks);
     }

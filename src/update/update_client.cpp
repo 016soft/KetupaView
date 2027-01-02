@@ -54,6 +54,18 @@ UpdateFeedConfig UpdateFeedConfig::fromEnvironment()
     return config;
 }
 
+QUrl UpdateFeedConfig::releaseUrl(const Version &version) const
+{
+    QUrl url = latestReleaseUrl;
+    QString path = url.path();
+    const QString latest = QStringLiteral("latest");
+    if (path.endsWith(QLatin1Char('/') + latest)) {
+        path.chop(latest.size());
+        url.setPath(path + QStringLiteral("tags/v") + version.toString());
+    }
+    return url;
+}
+
 UpdateClient::UpdateClient(UpdateFeedConfig config, QObject *parent)
     : QObject(parent)
     , config_(std::move(config))
@@ -91,19 +103,30 @@ bool UpdateClient::isAllowedUrl(const QUrl &url)
 
 void UpdateClient::fetchLatestRelease(ReleaseCallback done)
 {
+    fetchReleaseFrom(config_.latestReleaseUrl, PrereleasePolicy::Refuse, std::move(done));
+}
+
+void UpdateClient::fetchRelease(const Version &version, ReleaseCallback done)
+{
+    fetchReleaseFrom(config_.releaseUrl(version), PrereleasePolicy::Accept, std::move(done));
+}
+
+void UpdateClient::fetchReleaseFrom(const QUrl &url, PrereleasePolicy prereleases,
+                                    ReleaseCallback done)
+{
     auto transfer = new Transfer;
     transfer->accept = GitHubJson;
     transfer->maximumBytes = MaximumReleaseJsonBytes;
-    transfer->complete = [done = std::move(done)](Transfer &finished, FeedError error,
-                                                  QString message) {
+    transfer->complete = [done = std::move(done), prereleases](Transfer &finished, FeedError error,
+                                                               QString message) {
         if (error != FeedError::None) {
             done(std::nullopt, error, message);
             return;
         }
-        std::optional<ReleaseInfo> release = parseRelease(finished.body, &message);
+        std::optional<ReleaseInfo> release = parseRelease(finished.body, &message, prereleases);
         done(std::move(release), release ? FeedError::None : FeedError::Invalid, message);
     };
-    start(transfer, config_.latestReleaseUrl, MaximumRedirects);
+    start(transfer, url, MaximumRedirects);
 }
 
 void UpdateClient::fetchText(const ReleaseAsset &asset, qint64 maximumBytes, TextCallback done)

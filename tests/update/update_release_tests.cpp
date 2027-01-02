@@ -2,6 +2,7 @@
 // JSON, package names, checksums, the AppImage marker, installer arguments
 // and the environment for starting another AppImage.
 
+#include "update/flatpak_update_dialog.h"
 #include "update/installed_package.h"
 #include "update/package_installer.h"
 #include "update/update_release.h"
@@ -78,12 +79,55 @@ bool testPackageNames()
     ok &= check(releaseAssetName(PackageKind::LinuxAppImageLegacy, version) ==
                     QStringLiteral("KetupaView-0.2.0-Linux-x86_64-Legacy.AppImage"),
                 "Legacy AppImage release name");
+    ok &= check(releaseAssetName(PackageKind::LinuxFlatpak, version) ==
+                    QStringLiteral("KetupaView-0.2.0-Linux-x86_64.flatpak"),
+                "Flatpak release name");
     for (const PackageKind kind : {PackageKind::WindowsInstaller, PackageKind::LinuxAppImage,
-                                   PackageKind::LinuxAppImageLegacy}) {
+                                   PackageKind::LinuxAppImageLegacy, PackageKind::LinuxFlatpak}) {
         ok &= check(packageKindFromId(packageKindId(kind)) == kind, "package id round-trips");
     }
     ok &= check(!packageKindFromId(QStringLiteral("windows-portable")),
                 "the portable ZIP is not a self-updating package");
+    return ok;
+}
+
+bool testFlatpak()
+{
+    bool ok = true;
+    QTemporaryDir directory;
+    const QString path = directory.filePath(QStringLiteral("flatpak-info"));
+    const auto read = [&path](const QByteArray &name, const QByteArray &appPath) {
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            return std::optional<InstalledPackage>();
+        }
+        file.write("[Application]\nname=" + name +
+                   "\nruntime=runtime/org.kde.Platform/x86_64/6.11\n\n[Instance]\n"
+                   "instance-id=1\napp-path=" + appPath + "\nbranch=master\n\n[Context]\napp-path=/x\n");
+        file.close();
+        return readFlatpakInfo(path);
+    };
+    ok &= check(!readFlatpakInfo(path), "no Flatpak info file: not a Flatpak");
+    const auto user = read("com.ketupaview.KetupaView", "/home/a, b/.local/share/flatpak/app/x/files");
+    ok &= check(user && user->kind == PackageKind::LinuxFlatpak && !user->allUsers &&
+                    user->targetPath == QStringLiteral("/home/a, b/.local/share/flatpak/app/x/files"),
+                "a user installation of the Flatpak is recognised");
+    const auto system = read("com.ketupaview.KetupaView", "/var/lib/flatpak/app/x/files");
+    ok &= check(system && system->allUsers, "a system installation of the Flatpak is recognised");
+    ok &= check(system && !system->replacesItself(), "the Flatpak does not replace itself");
+    ok &= check(!read("org.example.Other", "/var/lib/flatpak/app/x/files"), "another Flatpak is refused");
+
+    ok &= check(flatpakUpdateCommands(Version{1, 2, 0}, false) ==
+                    QStringLiteral(
+                        "curl -fL -o ~/KetupaView-1.2.0-Linux-x86_64.flatpak "
+                        "https://github.com/016soft/KetupaView/releases/download/v1.2.0/"
+                        "KetupaView-1.2.0-Linux-x86_64.flatpak &&\n"
+                        "flatpak install --user ~/KetupaView-1.2.0-Linux-x86_64.flatpak &&\n"
+                        "rm ~/KetupaView-1.2.0-Linux-x86_64.flatpak"),
+                "the commands download, install and clean up the new bundle");
+    ok &= check(flatpakUpdateCommands(Version{1, 2, 0}, true)
+                    .contains(QStringLiteral("flatpak install --system ")),
+                "a system installation is updated system-wide");
     return ok;
 }
 
@@ -106,6 +150,12 @@ bool testReleaseParsing()
                 "draft is refused");
     ok &= check(!parseRelease(releaseJson(QStringLiteral("v1.2.0"), false, true), &error),
                 "prerelease is refused");
+    ok &= check(parseRelease(releaseJson(QStringLiteral("v1.2.0"), false, true), &error,
+                             PrereleasePolicy::Accept).has_value(),
+                "prerelease is accepted for a forced update");
+    ok &= check(!parseRelease(releaseJson(QStringLiteral("v1.2.0"), true), &error,
+                              PrereleasePolicy::Accept),
+                "draft is refused for a forced update too");
     ok &= check(!parseRelease(releaseJson(QStringLiteral("1.2.0")), &error),
                 "tag without v prefix is refused");
     ok &= check(!parseRelease("not json", &error), "invalid JSON is refused");
@@ -171,13 +221,27 @@ bool testMarkerAndPaths()
     QTemporaryDir directory;
     const QString bin = directory.filePath(QStringLiteral("usr/bin"));
     QDir().mkpath(bin);
-    ok &= check(!readAppImageMarker(bin), "no marker: no self-update");
+    const QString executable = bin + QStringLiteral("/ketupaview");
+    ok &= check(!readAppImageMarker(executable), "a missing executable has no marker");
+    QFile executableFile(executable);
+    ok &= check(executableFile.open(QIODevice::WriteOnly), "test executable is created");
+    executableFile.close();
+    ok &= check(!readAppImageMarker(executable), "no marker: no self-update");
     writeMarker(bin, R"({"schema_version": 1, "package": "linux-appimage-legacy"})");
-    ok &= check(readAppImageMarker(bin) == PackageKind::LinuxAppImageLegacy, "Legacy marker is read");
+    ok &= check(readAppImageMarker(executable) == PackageKind::LinuxAppImageLegacy, "Legacy marker is read");
+#if defined(Q_OS_UNIX)
+    // How every AppImage starts: AppRun runs this link in the AppDir root.
+    const QString launcher = directory.filePath(QStringLiteral("AppRun.wrapped"));
+    ok &= check(QFile::link(QStringLiteral("usr/bin/ketupaview"), launcher) &&
+                    readAppImageMarker(launcher) == PackageKind::LinuxAppImageLegacy,
+                "the marker is found when started through AppRun.wrapped");
+#endif
     writeMarker(bin, R"({"schema_version": 1, "package": "windows-installer"})");
-    ok &= check(!readAppImageMarker(bin), "a Windows package kind in an AppImage is refused");
+    ok &= check(!readAppImageMarker(executable), "a Windows package kind in an AppImage is refused");
+    writeMarker(bin, R"({"schema_version": 1, "package": "linux-flatpak"})");
+    ok &= check(!readAppImageMarker(executable), "a Flatpak package kind in an AppImage is refused");
     writeMarker(bin, R"({"schema_version": 2, "package": "linux-appimage"})");
-    ok &= check(!readAppImageMarker(bin), "unknown marker schema is refused");
+    ok &= check(!readAppImageMarker(executable), "unknown marker schema is refused");
 
     ok &= check(sameWindowsDirectory(QStringLiteral("C:\\Program Files\\KetupaView\\"),
                                      QStringLiteral("c:/program files/ketupaview")),
@@ -261,6 +325,7 @@ int main(int argc, char **argv)
     bool ok = true;
     ok &= testVersions();
     ok &= testPackageNames();
+    ok &= testFlatpak();
     ok &= testReleaseParsing();
     ok &= testChecksums();
     ok &= testMarkerAndPaths();

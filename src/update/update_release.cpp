@@ -65,6 +65,8 @@ QString packageKindId(PackageKind kind)
         return QStringLiteral("linux-appimage");
     case PackageKind::LinuxAppImageLegacy:
         return QStringLiteral("linux-appimage-legacy");
+    case PackageKind::LinuxFlatpak:
+        return QStringLiteral("linux-flatpak");
     }
     return {};
 }
@@ -72,7 +74,7 @@ QString packageKindId(PackageKind kind)
 std::optional<PackageKind> packageKindFromId(const QString &id)
 {
     for (const PackageKind kind : {PackageKind::WindowsInstaller, PackageKind::LinuxAppImage,
-                                   PackageKind::LinuxAppImageLegacy}) {
+                                   PackageKind::LinuxAppImageLegacy, PackageKind::LinuxFlatpak}) {
         if (packageKindId(kind) == id) {
             return kind;
         }
@@ -90,11 +92,14 @@ QString releaseAssetName(PackageKind kind, const Version &version)
         return QStringLiteral("KetupaView-%1-Linux-x86_64.AppImage").arg(versionText);
     case PackageKind::LinuxAppImageLegacy:
         return QStringLiteral("KetupaView-%1-Linux-x86_64-Legacy.AppImage").arg(versionText);
+    case PackageKind::LinuxFlatpak:
+        return QStringLiteral("KetupaView-%1-Linux-x86_64.flatpak").arg(versionText);
     }
     return {};
 }
 
-std::optional<ReleaseInfo> parseRelease(const QByteArray &json, QString *error)
+std::optional<ReleaseInfo> parseRelease(const QByteArray &json, QString *error,
+                                        PrereleasePolicy prereleases)
 {
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(json, &parseError);
@@ -104,7 +109,8 @@ std::optional<ReleaseInfo> parseRelease(const QByteArray &json, QString *error)
     }
     const QJsonObject object = document.object();
     if (object.value(QStringLiteral("draft")).toBool() ||
-        object.value(QStringLiteral("prerelease")).toBool()) {
+        (prereleases == PrereleasePolicy::Refuse &&
+         object.value(QStringLiteral("prerelease")).toBool())) {
         *error = QCoreApplication::translate("UpdateRelease", "The newest release is not a published release.");
         return std::nullopt;
     }
@@ -137,30 +143,34 @@ std::optional<ReleaseInfo> parseRelease(const QByteArray &json, QString *error)
     return release;
 }
 
-ReleaseEvaluation evaluateRelease(const ReleaseInfo &release, const Version &currentVersion,
-                                  std::optional<PackageKind> kind)
+std::optional<UpdateOffer> packageOffer(const ReleaseInfo &release, PackageKind kind)
 {
-    ReleaseEvaluation evaluation;
-    if (release.version <= currentVersion) {
-        return evaluation;
-    }
-    evaluation.comparison = ReleaseComparison::NewerWithoutPackage;
     UpdateOffer offer{release, {}, std::nullopt};
-    const QString packageName = kind ? releaseAssetName(*kind, release.version) : QString();
+    const QString packageName = releaseAssetName(kind, release.version);
     bool packageFound = false;
     for (const ReleaseAsset &asset : release.assets) {
-        if (kind && asset.name == packageName && asset.size > 0) {
+        if (asset.name == packageName && asset.size > 0) {
             offer.package = asset;
             packageFound = true;
         } else if (asset.name == ChecksumsAssetName) {
             offer.checksums = asset;
         }
     }
-    if (packageFound) {
-        evaluation.comparison = ReleaseComparison::Newer;
+    return packageFound ? std::optional<UpdateOffer>(std::move(offer)) : std::nullopt;
+}
+
+ReleaseEvaluation evaluateRelease(const ReleaseInfo &release, const Version &currentVersion,
+                                  std::optional<PackageKind> kind)
+{
+    if (release.version <= currentVersion) {
+        return {};
     }
-    evaluation.offer = std::move(offer);
-    return evaluation;
+    if (kind) {
+        if (std::optional<UpdateOffer> offer = packageOffer(release, *kind)) {
+            return {ReleaseComparison::Newer, std::move(offer)};
+        }
+    }
+    return {ReleaseComparison::NewerWithoutPackage, UpdateOffer{release, {}, std::nullopt}};
 }
 
 QHash<QString, QString> parseSha256Sums(const QByteArray &text)

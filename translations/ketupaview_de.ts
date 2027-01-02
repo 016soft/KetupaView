@@ -378,12 +378,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/app/main.cpp" line="69"/>
+        <location filename="../src/app/main.cpp" line="70"/>
         <source>%1 requires a value.</source>
         <translation>%1 erfordert einen Wert.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="97"/>
+        <location filename="../src/app/main.cpp" line="98"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -398,94 +398,104 @@
   Qt-Zeichenflächen werden gemessen; die native Compositor-Ausgabe nicht.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="107"/>
+        <location filename="../src/app/main.cpp" line="108"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView-Leistungsprotokollierung</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="118"/>
+        <location filename="../src/app/main.cpp" line="119"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView konnte nicht gestartet werden</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="126"/>
+        <location filename="../src/app/main.cpp" line="127"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log erfordert einen nicht leeren absoluten Dateipfad.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="131"/>
-        <location filename="../src/app/main.cpp" line="339"/>
+        <location filename="../src/app/main.cpp" line="132"/>
+        <location filename="../src/app/main.cpp" line="356"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario muss aus 1–48 ASCII-Buchstaben, Ziffern, &apos;_&apos; oder &apos;-&apos; bestehen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="221"/>
+        <location filename="../src/app/main.cpp" line="223"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView-Bildbetrachter mit optionalen privaten Navigationszeitprotokollen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="226"/>
+        <location filename="../src/app/main.cpp" line="228"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Eine optionale JSONL-Navigationsspur in einer neu ausgewählten lokalen Datei aufzeichnen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="232"/>
+        <location filename="../src/app/main.cpp" line="234"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Der Spur eine bereinigte Szenariobezeichnung hinzufügen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="236"/>
+        <location filename="../src/app/main.cpp" line="238"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Datenschutz- und Nutzungshinweise zur Leistungsprotokollierung anzeigen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="251"/>
+        <location filename="../src/app/main.cpp" line="252"/>
+        <source>For testing: install this released version after the start, even if it is older, without asking.</source>
+        <translation>Zum Testen: installiert nach dem Start diese veröffentlichte Version ohne Nachfrage, auch wenn sie älter ist.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnose: öffnet die Quelle, prüft, ob sie angezeigt wird, und beendet sich in diesem Fall mit Code 0 (für einen leeren Ordner zusätzlich --expect-empty angeben).</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="256"/>
+        <location filename="../src/app/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnose: führt den eingebauten Selbsttest des Betrachters aus und beendet sich bei Erfolg mit Code 0.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="266"/>
+        <location filename="../src/app/main.cpp" line="274"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Optionale Bild-, Ordner- oder Archivpfade; nur der erste wird geöffnet.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="283"/>
-        <location filename="../src/app/main.cpp" line="334"/>
+        <location filename="../src/app/main.cpp" line="291"/>
+        <location filename="../src/app/main.cpp" line="351"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario erfordert --perf-log.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="240"/>
+        <location filename="../src/app/main.cpp" line="242"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Ein Bild über seinen nullbasierten Index aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="245"/>
+        <location filename="../src/app/main.cpp" line="247"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>Dieses genaue Bild aus dem Archiv öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="295"/>
+        <location filename="../src/app/main.cpp" line="299"/>
+        <source>--force-update requires a version such as 1.2.3.</source>
+        <translation>--force-update erfordert eine Version wie 1.2.3.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="312"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Verwenden Sie entweder --archive-index oder --archive-entry, nicht beide.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="301"/>
+        <location filename="../src/app/main.cpp" line="318"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Die Archivbildoptionen erfordern einen Archivpfad als Quelle.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="310"/>
+        <location filename="../src/app/main.cpp" line="327"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index erfordert eine nichtnegative ganze Zahl.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="319"/>
+        <location filename="../src/app/main.cpp" line="336"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry erfordert einen nichtleeren Pfad innerhalb des Archivs.</translation>
     </message>
@@ -587,6 +597,34 @@
         <extracomment>%1 is a command line the user can copy; keep it on its own line.</extracomment>
         <translation>H.264- und HEVC-Videos benötigen die Flatpak-Codec-Erweiterung, die nicht installiert ist. Installieren Sie sie in einem Terminal und starten Sie KetupaView danach neu:
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>FlatpakUpdateDialog</name>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="44"/>
+        <source>To update the Flatpak, run these commands in a terminal. Then close KetupaView and start it again.</source>
+        <translation>Um das Flatpak zu aktualisieren, führen Sie diese Befehle in einem Terminal aus. Schließen Sie KetupaView danach und starten Sie es neu.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="55"/>
+        <source>Update commands</source>
+        <translation>Update-Befehle</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="69"/>
+        <source>Release notes</source>
+        <translation>Versionshinweise</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="95"/>
+        <source>Copy commands</source>
+        <translation>Befehle kopieren</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="98"/>
+        <source>Copied</source>
+        <translation>Kopiert</translation>
     </message>
 </context>
 <context>
@@ -1468,7 +1506,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>In neuer Instanz öffnen</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="516"/>
+        <location filename="../src/app/main_window.cpp" line="519"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Eine neue KetupaView-Instanz konnte nicht geöffnet werden.</translation>
     </message>
@@ -2018,12 +2056,12 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Verwendet einen benutzerspezifischen klassischen Explorer-Befehl. Unter Windows 11 erscheint er bei „Weitere Optionen anzeigen“; Mehrfachauswahl muss noch in einer VM geprüft werden.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="153"/>
+        <location filename="../src/app/main.cpp" line="154"/>
         <source>The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration.</source>
         <translation>Der Dateimanager zeigt „Mit KetupaView anzeigen“ für jede Auswahl. Sie können diese Gruppe unter Einstellungen → Betriebssystemintegration einschalten.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="156"/>
+        <location filename="../src/app/main.cpp" line="157"/>
         <source>Open anyway</source>
         <translation>Trotzdem öffnen</translation>
     </message>
@@ -2693,52 +2731,52 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
 <context>
     <name>UpdateClient</name>
     <message>
-        <location filename="../src/update/update_client.cpp" line="138"/>
+        <location filename="../src/update/update_client.cpp" line="161"/>
         <source>The download is incomplete.</source>
         <translation>Der Download ist unvollständig.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="143"/>
+        <location filename="../src/update/update_client.cpp" line="166"/>
         <source>The downloaded file does not match the release checksum.</source>
         <translation>Die heruntergeladene Datei stimmt nicht mit der Prüfsumme der Version überein.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="151"/>
+        <location filename="../src/update/update_client.cpp" line="174"/>
         <source>Cannot write %1: %2</source>
         <translation>%1 kann nicht geschrieben werden: %2</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="181"/>
+        <location filename="../src/update/update_client.cpp" line="204"/>
         <source>Refusing to download from an insecure address: %1</source>
         <translation>Download von einer unsicheren Adresse abgelehnt: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="188"/>
+        <location filename="../src/update/update_client.cpp" line="211"/>
         <source>Secure connections are not available on this system.</source>
         <translation>Sichere Verbindungen sind auf diesem System nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="260"/>
+        <location filename="../src/update/update_client.cpp" line="283"/>
         <source>Cancelled.</source>
         <translation>Abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="265"/>
+        <location filename="../src/update/update_client.cpp" line="288"/>
         <source>Cannot write the download: %1</source>
         <translation>Der Download kann nicht geschrieben werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="271"/>
+        <location filename="../src/update/update_client.cpp" line="294"/>
         <source>The server sent more data than expected.</source>
         <translation>Der Server hat mehr Daten als erwartet gesendet.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="276"/>
+        <location filename="../src/update/update_client.cpp" line="299"/>
         <source>No published release was found.</source>
         <translation>Es wurde keine veröffentlichte Version gefunden.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="282"/>
+        <location filename="../src/update/update_client.cpp" line="305"/>
         <source>HTTP status %1</source>
         <translation>HTTP-Status %1</translation>
     </message>
@@ -2746,47 +2784,63 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <location filename="../src/update/update_controller.cpp" line="79"/>
         <source>Already checking for updates</source>
         <translation>Es wird bereits nach Updates gesucht</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <location filename="../src/update/update_controller.cpp" line="110"/>
         <source>KetupaView was updated to %1</source>
         <translation>KetupaView wurde auf %1 aktualisiert</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <location filename="../src/update/update_controller.cpp" line="151"/>
         <source>Could not check for updates</source>
         <translation>Es konnte nicht nach Updates gesucht werden</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <location filename="../src/update/update_controller.cpp" line="175"/>
+        <source>This copy of KetupaView cannot update itself.</source>
+        <translation>Diese Kopie von KetupaView kann sich nicht selbst aktualisieren.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="181"/>
+        <location filename="../src/update/update_controller.cpp" line="251"/>
         <source>Preparing the update…</source>
         <translation>Update wird vorbereitet…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <location filename="../src/update/update_controller.cpp" line="189"/>
+        <source>KetupaView %1 is not available for download.</source>
+        <translation>KetupaView %1 steht nicht zum Download bereit.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <source>The release of KetupaView %1 has no file for this package.</source>
+        <translation>Die Veröffentlichung von KetupaView %1 enthält keine Datei für dieses Paket.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="282"/>
         <source>Downloading KetupaView %1…</source>
         <translation>KetupaView %1 wird heruntergeladen…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <location filename="../src/update/update_controller.cpp" line="325"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>Schließen Sie die anderen KetupaView-Fenster und versuchen Sie es erneut.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <location filename="../src/update/update_controller.cpp" line="342"/>
         <source>Checking the new version…</source>
         <translation>Die neue Version wird geprüft…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <location filename="../src/update/update_controller.cpp" line="374"/>
         <source>Update failed</source>
         <translation>Update fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <location filename="../src/update/update_controller.cpp" line="382"/>
         <source>Updating KetupaView</source>
         <translation>KetupaView wird aktualisiert</translation>
     </message>
@@ -2794,16 +2848,19 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
 <context>
     <name>UpdateDialogs</name>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="75"/>
         <location filename="../src/update/update_dialogs.cpp" line="16"/>
         <source>Check for updates automatically</source>
         <translation>Automatisch nach Updates suchen</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="35"/>
         <location filename="../src/update/update_dialogs.cpp" line="31"/>
         <source>Update available</source>
         <translation>Update verfügbar</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="39"/>
         <location filename="../src/update/update_dialogs.cpp" line="32"/>
         <source>KetupaView %1 is available. You have version %2.</source>
         <translation>KetupaView %1 ist verfügbar. Sie haben Version %2.</translation>
@@ -2829,6 +2886,7 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Installieren und neu starten</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="101"/>
         <location filename="../src/update/update_dialogs.cpp" line="60"/>
         <location filename="../src/update/update_dialogs.cpp" line="124"/>
         <location filename="../src/update/update_dialogs.cpp" line="159"/>
@@ -2836,11 +2894,13 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
         <translation>Download-Seite öffnen</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="105"/>
         <location filename="../src/update/update_dialogs.cpp" line="63"/>
         <source>Skip this version</source>
         <translation>Diese Version überspringen</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="108"/>
         <location filename="../src/update/update_dialogs.cpp" line="65"/>
         <source>Later</source>
         <translation>Später</translation>
@@ -2900,27 +2960,27 @@ Erhöhen Sie in den Einstellungen die Archivbild-Begrenzung, um es zu öffnen.</
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="102"/>
+        <location filename="../src/update/update_release.cpp" line="107"/>
         <source>The release information is not valid JSON.</source>
         <translation>Die Versionsinformationen sind kein gültiges JSON.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="108"/>
+        <location filename="../src/update/update_release.cpp" line="114"/>
         <source>The newest release is not a published release.</source>
         <translation>Die neueste Version ist nicht veröffentlicht.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="115"/>
+        <location filename="../src/update/update_release.cpp" line="121"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>Die neueste Version hat ein unerwartetes Versions-Tag: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="189"/>
+        <location filename="../src/update/update_release.cpp" line="199"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>Die Version nennt zwei verschiedene Prüfsummen für %1.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="194"/>
+        <location filename="../src/update/update_release.cpp" line="204"/>
         <source>The release has no checksum for %1.</source>
         <translation>Die Version enthält keine Prüfsumme für %1.</translation>
     </message>

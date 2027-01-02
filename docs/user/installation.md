@@ -93,7 +93,8 @@ removed later (for example by `flatpak uninstall --unused`); KetupaView shows
 the command that installs it again:
 `flatpak install --user flathub org.freedesktop.Platform.codecs-extra//25.08-extra`.
 
-The bundle does not update itself: install a newer release the same way.
+KetupaView tells you when a newer version exists and shows the commands that
+install it; see [updates](updates.md#flatpak).
 After opening a file from the file manager, next/previous navigation needs
 xdg-desktop-portal 1.19 or newer on the host. With an older portal,
 **Open file** uses Qt's built-in dialog so that navigation still works; see

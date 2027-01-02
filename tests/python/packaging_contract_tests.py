@@ -44,7 +44,9 @@ class FlatpakManifestTests(unittest.TestCase):
         arguments = self.manifest["finish-args"]
         # Read-only host access: a viewer must list the folder of the opened
         # file. Host menu entries only in their own XDG data folders.
-        for required in ("--filesystem=host:ro",
+        # Network only for the update check (src/update/).
+        for required in ("--share=network",
+                         "--filesystem=host:ro",
                          "--filesystem=xdg-data/kio/servicemenus:create",
                          "--filesystem=xdg-data/nautilus/scripts:create",
                          "--filesystem=xdg-data/nemo/actions:create",
@@ -55,7 +57,7 @@ class FlatpakManifestTests(unittest.TestCase):
         for forbidden in ("--filesystem=host", "--filesystem=host:rw", "--filesystem=home",
                           "--filesystem=home:rw", "--filesystem=xdg-data:create",
                           "--filesystem=xdg-config", "--filesystem=xdg-config:create",
-                          "--share=network", "--talk-name=org.freedesktop.Flatpak",
+                          "--talk-name=org.freedesktop.Flatpak",
                           "--socket=x11", "--socket=system-bus", "--socket=session-bus"):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, arguments)

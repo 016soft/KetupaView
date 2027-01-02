@@ -3,10 +3,12 @@
 // Checks for a newer KetupaView release and, for the Windows installer and
 // the release AppImages, downloads and applies it, then restarts KetupaView.
 //
+// In the Flatpak it shows the commands that update it instead.
+//
 // Automatic checks run at most once a day, a while after startup, and only
-// in a package that can update itself; they never interrupt the user unless
-// a newer version exists. "Help > Check for updates" works in every package
-// (others are pointed at the download page). Nothing is installed without the
+// in those packages; they never interrupt the user unless a newer version
+// exists. "Help > Check for updates" works in every package (others are
+// pointed at the download page). Nothing is installed without the
 // user choosing "Install and restart".
 
 #include "installed_package.h"
@@ -41,9 +43,11 @@ public:
 
     // Called once the main window is shown: reports the result of an update
     // the previous run applied, then schedules the automatic check.
-    void startAfterLaunch();
+    // forcedVersion (--force-update, for testing): installs exactly that release
+    // instead, older or newer, without asking; the checksum is still verified.
+    void startAfterLaunch(std::optional<Version> forcedVersion = std::nullopt);
     void checkInteractively();
-    // The Preferences option; empty when this package cannot update itself.
+    // The Preferences option; empty when this package never checks on its own.
     [[nodiscard]] AutomaticUpdateChecksAccess automaticChecksAccess();
 
 private:
@@ -53,6 +57,7 @@ private:
     void check(Mode mode);
     void handleRelease(Mode mode, std::optional<ReleaseInfo> release, FeedError error,
                        const QString &message);
+    void forceUpdate(const Version &version);
     void offer(const UpdateOffer &offer, bool canInstall);
     void install(const UpdateOffer &offer);
     void download(const UpdateOffer &offer, const QString &expectedSha256);

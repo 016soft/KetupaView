@@ -243,6 +243,7 @@ add_library(ketupaview_ui
     src/platform/installer_app_mutex.cpp
     src/platform/new_instance_launcher.cpp
     src/platform/startup_diagnostics.cpp
+    src/update/flatpak_update_dialog.cpp
     src/update/installed_package.cpp
     src/update/package_installer.cpp
     src/update/update_client.cpp

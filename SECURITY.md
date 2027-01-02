@@ -24,8 +24,8 @@ new release; tell us whether you want to be credited.
 
 Only the latest release gets security fixes. Update before reporting, if you
 can: the Windows installer and the AppImage update themselves, the portable
-ZIP is replaced by the new download, and the Flatpak updates with
-`flatpak update` (see [updates](docs/user/updates.md)).
+ZIP is replaced by the new download, and the Flatpak shows the
+commands that update it (see [updates](docs/user/updates.md)).
 
 ## What is in scope
 

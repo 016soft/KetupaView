@@ -378,12 +378,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/app/main.cpp" line="69"/>
+        <location filename="../src/app/main.cpp" line="70"/>
         <source>%1 requires a value.</source>
         <translation>%1 には値が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="97"/>
+        <location filename="../src/app/main.cpp" line="98"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -398,94 +398,104 @@
   Qt のキャンバス描画を計測します。ネイティブコンポジターの表示は計測しません。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="107"/>
+        <location filename="../src/app/main.cpp" line="108"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView のパフォーマンス記録</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="118"/>
+        <location filename="../src/app/main.cpp" line="119"/>
         <source>KetupaView could not start</source>
         <translation>KetupaView を起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="126"/>
+        <location filename="../src/app/main.cpp" line="127"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>--perf-log には空でない絶対パスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="131"/>
-        <location filename="../src/app/main.cpp" line="339"/>
+        <location filename="../src/app/main.cpp" line="132"/>
+        <location filename="../src/app/main.cpp" line="356"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>--perf-scenario は ASCII 英数字、&apos;_&apos;、&apos;-&apos; の 1～48 文字で指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="221"/>
+        <location filename="../src/app/main.cpp" line="223"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView 画像ビューアー（ナビゲーション時間の非公開ログ機能付き）。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="226"/>
+        <location filename="../src/app/main.cpp" line="228"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>任意で JSONL 形式のナビゲーショントレースを新規のローカルファイルに記録します。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="232"/>
+        <location filename="../src/app/main.cpp" line="234"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>サニタイズしたシナリオラベルをトレースに付加します。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="236"/>
+        <location filename="../src/app/main.cpp" line="238"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>パフォーマンス記録のプライバシーと使用方法を表示します。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="251"/>
+        <location filename="../src/app/main.cpp" line="252"/>
+        <source>For testing: install this released version after the start, even if it is older, without asking.</source>
+        <translation>テスト用: 起動後、古いバージョンであっても、指定した公開済みバージョンを確認なしでインストールします。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>診断: ソースを開いて表示されることを確認し、表示された場合はコード 0 で終了します（空のフォルダーには --expect-empty を追加します）。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="256"/>
+        <location filename="../src/app/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>診断: 組み込みのビューアー自己テストを実行し、成功した場合はコード 0 で終了します。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="266"/>
+        <location filename="../src/app/main.cpp" line="274"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>画像、フォルダー、またはアーカイブのパスを指定できます。開くのは最初のパスのみです。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="283"/>
-        <location filename="../src/app/main.cpp" line="334"/>
+        <location filename="../src/app/main.cpp" line="291"/>
+        <location filename="../src/app/main.cpp" line="351"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>--perf-scenario を使うには --perf-log も必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="240"/>
+        <location filename="../src/app/main.cpp" line="242"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>アーカイブ内の0始まりの画像インデックスを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="245"/>
+        <location filename="../src/app/main.cpp" line="247"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>アーカイブ内の指定した画像ファイルを開きます。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="295"/>
+        <location filename="../src/app/main.cpp" line="299"/>
+        <source>--force-update requires a version such as 1.2.3.</source>
+        <translation>--force-update には 1.2.3 のようなバージョンが必要です。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="312"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>--archive-index または --archive-entry のどちらか一方を指定してください。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="301"/>
+        <location filename="../src/app/main.cpp" line="318"/>
         <source>Archive image options require an archive source path.</source>
         <translation>アーカイブ画像オプションにはアーカイブのパスが必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="310"/>
+        <location filename="../src/app/main.cpp" line="327"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>--archive-index には0以上の整数が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="319"/>
+        <location filename="../src/app/main.cpp" line="336"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>--archive-entry には空でないメンバーのパスが必要です。</translation>
     </message>
@@ -587,6 +597,34 @@
         <extracomment>%1 is a command line the user can copy; keep it on its own line.</extracomment>
         <translation>H.264 と HEVC の動画には Flatpak のコーデック拡張が必要ですが、インストールされていません。ターミナルでインストールしてから KetupaView を再起動してください:
 %1</translation>
+    </message>
+</context>
+<context>
+    <name>FlatpakUpdateDialog</name>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="44"/>
+        <source>To update the Flatpak, run these commands in a terminal. Then close KetupaView and start it again.</source>
+        <translation>Flatpak を更新するには、ターミナルで次のコマンドを実行してください。その後、KetupaView を終了して再度起動してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="55"/>
+        <source>Update commands</source>
+        <translation>更新コマンド</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="69"/>
+        <source>Release notes</source>
+        <translation>リリースノート</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="95"/>
+        <source>Copy commands</source>
+        <translation>コマンドをコピー</translation>
+    </message>
+    <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="98"/>
+        <source>Copied</source>
+        <translation>コピーしました</translation>
     </message>
 </context>
 <context>
@@ -1467,7 +1505,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>新しいインスタンスで開く</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="516"/>
+        <location filename="../src/app/main_window.cpp" line="519"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>新しい KetupaView インスタンスを開けませんでした。</translation>
     </message>
@@ -2017,12 +2055,12 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>ユーザーごとの従来型Explorerコマンドを使用します。Windows 11では「その他のオプションを表示」にあります。複数選択の動作はVMでの確認が必要です。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="153"/>
+        <location filename="../src/app/main.cpp" line="154"/>
         <source>The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration.</source>
         <translation>ファイルマネージャーは、どの選択に対しても「KetupaViewで表示」を表示します。このグループは［設定］→［OS統合］でオンにできます。</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="156"/>
+        <location filename="../src/app/main.cpp" line="157"/>
         <source>Open anyway</source>
         <translation>このまま開く</translation>
     </message>
@@ -2690,52 +2728,52 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateClient</name>
     <message>
-        <location filename="../src/update/update_client.cpp" line="138"/>
+        <location filename="../src/update/update_client.cpp" line="161"/>
         <source>The download is incomplete.</source>
         <translation>ダウンロードが不完全です。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="143"/>
+        <location filename="../src/update/update_client.cpp" line="166"/>
         <source>The downloaded file does not match the release checksum.</source>
         <translation>ダウンロードしたファイルがリリースのチェックサムと一致しません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="151"/>
+        <location filename="../src/update/update_client.cpp" line="174"/>
         <source>Cannot write %1: %2</source>
         <translation>%1 に書き込めません: %2</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="181"/>
+        <location filename="../src/update/update_client.cpp" line="204"/>
         <source>Refusing to download from an insecure address: %1</source>
         <translation>安全でないアドレスからのダウンロードを拒否しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="188"/>
+        <location filename="../src/update/update_client.cpp" line="211"/>
         <source>Secure connections are not available on this system.</source>
         <translation>このシステムでは安全な接続を利用できません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="260"/>
+        <location filename="../src/update/update_client.cpp" line="283"/>
         <source>Cancelled.</source>
         <translation>キャンセルしました。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="265"/>
+        <location filename="../src/update/update_client.cpp" line="288"/>
         <source>Cannot write the download: %1</source>
         <translation>ダウンロードを書き込めません: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="271"/>
+        <location filename="../src/update/update_client.cpp" line="294"/>
         <source>The server sent more data than expected.</source>
         <translation>サーバーが想定より多くのデータを送信しました。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="276"/>
+        <location filename="../src/update/update_client.cpp" line="299"/>
         <source>No published release was found.</source>
         <translation>公開されたリリースが見つかりません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="282"/>
+        <location filename="../src/update/update_client.cpp" line="305"/>
         <source>HTTP status %1</source>
         <translation>HTTP ステータス %1</translation>
     </message>
@@ -2743,47 +2781,63 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="71"/>
+        <location filename="../src/update/update_controller.cpp" line="79"/>
         <source>Already checking for updates</source>
         <translation>すでに更新を確認しています</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="102"/>
+        <location filename="../src/update/update_controller.cpp" line="110"/>
         <source>KetupaView was updated to %1</source>
         <translation>KetupaView を %1 に更新しました</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="143"/>
+        <location filename="../src/update/update_controller.cpp" line="151"/>
         <source>Could not check for updates</source>
         <translation>更新を確認できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <location filename="../src/update/update_controller.cpp" line="175"/>
+        <source>This copy of KetupaView cannot update itself.</source>
+        <translation>この KetupaView は自分自身を更新できません。</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="181"/>
+        <location filename="../src/update/update_controller.cpp" line="251"/>
         <source>Preparing the update…</source>
         <translation>更新を準備しています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="230"/>
+        <location filename="../src/update/update_controller.cpp" line="189"/>
+        <source>KetupaView %1 is not available for download.</source>
+        <translation>KetupaView %1 はダウンロードできません。</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <source>The release of KetupaView %1 has no file for this package.</source>
+        <translation>KetupaView %1 のリリースには、このパッケージ用のファイルがありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="282"/>
         <source>Downloading KetupaView %1…</source>
         <translation>KetupaView %1 をダウンロードしています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="273"/>
+        <location filename="../src/update/update_controller.cpp" line="325"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>ほかの KetupaView ウィンドウを閉じてから、もう一度お試しください。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="290"/>
+        <location filename="../src/update/update_controller.cpp" line="342"/>
         <source>Checking the new version…</source>
         <translation>新しいバージョンを確認しています…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="322"/>
+        <location filename="../src/update/update_controller.cpp" line="374"/>
         <source>Update failed</source>
         <translation>更新に失敗しました</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="330"/>
+        <location filename="../src/update/update_controller.cpp" line="382"/>
         <source>Updating KetupaView</source>
         <translation>KetupaView を更新しています</translation>
     </message>
@@ -2791,16 +2845,19 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateDialogs</name>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="75"/>
         <location filename="../src/update/update_dialogs.cpp" line="16"/>
         <source>Check for updates automatically</source>
         <translation>更新を自動的に確認する</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="35"/>
         <location filename="../src/update/update_dialogs.cpp" line="31"/>
         <source>Update available</source>
         <translation>更新があります</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="39"/>
         <location filename="../src/update/update_dialogs.cpp" line="32"/>
         <source>KetupaView %1 is available. You have version %2.</source>
         <translation>KetupaView %1 が利用可能です。現在のバージョンは %2 です。</translation>
@@ -2826,6 +2883,7 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>インストールして再起動</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="101"/>
         <location filename="../src/update/update_dialogs.cpp" line="60"/>
         <location filename="../src/update/update_dialogs.cpp" line="124"/>
         <location filename="../src/update/update_dialogs.cpp" line="159"/>
@@ -2833,11 +2891,13 @@ Increase the archive image limit in Preferences to open it.</source>
         <translation>ダウンロードページを開く</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="105"/>
         <location filename="../src/update/update_dialogs.cpp" line="63"/>
         <source>Skip this version</source>
         <translation>このバージョンをスキップ</translation>
     </message>
     <message>
+        <location filename="../src/update/flatpak_update_dialog.cpp" line="108"/>
         <location filename="../src/update/update_dialogs.cpp" line="65"/>
         <source>Later</source>
         <translation>後で</translation>
@@ -2897,27 +2957,27 @@ Increase the archive image limit in Preferences to open it.</source>
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="102"/>
+        <location filename="../src/update/update_release.cpp" line="107"/>
         <source>The release information is not valid JSON.</source>
         <translation>リリース情報が有効な JSON ではありません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="108"/>
+        <location filename="../src/update/update_release.cpp" line="114"/>
         <source>The newest release is not a published release.</source>
         <translation>最新のリリースは公開されていません。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="115"/>
+        <location filename="../src/update/update_release.cpp" line="121"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>最新のリリースに予期しないバージョンタグがあります: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="189"/>
+        <location filename="../src/update/update_release.cpp" line="199"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>リリースに %1 の異なるチェックサムが 2 つ記載されています。</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="194"/>
+        <location filename="../src/update/update_release.cpp" line="204"/>
         <source>The release has no checksum for %1.</source>
         <translation>リリースに %1 のチェックサムがありません。</translation>
     </message>

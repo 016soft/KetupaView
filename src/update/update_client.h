@@ -34,6 +34,8 @@ struct UpdateFeedConfig final {
     QByteArray token;
 
     [[nodiscard]] static UpdateFeedConfig fromEnvironment();
+    // The API's address of one release: ".../latest" becomes ".../tags/vX.Y.Z".
+    [[nodiscard]] QUrl releaseUrl(const Version &version) const;
 };
 
 // GitHub answers 404 for a repository the caller cannot see (a private one).
@@ -57,6 +59,8 @@ public:
     ~UpdateClient() override;
 
     void fetchLatestRelease(ReleaseCallback done);
+    // One published release by its version, prereleases included.
+    void fetchRelease(const Version &version, ReleaseCallback done);
     void fetchText(const ReleaseAsset &asset, qint64 maximumBytes, TextCallback done);
     // Writes the asset to destinationPath (replacing it) and checks its size
     // and SHA-256. On any failure the file is removed.
@@ -72,6 +76,7 @@ public:
 private:
     struct Transfer;
 
+    void fetchReleaseFrom(const QUrl &url, PrereleasePolicy prereleases, ReleaseCallback done);
     void start(Transfer *transfer, const QUrl &url, int redirectsLeft);
     void finish(Transfer *transfer, QNetworkReply *reply);
     // Ends a transfer that failed before (or between) its requests.
