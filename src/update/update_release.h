@@ -67,9 +67,17 @@ struct ReleaseInfo final {
     QList<ReleaseAsset> assets;
 };
 
-// Parses one GitHub REST "release" object. Drafts, prereleases and tags that
-// are not vMAJOR.MINOR.PATCH are refused with a message in *error.
-[[nodiscard]] std::optional<ReleaseInfo> parseRelease(const QByteArray &json, QString *error);
+enum class PrereleasePolicy {
+    Refuse,
+    Accept,
+};
+
+// Parses one GitHub REST "release" object. Drafts, prereleases (unless
+// accepted) and tags that are not vMAJOR.MINOR.PATCH are refused with a
+// message in *error.
+[[nodiscard]] std::optional<ReleaseInfo>
+parseRelease(const QByteArray &json, QString *error,
+             PrereleasePolicy prereleases = PrereleasePolicy::Refuse);
 
 struct UpdateOffer final {
     ReleaseInfo release;
@@ -88,6 +96,10 @@ struct ReleaseEvaluation final {
     ReleaseComparison comparison = ReleaseComparison::UpToDate;
     std::optional<UpdateOffer> offer;
 };
+
+// The release's file for this package, whatever its version; nullopt when the
+// release does not contain one.
+[[nodiscard]] std::optional<UpdateOffer> packageOffer(const ReleaseInfo &release, PackageKind kind);
 
 [[nodiscard]] ReleaseEvaluation evaluateRelease(const ReleaseInfo &release,
                                                 const Version &currentVersion,

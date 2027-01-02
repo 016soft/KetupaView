@@ -43,7 +43,9 @@ public:
 
     // Called once the main window is shown: reports the result of an update
     // the previous run applied, then schedules the automatic check.
-    void startAfterLaunch();
+    // forcedVersion (--force-update, for testing): installs exactly that release
+    // instead, older or newer, without asking; the checksum is still verified.
+    void startAfterLaunch(std::optional<Version> forcedVersion = std::nullopt);
     void checkInteractively();
     // The Preferences option; empty when this package never checks on its own.
     [[nodiscard]] AutomaticUpdateChecksAccess automaticChecksAccess();
@@ -55,6 +57,7 @@ private:
     void check(Mode mode);
     void handleRelease(Mode mode, std::optional<ReleaseInfo> release, FeedError error,
                        const QString &message);
+    void forceUpdate(const Version &version);
     void offer(const UpdateOffer &offer, bool canInstall);
     void install(const UpdateOffer &offer);
     void download(const UpdateOffer &offer, const QString &expectedSha256);

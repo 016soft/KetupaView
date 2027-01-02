@@ -373,7 +373,10 @@ MainWindow::MainWindow(QWidget *parent, QString settingsFilePath,
     statusBar()->showMessage(tr("Open an image to begin"));
 }
 
-void MainWindow::startUpdateChecks() { updateController_->startAfterLaunch(); }
+void MainWindow::startUpdateChecks(const std::optional<ketupaview::update::Version> &forcedVersion)
+{
+    updateController_->startAfterLaunch(forcedVersion);
+}
 
 MainWindow::~MainWindow() { ketupaview::ui::PerformanceDiagnostics::setCacheUseProvider({}); }
 

@@ -134,6 +134,25 @@ anywhere:
 | `KETUPAVIEW_UPDATE_GITHUB_TOKEN` | A GitHub token sent to the API host only (never across GitHub's download redirects). With it, files are downloaded through the API. A fine-grained token limited to `016soft/KetupaView` with **Contents: read-only** is enough. |
 | `KETUPAVIEW_UPDATE_FEED_URL` | Another "latest release" URL, for example a local test feed. |
 
+**A specific version.** `--force-update <version>` installs exactly that
+release after the start, without asking, even if it is older or the same:
+
+```sh
+./KetupaView-0.1.2-Linux-x86_64.AppImage --force-update 0.1.1
+```
+
+- It works in the packages that update themselves; the Flatpak shows the
+  commands for that version. Other packages report that they cannot update.
+- It also finds releases marked as prerelease, which the normal check never
+  offers, so a version can be tested before it becomes `latest`.
+- A version that is not released, or has no file for this package, is
+  reported and nothing changes. The checksum is verified as always.
+- On Windows use the installed `ketupaview.exe`. Going back keeps the settings
+  file, and files that only the newer version had stay in the folder.
+- Versions up to 0.1.1 do not have the option, and the 0.1.1 AppImages cannot
+  update themselves at all: after going back to one, start the newer AppImage
+  by hand.
+
 **Against a real release.** Publish a release with `publish-release.py` (a
 real, non-draft release is required: `latest` never returns drafts), install
 an older version, and start it with the token:

@@ -126,6 +126,7 @@ struct Fixture {
             QCryptographicHash::hash(newPackage, QCryptographicHash::Sha256).toHex());
         const QString listed = goodChecksum ? sha : QString(64, QLatin1Char('0'));
         server.routes.insert("/latest", {200, releaseJson(server.base(), newPackage), {}});
+        server.routes.insert("/tags/v9.0.0", server.routes.value("/latest"));
         server.routes.insert("/package", {200, newPackage, {}});
         server.routes.insert(
             "/flatpak", {200, releaseJson(server.base(), newPackage).replace(
@@ -296,6 +297,66 @@ bool testFlatpakCommands(QWidget &window)
     return ok;
 }
 
+// Runs --force-update; returns whether KetupaView closed to restart. Without
+// that, waits for the error dialog.
+bool runForcedUpdate(QWidget &window, const Fixture &fixture, PackageKind kind, const Version &version,
+                     QStringList *seen)
+{
+    DialogAnswerer answerer(QStringLiteral("none"), seen);
+    bool closed = false;
+    std::function<void()> finished;
+    UpdateController::Callbacks callbacks;
+    callbacks.showToast = [](const QString &) {};
+    callbacks.closeApplication = [&] {
+        closed = true;
+        finished();
+    };
+    UpdateController controller(&window, fixture.settings,
+                                InstalledPackage{kind, fixture.appImage, false}, std::move(callbacks));
+    waitFor([&](auto done) {
+        finished = done;
+        auto *poll = new QTimer(&controller);
+        QObject::connect(poll, &QTimer::timeout, poll, [seen, done, poll] {
+            if (!seen->isEmpty()) {
+                poll->stop();
+                done();
+            }
+        });
+        poll->start(50);
+        controller.startAfterLaunch(version);
+    });
+    return closed;
+}
+
+bool testForcedUpdate(QWidget &window)
+{
+    bool ok = true;
+    const QByteArray current = fakeAppImage("0.1.0");
+    for (const char *running : {"10.0.0", "9.0.0"}) {
+        Fixture fixture(true);
+        UpdateSettings(fixture.settings).setAutomaticChecks(false);
+        QCoreApplication::setApplicationVersion(QString::fromLatin1(running));
+        QStringList seen;
+        ok &= check(runForcedUpdate(window, fixture, PackageKind::LinuxAppImage, Version{9, 0, 0}, &seen) &&
+                        readFile(fixture.appImage) == fixture.newPackage && seen.isEmpty(),
+                    "a forced update installs an older or the same version without asking");
+    }
+    QCoreApplication::setApplicationVersion(QStringLiteral("10.0.0"));
+    const auto refused = [&](const Fixture &fixture, PackageKind kind, const Version &version) {
+        QStringList seen;
+        return !runForcedUpdate(window, fixture, kind, version, &seen) &&
+               seen.contains(QStringLiteral("updateErrorDialog")) &&
+               readFile(fixture.appImage) == current;
+    };
+    ok &= check(refused(Fixture(true), PackageKind::LinuxAppImage, Version{8, 0, 0}),
+                "a forced version that is not released is reported and changes nothing");
+    ok &= check(refused(Fixture(true), PackageKind::LinuxAppImageLegacy, Version{9, 0, 0}),
+                "a forced release without this package is reported and changes nothing");
+    ok &= check(refused(Fixture(false), PackageKind::LinuxAppImage, Version{9, 0, 0}),
+                "a forced update still refuses a wrong checksum");
+    return ok;
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -307,5 +368,6 @@ int main(int argc, char **argv)
     ok &= testFailedUpdateReport(window);
     ok &= testBadChecksum(window);
     ok &= testFlatpakCommands(window);
+    ok &= testForcedUpdate(window);
     return ok ? 0 : 1;
 }

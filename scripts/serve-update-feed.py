@@ -16,6 +16,7 @@ The packages must really be version --version (the AppImage is run with
 --version before it replaces the old one). Files get their release names
 (scripts/publish-release.py PACKAGES) and a SHA256SUMS.txt. It listens on
 127.0.0.1 only; KetupaView accepts plain http only from a loopback address.
+`--force-update X.Y.Z` finds the served version too (/tags/vX.Y.Z).
 --bad-checksum publishes a wrong SHA256SUMS.txt to test the refusal.
 See docs/developer/self-update.md.
 """
@@ -104,7 +105,7 @@ def main() -> int:
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802 (http.server's naming)
-            if self.path == "/latest":
+            if self.path in ("/latest", f"/tags/v{arguments.version}"):
                 self._send(release_json, "application/json")
                 return
             content = routes.get(self.path)

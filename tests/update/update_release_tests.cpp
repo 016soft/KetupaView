@@ -150,6 +150,12 @@ bool testReleaseParsing()
                 "draft is refused");
     ok &= check(!parseRelease(releaseJson(QStringLiteral("v1.2.0"), false, true), &error),
                 "prerelease is refused");
+    ok &= check(parseRelease(releaseJson(QStringLiteral("v1.2.0"), false, true), &error,
+                             PrereleasePolicy::Accept).has_value(),
+                "prerelease is accepted for a forced update");
+    ok &= check(!parseRelease(releaseJson(QStringLiteral("v1.2.0"), true), &error,
+                              PrereleasePolicy::Accept),
+                "draft is refused for a forced update too");
     ok &= check(!parseRelease(releaseJson(QStringLiteral("1.2.0")), &error),
                 "tag without v prefix is refused");
     ok &= check(!parseRelease("not json", &error), "invalid JSON is refused");

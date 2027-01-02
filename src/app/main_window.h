@@ -32,6 +32,7 @@ class ApplicationLanguageManager;
 }
 namespace ketupaview::update {
 class UpdateController;
+struct Version;
 }
 #if defined(Q_OS_WIN)
 class WindowsSnapController;
@@ -79,7 +80,8 @@ public:
     // Reports the result of a self-update of the previous run and schedules
     // the automatic update check. Called by main() for a normal start only,
     // never in the smoke tests.
-    void startUpdateChecks();
+    // forcedVersion: --force-update, see UpdateController::startAfterLaunch.
+    void startUpdateChecks(const std::optional<ketupaview::update::Version> &forcedVersion);
     [[nodiscard]] bool startupSmokeTest(
         const QString &path, bool expectEmpty,
         std::optional<std::size_t> archiveIndex = std::nullopt,

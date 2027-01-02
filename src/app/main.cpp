@@ -24,6 +24,7 @@
 #include "performance/navigation_trace_session.h"
 #include "performance/performance_diagnostics.h"
 #include "theme/application_theme.h"
+#include "update/update_release.h"
 #include "core/application_log.h"
 #include "core/log_categories.h"
 #include "core/viewer_preferences.h"
@@ -202,6 +203,7 @@ int main(int argc, char *argv[])
     QString initialSource;
     QString initialArchiveEntryPath;
     std::optional<std::size_t> initialArchiveIndex;
+    std::optional<ketupaview::update::Version> forcedUpdateVersion;
     QString parseError;
     bool perfHelp = false;
     bool fromContextMenu = false;
@@ -246,6 +248,12 @@ int main(int argc, char *argv[])
                                "CommandLine",
                                "Open this exact image member from the archive source."),
                            QStringLiteral("member-path")});
+        parser.addOption({QStringLiteral("force-update"),
+                          QCoreApplication::translate(
+                              "CommandLine",
+                              "For testing: install this released version after the start, even if "
+                              "it is older, without asking."),
+                          QStringLiteral("version")});
         // Handled before this parser runs (containsSmokeMode); listed for --help.
         parser.addOption({QStringLiteral("startup-smoke-test"),
                           QCoreApplication::translate(
@@ -283,6 +291,15 @@ int main(int argc, char *argv[])
             reportCliError(QCoreApplication::translate(
                 "CommandLine", "--perf-scenario requires --perf-log."));
             return 2;
+        }
+        if (parser.isSet(QStringLiteral("force-update"))) {
+            forcedUpdateVersion =
+                ketupaview::update::parseVersion(parser.value(QStringLiteral("force-update")));
+            if (!forcedUpdateVersion) {
+                reportCliError(QCoreApplication::translate(
+                    "CommandLine", "--force-update requires a version such as 1.2.3."));
+                return 2;
+            }
         }
         const QStringList positional = parser.positionalArguments();
         if (!positional.isEmpty()) {
@@ -382,7 +399,7 @@ int main(int argc, char *argv[])
                          initialArchiveIndex, initialArchiveEntryPath);
     }
     window.show();
-    window.startUpdateChecks();
+    window.startUpdateChecks(forcedUpdateVersion);
     const int exitCode = app.exec();
     qCInfo(lcKetupaApp) << "KetupaView exiting with code" << exitCode;
     if (!window.shutdownBackgroundWork(BackgroundShutdownTimeoutMilliseconds)) {

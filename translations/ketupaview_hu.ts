@@ -378,12 +378,12 @@
 <context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/app/main.cpp" line="69"/>
+        <location filename="../src/app/main.cpp" line="70"/>
         <source>%1 requires a value.</source>
         <translation>A(z) %1 kapcsolónak értéket kell megadni.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="97"/>
+        <location filename="../src/app/main.cpp" line="98"/>
         <source>KetupaView manual navigation diagnostics (opt-in):
   ketupaview --perf-log &lt;absolute-local-jsonl-path&gt; [--perf-scenario &lt;label&gt;] [source]
   --perf-log creates a new file and refuses to overwrite an existing file.
@@ -398,94 +398,104 @@
   A Qt vászonrajzolást mérjük; a natív kompozitor megjelenítését nem.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="107"/>
+        <location filename="../src/app/main.cpp" line="108"/>
         <source>KetupaView performance logging</source>
         <translation>KetupaView teljesítménynaplózás</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="118"/>
+        <location filename="../src/app/main.cpp" line="119"/>
         <source>KetupaView could not start</source>
         <translation>A KetupaView nem indítható el</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="126"/>
+        <location filename="../src/app/main.cpp" line="127"/>
         <source>--perf-log requires a non-empty absolute file path.</source>
         <translation>A --perf-log nem üres, abszolút fájlútvonalat igényel.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="131"/>
-        <location filename="../src/app/main.cpp" line="339"/>
+        <location filename="../src/app/main.cpp" line="132"/>
+        <location filename="../src/app/main.cpp" line="356"/>
         <source>--perf-scenario must be 1-48 ASCII letters, digits, &apos;_&apos; or &apos;-&apos;.</source>
         <translation>A --perf-scenario értéke 1–48 ASCII betű, szám, &apos;_&apos; vagy &apos;-&apos; lehet.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="221"/>
+        <location filename="../src/app/main.cpp" line="223"/>
         <source>KetupaView image viewer with optional private navigation timing logs.</source>
         <translation>KetupaView képnézegető opcionális, privát navigációs időzítési naplóval.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="226"/>
+        <location filename="../src/app/main.cpp" line="228"/>
         <source>Record an opt-in JSONL navigation trace to a new, explicitly selected local file.</source>
         <translation>Opcionális JSONL navigációs nyomvonal mentése egy új, helyben kiválasztott fájlba.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="232"/>
+        <location filename="../src/app/main.cpp" line="234"/>
         <source>Attach a sanitized scenario label to the trace.</source>
         <translation>Tisztított forgatókönyvcímke hozzáfűzése a nyomvonalhoz.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="236"/>
+        <location filename="../src/app/main.cpp" line="238"/>
         <source>Show privacy and usage information for performance logging.</source>
         <translation>Adatvédelmi és használati tudnivalók megjelenítése a teljesítménynaplózáshoz.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="251"/>
+        <location filename="../src/app/main.cpp" line="252"/>
+        <source>For testing: install this released version after the start, even if it is older, without asking.</source>
+        <translation>Teszteléshez: indítás után kérdés nélkül telepíti ezt a kiadott verziót, akkor is, ha régebbi.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="259"/>
         <source>Diagnostic: open the source, check that it is shown, and exit with code 0 if it is (add --expect-empty for an empty folder).</source>
         <translation>Diagnosztika: megnyitja a forrást, ellenőrzi, hogy megjelenik-e, és sikeres megjelenítés esetén 0 kóddal lép ki (üres mappához adja meg a --expect-empty kapcsolót is).</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="256"/>
+        <location filename="../src/app/main.cpp" line="264"/>
         <source>Diagnostic: run the built-in viewer self-test and exit with code 0 if it passes.</source>
         <translation>Diagnosztika: lefuttatja a beépített megjelenítő-önellenőrzést, és sikeres futás esetén 0 kóddal lép ki.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="266"/>
+        <location filename="../src/app/main.cpp" line="274"/>
         <source>Optional image, folder, or archive paths; only the first is opened.</source>
         <translation>Opcionális kép-, mappa- vagy archívumútvonalak; csak az első nyílik meg.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="283"/>
-        <location filename="../src/app/main.cpp" line="334"/>
+        <location filename="../src/app/main.cpp" line="291"/>
+        <location filename="../src/app/main.cpp" line="351"/>
         <source>--perf-scenario requires --perf-log.</source>
         <translation>A --perf-scenario kapcsolóhoz a --perf-log is szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="240"/>
+        <location filename="../src/app/main.cpp" line="242"/>
         <source>Open a zero-based image index from the archive source.</source>
         <translation>Nullától számozott képindex megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="245"/>
+        <location filename="../src/app/main.cpp" line="247"/>
         <source>Open this exact image member from the archive source.</source>
         <translation>A megadott pontos képtag megnyitása az archívumforrásból.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="295"/>
+        <location filename="../src/app/main.cpp" line="299"/>
+        <source>--force-update requires a version such as 1.2.3.</source>
+        <translation>A --force-update kapcsolóhoz verziószám kell, például 1.2.3.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="312"/>
         <source>Use either --archive-index or --archive-entry, not both.</source>
         <translation>Vagy a --archive-index, vagy a --archive-entry kapcsolót használja, ne mindkettőt.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="301"/>
+        <location filename="../src/app/main.cpp" line="318"/>
         <source>Archive image options require an archive source path.</source>
         <translation>Az archívumképre vonatkozó kapcsolókhoz archívumforrás-útvonal szükséges.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="310"/>
+        <location filename="../src/app/main.cpp" line="327"/>
         <source>--archive-index requires a non-negative integer.</source>
         <translation>A --archive-index nemnegatív egész számot igényel.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="319"/>
+        <location filename="../src/app/main.cpp" line="336"/>
         <source>--archive-entry requires a non-empty member path.</source>
         <translation>A --archive-entry nem üres tagútvonalat igényel.</translation>
     </message>
@@ -1495,7 +1505,7 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Megnyitás új példányban</translation>
     </message>
     <message>
-        <location filename="../src/app/main_window.cpp" line="516"/>
+        <location filename="../src/app/main_window.cpp" line="519"/>
         <source>Could not open a new KetupaView instance.</source>
         <translation>Nem sikerült új KetupaView-példányt megnyitni.</translation>
     </message>
@@ -2045,12 +2055,12 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
         <translation>Felhasználónkénti régi Explorer-műveletet használ. Windows 11 alatt a További lehetőségek menüben látható; a többes kijelölés működését még virtuális gépen kell ellenőrizni.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="153"/>
+        <location filename="../src/app/main.cpp" line="154"/>
         <source>The file manager shows “View with KetupaView” for every selection. You can turn this group on in Preferences → OS Integration.</source>
         <translation>A fájlkezelő minden kijelölésnél megjeleníti a „Megtekintés a KetupaView alkalmazással” menüpontot. Ezt a csoportot a Beállítások → Operációs rendszer integráció oldalon kapcsolhatja be.</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="156"/>
+        <location filename="../src/app/main.cpp" line="157"/>
         <source>Open anyway</source>
         <translation>Megnyitás mégis</translation>
     </message>
@@ -2718,52 +2728,52 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateClient</name>
     <message>
-        <location filename="../src/update/update_client.cpp" line="138"/>
+        <location filename="../src/update/update_client.cpp" line="161"/>
         <source>The download is incomplete.</source>
         <translation>A letöltés hiányos.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="143"/>
+        <location filename="../src/update/update_client.cpp" line="166"/>
         <source>The downloaded file does not match the release checksum.</source>
         <translation>A letöltött fájl nem egyezik a kiadás ellenőrzőösszegével.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="151"/>
+        <location filename="../src/update/update_client.cpp" line="174"/>
         <source>Cannot write %1: %2</source>
         <translation>Nem írható: %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="181"/>
+        <location filename="../src/update/update_client.cpp" line="204"/>
         <source>Refusing to download from an insecure address: %1</source>
         <translation>A letöltés nem biztonságos címről elutasítva: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="188"/>
+        <location filename="../src/update/update_client.cpp" line="211"/>
         <source>Secure connections are not available on this system.</source>
         <translation>Ezen a rendszeren nem érhető el biztonságos kapcsolat.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="260"/>
+        <location filename="../src/update/update_client.cpp" line="283"/>
         <source>Cancelled.</source>
         <translation>Megszakítva.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="265"/>
+        <location filename="../src/update/update_client.cpp" line="288"/>
         <source>Cannot write the download: %1</source>
         <translation>A letöltés nem írható: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="271"/>
+        <location filename="../src/update/update_client.cpp" line="294"/>
         <source>The server sent more data than expected.</source>
         <translation>A kiszolgáló a vártnál több adatot küldött.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="276"/>
+        <location filename="../src/update/update_client.cpp" line="299"/>
         <source>No published release was found.</source>
         <translation>Nem található közzétett kiadás.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_client.cpp" line="282"/>
+        <location filename="../src/update/update_client.cpp" line="305"/>
         <source>HTTP status %1</source>
         <translation>HTTP-állapot: %1</translation>
     </message>
@@ -2771,47 +2781,63 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateController</name>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="72"/>
+        <location filename="../src/update/update_controller.cpp" line="79"/>
         <source>Already checking for updates</source>
         <translation>A frissítések keresése már folyamatban van</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="103"/>
+        <location filename="../src/update/update_controller.cpp" line="110"/>
         <source>KetupaView was updated to %1</source>
         <translation>A KetupaView frissült erre a verzióra: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="144"/>
+        <location filename="../src/update/update_controller.cpp" line="151"/>
         <source>Could not check for updates</source>
         <translation>Nem sikerült frissítéseket keresni</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="204"/>
+        <location filename="../src/update/update_controller.cpp" line="175"/>
+        <source>This copy of KetupaView cannot update itself.</source>
+        <translation>A KetupaView ezen példánya nem tudja frissíteni önmagát.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="181"/>
+        <location filename="../src/update/update_controller.cpp" line="251"/>
         <source>Preparing the update…</source>
         <translation>A frissítés előkészítése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="235"/>
+        <location filename="../src/update/update_controller.cpp" line="189"/>
+        <source>KetupaView %1 is not available for download.</source>
+        <translation>A KetupaView %1 nem tölthető le.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="199"/>
+        <source>The release of KetupaView %1 has no file for this package.</source>
+        <translation>A KetupaView %1 kiadása nem tartalmaz fájlt ehhez a csomaghoz.</translation>
+    </message>
+    <message>
+        <location filename="../src/update/update_controller.cpp" line="282"/>
         <source>Downloading KetupaView %1…</source>
         <translation>A KetupaView %1 letöltése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="278"/>
+        <location filename="../src/update/update_controller.cpp" line="325"/>
         <source>Close the other KetupaView windows, then try again.</source>
         <translation>Zárd be a többi KetupaView ablakot, majd próbáld újra.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="295"/>
+        <location filename="../src/update/update_controller.cpp" line="342"/>
         <source>Checking the new version…</source>
         <translation>Az új verzió ellenőrzése…</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="327"/>
+        <location filename="../src/update/update_controller.cpp" line="374"/>
         <source>Update failed</source>
         <translation>A frissítés sikertelen</translation>
     </message>
     <message>
-        <location filename="../src/update/update_controller.cpp" line="335"/>
+        <location filename="../src/update/update_controller.cpp" line="382"/>
         <source>Updating KetupaView</source>
         <translation>A KetupaView frissítése</translation>
     </message>
@@ -2931,27 +2957,27 @@ A megnyitáshoz növelje az archívumképek korlátját a Beállításokban.</tr
 <context>
     <name>UpdateRelease</name>
     <message>
-        <location filename="../src/update/update_release.cpp" line="106"/>
+        <location filename="../src/update/update_release.cpp" line="107"/>
         <source>The release information is not valid JSON.</source>
         <translation>A kiadási információ nem érvényes JSON.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="112"/>
+        <location filename="../src/update/update_release.cpp" line="114"/>
         <source>The newest release is not a published release.</source>
         <translation>A legújabb kiadás nincs közzétéve.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="119"/>
+        <location filename="../src/update/update_release.cpp" line="121"/>
         <source>The newest release has an unexpected version tag: %1</source>
         <translation>A legújabb kiadás verziócímkéje váratlan: %1</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="193"/>
+        <location filename="../src/update/update_release.cpp" line="199"/>
         <source>The release lists two different checksums for %1.</source>
         <translation>A kiadás két különböző ellenőrzőösszeget ad meg ehhez: %1.</translation>
     </message>
     <message>
-        <location filename="../src/update/update_release.cpp" line="198"/>
+        <location filename="../src/update/update_release.cpp" line="204"/>
         <source>The release has no checksum for %1.</source>
         <translation>A kiadásban nincs ellenőrzőösszeg ehhez: %1.</translation>
     </message>
